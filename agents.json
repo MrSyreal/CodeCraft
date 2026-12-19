@@ -1,0 +1,26 @@
+{
+  "discovery_urls": [
+    "http://127.0.0.1:11434",
+    "http://192.168.178.88:11434",
+    "http://192.168.178.90:11434",
+    "http://127.0.0.1:8080"
+  ],
+  "planner": {
+    "server": "auto",
+    "provider": "auto",
+    "model": "auto",
+    "auto_approve_readonly": true
+  },
+  "coder": {
+    "server": "auto",
+    "provider": "auto",
+    "model": "auto",
+    "auto_approve_readonly": true
+  },
+  "reviewer": {
+    "server": "auto",
+    "provider": "auto",
+    "model": "auto",
+    "auto_approve_readonly": true
+  }
+}

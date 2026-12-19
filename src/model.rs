@@ -1,0 +1,345 @@
+use crate::agent::{AgentRole, ToolCall};
+use crate::editor::EditorTab;
+use eframe::egui::TextureHandle;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+pub enum SidebarMode {
+    Explorer,
+    Search,
+    Git,
+    Debug,
+    Extensions,
+    Testing,
+    #[allow(dead_code)]
+    Extension(usize),
+}
+
+#[derive(Debug, Clone)]
+pub struct ForwardedPort {
+    pub port: u16,
+    pub label: String,
+    pub active: bool,
+}
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+pub enum BottomTab {
+    Problems,
+    Output,
+    DebugConsole,
+    Terminal,
+    Ports,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SingleAgentConfig {
+    pub server: String,   // "auto" oder konkrete URL
+    pub provider: String, // "auto", "ollama" oder "openai"
+    pub model: String,    // "auto" oder konkretes Modell
+    pub auto_approve_readonly: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentsConfig {
+    #[serde(default = "default_discovery_urls")]
+    pub discovery_urls: Vec<String>,
+    pub planner: SingleAgentConfig,
+    pub coder: SingleAgentConfig,
+    pub reviewer: SingleAgentConfig,
+}
+
+fn default_discovery_urls() -> Vec<String> {
+    vec![
+        "http://127.0.0.1:11434".into(),
+        "http://192.168.178.88:11434".into(),
+        "http://192.168.178.90:11434".into(),
+        "http://127.0.0.1:8080".into(),
+    ]
+}
+
+impl Default for AgentsConfig {
+    fn default() -> Self {
+        let auto_cfg = || SingleAgentConfig {
+            server: "auto".into(),
+            provider: "auto".into(),
+            model: "auto".into(),
+            auto_approve_readonly: true,
+        };
+        Self {
+            discovery_urls: default_discovery_urls(),
+            planner: auto_cfg(),
+            coder: auto_cfg(),
+            reviewer: auto_cfg(),
+        }
+    }
+}
+
+impl AgentsConfig {
+    pub fn load_or_default() -> Self {
+        if let Ok(text) = std::fs::read_to_string("agents.json") {
+            if let Ok(cfg) = serde_json::from_str::<AgentsConfig>(&text) {
+                return cfg;
+            }
+        }
+        Self::default()
+    }
+
+    pub fn for_role(&self, role: &AgentRole) -> &SingleAgentConfig {
+        match role {
+            AgentRole::Planner => &self.planner,
+            AgentRole::Coder => &self.coder,
+            AgentRole::Reviewer => &self.reviewer,
+        }
+    }
+}
+
+pub struct ExtensionEntry {
+    pub id: String,
+    pub name: String,
+    #[allow(dead_code)]
+    pub badge: String,
+    pub description: String,
+    pub downloads: u64,
+    pub installed: bool,
+}
+
+pub struct ChatMessage {
+    pub role: String,
+    pub text: String,
+}
+
+pub struct PendingAction {
+    pub thought: String,
+    pub call: ToolCall,
+}
+
+pub struct CodeCraftModel {
+    pub tabs: Vec<EditorTab>,
+    pub active_tab: usize,
+    pub split_tab: Option<usize>,
+    pub show_welcome_tab: bool,
+    pub welcome_active: bool,
+    pub welcome_page: u8, // 0 = Übersicht, 1 = Erste Schritte, 2 = Grundlagen, 3 = Lokale KI
+    pub fs_dialog_mode: u8,
+    pub fs_dialog_target: Option<PathBuf>,
+    pub fs_dialog_input: String,
+    pub untitled_counter: usize,
+    pub workspace_root: Option<PathBuf>,
+    pub explorer_files: Vec<PathBuf>,
+
+    pub icon_tex: Option<TextureHandle>,
+    pub logo_tex: Option<TextureHandle>,
+    pub textures_loaded: bool,
+
+    pub show_left_sidebar: bool,
+    pub show_right_chat: bool,
+    pub show_bottom_panel: bool,
+    pub bottom_panel_height: f32,
+    pub sidebar_mode: SidebarMode,
+    pub bottom_tab: BottomTab,
+    pub word_wrap: bool,
+    pub html_preview_mode: u8, // 0=Code, 1=Split, 2=Vorschau
+    pub show_find_bar: bool,
+    pub show_about: bool,
+    pub pending_close_tab: Option<usize>,
+    pub find_query: String,
+    pub replace_query: String,
+    pub show_goto_line: bool,
+    pub goto_line_input: String,
+    pub ac_selected: usize,
+    pub undo_stack: Vec<String>,
+    pub redo_stack: Vec<String>,
+    pub image_tex_cache: std::collections::HashMap<PathBuf, egui::TextureHandle>,
+    pub auto_save: bool,
+
+    pub extensions: Vec<ExtensionEntry>,
+    pub ext_search_query: String,
+    pub ext_search_rx: Option<Receiver<Result<Vec<ExtensionEntry>, String>>>,
+    pub ext_searching: bool,
+    pub ext_search_error: Option<String>,
+    pub ext_initial_loaded: bool,
+
+    pub show_palette: bool,
+    pub palette_query: String,
+    pub top_search: String,
+    #[allow(dead_code)]
+    pub sidebar_search: String,
+    #[allow(dead_code)]
+    pub show_outline: bool,
+    #[allow(dead_code)]
+    pub show_timeline: bool,
+
+    pub agents_config: AgentsConfig,
+    pub active_role: AgentRole,
+    pub active_endpoint_info: String,
+    pub chat_input: String,
+    pub chat_history: Vec<ChatMessage>,
+    pub pending_action: Option<PendingAction>,
+    pub agent_rx: Option<Receiver<Result<String, String>>>,
+    pub agent_busy: bool,
+    pub auto_pilot: bool,
+    pub agent_mode: u8,
+    pub workflow_stage: u8, // 0=Idle, 1=Planner, 2=Coder, 3=Reviewer, 4=Fertig
+
+    pub terminal_input: String,
+    pub terminal_lines: Vec<String>,
+    pub pty: crate::terminal::PtyTerminal,
+    pub lsp: crate::lsp::LspClient,
+    pub git: crate::git::GitState,
+    pub search: crate::search::SearchState,
+    pub debug: crate::debug::DebugState,
+    pub testing: crate::testing::TestingState,
+    pub active_ext_detail: Option<String>,
+    pub show_new_ext_dialog: bool,
+    pub new_ext_id: String,
+    pub new_ext_name: String,
+    pub new_ext_kind: String,
+    pub new_ext_desc: String,
+    pub loaded_snippets: Vec<(String, String, String)>,
+    pub custom_bg_editor: Option<(u8, u8, u8)>,
+    pub custom_fg_editor: Option<(u8, u8, u8)>,
+    pub show_docs_menu: bool,
+    pub forwarded_ports: Vec<ForwardedPort>,
+    pub show_port_dialog: bool,
+    pub new_port_input: String,
+    pub new_port_label: String,
+    #[allow(dead_code)]
+    pub show_sessions_list: bool,
+    pub llm_profiles: Vec<crate::llm::LlmProviderProfile>,
+    pub active_llm_profile: usize,
+    pub attach_active_tab: bool,
+    pub show_api_dialog: bool,
+    pub api_dialog_tab: u8,
+    pub selected_api_idx: usize,
+    pub api_test_status: String,
+    pub pull_model_input: String,
+    pub term_rx: Option<std::sync::mpsc::Receiver<String>>,
+    pub install_suggestion: Option<crate::installer::InstallSuggestion>,
+
+    pub status_message: String,
+}
+
+impl Default for CodeCraftModel {
+    fn default() -> Self {
+        let agents_config = AgentsConfig::load_or_default();
+        Self {
+            tabs: Vec::new(),
+            active_tab: 0,
+            split_tab: None,
+            show_welcome_tab: true,
+            welcome_active: true,
+            welcome_page: 0,
+            fs_dialog_mode: 0,
+            fs_dialog_target: None,
+            fs_dialog_input: String::new(),
+            untitled_counter: 0,
+            workspace_root: None,
+            explorer_files: Vec::new(),
+            icon_tex: None,
+            logo_tex: None,
+            textures_loaded: false,
+            show_left_sidebar: true,
+            show_right_chat: true,
+            show_bottom_panel: false,
+            bottom_panel_height: 200.0,
+            sidebar_mode: SidebarMode::Explorer,
+            bottom_tab: BottomTab::Terminal,
+            word_wrap: false,
+            html_preview_mode: 0,
+            show_find_bar: false,
+            show_about: false,
+            pending_close_tab: None,
+            find_query: String::new(),
+            replace_query: String::new(),
+            show_goto_line: false,
+            goto_line_input: String::new(),
+            ac_selected: 0,
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+            image_tex_cache: std::collections::HashMap::new(),
+            auto_save: false,
+            extensions: vec![
+                ExtensionEntry {
+                    id: "continue.continue".into(),
+                    name: "Continue".into(),
+                    badge: "CN".into(),
+                    description: "Open-Source KI-Coding-Assistent (lokal & Ollama).".into(),
+                    downloads: 0,
+                    installed: false,
+                },
+                ExtensionEntry {
+                    id: "eamodio.gitlens".into(),
+                    name: "GitLens".into(),
+                    badge: "GL".into(),
+                    description: "Erweiterte Git-Blame-, History- & Repo-Werkzeuge.".into(),
+                    downloads: 0,
+                    installed: false,
+                },
+            ],
+            ext_search_query: "@popular".into(),
+            ext_search_rx: None,
+            ext_searching: false,
+            ext_search_error: None,
+            ext_initial_loaded: false,
+            show_palette: false,
+            palette_query: String::new(),
+            top_search: String::new(),
+            sidebar_search: String::new(),
+            show_outline: false,
+            show_timeline: false,
+            agents_config,
+            active_role: AgentRole::Coder,
+            active_endpoint_info: "Auto-Suche aktiv".into(),
+            chat_input: String::new(),
+            chat_history: vec![ChatMessage {
+                role: "System".into(),
+                text: "Auto-Discovery aktiv: CodeCraft findet erreichbare Ollama-/Bonsai-Server und Modelle selbstständig.".into(),
+            }],
+            pending_action: None,
+            agent_rx: None,
+            agent_busy: false,
+            auto_pilot: true,
+            workflow_stage: 0,
+            terminal_input: String::new(),
+            pty: crate::terminal::PtyTerminal::default(),
+            lsp: crate::lsp::LspClient::default(),
+            git: crate::git::GitState::default(),
+            search: crate::search::SearchState::default(),
+            debug: crate::debug::DebugState::default(),
+            testing: crate::testing::TestingState::default(),
+            active_ext_detail: None,
+            show_new_ext_dialog: false,
+            new_ext_id: String::new(),
+            new_ext_name: String::new(),
+            new_ext_kind: "snippet".into(),
+            new_ext_desc: String::new(),
+            loaded_snippets: Vec::new(),
+            custom_bg_editor: None,
+            custom_fg_editor: None,
+            show_docs_menu: false,
+            forwarded_ports: Vec::new(),
+            show_port_dialog: false,
+            new_port_input: String::new(),
+            new_port_label: String::new(),
+            show_sessions_list: false,
+            llm_profiles: crate::llm::load_profiles(),
+            active_llm_profile: 0,
+            attach_active_tab: true,
+            show_api_dialog: false,
+            agent_mode: 1,
+            api_dialog_tab: 0,
+            selected_api_idx: 0,
+            api_test_status: String::new(),
+            pull_model_input: String::new(),
+            term_rx: None,
+            install_suggestion: None,
+            terminal_lines: vec![
+                "CodeCraft Integrated Terminal (MVC / Auto-Discovery)".into(),
+                "Tool-Ausgaben der Agenten erscheinen ebenfalls hier.".into(),
+            ],
+            status_message: "Launchpad".into(),
+        }
+    }
+}
