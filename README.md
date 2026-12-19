@@ -1,3 +1,16 @@
+```text
+  ____          _       ____            __ _   
+ / ___|___   __| | ___ / ___|_ __ __ _ / _| |_ 
+| |   / _ \ / _` |/ _ \ |   | '__/ _` | |_| __|
+| |__| (_) | (_| |  __/ |___| | | (_| |  _| |_ 
+ \____\___/ \__,_|\___|\____|_|  \__,_|_|  \__|
+
+  Native Rust IDE · ArtCraft Suite
+  Version: v0.1.0 (MVP)
+  Author:  René Wallburg (MrSyreal)
+  GitHub:  [https://github.com/MrSyreal/CodeCraft](https://github.com/MrSyreal/CodeCraft)
+
+Version: v0.1.0 (MVP) · Author: René Wallburg (MrSyreal) · GitHub: github.com/MrSyreal/CodeCraft
 # CodeCraft
 
 A fast, native, pure-Rust code editor & IDE built with egui — no Electron, local-first, part of the ArtCraft Suite.
