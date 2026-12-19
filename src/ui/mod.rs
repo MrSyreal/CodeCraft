@@ -1,0 +1,10 @@
+pub mod settings;
+pub mod chat;
+pub mod welcome;
+pub mod menus;
+pub mod dialogs;
+pub mod bottom_panel;
+pub mod status_bar;
+pub mod activity_bar;
+pub mod sidebar;
+pub mod editor;
