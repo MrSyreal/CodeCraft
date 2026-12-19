@@ -1,3 +1,4 @@
+mod ui;
 mod llm;
 mod search;
 mod testing;
@@ -16,6 +17,7 @@ mod agent;
 mod app;
 mod commands;
 mod editor;
+mod i18n;
 
 use app::CodeCraftApp;
 use eframe::egui::IconData;

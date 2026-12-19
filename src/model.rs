@@ -116,6 +116,10 @@ pub struct PendingAction {
 }
 
 pub struct CodeCraftModel {
+    pub strings: crate::i18n::Strings,
+    pub show_settings: bool,
+    pub settings_search: String,
+    pub settings_category: usize,
     pub tabs: Vec<EditorTab>,
     pub active_tab: usize,
     pub split_tab: Option<usize>,
@@ -225,6 +229,10 @@ impl Default for CodeCraftModel {
     fn default() -> Self {
         let agents_config = AgentsConfig::load_or_default();
         Self {
+            strings: crate::i18n::Strings::load_or_default(),
+            show_settings: false,
+            settings_search: String::new(),
+            settings_category: 0,
             tabs: Vec::new(),
             active_tab: 0,
             split_tab: None,
@@ -291,11 +299,11 @@ impl Default for CodeCraftModel {
             show_timeline: false,
             agents_config,
             active_role: AgentRole::Coder,
-            active_endpoint_info: "Auto-Suche aktiv".into(),
+            active_endpoint_info: "Auto-discovery active".into(),
             chat_input: String::new(),
             chat_history: vec![ChatMessage {
                 role: "System".into(),
-                text: "Auto-Discovery aktiv: CodeCraft findet erreichbare Ollama-/Bonsai-Server und Modelle selbstständig.".into(),
+                text: "Auto-discovery active: CodeCraft automatically finds reachable Ollama/Bonsai servers and models.".into(),
             }],
             pending_action: None,
             agent_rx: None,
