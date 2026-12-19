@@ -1,12 +1,11 @@
 <div align="center">
 
-```text
   ____          _       ____            __ _
  / ___|___   __| | ___ / ___|_ __ __ _ / _| |_
 | |   / _ \ / _` |/ _ \ |   | '__/ _` | |_| __|
 | |__| (_) | (_| |  __/ |___| | | (_| |  _| |_
  \____\___/ \__,_|\___|\____|_|  \__,_|_|  \__|
-```
+
 
 **A fast, native, pure-Rust code editor & IDE built with `egui`.**  
 No Electron · Local-first · Bilingual (English / German)
