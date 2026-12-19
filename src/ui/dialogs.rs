@@ -190,7 +190,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                 m.llm_profiles.push(preset);
                                                 m.selected_api_idx = m.llm_profiles.len() - 1;
                                                 m.api_dialog_tab = 0;
-                                                m.api_test_status = "Preset hinzugefügt — trage hier deinen API-Key ein & klicke auf Speichern.".into();
+                                                m.api_test_status = m.strings.tr("Preset added — enter your API key here & click Save.", "Preset hinzugefügt — trage hier deinen API-Key ein & klicke auf Speichern.").into();
                                             }
                                         });
                                     });
@@ -407,7 +407,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .resizable(false)
             .show(ctx, |ui| {
                 ui.label(
-                    RichText::new("Legt ein lokales Plugin-Grundgerüst in ~/.codecraft/extensions/<id>/ an (inkl. package.json & README.md):")
+                    RichText::new(m.strings.tr("Creates a local plugin scaffold in ~/.codecraft/extensions/<id>/ (incl. package.json & README.md):", "Legt ein lokales Plugin-Grundgerüst in ~/.codecraft/extensions/<id>/ an (inkl. package.json & README.md):"))
                         .size(11.0)
                         .color(TEXT_MUTED),
                 );

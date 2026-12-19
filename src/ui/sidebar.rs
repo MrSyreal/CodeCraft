@@ -394,7 +394,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui.add(
                             egui::Label::new(
                                 RichText::new(
-                                    "Sie haben keinen Ordner geöffnet oder angegeben.                                      Derzeit werden nur geöffnete Dateien durchsucht.",
+                                    m.strings.tr("You have not opened or specified a folder. Only open files are currently searched.", "Sie haben keinen Ordner geöffnet oder angegeben. Derzeit werden nur geöffnete Dateien durchsucht."),
                                 )
                                 .size(11.5)
                                 .color(TEXT_MUTED),
@@ -453,7 +453,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.add(
                                 egui::Label::new(
                                     RichText::new(
-                                        "Um Git-Features zu verwenden, können Sie einen Ordner                                          mit einem Git-Repository öffnen oder ein Repository                                          aus einer URL klonen.",
+                                        m.strings.tr("To use Git features, you can open a folder with a Git repository or clone a repository from a URL.", "Um Git-Features zu verwenden, können Sie einen Ordner mit einem Git-Repository öffnen oder ein Repository aus einer URL klonen."),
                                     )
                                     .size(12.0)
                                     .color(TEXT_BRIGHT),
@@ -945,7 +945,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         let r = ui.add(
                             egui::TextEdit::singleline(&mut m.ext_search_query)
                                 .id_source("ext_search_input")
-                                .hint_text("Erweiterungen durchsuchen (@ für Filter...)")
+                                .hint_text(m.strings.tr("Search extensions (@ for filters...)", "Erweiterungen durchsuchen (@ für Filter..."))
                                 .desired_width((ui.available_width() - 62.0).max(80.0)),
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));

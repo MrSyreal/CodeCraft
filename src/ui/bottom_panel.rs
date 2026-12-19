@@ -48,7 +48,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             if ui.small_button(if m.pty.running { "Shell aktiv" } else { "Shell starten" }).clicked() {
                                 m.pty.start(m.workspace_root.as_deref());
                             }
-                            let r = ui.add_sized([ui.available_width(), 20.0], egui::TextEdit::singleline(&mut m.terminal_input).hint_text("Befehl in echter Shell ausführen..."));
+                            let r = ui.add_sized([ui.available_width(), 20.0], egui::TextEdit::singleline(&mut m.terminal_input).hint_text(m.strings.tr("Run command in real shell...", "Befehl in echter Shell ausführen...")));
                             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                                 let cmd = m.terminal_input.trim().to_string();
                                 if !cmd.is_empty() {
@@ -93,7 +93,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.add_space(6.0);
                             ui.label(
                                 RichText::new(
-                                    "Keine weitergeleitete Ports. Leiten Sie einen Port weiter, um über das Internet auf Ihre lokal ausgeführten Dienste zuzugreifen.",
+                                    m.strings.tr("No forwarded ports. Forward a port to access your locally running services over the internet.", "Keine weitergeleiteten Ports. Leiten Sie einen Port weiter, um über das Internet auf Ihre lokal ausgeführten Dienste zuzugreifen."),
                                 )
                                 .size(12.0)
                                 .color(TEXT_BRIGHT),
@@ -123,7 +123,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 {
                                     m.show_port_dialog = true;
                                 }
-                                if ui.small_button("↻ Status prüfen").clicked() {
+                                if ui.small_button(m.strings.tr("↻ Check Status", "↻ Status prüfen")).clicked() {
                                     for p in &mut m.forwarded_ports {
                                         let addr = format!("127.0.0.1:{}", p.port);
                                         p.active = std::net::TcpStream::connect_timeout(

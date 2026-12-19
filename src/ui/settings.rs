@@ -75,7 +75,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.label(
                                 RichText::new(m.strings.tr(
                                     "Controls the language of the CodeCraft user interface. Changes are applied immediately and saved locally.",
-                                    "Steuert die Sprache der CodeCraft-Benutzeroberfläche. Änderungen werden sofort angewendet und lokal gespeichert.",
+                                    m.strings.tr("Controls the language of the CodeCraft UI. Changes are applied immediately and saved locally.", "Steuert die Sprache der CodeCraft-Benutzeroberfläche. Änderungen werden sofort angewendet und lokal gespeichert."),
                                 ))
                                 .color(TEXT_MUTED)
                                 .size(12.0),
@@ -102,7 +102,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.label(
                                 RichText::new(m.strings.tr(
                                     "Controls the number of lines in the editor that can be read out by a screen reader at once.",
-                                    "Steuert die Anzahl der Zeilen im Editor, die von einer Sprachausgabe in einem Arbeitsschritt gelesen werden können.",
+                                    m.strings.tr("Controls the number of lines in the editor that can be read out by a screen reader at once.", "Steuert die Anzahl der Zeilen im Editor, die von einer Sprachausgabe in einem Arbeitsschritt gelesen werden können."),
                                 ))
                                 .color(TEXT_MUTED)
                                 .size(12.0),
@@ -113,7 +113,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.label(
                                 RichText::new(m.strings.tr(
                                     "Controls whether the editor should automatically close brackets after the user adds an opening bracket.",
-                                    "Steuert, ob der Editor automatisch Klammern schließen soll, nachdem eine öffnende Klammer hinzugefügt wurde.",
+                                    m.strings.tr("Controls whether the editor should automatically close brackets after the user adds an opening bracket.", "Steuert, ob der Editor automatisch Klammern schließen soll, nachdem eine öffnende Klammer hinzugefügt wurde."),
                                 ))
                                 .color(TEXT_MUTED)
                                 .size(12.0),
@@ -122,7 +122,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.label(
                                 RichText::new(m.strings.tr(
                                     "Additional settings for this category will be added here.",
-                                    "Weitere Einstellungen für diese Kategorie werden hier ergänzt.",
+                                    m.strings.tr("More settings for this category will be added here.", "Weitere Einstellungen für diese Kategorie werden hier ergänzt."),
                                 ))
                                 .color(TEXT_MUTED),
                             );
