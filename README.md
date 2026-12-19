@@ -1,3 +1,6 @@
+<div align="center">
+
+```text
 ╭─────────────────────────────────────────────────────────╮
 │  ____          _       ____            __ _             │
 │ / ___|___   __| | ___ / ___|_ __ __ _ / _| |_           │
@@ -7,8 +10,8 @@
 │                                                         │
 │         [ Native Rust IDE · egui · Local-First ]        │
 ╰─────────────────────────────────────────────────────────╯
+```
 
-<div align="center">
 **A fast, native, pure-Rust code editor & IDE built with `egui`.**  
 No Electron · Local-first · Bilingual (English / German)
 
