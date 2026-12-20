@@ -132,6 +132,10 @@ pub struct CodeCraftModel {
     #[allow(dead_code)]
     pub split_tab: Option<usize>,
     pub live_server: Option<(std::process::Child, u16)>,
+    pub command_center_query: String,
+    pub command_center_open: bool,
+    pub nav_history: Vec<usize>,
+    pub nav_pos: usize,
     pub groups: Vec<EditorGroup>,
     pub active_group: usize,
     pub show_welcome_tab: bool,
@@ -178,7 +182,6 @@ pub struct CodeCraftModel {
 
     pub show_palette: bool,
     pub palette_query: String,
-    pub top_search: String,
     #[allow(dead_code)]
     pub sidebar_search: String,
     #[allow(dead_code)]
@@ -248,6 +251,10 @@ impl Default for CodeCraftModel {
             active_tab: 0,
             split_tab: None,
             live_server: None,
+            command_center_query: String::new(),
+            command_center_open: false,
+            nav_history: Vec::new(),
+            nav_pos: 0,
             groups: vec![EditorGroup {
                 tabs: vec![],
                 active_tab: 0,
@@ -311,7 +318,6 @@ impl Default for CodeCraftModel {
             ext_initial_loaded: false,
             show_palette: false,
             palette_query: String::new(),
-            top_search: String::new(),
             sidebar_search: String::new(),
             show_outline: false,
             show_timeline: false,

@@ -211,11 +211,173 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     });
                 });
 
+                // --- VS Code Command Center (Zurück/Vor + Suchleiste + Agent-Button) ---
                 cols[1].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    let w = (ui.available_width() - 8.0).max(120.0);
-                    ui.add_sized([w, 22.0], egui::TextEdit::singleline(&mut m.top_search).hint_text(m.strings.tr("Search (Ctrl+Shift+P)", "Suchen (Strg+Umschalt+P)")));
-                });
+                    // Navigations-Historie automatisch aktualisieren
+                    if m.nav_history.get(m.nav_pos) != Some(&m.active_tab) && !m.tabs.is_empty() {
+                        if m.nav_pos + 1 < m.nav_history.len() {
+                            m.nav_history.truncate(m.nav_pos + 1);
+                        }
+                        m.nav_history.push(m.active_tab);
+                        m.nav_pos = m.nav_history.len() - 1;
+                    }
 
+                    let can_back = m.nav_pos > 0;
+                    let can_fwd = m.nav_pos + 1 < m.nav_history.len();
+
+                    if ui
+                        .add_enabled(can_back, egui::Button::new(RichText::new("←").size(13.0).color(if can_back { TEXT_BRIGHT } else { TEXT_MUTED })).frame(false))
+                        .on_hover_text(m.strings.tr("Go Back", "Zurück"))
+                        .clicked()
+                    {
+                        m.nav_pos -= 1;
+                        if let Some(&t_idx) = m.nav_history.get(m.nav_pos) {
+                            if t_idx < m.tabs.len() {
+                                m.active_tab = t_idx;
+                                m.welcome_active = false;
+                            }
+                        }
+                    }
+                    if ui
+                        .add_enabled(can_fwd, egui::Button::new(RichText::new("→").size(13.0).color(if can_fwd { TEXT_BRIGHT } else { TEXT_MUTED })).frame(false))
+                        .on_hover_text(m.strings.tr("Go Forward", "Vorwärts"))
+                        .clicked()
+                    {
+                        m.nav_pos += 1;
+                        if let Some(&t_idx) = m.nav_history.get(m.nav_pos) {
+                            if t_idx < m.tabs.len() {
+                                m.active_tab = t_idx;
+                                m.welcome_active = false;
+                            }
+                        }
+                    }
+
+                    ui.add_space(4.0);
+
+                    // Zentrale Suchleiste
+                    let bar_w = (ui.available_width() - 62.0).max(160.0);
+                    let search_resp = ui.add_sized(
+                        [bar_w, 22.0],
+                        egui::TextEdit::singleline(&mut m.command_center_query)
+                            .hint_text(m.strings.tr(
+                                "Search files (: line, @ symbol, > cmd)",
+                                "Dateien suchen (: Zeile, @ Symbol, > Befehl)",
+                            )),
+                    );
+
+                    if search_resp.gained_focus() || search_resp.changed() {
+                        m.command_center_open = true;
+                    }
+
+                    // Agent / Chat Toggle + Modus-Dropdown (wie im VS-Code-Screenshot)
+                    if ui
+                        .button(RichText::new("💬✨").size(12.5))
+                        .on_hover_text(m.strings.tr("Toggle AI Agent Chat", "KI-Agenten-Chat umschalten"))
+                        .clicked()
+                    {
+                        m.show_right_chat = !m.show_right_chat;
+                    }
+                    ui.menu_button(RichText::new("⌄").size(11.0).color(TEXT_MUTED), |ui| {
+                        if ui.button(m.strings.tr("Open Agent Chat", "Agenten-Chat öffnen")).clicked() {
+                            m.show_right_chat = true;
+                            ui.close_menu();
+                        }
+                        if ui.button(m.strings.tr("Command Palette (>)", "Befehlspalette (>)")).clicked() {
+                            controller::execute_command(m, Command::ToggleCommandPalette, ctx);
+                            ui.close_menu();
+                        }
+                        if ui.button(m.strings.tr("Search in Workspace (%)", "Im Workspace suchen (%)")).clicked() {
+                            m.show_left_sidebar = true;
+                            m.sidebar_mode = SidebarMode::Search;
+                            ui.close_menu();
+                        }
+                    });
+
+                    // VS-Code Quick-Pick Dropdown direkt unter der Suchleiste
+                    if m.command_center_open {
+                        let popup_pos = egui::pos2(search_resp.rect.left(), search_resp.rect.bottom() + 4.0);
+                        egui::Area::new(egui::Id::new("command_center_popup"))
+                            .fixed_pos(popup_pos)
+                            .order(egui::Order::Foreground)
+                            .show(ctx, |ui| {
+                                egui::Frame::popup(ui.style())
+                                    .fill(BG_CHROME)
+                                    .stroke(Stroke::new(1.0_f32, BORDER))
+                                    .inner_margin(Margin::same(6.0))
+                                    .show(ui, |ui| {
+                                        ui.set_min_width(bar_w.max(360.0));
+                                        let q = m.command_center_query.trim().to_string();
+
+                                        let items: Vec<(&str, &str, &str)> = vec![
+                                            (m.strings.tr("Go to File", "Zu Datei wechseln"), "Ctrl+P", "file"),
+                                            (m.strings.tr("Show and Run Commands  >", "Befehle anzeigen und ausführen  >"), "Ctrl+Shift+P", "cmd"),
+                                            (m.strings.tr("Search for Text  %", "Nach Text suchen  %"), "", "text"),
+                                            (m.strings.tr("Open Quick Chat", "Schnellchat öffnen"), "Ctrl+Shift+Alt+L", "chat"),
+                                            (m.strings.tr("Go to Symbol in Editor  @", "Gehe zu Symbol im Editor  @"), "Ctrl+Shift+O", "symbol"),
+                                            (m.strings.tr("Start Debugging  debug", "Debuggen starten  debug"), "F5", "debug"),
+                                            (m.strings.tr("Close Menu", "Schließen"), "Esc", "close"),
+                                        ];
+
+                                        for (label, shortcut, action) in items {
+                                            if !q.is_empty() && !q.starts_with('>') && !q.starts_with('%') && !q.starts_with('@') {
+                                                if !label.to_lowercase().contains(&q.to_lowercase()) && action != "close" {
+                                                    continue;
+                                                }
+                                            }
+                                            ui.horizontal(|ui| {
+                                                if ui.selectable_label(false, label).clicked() {
+                                                    match action {
+                                                        "cmd" => controller::execute_command(m, Command::ToggleCommandPalette, ctx),
+                                                        "text" => {
+                                                            m.show_left_sidebar = true;
+                                                            m.sidebar_mode = SidebarMode::Search;
+                                                        }
+                                                        "chat" => m.show_right_chat = true,
+                                                        "debug" => {
+                                                            m.show_bottom_panel = true;
+                                                            m.bottom_tab = BottomTab::Terminal;
+                                                        }
+                                                        "file" => m.command_center_query.clear(),
+                                                        "close" => {}
+                                                        _ => {}
+                                                    }
+                                                    m.command_center_open = false;
+                                                }
+                                                if !shortcut.is_empty() {
+                                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                                        ui.label(RichText::new(shortcut).size(10.5).color(TEXT_MUTED));
+                                                    });
+                                                }
+                                            });
+                                        }
+
+                                        if !m.tabs.is_empty() {
+                                            ui.separator();
+                                            ui.label(RichText::new(m.strings.tr("Open Files", "Zuletzt geöffnet")).size(10.5).color(TEXT_MUTED));
+                                            let ql = q.to_lowercase();
+                                            for (idx, t) in m.tabs.iter().enumerate() {
+                                                let name = t.path.as_ref()
+                                                    .and_then(|p| p.file_name())
+                                                    .map(|n| n.to_string_lossy().to_string())
+                                                    .unwrap_or_else(|| t.title.clone());
+                                                if !ql.is_empty() && !name.to_lowercase().contains(&ql) {
+                                                    continue;
+                                                }
+                                                if ui.selectable_label(idx == m.active_tab, name).clicked() {
+                                                    m.active_tab = idx;
+                                                    m.welcome_active = false;
+                                                    m.command_center_open = false;
+                                                }
+                                            }
+                                        }
+                                    });
+                            });
+
+                        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+                            m.command_center_open = false;
+                        }
+                    }
+                });
                 cols[2].with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if layout_icon(ui, m.show_right_chat, 2, m.strings.tr("Agent Chat (Ctrl+Alt+I)", "Agent-Chat (Strg+Alt+I)")) {
                         m.show_right_chat = !m.show_right_chat;
