@@ -477,9 +477,25 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                                     if is_web_tab {
                                                                                         ui.separator();
                                                                                         if ui.button("🌐 Im Browser öffnen").clicked() {
-                                                                                            let _ = std::process::Command::new("xdg-open").arg(&path).spawn();
+                                                                                            controller::open_in_system_browser(&path);
                                                                                             ui.close_menu();
                                                                                         }
+                                                                                    }
+                                                                                }
+                                                                                if let Some(path) = m.tabs.get(t_idx).and_then(|t| t.path.clone()) {
+                                                                                    if ui.button("Übergeordneten Ordner öffnen").clicked() {
+                                                                                        if let Some(parent) = path.parent() {
+                                                                                            controller::open_in_system_browser(parent);
+                                                                                        }
+                                                                                        ui.close_menu();
+                                                                                    }
+                                                                                    if ui.button("Datei zum Chat hinzufügen").clicked() {
+                                                                                        m.show_right_chat = true;
+                                                                                        if !m.chat_input.is_empty() {
+                                                                                            m.chat_input.push(' ');
+                                                                                        }
+                                                                                        m.chat_input.push_str(&format!("@{}", path.display()));
+                                                                                        ui.close_menu();
                                                                                     }
                                                                                 }
                                                                                 ui.separator();
@@ -555,7 +571,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                             }
                                                                             if ui.button("Im Browser öffnen").clicked() {
                                                                                 if let Some(path) = m.tabs.get(t_idx_m).and_then(|t| t.path.clone()) {
-                                                                                    let _ = std::process::Command::new("xdg-open").arg(&path).spawn();
+                                                                                    controller::open_in_system_browser(&path);
                                                                                 }
                                                                                 ui.close_menu();
                                                                             }
@@ -599,7 +615,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                         .unwrap_or(false);
                                                                     if is_web_w && ui.small_button("🌐").on_hover_text("Im Browser öffnen").clicked() {
                                                                         if let Some(path) = m.tabs.get(t_idx_w).and_then(|t| t.path.clone()) {
-                                                                            let _ = std::process::Command::new("xdg-open").arg(&path).spawn();
+                                                                            controller::open_in_system_browser(&path);
                                                                         }
                                                                     }
                                                                 }
@@ -618,6 +634,21 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                     pending_focus_group = Some(g_idx);
                                                 }
 
+                                                // --- Schmale Breadcrumb-Zeile (wie in VS Code) ---
+                                                if let Some(&b_idx) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
+                                                    if let Some(b_path) = m.tabs.get(b_idx).and_then(|t| t.path.as_ref()) {
+                                                        let rel = m.workspace_root.as_ref()
+                                                            .and_then(|root| b_path.strip_prefix(root).ok())
+                                                            .unwrap_or(b_path);
+                                                        let crumbs = rel.to_string_lossy().replace('/', "  ›  ");
+                                                        egui::Frame::none()
+                                                            .fill(BG_EDITOR)
+                                                            .inner_margin(Margin::symmetric(12.0, 2.5))
+                                                            .show(ui, |ui| {
+                                                                ui.label(RichText::new(crumbs).size(11.0).color(TEXT_MUTED));
+                                                            });
+                                                    }
+                                                }
                                                 // --- Editor-Inhalt dieser Gruppe (Gutter + TextEdit) ---
                                                 if m.groups[g_idx].tabs.is_empty() && !(g_idx == 0 && m.show_welcome_tab) {
                                                     ui.vertical_centered(|ui| {
@@ -661,15 +692,28 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                             .show(ui, |ui| {
                                                                 ui.horizontal_top(|ui| {
                                                                     let line_count = tab.content.lines().count().max(1);
+                                                                    let git_diffs = tab.path.as_ref().map(|p| crate::git::diff_lines(p)).unwrap_or_default();
                                                                     ui.vertical(|ui| {
                                                                         ui.spacing_mut().item_spacing.y = 0.0;
                                                                         let font = egui::FontId::monospace(13.5);
                                                                         let row_h = ui.fonts(|f| f.row_height(&font));
                                                                         for n in 1..=line_count {
                                                                             let (rect, _) = ui.allocate_exact_size(
-                                                                                egui::vec2(42.0, row_h),
+                                                                                egui::vec2(46.0, row_h),
                                                                                 egui::Sense::hover(),
                                                                             );
+                                                                            if let Some(kind) = git_diffs.get(&n) {
+                                                                                let bar_color = match kind {
+                                                                                    '+' => Color32::from_rgb(46, 160, 67),
+                                                                                    '-' => Color32::from_rgb(248, 81, 73),
+                                                                                    _ => Color32::from_rgb(0, 122, 204),
+                                                                                };
+                                                                                let bar = egui::Rect::from_min_max(
+                                                                                    egui::pos2(rect.right() - 3.5, rect.top() + 1.0),
+                                                                                    egui::pos2(rect.right() - 0.5, rect.bottom() - 1.0),
+                                                                                );
+                                                                                ui.painter().rect_filled(bar, 0.0, bar_color);
+                                                                            }
                                                                             ui.painter().text(
                                                                                 egui::pos2(rect.right() - 8.0, rect.center().y),
                                                                                 egui::Align2::RIGHT_CENTER,

@@ -191,7 +191,6 @@ impl GitState {
 }
 
 
-#[allow(dead_code)]
 pub fn diff_lines(file: &Path) -> std::collections::HashMap<usize, char> {
     let mut map = std::collections::HashMap::new();
     let Some(parent) = file.parent() else {

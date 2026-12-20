@@ -217,6 +217,7 @@ fn render_dir_tree(
                     },
                     ctx,
                 );
+                focus_active_tab_in_group(m, false);
                 m.welcome_active = false;
             }
             resp.context_menu(|ui| {
@@ -228,6 +229,7 @@ fn render_dir_tree(
                         },
                         ctx,
                     );
+                    focus_active_tab_in_group(m, false);
                     m.welcome_active = false;
                     ui.close_menu();
                 }
@@ -1509,4 +1511,25 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         }
     }
 
+}
+
+fn focus_active_tab_in_group(m: &mut CodeCraftModel, to_side: bool) {
+    m.ensure_groups();
+    let tab_idx = m.active_tab;
+    if to_side {
+        if m.groups.len() == 1 {
+            m.split_group_right(0);
+            m.active_group = 1;
+        } else if m.active_group + 1 < m.groups.len() {
+            m.active_group += 1;
+        }
+    }
+    let g_idx = m.active_group.min(m.groups.len().saturating_sub(1));
+    let g = &mut m.groups[g_idx];
+    if let Some(pos) = g.tabs.iter().position(|&t| t == tab_idx) {
+        g.active_tab = pos;
+    } else {
+        g.tabs.push(tab_idx);
+        g.active_tab = g.tabs.len() - 1;
+    }
 }

@@ -424,6 +424,14 @@ impl CodeCraftModel {
         if group_idx >= self.groups.len() || pos_in_group >= self.groups[group_idx].tabs.len() {
             return;
         }
+        let preview_idx = self.groups[group_idx].tabs[pos_in_group];
+        let is_unsaved = self.tabs.get(preview_idx).map(|t| {
+            if t.path.is_some() { t.dirty } else { !t.content.is_empty() }
+        }).unwrap_or(false);
+        if is_unsaved {
+            self.pending_close_tab = Some(preview_idx);
+            return;
+        }
         let tab_idx = self.groups[group_idx].tabs.remove(pos_in_group);
         if self.groups[group_idx].tabs.is_empty() {
             if self.groups.len() > 1 {
