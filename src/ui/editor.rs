@@ -134,14 +134,14 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                         let live_label = if live_running {
                                                                             RichText::new("■ 8080").color(Color32::from_rgb(76, 209, 55))
                                                                         } else {
-                                                                            RichText::new("▶ Live").color(TEXT_MUTED)
+                                                                            RichText::new(m.strings.tr("▶ Live", "▶ Live")).color(TEXT_MUTED)
                                                                         };
                                                                         if ui
                                                                             .small_button(live_label)
                                                                             .on_hover_text(if live_running {
-                                                                                "Live-Server stoppen"
+                                                                                m.strings.tr("Stop Live Server", m.strings.tr("Stop Live Server", "Live-Server stoppen"))
                                                                             } else {
-                                                                                "Live-Server starten (PHP/Python) & im Browser öffnen"
+                                                                                m.strings.tr("Start Live Server (PHP/Python) & open in browser", m.strings.tr("Start Live Server (PHP/Python) & open in browser", "Live-Server starten (PHP/Python) & im Browser öffnen"))
                                                                             })
                                                                             .clicked()
                                                                         {
@@ -501,13 +501,13 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                                     }
                                                                                 }
                                                                                 if let Some(path) = m.tabs.get(t_idx).and_then(|t| t.path.clone()) {
-                                                                                    if ui.button("Übergeordneten Ordner öffnen").clicked() {
+                                                                                    if ui.button(m.strings.tr("Open Parent Folder", "Übergeordneten Ordner öffnen")).clicked() {
                                                                                         if let Some(parent) = path.parent() {
                                                                                             controller::open_in_system_browser(parent);
                                                                                         }
                                                                                         ui.close_menu();
                                                                                     }
-                                                                                    if ui.button("Datei zum Chat hinzufügen").clicked() {
+                                                                                    if ui.button(m.strings.tr("Add File to Chat", "Datei zum Chat hinzufügen")).clicked() {
                                                                                         m.show_right_chat = true;
                                                                                         if !m.chat_input.is_empty() {
                                                                                             m.chat_input.push(' ');
@@ -718,7 +718,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                     let lsp_diag_lines: std::collections::HashMap<usize, String> = m.lsp.diagnostics
                                                                         .iter()
                                                                         .filter_map(|d| {
-                                                                            let rest = d.strip_prefix("Zeile ")?;
+                                                                            let rest = d.strip_prefix("Zeile ").or_else(|| d.strip_prefix("Line "))?;
                                                                             let (num_s, msg) = rest.split_once(':')?;
                                                                             Some((num_s.trim().parse::<usize>().ok()?, msg.trim().to_string()))
                                                                         })
