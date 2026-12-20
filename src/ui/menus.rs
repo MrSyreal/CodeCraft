@@ -131,6 +131,103 @@ fn vs_layout_customize_button(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     });
 }
 
+
+fn vs_agent_window_button(ui: &mut egui::Ui, active: bool, tooltip: &str) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(24.0, 22.0), egui::Sense::click());
+    if resp.hovered() || active {
+        ui.painter().rect_filled(
+            rect,
+            Rounding::same(5.0),
+            if active { Color32::from_rgb(52, 74, 104) } else { Color32::from_rgb(58, 63, 72) },
+        );
+    }
+    let col = if active { Color32::from_rgb(130, 190, 255) } else { Color32::from_rgb(196, 200, 208) };
+    let stroke = Stroke::new(1.3_f32, col);
+    let c = rect.center();
+    let p = ui.painter();
+    // Sechseck-Rahmen mit Schrägstrich (VS-Code-Icon für Agenten-Fenster)
+    let pts = vec![
+        egui::pos2(c.x - 4.0, c.y - 6.0),
+        egui::pos2(c.x + 4.0, c.y - 6.0),
+        egui::pos2(c.x + 7.0, c.y),
+        egui::pos2(c.x + 4.0, c.y + 6.0),
+        egui::pos2(c.x - 4.0, c.y + 6.0),
+        egui::pos2(c.x - 7.0, c.y),
+    ];
+    for i in 0..pts.len() {
+        p.line_segment([pts[i], pts[(i + 1) % pts.len()]], stroke);
+    }
+    p.line_segment([egui::pos2(c.x - 2.0, c.y + 4.0), egui::pos2(c.x + 2.0, c.y - 4.0)], stroke);
+    resp.on_hover_text(tooltip).clicked()
+}
+
+fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    if !m.agent_window_open {
+        return;
+    }
+    let mut open = m.agent_window_open;
+    let title = m.strings.tr("Agent Window", "Agenten-Fenster");
+    egui::Window::new(title)
+        .open(&mut open)
+        .default_size(egui::vec2(760.0, 460.0))
+        .resizable(true)
+        .collapsible(false)
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                // Linke Sitzungs-Spalte (analog VS Code Agent-Fenster)
+                ui.vertical(|ui| {
+                    ui.set_width(170.0);
+                    if ui.button(m.strings.tr("+ New Session", "+ Neue Sitzung")).clicked() {
+                        m.agent_window_prompt.clear();
+                    }
+                    ui.add_space(6.0);
+                    ui.label(RichText::new(m.strings.tr("Sessions", "Sitzungen")).size(11.0).color(TEXT_MUTED));
+                    ui.separator();
+                    if ui.selectable_label(true, m.strings.tr("Active Chat", "Aktiver Chat")).clicked() {
+                        m.show_right_chat = true;
+                    }
+                });
+                ui.separator();
+                // Hauptbereich
+                ui.vertical_centered(|ui| {
+                    ui.add_space(70.0);
+                    ui.label(
+                        RichText::new(m.strings.tr("What would you like to build?", "Was möchtest du umsetzen?"))
+                            .size(20.0)
+                            .strong()
+                            .color(TEXT_BRIGHT),
+                    );
+                    ui.add_space(16.0);
+                    egui::Frame::none()
+                        .fill(Color32::from_rgb(30, 33, 38))
+                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(66, 125, 190)))
+                        .rounding(Rounding::same(8.0))
+                        .inner_margin(Margin::same(10.0))
+                        .show(ui, |ui| {
+                            ui.set_width(460.0);
+                            let resp = ui.add_sized(
+                                [450.0, 56.0],
+                                egui::TextEdit::multiline(&mut m.agent_window_prompt)
+                                    .frame(false)
+                                    .hint_text(m.strings.tr("Describe your idea or task...", "Stellen Sie Ihre Idee vor...")),
+                            );
+                            ui.horizontal(|ui| {
+                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                    if ui.button(m.strings.tr("Open in Chat Panel", "Im Chat-Panel öffnen")).clicked()
+                                        || (resp.has_focus() && ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::Enter)))
+                                    {
+                                        m.show_right_chat = true;
+                                        m.status_message = m.strings.tr("Switched to AI Agent Chat.", "Zum KI-Agenten-Chat gewechselt.").to_string();
+                                    }
+                                });
+                            });
+                        });
+                });
+            });
+        });
+    m.agent_window_open = open;
+}
+
 fn focus_tab_across_groups(m: &mut CodeCraftModel, t_idx: usize) {
     if t_idx >= m.tabs.len() {
         return;
@@ -151,25 +248,33 @@ fn focus_tab_across_groups(m: &mut CodeCraftModel, t_idx: usize) {
     g.active_tab = g.tabs.len() - 1;
 }
 
-pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
-    egui::TopBottomPanel::top("top_bar")
-        .exact_height(34.0)
-        .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(8.0, 4.0)).stroke(Stroke::new(1.0_f32, BORDER)))
-        .show(ctx, |ui| {
-            // VS-Code-Optik: rahmenlose Menü-Buttons mit dezentem Hover-Highlight
-            ui.visuals_mut().button_frame = false;
-            ui.visuals_mut().widgets.hovered.weak_bg_fill = Color32::from_rgb(56, 60, 68);
-            ui.visuals_mut().widgets.hovered.rounding = Rounding::same(4.0);
-            ui.visuals_mut().widgets.active.weak_bg_fill = Color32::from_rgb(66, 72, 82);
-            ui.visuals_mut().widgets.active.rounding = Rounding::same(4.0);
-            ui.columns(3, |cols| {
-                cols[0].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    if let Some(tex) = &m.icon_tex {
-                        ui.image((tex.id(), Vec2::splat(20.0)));
-                        ui.add_space(6.0);
-                    }
-                    // DATEI
-                    ui.menu_button(RichText::new(m.strings.tr("File", "Datei")).color(TEXT_BRIGHT).size(12.5), |ui| {
+
+fn vs_overflow_icon(ui: &mut egui::Ui, hamburger: bool, tooltip: &str) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(24.0, 22.0), egui::Sense::click());
+    if resp.hovered() {
+        ui.painter().rect_filled(rect, Rounding::same(5.0), Color32::from_rgb(58, 63, 72));
+    }
+    let col = Color32::from_rgb(204, 208, 214);
+    let c = rect.center();
+    let p = ui.painter();
+    if hamburger {
+        // Drei horizontale Linien (≡) wie in VS Code bei sehr schmalem Fenster
+        let stroke = Stroke::new(1.4_f32, col);
+        for dy in [-4.5_f32, 0.0_f32, 4.5_f32] {
+            p.line_segment([egui::pos2(c.x - 6.0, c.y + dy), egui::pos2(c.x + 6.0, c.y + dy)], stroke);
+        }
+    } else {
+        // Drei Punkte (...)
+        for dx in [-4.5_f32, 0.0_f32, 4.5_f32] {
+            p.circle_filled(egui::pos2(c.x + dx, c.y), 1.3_f32, col);
+        }
+    }
+    resp.on_hover_text(tooltip)
+}
+
+#[allow(unused_variables)]
+fn render_menu_file(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         ui.set_min_width(280.0);
                         if menu_item(ui, m.strings.tr("New Text File", "Neue Textdatei"), m.strings.tr("CTRL+N", "STRG+N")) {
                             controller::execute_command(m, Command::NewTab, ctx);
@@ -200,9 +305,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         if menu_item(ui, m.strings.tr("Exit", "Beenden"), m.strings.tr("CTRL+Q", "STRG+Q")) {
                             controller::execute_command(m, Command::Quit, ctx);
                         }
-                    });
-                    // BEARBEITEN
-                    ui.menu_button(RichText::new(m.strings.tr("Edit", "Bearbeiten")).color(TEXT_BRIGHT).size(12.5), |ui| {
+                    
+}
+
+#[allow(unused_variables)]
+fn render_menu_edit(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         ui.set_min_width(260.0);
                         if menu_item(ui, m.strings.tr("Undo", "Rückgängig"), m.strings.tr("CTRL+Z", "STRG+Z")) {
                             if let (Some(prev), Some(tab)) = (m.undo_stack.pop(), m.tabs.get_mut(m.active_tab)) {
@@ -234,9 +342,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             m.show_find_bar = true;
                             ui.close_menu();
                         }
-                    });
-                    // AUSWAHL
-                    ui.menu_button(RichText::new(m.strings.tr("Selection", "Auswahl")).color(TEXT_BRIGHT).size(12.5), |ui| {
+                    
+}
+
+#[allow(unused_variables)]
+fn render_menu_selection(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         ui.set_min_width(260.0);
                         let _ = menu_item(ui, m.strings.tr("Select All", "Alles auswählen"), m.strings.tr("CTRL+A", "STRG+A"));
                         let _ = menu_item(ui, m.strings.tr("Copy Line Up", "Zeile nach oben kopieren"), m.strings.tr("CTRL+SHIFT+ALT+↑", "STRG+UMSCHALT+ALT+↑"));
@@ -244,9 +355,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         let _ = menu_item(ui, m.strings.tr("Move Line Up", "Zeile nach oben verschieben"), "ALT+↑");
                         let _ = menu_item(ui, m.strings.tr("Move Line Down", "Zeile nach unten verschieben"), "ALT+↓");
                         let _ = menu_item(ui, m.strings.tr("Duplicate Selection", "Auswahl duplizieren"), "");
-                    });
-                    // ANZEIGEN
-                    ui.menu_button(RichText::new(m.strings.tr("View", "Anzeigen")).color(TEXT_BRIGHT).size(12.5), |ui| {
+                    
+}
+
+#[allow(unused_variables)]
+fn render_menu_view(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         ui.set_min_width(270.0);
                         if menu_item(ui, m.strings.tr("Command Palette...", "Befehlspalette..."), m.strings.tr("CTRL+SHIFT+P", "STRG+UMSCHALT+P")) {
                             controller::execute_command(m, Command::ToggleCommandPalette, ctx);
@@ -291,9 +405,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             m.show_right_chat = !m.show_right_chat;
                             ui.close_menu();
                         }
-                    });
-                    // GEHE ZU
-                    ui.menu_button(RichText::new(m.strings.tr("Go", "Gehe zu")).color(TEXT_BRIGHT).size(12.5), |ui| {
+                    
+}
+
+#[allow(unused_variables)]
+fn render_menu_go(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         ui.set_min_width(260.0);
                         if menu_item(ui, m.strings.tr("Go to File...", "Gehe zu Datei..."), m.strings.tr("CTRL+P", "STRG+P")) {
                             controller::execute_command(m, Command::ToggleCommandPalette, ctx);
@@ -305,9 +422,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         }
                         let _ = menu_item(ui, m.strings.tr("Go to Definition", "Gehe zu Definition"), "F12");
                         let _ = menu_item(ui, m.strings.tr("Next Problem", "Nächstes Problem"), "F8");
-                    });
-                    // ÜBERLAUFMENÜ "..."
-                    ui.menu_button(RichText::new("...").color(TEXT_BRIGHT).size(12.5), |ui| {
+                    
+}
+
+#[allow(unused_variables)]
+fn render_menu_more(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+
                         if ui.button(m.strings.run_debug()).clicked() {
                             m.show_bottom_panel = true;
                             m.bottom_tab = BottomTab::DebugConsole;
@@ -323,34 +443,133 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             m.status_message = "CodeCraft v0.1.0 (MVC / Agent-First)".into();
                             ui.close_menu();
                         }
+                    
+}
+
+pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    egui::TopBottomPanel::top("top_bar")
+        .exact_height(34.0)
+        .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(8.0, 4.0)).stroke(Stroke::new(1.0_f32, BORDER)))
+        .show(ctx, |ui| {
+            // VS-Code-Optik: rahmenlose Menü-Buttons mit abgerundetem Hover-Effekt
+            ui.spacing_mut().button_padding = egui::vec2(7.0, 3.0);
+            ui.visuals_mut().button_frame = false;
+            ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
+            ui.visuals_mut().widgets.inactive.bg_fill = Color32::TRANSPARENT;
+            ui.visuals_mut().widgets.inactive.rounding = Rounding::same(5.0);
+            ui.visuals_mut().widgets.hovered.weak_bg_fill = Color32::from_rgb(58, 63, 72);
+            ui.visuals_mut().widgets.hovered.bg_fill = Color32::from_rgb(58, 63, 72);
+            ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::NONE;
+            ui.visuals_mut().widgets.hovered.rounding = Rounding::same(5.0);
+            ui.visuals_mut().widgets.active.weak_bg_fill = Color32::from_rgb(68, 74, 84);
+            ui.visuals_mut().widgets.active.bg_fill = Color32::from_rgb(68, 74, 84);
+            ui.visuals_mut().widgets.active.rounding = Rounding::same(5.0);
+            ui.visuals_mut().widgets.open.weak_bg_fill = Color32::from_rgb(62, 68, 78);
+            ui.visuals_mut().widgets.open.bg_fill = Color32::from_rgb(62, 68, 78);
+            ui.visuals_mut().widgets.open.rounding = Rounding::same(5.0);
+            ui.columns(3, |cols| {
+                cols[0].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    if let Some(tex) = &m.icon_tex {
+                        ui.image((tex.id(), Vec2::splat(20.0)));
+                        ui.add_space(6.0);
+                    }
+                    // DATEI
+                    let menu_defs: [(&str, fn(&mut egui::Ui, &egui::Context, &mut CodeCraftModel)); 5] = [
+                        (m.strings.tr("File", "Datei"), render_menu_file),
+                        (m.strings.tr("Edit", "Bearbeiten"), render_menu_edit),
+                        (m.strings.tr("Selection", "Auswahl"), render_menu_selection),
+                        (m.strings.tr("View", "Anzeigen"), render_menu_view),
+                        (m.strings.tr("Go", "Gehe zu"), render_menu_go),
+                    ];
+
+                    // Verfügbaren Platz in cols[0] abzüglich Overflow-Icon (`...` / `≡`) berechnen
+                    let avail = (ui.available_width() - 32.0).max(0.0);
+                    let mut used = 0.0_f32;
+                    let mut visible_count = 0usize;
+                    for (label, _) in &menu_defs {
+                        let est_w = (label.chars().count() as f32) * 7.2 + 18.0;
+                        if used + est_w <= avail {
+                            used += est_w;
+                            visible_count += 1;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    // Sichtbare Menüs direkt in der Leiste anzeigen
+                    for (label, render_fn) in &menu_defs[..visible_count] {
+                        ui.menu_button(RichText::new(*label).color(TEXT_BRIGHT).size(12.5), |ui| {
+                            render_fn(ui, ctx, m);
+                        });
+                    }
+
+                    // Overflow-Button: `...` solange mind. 1 Menü sichtbar ist, sonst `≡` (3 Linien)
+                    let is_hamburger = visible_count == 0;
+                    let overflow_tip = if is_hamburger {
+                        m.strings.tr("Application Menu", "Anwendungsmenü")
+                    } else {
+                        m.strings.tr("More...", "Mehr...")
+                    };
+                    let overflow_resp = vs_overflow_icon(ui, is_hamburger, overflow_tip);
+                    let overflow_popup_id = ui.make_persistent_id("vs_overflow_menu_popup");
+                    if overflow_resp.clicked() {
+                        ui.memory_mut(|mem| mem.toggle_popup(overflow_popup_id));
+                    }
+                    egui::popup_below_widget(
+                        ui,
+                        overflow_popup_id,
+                        &overflow_resp,
+                        egui::PopupCloseBehavior::CloseOnClickOutside,
+                        |ui| {
+                        ui.set_min_width(180.0);
+                        if visible_count < menu_defs.len() {
+                            for (label, render_fn) in &menu_defs[visible_count..] {
+                                ui.menu_button(RichText::new(*label).color(TEXT_BRIGHT).size(12.5), |ui| {
+                                    render_fn(ui, ctx, m);
+                                });
+                            }
+                            ui.separator();
+                        }
+                        render_menu_more(ui, ctx, m);
                     });
                 });
 
                 // --- VS Code Command Center (Zurück/Vor + Pill-Suchleiste + Agent-Button) ---
                 cols[1].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    // Geschlossene Tabs aus der Navigations-Historie bereinigen
+                    let tab_len = m.tabs.len();
+                    m.nav_history.retain(|&idx| idx < tab_len);
+                    if !m.nav_history.is_empty() && m.nav_pos >= m.nav_history.len() {
+                        m.nav_pos = m.nav_history.len() - 1;
+                    }
+
                     let current_tab = m.groups
                         .get(m.active_group)
                         .and_then(|g| g.tabs.get(g.active_tab).copied())
-                        .unwrap_or(m.active_tab);
+                        .filter(|&i| i < tab_len)
+                        .unwrap_or_else(|| m.active_tab.min(tab_len.saturating_sub(1)));
 
-                    if !m.tabs.is_empty() && !m.welcome_active && m.nav_history.get(m.nav_pos) != Some(&current_tab) {
-                        if m.nav_pos + 1 < m.nav_history.len() {
+                    if tab_len > 0 && m.nav_history.get(m.nav_pos) != Some(&current_tab) {
+                        if !m.nav_history.is_empty() && m.nav_pos + 1 < m.nav_history.len() {
                             m.nav_history.truncate(m.nav_pos + 1);
                         }
                         m.nav_history.push(current_tab);
                         m.nav_pos = m.nav_history.len() - 1;
                     }
 
-                    let can_back = m.nav_pos > 0;
+                    let can_back = m.nav_pos > 0 && !m.nav_history.is_empty();
                     let can_fwd = m.nav_pos + 1 < m.nav_history.len();
 
-                    if vs_nav_arrow(ui, true, can_back, m.strings.tr("Go Back (Alt+Left)", "Zurück (Alt+Links)")) {
+                    let key_back = can_back && ctx.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::ArrowLeft));
+                    let key_fwd = can_fwd && ctx.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::ArrowRight));
+
+                    if vs_nav_arrow(ui, true, can_back, m.strings.tr("Go Back (Alt+Left)", "Zurück (Alt+Links)")) || key_back {
                         m.nav_pos -= 1;
                         if let Some(&t_idx) = m.nav_history.get(m.nav_pos) {
                             focus_tab_across_groups(m, t_idx);
                         }
                     }
-                    if vs_nav_arrow(ui, false, can_fwd, m.strings.tr("Go Forward (Alt+Right)", "Vorwärts (Alt+Rechts)")) {
+                    if vs_nav_arrow(ui, false, can_fwd, m.strings.tr("Go Forward (Alt+Right)", "Vorwärts (Alt+Rechts)")) || key_fwd {
                         m.nav_pos += 1;
                         if let Some(&t_idx) = m.nav_history.get(m.nav_pos) {
                             focus_tab_across_groups(m, t_idx);
@@ -360,7 +579,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.add_space(4.0);
 
                     // Einheitlicher VS-Code-Pill-Container (Suchfeld + | + Agent-Icon + Chevron)
-                    let pill_w = (ui.available_width() - 8.0).max(200.0);
+                    let pill_w = (ui.available_width() - 36.0).max(170.0);
                     let mut search_rect = egui::Rect::NOTHING;
 
                     egui::Frame::none()
@@ -436,6 +655,20 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 });
                             });
                         });
+
+                    ui.add_space(4.0);
+                    let agent_hotkey = ctx.input(|i| i.modifiers.ctrl && i.modifiers.shift && i.modifiers.alt && i.key_pressed(egui::Key::A));
+                    if vs_agent_window_button(
+                        ui,
+                        m.agent_window_open,
+                        m.strings.tr(
+                            "Open in Agent Window (Ctrl+Shift+Alt+A)",
+                            "Im Agenten-Fenster öffnen (STRG+UMSCHALTTASTE+ALT+A)",
+                        ),
+                    ) || agent_hotkey
+                    {
+                        m.agent_window_open = !m.agent_window_open;
+                    }
 
                     // VS-Code Quick-Pick Dropdown direkt unter der Pill-Suchleiste
                     if m.command_center_open {
@@ -579,4 +812,5 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         });
 
     // 2. STATUSLEISTE
+    render_agent_window(ctx, m);
 }

@@ -136,6 +136,8 @@ pub struct CodeCraftModel {
     pub command_center_open: bool,
     pub nav_history: Vec<usize>,
     pub nav_pos: usize,
+    pub agent_window_open: bool,
+    pub agent_window_prompt: String,
     pub groups: Vec<EditorGroup>,
     pub active_group: usize,
     pub show_welcome_tab: bool,
@@ -255,6 +257,8 @@ impl Default for CodeCraftModel {
             command_center_open: false,
             nav_history: Vec::new(),
             nav_pos: 0,
+            agent_window_open: false,
+            agent_window_prompt: String::new(),
             groups: vec![EditorGroup {
                 tabs: vec![],
                 active_tab: 0,
