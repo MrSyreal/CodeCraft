@@ -130,7 +130,25 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     ui.close_menu();
                                 }
                             });
-                            if ui.small_button("||").on_hover_text("Editor rechts teilen").clicked() {
+                            let live_running = m.live_server.is_some();
+                                                                        let live_label = if live_running {
+                                                                            RichText::new("■ 8080").color(Color32::from_rgb(76, 209, 55))
+                                                                        } else {
+                                                                            RichText::new("▶ Live").color(TEXT_MUTED)
+                                                                        };
+                                                                        if ui
+                                                                            .small_button(live_label)
+                                                                            .on_hover_text(if live_running {
+                                                                                "Live-Server stoppen"
+                                                                            } else {
+                                                                                "Live-Server starten (PHP/Python) & im Browser öffnen"
+                                                                            })
+                                                                            .clicked()
+                                                                        {
+                                                                            let cur_path = m.tabs.get(m.active_tab).and_then(|t| t.path.clone());
+                                                                            controller::toggle_live_server(m, cur_path.as_deref());
+                                                                        }
+                                                                        if ui.small_button("||").on_hover_text("Editor rechts teilen").clicked() {
                                 controller::execute_command(m, Command::NewTab, ctx); m.ensure_groups();
                                 m.welcome_active = false;
                             }
@@ -693,15 +711,54 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                 ui.horizontal_top(|ui| {
                                                                     let line_count = tab.content.lines().count().max(1);
                                                                     let git_diffs = tab.path.as_ref().map(|p| crate::git::diff_lines(p)).unwrap_or_default();
+                                                                    if let (Some(tp), Some(ws)) = (tab.path.as_ref(), m.workspace_root.as_ref()) {
+                                                                        m.lsp.start_for_file(tp, ws);
+                                                                    }
+                                                                    m.lsp.poll();
+                                                                    let lsp_diag_lines: std::collections::HashMap<usize, String> = m.lsp.diagnostics
+                                                                        .iter()
+                                                                        .filter_map(|d| {
+                                                                            let rest = d.strip_prefix("Zeile ")?;
+                                                                            let (num_s, msg) = rest.split_once(':')?;
+                                                                            Some((num_s.trim().parse::<usize>().ok()?, msg.trim().to_string()))
+                                                                        })
+                                                                        .collect();
                                                                     ui.vertical(|ui| {
                                                                         ui.spacing_mut().item_spacing.y = 0.0;
                                                                         let font = egui::FontId::monospace(13.5);
                                                                         let row_h = ui.fonts(|f| f.row_height(&font));
                                                                         for n in 1..=line_count {
-                                                                            let (rect, _) = ui.allocate_exact_size(
-                                                                                egui::vec2(46.0, row_h),
-                                                                                egui::Sense::hover(),
+                                                                            let (rect, gutter_resp) = ui.allocate_exact_size(
+                                                                                egui::vec2(58.0, row_h),
+                                                                                egui::Sense::click(),
                                                                             );
+                                                                            if let Some(tp) = tab.path.as_ref() {
+                                                                                let has_bp = m.debug.has_breakpoint(tp, n);
+                                                                                if gutter_resp.clicked() {
+                                                                                    m.debug.toggle_breakpoint(tp, n);
+                                                                                }
+                                                                                if has_bp {
+                                                                                    ui.painter().circle_filled(
+                                                                                        egui::pos2(rect.left() + 8.0, rect.center().y),
+                                                                                        4.5,
+                                                                                        Color32::from_rgb(229, 20, 0),
+                                                                                    );
+                                                                                } else if gutter_resp.hovered() {
+                                                                                    ui.painter().circle_filled(
+                                                                                        egui::pos2(rect.left() + 8.0, rect.center().y),
+                                                                                        4.0,
+                                                                                        Color32::from_rgba_unmultiplied(229, 20, 0, 90),
+                                                                                    );
+                                                                                }
+                                                                            }
+                                                                            if let Some(diag_msg) = lsp_diag_lines.get(&n) {
+                                                                                let err_bar = egui::Rect::from_min_max(
+                                                                                    egui::pos2(rect.left() + 15.0, rect.top() + 2.0),
+                                                                                    egui::pos2(rect.left() + 17.5, rect.bottom() - 2.0),
+                                                                                );
+                                                                                ui.painter().rect_filled(err_bar, 0.0, Color32::from_rgb(248, 81, 73));
+                                                                                gutter_resp.on_hover_text(diag_msg);
+                                                                            }
                                                                             if let Some(kind) = git_diffs.get(&n) {
                                                                                 let bar_color = match kind {
                                                                                     '+' => Color32::from_rgb(46, 160, 67),

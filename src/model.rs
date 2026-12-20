@@ -131,6 +131,7 @@ pub struct CodeCraftModel {
     pub active_tab: usize,
     #[allow(dead_code)]
     pub split_tab: Option<usize>,
+    pub live_server: Option<(std::process::Child, u16)>,
     pub groups: Vec<EditorGroup>,
     pub active_group: usize,
     pub show_welcome_tab: bool,
@@ -246,6 +247,7 @@ impl Default for CodeCraftModel {
             tabs: Vec::new(),
             active_tab: 0,
             split_tab: None,
+            live_server: None,
             groups: vec![EditorGroup {
                 tabs: vec![],
                 active_tab: 0,
