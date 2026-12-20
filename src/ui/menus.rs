@@ -9,18 +9,37 @@ const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
 const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 pub fn menu_item(ui: &mut egui::Ui, label: &str, shortcut: &str) -> bool {
-    let mut clicked = false;
-    ui.horizontal(|ui| {
-        if ui.button(RichText::new(label).color(TEXT_BRIGHT)).clicked() {
-            clicked = true;
-        }
-        if !shortcut.is_empty() {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(RichText::new(shortcut).color(TEXT_MUTED).size(11.0));
-            });
-        }
-    });
-    clicked
+    let label_font = egui::FontId::proportional(13.0);
+    let sc_font = egui::FontId::proportional(12.0);
+    let label_measure = ui.painter().layout_no_wrap(label.to_string(), label_font.clone(), TEXT_BRIGHT);
+    let sc_measure = ui.painter().layout_no_wrap(shortcut.to_string(), sc_font.clone(), TEXT_MUTED);
+
+    let pad_x = 12.0_f32;
+    let gap = if shortcut.is_empty() { 0.0_f32 } else { 28.0_f32 };
+    let min_w = pad_x * 2.0 + label_measure.size().x + gap + sc_measure.size().x;
+    let w = ui.available_width().max(min_w);
+    let h = 26.0_f32;
+
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::click());
+    let hovered = resp.hovered();
+    if hovered {
+        ui.painter().rect_filled(rect, Rounding::same(4.0), Color32::from_rgb(50, 52, 56));
+    }
+
+    let fg = if hovered { Color32::WHITE } else { Color32::from_rgb(208, 208, 208) };
+    let sc_fg = if hovered { Color32::from_rgb(212, 212, 212) } else { Color32::from_rgb(150, 154, 162) };
+
+    let label_g = ui.painter().layout_no_wrap(label.to_string(), label_font, fg);
+    let label_pos = Pos2::new(rect.left() + pad_x, rect.center().y - label_g.size().y * 0.5);
+    ui.painter().galley(label_pos, label_g, fg);
+
+    if !shortcut.is_empty() {
+        let sc_g = ui.painter().layout_no_wrap(shortcut.to_string(), sc_font, sc_fg);
+        let sc_pos = Pos2::new(rect.right() - pad_x - sc_g.size().x, rect.center().y - sc_g.size().y * 0.5);
+        ui.painter().galley(sc_pos, sc_g, sc_fg);
+    }
+
+    resp.clicked()
 }
 
 
@@ -166,65 +185,219 @@ fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
         return;
     }
     let mut open = m.agent_window_open;
-    let title = m.strings.tr("Agent Window", "Agenten-Fenster");
-    egui::Window::new(title)
-        .open(&mut open)
-        .default_size(egui::vec2(760.0, 460.0))
+    let sidebar_id = egui::Id::new("vs_agent_window_sidebar_open");
+    let mut show_sidebar = ctx.data_mut(|d| d.get_temp::<bool>(sidebar_id).unwrap_or(true));
+
+    let frame = egui::Frame::none()
+        .fill(Color32::from_rgb(24, 26, 30))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(56, 61, 70)))
+        .rounding(Rounding::same(8.0))
+        .shadow(egui::epaint::Shadow {
+            offset: egui::vec2(0.0, 8.0),
+            blur: 24.0,
+            spread: 2.0,
+            color: Color32::from_black_alpha(150),
+        });
+
+    egui::Window::new(m.strings.tr("Agent Window", "Agenten-Fenster"))
+        .id(egui::Id::new("codecraft_vs_agent_window"))
+        .title_bar(false)
+        .frame(frame)
+        .default_size(egui::vec2(920.0, 560.0))
+        .min_size(egui::vec2(520.0, 340.0))
         .resizable(true)
+        .movable(true)
         .collapsible(false)
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                // Linke Sitzungs-Spalte (analog VS Code Agent-Fenster)
-                ui.vertical(|ui| {
-                    ui.set_width(170.0);
-                    if ui.button(m.strings.tr("+ New Session", "+ Neue Sitzung")).clicked() {
-                        m.agent_window_prompt.clear();
-                    }
-                    ui.add_space(6.0);
-                    ui.label(RichText::new(m.strings.tr("Sessions", "Sitzungen")).size(11.0).color(TEXT_MUTED));
-                    ui.separator();
-                    if ui.selectable_label(true, m.strings.tr("Active Chat", "Aktiver Chat")).clicked() {
-                        m.show_right_chat = true;
-                    }
+            let full_size = ui.available_size();
+            ui.set_min_size(full_size);
+            ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+
+            // --- Obere VS-Code-Fensterleiste ---
+            egui::Frame::none()
+                .fill(Color32::from_rgb(28, 30, 34))
+                .inner_margin(Margin::symmetric(10.0, 5.0))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 6.0;
+
+                        // Seitenleiste ein-/ausblenden
+                        let (sb_rect, sb_resp) = ui.allocate_exact_size(egui::vec2(22.0, 20.0), egui::Sense::click());
+                        if sb_resp.hovered() {
+                            ui.painter().rect_filled(sb_rect, Rounding::same(4.0), Color32::from_rgb(54, 59, 68));
+                        }
+                        let sb_st = Stroke::new(1.2_f32, Color32::from_rgb(190, 195, 204));
+                        let box_r = egui::Rect::from_center_size(sb_rect.center(), egui::vec2(13.0, 10.0));
+                        ui.painter().rect_stroke(box_r, Rounding::same(1.5), sb_st);
+                        ui.painter().line_segment(
+                            [egui::pos2(box_r.left() + 4.5, box_r.top()), egui::pos2(box_r.left() + 4.5, box_r.bottom())],
+                            sb_st,
+                        );
+                        if sb_resp.on_hover_text(m.strings.tr("Toggle Sessions Sidebar", "Sitzungs-Seitenleiste umschalten")).clicked() {
+                            show_sidebar = !show_sidebar;
+                        }
+
+                        // Mittlere Workspace-Pill
+                        let pill_w = (ui.available_width() - 96.0).clamp(160.0, 360.0);
+                        ui.add_space(((ui.available_width() - pill_w - 36.0) * 0.5).max(8.0));
+                        let ws_label = m.workspace_root
+                            .as_ref()
+                            .and_then(|p| p.file_name())
+                            .map(|n| n.to_string_lossy().to_string())
+                            .unwrap_or_else(|| m.strings.tr("No Workspace", "Kein Arbeitsbereich").to_string());
+                        egui::Frame::none()
+                            .fill(Color32::from_rgb(36, 39, 45))
+                            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(60, 65, 74)))
+                            .rounding(Rounding::same(5.0))
+                            .inner_margin(Margin::symmetric(10.0, 2.5))
+                            .show(ui, |ui| {
+                                ui.set_width(pill_w);
+                                ui.label(RichText::new(ws_label).size(11.5).color(Color32::from_rgb(168, 174, 184)));
+                            });
+
+                        // Schließen-Button rechts (Vektor-X)
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            let (cl_rect, cl_resp) = ui.allocate_exact_size(egui::vec2(22.0, 20.0), egui::Sense::click());
+                            if cl_resp.hovered() {
+                                ui.painter().rect_filled(cl_rect, Rounding::same(4.0), Color32::from_rgb(180, 52, 52));
+                            }
+                            let c = cl_rect.center();
+                            let x_st = Stroke::new(1.4_f32, Color32::from_rgb(215, 220, 226));
+                            ui.painter().line_segment([egui::pos2(c.x - 4.0, c.y - 4.0), egui::pos2(c.x + 4.0, c.y + 4.0)], x_st);
+                            ui.painter().line_segment([egui::pos2(c.x + 4.0, c.y - 4.0), egui::pos2(c.x - 4.0, c.y + 4.0)], x_st);
+                            if cl_resp.on_hover_text(m.strings.tr("Close", "Schließen")).clicked() {
+                                open = false;
+                            }
+                        });
+                    });
                 });
-                ui.separator();
-                // Hauptbereich
-                ui.vertical_centered(|ui| {
-                    ui.add_space(70.0);
-                    ui.label(
-                        RichText::new(m.strings.tr("What would you like to build?", "Was möchtest du umsetzen?"))
-                            .size(20.0)
-                            .strong()
-                            .color(TEXT_BRIGHT),
-                    );
-                    ui.add_space(16.0);
-                    egui::Frame::none()
-                        .fill(Color32::from_rgb(30, 33, 38))
-                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(66, 125, 190)))
-                        .rounding(Rounding::same(8.0))
-                        .inner_margin(Margin::same(10.0))
-                        .show(ui, |ui| {
-                            ui.set_width(460.0);
-                            let resp = ui.add_sized(
-                                [450.0, 56.0],
-                                egui::TextEdit::multiline(&mut m.agent_window_prompt)
-                                    .frame(false)
-                                    .hint_text(m.strings.tr("Describe your idea or task...", "Stellen Sie Ihre Idee vor...")),
-                            );
-                            ui.horizontal(|ui| {
-                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    if ui.button(m.strings.tr("Open in Chat Panel", "Im Chat-Panel öffnen")).clicked()
-                                        || (resp.has_focus() && ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::Enter)))
-                                    {
+
+            // Trennlinie unter Titelleiste
+            let (sep_r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
+            ui.painter().rect_filled(sep_r, Rounding::ZERO, Color32::from_rgb(46, 50, 58));
+
+            // --- Hauptbereich: Linke Seitenleiste + Zentrierter Agent-Workspace (skaliert voll mit) ---
+            let body_h = ui.available_height().max(200.0);
+            ui.allocate_ui_with_layout(
+                egui::vec2(ui.available_width(), body_h),
+                egui::Layout::left_to_right(egui::Align::Min),
+                |ui| {
+                    if show_sidebar {
+                        let sb_w = 210.0_f32;
+                        egui::Frame::none()
+                            .fill(Color32::from_rgb(20, 22, 26))
+                            .inner_margin(Margin::symmetric(10.0, 10.0))
+                            .show(ui, |ui| {
+                                ui.set_min_size(egui::vec2(sb_w - 20.0, body_h - 20.0));
+                                ui.set_max_size(egui::vec2(sb_w - 20.0, body_h - 20.0));
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing.y = 6.0;
+                                    ui.horizontal(|ui| {
+                                        if ui.selectable_label(false, RichText::new(m.strings.tr("+ New Session", "+ Neue Sitzung")).size(12.5).color(TEXT_BRIGHT)).clicked() {
+                                            m.agent_window_prompt.clear();
+                                        }
+                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                            ui.label(RichText::new(m.strings.tr("CTRL+N", "STRG+N")).size(10.0).color(TEXT_MUTED));
+                                        });
+                                    });
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Automations", "Automatisierungen")).size(12.0).color(Color32::from_rgb(185, 190, 198)));
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Customizations", "Anpassungen")).size(12.0).color(Color32::from_rgb(185, 190, 198)));
+                                    ui.add_space(10.0);
+                                    ui.label(RichText::new(m.strings.tr("Sessions", "Sitzungen")).size(11.5).strong().color(Color32::from_rgb(160, 166, 176)));
+                                    ui.add_space(2.0);
+                                    if ui.selectable_label(true, RichText::new(m.strings.tr("Chats", "Chats")).size(12.0)).clicked() {
                                         m.show_right_chat = true;
-                                        m.status_message = m.strings.tr("Switched to AI Agent Chat.", "Zum KI-Agenten-Chat gewechselt.").to_string();
                                     }
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Done", "Fertig")).size(12.0).color(Color32::from_rgb(160, 166, 176)));
                                 });
                             });
-                        });
-                });
-            });
+                        let (vsep, _) = ui.allocate_exact_size(egui::vec2(1.0, body_h), egui::Sense::hover());
+                        ui.painter().rect_filled(vsep, Rounding::ZERO, Color32::from_rgb(44, 48, 56));
+                    }
+
+                    // Rechter Hauptbereich (skaliert dynamisch mit Breite & Höhe)
+                    let main_w = ui.available_width().max(260.0);
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(main_w, body_h),
+                        egui::Layout::top_down(egui::Align::Center),
+                        |ui| {
+                            let top_pad = ((body_h - 190.0) * 0.42).max(24.0);
+                            ui.add_space(top_pad);
+
+                            ui.label(
+                                RichText::new(m.strings.tr("What are you working on?", "Woran möchtest du arbeiten?"))
+                                    .size(22.0)
+                                    .strong()
+                                    .color(TEXT_BRIGHT),
+                            );
+                            ui.add_space(22.0);
+
+                            let box_w = (main_w - 64.0).clamp(280.0, 600.0);
+
+                            // Container linksbündig ausgerichtet auf Box-Breite
+                            ui.allocate_ui_with_layout(
+                                egui::vec2(box_w, 130.0),
+                                egui::Layout::top_down(egui::Align::Min),
+                                |ui| {
+                                    // Aufgesetzter Kontext-Tab ("Dieser Computer | Chat >")
+                                    egui::Frame::none()
+                                        .fill(Color32::from_rgb(30, 33, 38))
+                                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(58, 63, 72)))
+                                        .rounding(Rounding { nw: 6.0, ne: 6.0, sw: 0.0, se: 0.0 })
+                                        .inner_margin(Margin::symmetric(10.0, 4.0))
+                                        .show(ui, |ui| {
+                                            ui.horizontal(|ui| {
+                                                ui.spacing_mut().item_spacing.x = 10.0;
+                                                ui.label(RichText::new(m.strings.tr("This Computer", "Dieser Computer")).size(11.5).color(Color32::from_rgb(185, 190, 198)));
+                                                ui.label(RichText::new(m.strings.tr("Chat  >", "Chat  >")).size(11.5).color(Color32::from_rgb(185, 190, 198)));
+                                            });
+                                        });
+
+                                    // Haupt-Eingabebox mit VS-Code-Blau-Rahmen
+                                    egui::Frame::none()
+                                        .fill(Color32::from_rgb(30, 33, 38))
+                                        .stroke(Stroke::new(1.2_f32, Color32::from_rgb(44, 120, 182)))
+                                        .rounding(Rounding { nw: 0.0, ne: 8.0, sw: 8.0, se: 8.0 })
+                                        .inner_margin(Margin::symmetric(12.0, 10.0))
+                                        .show(ui, |ui| {
+                                            ui.set_width(box_w - 24.0);
+                                            let edit_resp = ui.add_sized(
+                                                [box_w - 24.0, 52.0],
+                                                egui::TextEdit::multiline(&mut m.agent_window_prompt)
+                                                    .frame(false)
+                                                    .hint_text(m.strings.tr("Describe your idea...", "Stellen Sie Ihre Idee vor...")),
+                                            );
+
+                                            ui.add_space(6.0);
+                                            ui.horizontal(|ui| {
+                                                ui.spacing_mut().item_spacing.x = 10.0;
+                                                ui.label(RichText::new("+").size(13.0).color(TEXT_MUTED));
+                                                ui.label(RichText::new(m.strings.tr("Interactive", "Interaktiv")).size(11.5).color(Color32::from_rgb(175, 180, 190)));
+                                                ui.label(RichText::new(m.strings.tr("Manual Permissions", "Manuelle Berechtigungen")).size(11.5).color(TEXT_MUTED));
+
+                                                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                                    let send_clicked = ui
+                                                        .button(RichText::new(m.strings.tr("Send", "Senden")).size(11.5).color(Color32::from_rgb(130, 195, 255)))
+                                                        .clicked();
+                                                    let ctrl_enter = edit_resp.has_focus()
+                                                        && ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::Enter));
+                                                    if send_clicked || ctrl_enter {
+                                                        m.show_right_chat = true;
+                                                        m.status_message = m.strings.tr("Opened in AI Agent Chat.", "Im KI-Agenten-Chat geöffnet.").to_string();
+                                                    }
+                                                });
+                                            });
+                                        });
+                                },
+                            );
+                        },
+                    );
+                },
+            );
         });
+
+    ctx.data_mut(|d| d.insert_temp(sidebar_id, show_sidebar));
     m.agent_window_open = open;
 }
 
@@ -248,6 +421,58 @@ fn focus_tab_across_groups(m: &mut CodeCraftModel, t_idx: usize) {
     g.active_tab = g.tabs.len() - 1;
 }
 
+
+
+fn vs_top_menu_button(
+    ui: &mut egui::Ui,
+    id_salt: &str,
+    label: &str,
+    any_menu_open: bool,
+    add_contents: impl FnOnce(&mut egui::Ui),
+) {
+    let galley = ui.painter().layout_no_wrap(
+        label.to_string(),
+        egui::FontId::proportional(13.0),
+        TEXT_BRIGHT,
+    );
+    let pad = egui::vec2(8.0, 3.0);
+    let size = egui::vec2(galley.size().x + pad.x * 2.0, 22.0);
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+    let popup_id = ui.make_persistent_id(id_salt);
+    let is_open = ui.memory(|mem| mem.is_popup_open(popup_id));
+
+    if resp.hovered() || is_open {
+        let bg = if is_open {
+            Color32::from_rgb(66, 72, 82)
+        } else {
+            Color32::from_rgb(58, 63, 72)
+        };
+        ui.painter().rect_filled(rect, Rounding::same(5.0), bg);
+    }
+
+    let text_pos = egui::pos2(
+        rect.left() + pad.x,
+        rect.center().y - galley.size().y * 0.5,
+    );
+    ui.painter().galley(text_pos, galley, TEXT_BRIGHT);
+
+    if resp.clicked() {
+        ui.memory_mut(|mem| mem.toggle_popup(popup_id));
+    } else if any_menu_open && resp.hovered() && !is_open {
+        ui.memory_mut(|mem| mem.open_popup(popup_id));
+    }
+
+    egui::popup_below_widget(
+        ui,
+        popup_id,
+        &resp,
+        egui::PopupCloseBehavior::CloseOnClickOutside,
+        |ui| {
+            ui.set_min_width(220.0);
+            add_contents(ui);
+        },
+    );
+}
 
 fn vs_overflow_icon(ui: &mut egui::Ui, hamburger: bool, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(24.0, 22.0), egui::Sense::click());
@@ -467,8 +692,31 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             ui.visuals_mut().widgets.open.weak_bg_fill = Color32::from_rgb(62, 68, 78);
             ui.visuals_mut().widgets.open.bg_fill = Color32::from_rgb(62, 68, 78);
             ui.visuals_mut().widgets.open.rounding = Rounding::same(5.0);
-            ui.columns(3, |cols| {
-                cols[0].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.scope(|ui| {
+                let row_rect = ui.max_rect();
+                let total_w = row_rect.width();
+                let right_w = 118.0_f32;
+                let center_w = (total_w * 0.46)
+                    .clamp(250.0, 580.0)
+                    .min((total_w - right_w - 72.0).max(180.0));
+                let ideal_cx = (total_w - center_w) * 0.5;
+                let min_cx = 64.0_f32;
+                let max_cx = (total_w - right_w - center_w - 8.0).max(min_cx);
+                let center_x = ideal_cx.clamp(min_cx, max_cx);
+
+                let left_rect = egui::Rect::from_min_max(
+                    row_rect.min,
+                    egui::pos2(row_rect.min.x + (center_x - 8.0).max(56.0), row_rect.max.y),
+                );
+                let center_rect = egui::Rect::from_min_max(
+                    egui::pos2(row_rect.min.x + center_x, row_rect.min.y),
+                    egui::pos2(row_rect.min.x + center_x + center_w, row_rect.max.y),
+                );
+                let right_rect = egui::Rect::from_min_max(
+                    egui::pos2(row_rect.max.x - right_w, row_rect.min.y),
+                    row_rect.max,
+                );
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(left_rect).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
                     if let Some(tex) = &m.icon_tex {
                         ui.image((tex.id(), Vec2::splat(20.0)));
                         ui.add_space(6.0);
@@ -496,9 +744,17 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         }
                     }
 
-                    // Sichtbare Menüs direkt in der Leiste anzeigen
-                    for (label, render_fn) in &menu_defs[..visible_count] {
-                        ui.menu_button(RichText::new(*label).color(TEXT_BRIGHT).size(12.5), |ui| {
+                    let overflow_popup_id = ui.make_persistent_id("vs_overflow_menu_popup");
+                    let any_top_menu_open = ui.memory(|mem| {
+                        (0..menu_defs.len()).any(|i| {
+                            mem.is_popup_open(ui.make_persistent_id(format!("vs_top_menu_{}", i)))
+                        }) || mem.is_popup_open(overflow_popup_id)
+                    });
+
+                    // Sichtbare Menüs direkt in der Leiste anzeigen (Hover-Wechsel wenn ein Menü offen ist)
+                    for (idx, (label, render_fn)) in menu_defs[..visible_count].iter().enumerate() {
+                        let id_salt = format!("vs_top_menu_{}", idx);
+                        vs_top_menu_button(ui, &id_salt, label, any_top_menu_open, |ui| {
                             render_fn(ui, ctx, m);
                         });
                     }
@@ -511,9 +767,11 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         m.strings.tr("More...", "Mehr...")
                     };
                     let overflow_resp = vs_overflow_icon(ui, is_hamburger, overflow_tip);
-                    let overflow_popup_id = ui.make_persistent_id("vs_overflow_menu_popup");
+                    let overflow_open = ui.memory(|mem| mem.is_popup_open(overflow_popup_id));
                     if overflow_resp.clicked() {
                         ui.memory_mut(|mem| mem.toggle_popup(overflow_popup_id));
+                    } else if any_top_menu_open && overflow_resp.hovered() && !overflow_open {
+                        ui.memory_mut(|mem| mem.open_popup(overflow_popup_id));
                     }
                     egui::popup_below_widget(
                         ui,
@@ -535,7 +793,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 });
 
                 // --- VS Code Command Center (Zurück/Vor + Pill-Suchleiste + Agent-Button) ---
-                cols[1].with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(center_rect).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
                     // Geschlossene Tabs aus der Navigations-Historie bereinigen
                     let tab_len = m.tabs.len();
                     m.nav_history.retain(|&idx| idx < tab_len);
@@ -796,7 +1054,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         }
                     }
                 });
-                cols[2].with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(right_rect).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
                     if layout_icon(ui, m.show_right_chat, 2, m.strings.tr("Agent Chat (Ctrl+Alt+I)", "Agent-Chat (Strg+Alt+I)")) {
                         m.show_right_chat = !m.show_right_chat;
                     }
