@@ -1211,3 +1211,1387 @@ pub fn toggle_live_server(m: &mut CodeCraftModel, file_path: Option<&std::path::
         }
     }
 }
+
+pub fn open_folder_path(m: &mut CodeCraftModel, folder: PathBuf) {
+    m.explorer_files = WalkDir::new(&folder)
+        .max_depth(3)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().is_file())
+        .map(|e| e.into_path())
+        .take(500)
+        .collect();
+    m.status_message = format!("{} {}", m.strings.tr("Folder:", "Ordner:"), folder.display());
+    m.workspace_root = Some(folder);
+    m.show_left_sidebar = true;
+    m.sidebar_mode = SidebarMode::Explorer;
+}
+
+pub fn new_file_with_dialog(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let mut dialog = rfd::FileDialog::new();
+    if let Some(ws) = &m.workspace_root {
+        dialog = dialog.set_directory(ws);
+    }
+    if let Some(dest) = dialog.save_file() {
+        if !dest.exists() {
+            let _ = std::fs::write(&dest, "");
+        }
+        execute_command(
+            m,
+            Command::OpenFile {
+                path: dest.to_string_lossy().to_string(),
+            },
+            ctx,
+        );
+        refresh_explorer(m);
+    }
+}
+
+pub fn add_folder_to_workspace(m: &mut CodeCraftModel) {
+    if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+        if m.workspace_root.is_none() {
+            open_folder_path(m, folder);
+            return;
+        }
+        let mut added = 0usize;
+        for entry in WalkDir::new(&folder)
+            .max_depth(3)
+            .into_iter()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_type().is_file())
+            .take(500)
+        {
+            let p = entry.into_path();
+            if !m.explorer_files.contains(&p) {
+                m.explorer_files.push(p);
+                added += 1;
+            }
+        }
+        m.show_left_sidebar = true;
+        m.sidebar_mode = SidebarMode::Explorer;
+        m.status_message = format!(
+            "{} {} (+{})",
+            m.strings.tr("Added folder:", "Ordner hinzugefügt:"),
+            folder.display(),
+            added
+        );
+    }
+}
+
+pub fn save_active_tab_as(m: &mut CodeCraftModel) {
+    let idx = m.groups
+        .get(m.active_group)
+        .and_then(|g| g.tabs.get(g.active_tab).copied())
+        .unwrap_or(m.active_tab);
+    if let Some(tab) = m.tabs.get_mut(idx) {
+        let mut dialog = rfd::FileDialog::new().set_file_name(&tab.title);
+        if let Some(ws) = &m.workspace_root {
+            dialog = dialog.set_directory(ws);
+        }
+        if let Some(dest) = dialog.save_file() {
+            tab.title = dest
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_else(|| "saved".into());
+            tab.path = Some(dest);
+            if tab.save().is_ok() {
+                m.status_message = format!("{} {}", m.strings.tr("Saved as:", "Gespeichert unter:"), tab.title);
+            }
+        }
+    }
+}
+
+pub fn save_all_tabs(m: &mut CodeCraftModel) {
+    let mut saved = 0usize;
+    for tab in &mut m.tabs {
+        if tab.path.is_some() && tab.save().is_ok() {
+            saved += 1;
+        }
+    }
+    m.status_message = format!(
+        "{} ({})",
+        m.strings.tr("Saved all open files", "Alle offenen Dateien gespeichert"),
+        saved
+    );
+}
+
+pub fn revert_active_file(m: &mut CodeCraftModel) {
+    let idx = m.groups
+        .get(m.active_group)
+        .and_then(|g| g.tabs.get(g.active_tab).copied())
+        .unwrap_or(m.active_tab);
+    let path_opt = m.tabs.get(idx).and_then(|t| t.path.clone());
+    if let Some(path) = path_opt {
+        match EditorTab::from_file(path.clone()) {
+            Ok(fresh) => {
+                if let Some(slot) = m.tabs.get_mut(idx) {
+                    *slot = fresh;
+                }
+                m.status_message = format!(
+                    "{} {}",
+                    m.strings.tr("Reverted:", "Wiederhergestellt:"),
+                    path.display()
+                );
+            }
+            Err(e) => {
+                m.status_message = format!("{} {}", m.strings.tr("Revert failed:", "Wiederherstellen fehlgeschlagen:"), e);
+            }
+        }
+    } else {
+        m.status_message = m.strings.tr("File is not saved on disk yet.", "Datei wurde noch nicht gespeichert.").to_string();
+    }
+}
+
+pub fn spawn_new_window(m: &mut CodeCraftModel, profile: Option<&str>) {
+    match std::env::current_exe() {
+        Ok(exe) => {
+            let mut cmd = std::process::Command::new(exe);
+            if let Some(prof) = profile {
+                cmd.env("CODECRAFT_PROFILE", prof);
+            }
+            match cmd.spawn() {
+                Ok(_) => {
+                    m.status_message = m.strings.tr("Opened new window.", "Neues Fenster geöffnet.").to_string();
+                }
+                Err(e) => {
+                    m.status_message = format!("{} {}", m.strings.tr("Could not open window:", "Fenster konnte nicht geöffnet werden:"), e);
+                }
+            }
+        }
+        Err(e) => {
+            m.status_message = format!("{} {}", m.strings.tr("Executable error:", "Startfehler:"), e);
+        }
+    }
+}
+
+pub fn save_workspace_as(m: &mut CodeCraftModel) {
+    let Some(ws) = m.workspace_root.clone() else {
+        m.status_message = m.strings.tr("No open workspace to save.", "Kein geöffneter Arbeitsbereich zum Speichern.").to_string();
+        return;
+    };
+    let default_name = ws
+        .file_name()
+        .map(|n| format!("{}.code-workspace", n.to_string_lossy()))
+        .unwrap_or_else(|| "codecraft.code-workspace".to_string());
+    if let Some(dest) = rfd::FileDialog::new()
+        .set_file_name(&default_name)
+        .add_filter("Workspace", &["code-workspace"])
+        .save_file()
+    {
+        let doc = serde_json::json!({
+            "folders": [{ "path": ws.to_string_lossy() }],
+            "settings": { "autoSave": m.auto_save }
+        });
+        if let Ok(pretty) = serde_json::to_string_pretty(&doc) {
+            if std::fs::write(&dest, pretty).is_ok() {
+                m.status_message = format!(
+                    "{} {}",
+                    m.strings.tr("Workspace saved:", "Arbeitsbereich gespeichert:"),
+                    dest.display()
+                );
+            }
+        }
+    }
+}
+
+pub fn open_workspace_from_file(m: &mut CodeCraftModel) {
+    if let Some(file) = rfd::FileDialog::new()
+        .add_filter("Workspace", &["code-workspace", "json"])
+        .pick_file()
+    {
+        if let Ok(raw) = std::fs::read_to_string(&file) {
+            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if let Some(path_str) = val
+                    .get("folders")
+                    .and_then(|f| f.as_array())
+                    .and_then(|arr| arr.first())
+                    .and_then(|entry| entry.get("path"))
+                    .and_then(|p| p.as_str())
+                {
+                    let mut target = PathBuf::from(path_str);
+                    if target.is_relative() {
+                        if let Some(parent) = file.parent() {
+                            target = parent.join(target);
+                        }
+                    }
+                    if target.exists() {
+                        open_folder_path(m, target);
+                        return;
+                    }
+                }
+            }
+        }
+        m.status_message = m.strings.tr("Invalid workspace file.", "Ungültige Arbeitsbereichsdatei.").to_string();
+    }
+}
+
+pub fn duplicate_workspace(m: &mut CodeCraftModel) {
+    match std::env::current_exe() {
+        Ok(exe) => {
+            let mut cmd = std::process::Command::new(exe);
+            if let Some(ws) = &m.workspace_root {
+                cmd.current_dir(ws);
+            }
+            let _ = cmd.spawn();
+            m.status_message = m.strings.tr("Workspace duplicated in new window.", "Arbeitsbereich in neuem Fenster dupliziert.").to_string();
+        }
+        Err(e) => {
+            m.status_message = format!("{} {}", m.strings.tr("Duplicate failed:", "Duplizieren fehlgeschlagen:"), e);
+        }
+    }
+}
+
+fn active_group_tab_indices(m: &CodeCraftModel) -> Option<(usize, usize)> {
+    if m.tabs.is_empty() {
+        return None;
+    }
+    if let Some(g) = m.groups.get(m.active_group) {
+        if let Some(&t_idx) = g.tabs.get(g.active_tab) {
+            if t_idx < m.tabs.len() {
+                return Some((m.active_group, t_idx));
+            }
+        }
+    }
+    let t_idx = m.active_tab.min(m.tabs.len() - 1);
+    Some((m.active_group, t_idx))
+}
+
+fn active_editor_id(m: &CodeCraftModel) -> Option<(usize, egui::Id)> {
+    let (g_idx, t_idx) = active_group_tab_indices(m)?;
+    Some((t_idx, egui::Id::new(("group_editor", g_idx, t_idx))))
+}
+
+fn char_to_byte_idx(s: &str, char_idx: usize) -> usize {
+    s.char_indices().nth(char_idx).map(|(b, _)| b).unwrap_or(s.len())
+}
+
+fn byte_to_char_idx(s: &str, byte_idx: usize) -> usize {
+    let clamped = byte_idx.min(s.len());
+    s[..clamped].chars().count()
+}
+
+fn get_editor_char_range(ctx: &egui::Context, id: egui::Id, text: &str) -> (usize, usize) {
+    let max_c = text.chars().count();
+    if let Some(state) = egui::text_edit::TextEditState::load(ctx, id) {
+        if let Some(range) = state.cursor.char_range() {
+            let a = range.primary.index.min(max_c);
+            let b = range.secondary.index.min(max_c);
+            return if a <= b { (a, b) } else { (b, a) };
+        }
+    }
+    (0, 0)
+}
+
+fn set_editor_char_range(ctx: &egui::Context, id: egui::Id, start_c: usize, end_c: usize) {
+    let mut state = egui::text_edit::TextEditState::load(ctx, id).unwrap_or_default();
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(
+        egui::text::CCursor::new(start_c),
+        egui::text::CCursor::new(end_c),
+    )));
+    state.store(ctx, id);
+    ctx.memory_mut(|mem| mem.request_focus(id));
+}
+
+fn line_bounds_for_range(text: &str, start_b: usize, end_b: usize) -> (usize, usize) {
+    let ls = text[..start_b].rfind('\n').map(|i| i + 1).unwrap_or(0);
+    let effective_end = if end_b > start_b && text[..end_b].ends_with('\n') {
+        end_b - 1
+    } else {
+        end_b
+    };
+    let le = text[effective_end..]
+        .find('\n')
+        .map(|rel| effective_end + rel)
+        .unwrap_or(text.len());
+    (ls, le)
+}
+
+fn line_comment_prefix(path: Option<&std::path::Path>) -> &'static str {
+    match path.and_then(|p| p.extension()).and_then(|e| e.to_str()).unwrap_or("") {
+        "py" | "sh" | "bash" | "zsh" | "toml" | "yaml" | "yml" | "rb" | "pl" | "r" | "conf" | "ini" => "#",
+        "sql" | "lua" | "hs" => "--",
+        "html" | "xml" | "svg" | "md" => "<!--",
+        _ => "//",
+    }
+}
+
+fn block_comment_delims(path: Option<&std::path::Path>) -> (&'static str, &'static str) {
+    match path.and_then(|p| p.extension()).and_then(|e| e.to_str()).unwrap_or("") {
+        "html" | "xml" | "svg" | "md" => ("<!-- ", " -->"),
+        "py" => ("\"\"\"", "\"\"\""),
+        "lua" => ("--[[ ", " ]]"),
+        _ => ("/* ", " */"),
+    }
+}
+
+fn read_system_clipboard() -> Option<String> {
+    let cmds: &[(&str, &[&str])] = &[
+        ("wl-paste", &["-n"]),
+        ("xclip", &["-o", "-selection", "clipboard"]),
+        ("xsel", &["-ob"]),
+    ];
+    for (bin, args) in cmds {
+        if let Ok(out) = std::process::Command::new(bin).args(*args).output() {
+            if out.status.success() {
+                if let Ok(s) = String::from_utf8(out.stdout) {
+                    return Some(s);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn push_undo_snapshot(m: &mut CodeCraftModel, old_content: String) {
+    m.undo_stack.push(old_content);
+    m.redo_stack.clear();
+}
+
+pub fn edit_copy(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &text);
+    let (sb, eb) = (char_to_byte_idx(&text, sc), char_to_byte_idx(&text, ec));
+    let copied = if sb != eb {
+        text[sb..eb].to_string()
+    } else {
+        let (ls, le) = line_bounds_for_range(&text, sb, eb);
+        let mut line = text[ls..le].to_string();
+        line.push('\n');
+        line
+    };
+    ctx.copy_text(copied);
+}
+
+pub fn edit_cut(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let (del_s, del_e, copied) = if sb != eb {
+        (sb, eb, old[sb..eb].to_string())
+    } else {
+        let (ls, le) = line_bounds_for_range(&old, sb, eb);
+        let end_with_nl = if le < old.len() && old.as_bytes()[le] == b'\n' { le + 1 } else { le };
+        (ls, end_with_nl, format!("{}\n", &old[ls..le]))
+    };
+    ctx.copy_text(copied);
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(del_s..del_e, "");
+    tab.dirty = true;
+    tab.sync_rope();
+    let new_c = byte_to_char_idx(&tab.content, del_s);
+    set_editor_char_range(ctx, id, new_c, new_c);
+}
+
+pub fn edit_paste(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let Some(clip) = read_system_clipboard() else {
+        m.status_message = m.strings.tr(
+            "Clipboard tool not available (use Ctrl+V).",
+            "Zwischenablage nicht lesbar (bitte STRG+V nutzen).",
+        ).to_string();
+        return;
+    };
+    let old = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(sb..eb, &clip);
+    tab.dirty = true;
+    tab.sync_rope();
+    let new_c = byte_to_char_idx(&tab.content, sb + clip.len());
+    set_editor_char_range(ctx, id, new_c, new_c);
+}
+
+pub fn edit_toggle_line_comment(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let prefix = line_comment_prefix(m.tabs[t_idx].path.as_deref());
+    let is_html = prefix == "<!--";
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let (ls, le) = line_bounds_for_range(&old, sb, eb);
+
+    let slice = &old[ls..le];
+    let lines: Vec<&str> = slice.split('\n').collect();
+    let all_commented = lines.iter().all(|l| {
+        let tr = l.trim_start();
+        tr.is_empty() || tr.starts_with(prefix)
+    });
+
+    let updated: Vec<String> = lines
+        .iter()
+        .map(|l| {
+            let trimmed = l.trim_start();
+            if trimmed.is_empty() {
+                return (*l).to_string();
+            }
+            let indent_len = l.len() - trimmed.len();
+            let indent = &l[..indent_len];
+            if all_commented {
+                if is_html {
+                    let body = trimmed.strip_prefix("<!--").unwrap_or(trimmed).trim();
+                    let body = body.strip_suffix("-->").unwrap_or(body).trim();
+                    format!("{}{}", indent, body)
+                } else {
+                    let rest = trimmed.strip_prefix(prefix).unwrap_or(trimmed);
+                    let rest = rest.strip_prefix(' ').unwrap_or(rest);
+                    format!("{}{}", indent, rest)
+                }
+            } else if is_html {
+                format!("{}<!-- {} -->", indent, trimmed)
+            } else {
+                format!("{}{} {}", indent, prefix, trimmed)
+            }
+        })
+        .collect();
+
+    let replacement = updated.join("\n");
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(ls..le, &replacement);
+    tab.dirty = true;
+    tab.sync_rope();
+    let new_start = byte_to_char_idx(&tab.content, ls);
+    let new_end = byte_to_char_idx(&tab.content, ls + replacement.len());
+    set_editor_char_range(ctx, id, new_start, new_end);
+}
+
+pub fn edit_toggle_block_comment(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (open_d, close_d) = block_comment_delims(m.tabs[t_idx].path.as_deref());
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let (rs, re) = if sb != eb { (sb, eb) } else { line_bounds_for_range(&old, sb, eb) };
+
+    let target = &old[rs..re];
+    let replacement = if target.starts_with(open_d.trim()) && target.ends_with(close_d.trim()) {
+        let s = target.strip_prefix(open_d).or_else(|| target.strip_prefix(open_d.trim())).unwrap_or(target);
+        s.strip_suffix(close_d).or_else(|| s.strip_suffix(close_d.trim())).unwrap_or(s).to_string()
+    } else {
+        format!("{}{}{}", open_d, target, close_d)
+    };
+
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(rs..re, &replacement);
+    tab.dirty = true;
+    tab.sync_rope();
+    let new_start = byte_to_char_idx(&tab.content, rs);
+    let new_end = byte_to_char_idx(&tab.content, rs + replacement.len());
+    set_editor_char_range(ctx, id, new_start, new_end);
+}
+
+pub fn edit_emmet_expand(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (_, ec) = get_editor_char_range(ctx, id, &old);
+    let eb = char_to_byte_idx(&old, ec);
+    let before = &old[..eb];
+    let token_start = before
+        .rfind(|c: char| c.is_whitespace() || c == '(' || c == '{')
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let abbr = &before[token_start..];
+    if abbr.is_empty() {
+        return;
+    }
+
+    let expanded = if abbr == "!" {
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Document</title>\n</head>\n<body>\n  \n</body>\n</html>".to_string()
+    } else if let Some((parent, child_part)) = abbr.split_once('>') {
+        let (child, count) = if let Some((c, n)) = child_part.split_once('*') {
+            (c, n.parse::<usize>().unwrap_or(1).clamp(1, 20))
+        } else {
+            (child_part, 1)
+        };
+        let items: String = (0..count).map(|_| format!("  <{0}></{0}>\n", child)).collect();
+        format!("<{0}>\n{1}</{0}>", parent, items)
+    } else if let Some((tag, cls)) = abbr.split_once('.') {
+        let t = if tag.is_empty() { "div" } else { tag };
+        format!("<{} class=\"{}\"></{}>", t, cls.replace('.', " "), t)
+    } else if let Some((tag, eid)) = abbr.split_once('#') {
+        let t = if tag.is_empty() { "div" } else { tag };
+        format!("<{} id=\"{}\"></{}>", t, eid, t)
+    } else if abbr.chars().all(|c| c.is_ascii_alphanumeric()) {
+        format!("<{0}></{0}>", abbr)
+    } else {
+        return;
+    };
+
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(token_start..eb, &expanded);
+    tab.dirty = true;
+    tab.sync_rope();
+    let new_c = byte_to_char_idx(&tab.content, token_start + expanded.len());
+    set_editor_char_range(ctx, id, new_c, new_c);
+}
+
+pub fn selection_select_all(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let len_c = m.tabs[t_idx].content.chars().count();
+    set_editor_char_range(ctx, id, 0, len_c);
+}
+
+pub fn selection_expand(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &text);
+    let (sb, eb) = (char_to_byte_idx(&text, sc), char_to_byte_idx(&text, ec));
+    let (ls, le) = line_bounds_for_range(&text, sb, eb);
+
+    let (ns, ne) = if sb == eb {
+        let ws = text[..sb]
+            .rfind(|c: char| !c.is_alphanumeric() && c != '_')
+            .map(|i| i + 1)
+            .unwrap_or(0);
+        let we = text[eb..]
+            .find(|c: char| !c.is_alphanumeric() && c != '_')
+            .map(|rel| eb + rel)
+            .unwrap_or(text.len());
+        if ws < we { (ws, we) } else { (ls, le) }
+    } else if sb > ls || eb < le {
+        (ls, le)
+    } else {
+        (0, text.len())
+    };
+    set_editor_char_range(ctx, id, byte_to_char_idx(&text, ns), byte_to_char_idx(&text, ne));
+}
+
+pub fn selection_shrink(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &text);
+    if sc == ec {
+        return;
+    }
+    let (sb, eb) = (char_to_byte_idx(&text, sc), char_to_byte_idx(&text, ec));
+    if sb == 0 && eb == text.len() {
+        let (ls, le) = line_bounds_for_range(&text, 0, 0);
+        set_editor_char_range(ctx, id, byte_to_char_idx(&text, ls), byte_to_char_idx(&text, le));
+    } else {
+        set_editor_char_range(ctx, id, sc, sc);
+    }
+}
+
+pub fn selection_copy_line(m: &mut CodeCraftModel, ctx: &egui::Context, up: bool) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let (ls, le) = line_bounds_for_range(&old, sb, eb);
+    let block = old[ls..le].to_string();
+    let inserted = format!("{}\n{}", block, block);
+
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(ls..le, &inserted);
+    tab.dirty = true;
+    tab.sync_rope();
+
+    let (new_s, new_e) = if up {
+        (ls, ls + block.len())
+    } else {
+        let off = ls + block.len() + 1;
+        (off, off + block.len())
+    };
+    set_editor_char_range(
+        ctx,
+        id,
+        byte_to_char_idx(&tab.content, new_s),
+        byte_to_char_idx(&tab.content, new_e),
+    );
+}
+
+pub fn selection_move_line(m: &mut CodeCraftModel, ctx: &egui::Context, up: bool) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let (ls, le) = line_bounds_for_range(&old, sb, eb);
+
+    let (rep_s, rep_e, replacement, new_s, new_e) = if up {
+        if ls == 0 {
+            return;
+        }
+        let prev_end = ls - 1;
+        let prev_start = old[..prev_end].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        let prev_line = &old[prev_start..prev_end];
+        let cur_block = &old[ls..le];
+        let rep = format!("{}\n{}", cur_block, prev_line);
+        (prev_start, le, rep, prev_start, prev_start + cur_block.len())
+    } else {
+        if le >= old.len() {
+            return;
+        }
+        let next_start = le + 1;
+        let next_end = old[next_start..]
+            .find('\n')
+            .map(|r| next_start + r)
+            .unwrap_or(old.len());
+        let next_line = &old[next_start..next_end];
+        let cur_block = &old[ls..le];
+        let rep = format!("{}\n{}", next_line, cur_block);
+        let ns = ls + next_line.len() + 1;
+        (ls, next_end, rep, ns, ns + cur_block.len())
+    };
+
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.replace_range(rep_s..rep_e, &replacement);
+    tab.dirty = true;
+    tab.sync_rope();
+    set_editor_char_range(
+        ctx,
+        id,
+        byte_to_char_idx(&tab.content, new_s),
+        byte_to_char_idx(&tab.content, new_e),
+    );
+}
+
+pub fn selection_duplicate(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let old = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &old);
+    if sc == ec {
+        selection_copy_line(m, ctx, false);
+        return;
+    }
+    let (sb, eb) = (char_to_byte_idx(&old, sc), char_to_byte_idx(&old, ec));
+    let selected = old[sb..eb].to_string();
+    push_undo_snapshot(m, old);
+    let tab = &mut m.tabs[t_idx];
+    tab.content.insert_str(eb, &selected);
+    tab.dirty = true;
+    tab.sync_rope();
+    set_editor_char_range(
+        ctx,
+        id,
+        byte_to_char_idx(&tab.content, eb),
+        byte_to_char_idx(&tab.content, eb + selected.len()),
+    );
+}
+
+pub fn selection_jump_occurrence(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &text);
+    let (mut sb, mut eb) = (char_to_byte_idx(&text, sc), char_to_byte_idx(&text, ec));
+    if sb == eb {
+        sb = text[..sb].rfind(|c: char| !c.is_alphanumeric() && c != '_').map(|i| i + 1).unwrap_or(0);
+        eb = text[eb..].find(|c: char| !c.is_alphanumeric() && c != '_').map(|r| eb + r).unwrap_or(text.len());
+    }
+    if sb >= eb {
+        return;
+    }
+    let needle = &text[sb..eb];
+    let found = if forward {
+        text[eb..].find(needle).map(|r| eb + r).or_else(|| text[..sb].find(needle))
+    } else {
+        text[..sb].rfind(needle).or_else(|| text[eb..].rfind(needle).map(|r| eb + r))
+    };
+    if let Some(pos) = found {
+        set_editor_char_range(
+            ctx,
+            id,
+            byte_to_char_idx(&text, pos),
+            byte_to_char_idx(&text, pos + needle.len()),
+        );
+    }
+}
+
+fn word_under_cursor(text: &str, byte_pos: usize) -> Option<String> {
+    let b = byte_pos.min(text.len());
+    let ws = text[..b]
+        .rfind(|c: char| !c.is_alphanumeric() && c != '_')
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let we = text[b..]
+        .find(|c: char| !c.is_alphanumeric() && c != '_')
+        .map(|r| b + r)
+        .unwrap_or(text.len());
+    if ws < we {
+        Some(text[ws..we].to_string())
+    } else {
+        None
+    }
+}
+
+fn jump_to_line_1based(m: &mut CodeCraftModel, ctx: &egui::Context, line_1based: usize) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let target_line = line_1based.saturating_sub(1);
+    let mut byte_off = 0usize;
+    for (idx, line) in text.split('\n').enumerate() {
+        if idx == target_line {
+            break;
+        }
+        byte_off += line.len() + 1;
+    }
+    let char_pos = byte_to_char_idx(&text, byte_off.min(text.len()));
+    set_editor_char_range(ctx, id, char_pos, char_pos);
+}
+
+pub fn open_view_browser(m: &mut CodeCraftModel) {
+    let active_path = active_group_tab_indices(m)
+        .and_then(|(_, t_idx)| m.tabs.get(t_idx))
+        .and_then(|t| t.path.clone());
+    toggle_live_server(m, active_path.as_deref());
+}
+
+pub fn go_last_edit_location(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((target_tab, char_idx)) = m.last_edit_location else {
+        m.status_message = m.strings.tr("No recent edit location.", "Keine letzte Bearbeitungsposition vorhanden.").to_string();
+        return;
+    };
+    if target_tab >= m.tabs.len() {
+        return;
+    }
+    m.active_tab = target_tab;
+    m.welcome_active = false;
+    let mut target_group = m.active_group;
+    for (g_idx, g) in m.groups.iter_mut().enumerate() {
+        if let Some(pos) = g.tabs.iter().position(|&i| i == target_tab) {
+            g.active_tab = pos;
+            m.active_group = g_idx;
+            target_group = g_idx;
+            break;
+        }
+    }
+    let id = egui::Id::new(("group_editor", target_group, target_tab));
+    let clamped = char_idx.min(m.tabs[target_tab].content.chars().count());
+    set_editor_char_range(ctx, id, clamped, clamped);
+}
+
+pub fn go_to_matching_bracket(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let chars: Vec<char> = m.tabs[t_idx].content.chars().collect();
+    if chars.is_empty() {
+        return;
+    }
+    let (sc, _) = get_editor_char_range(ctx, id, &m.tabs[t_idx].content);
+    let pairs = [('(', ')'), ('{', '}'), ('[', ']')];
+
+    let check_idx = if sc < chars.len() && pairs.iter().any(|&(o, c)| chars[sc] == o || chars[sc] == c) {
+        Some(sc)
+    } else if sc > 0 && pairs.iter().any(|&(o, c)| chars[sc - 1] == o || chars[sc - 1] == c) {
+        Some(sc - 1)
+    } else {
+        None
+    };
+
+    let Some(pos) = check_idx else {
+        m.status_message = m.strings.tr("Place cursor next to a bracket.", "Cursor direkt neben eine Klammer setzen.").to_string();
+        return;
+    };
+
+    let ch = chars[pos];
+    if let Some(&(_, close)) = pairs.iter().find(|&&(o, _)| o == ch) {
+        let mut depth = 0i32;
+        for (i, &c) in chars.iter().enumerate().skip(pos) {
+            if c == ch {
+                depth += 1;
+            } else if c == close {
+                depth -= 1;
+                if depth == 0 {
+                    set_editor_char_range(ctx, id, i, i + 1);
+                    return;
+                }
+            }
+        }
+    } else if let Some(&(open, _)) = pairs.iter().find(|&&(_, c)| c == ch) {
+        let mut depth = 0i32;
+        for i in (0..=pos).rev() {
+            if chars[i] == ch {
+                depth += 1;
+            } else if chars[i] == open {
+                depth -= 1;
+                if depth == 0 {
+                    set_editor_char_range(ctx, id, i, i + 1);
+                    return;
+                }
+            }
+        }
+    }
+    m.status_message = m.strings.tr("No matching bracket found.", "Keine passende Klammer gefunden.").to_string();
+}
+
+fn find_symbol_def_byte(content: &str, sym: &str) -> Option<usize> {
+    let patterns = [
+        format!("fn {}(", sym),
+        format!("fn {}<", sym),
+        format!("struct {}", sym),
+        format!("enum {}", sym),
+        format!("trait {}", sym),
+        format!("type {}", sym),
+        format!("const {}", sym),
+        format!("def {}(", sym),
+        format!("class {}", sym),
+        format!("function {}(", sym),
+        format!("interface {}", sym),
+        format!("impl {}", sym),
+    ];
+    for pat in &patterns {
+        if let Some(pos) = content.find(pat.as_str()) {
+            return Some(pos);
+        }
+    }
+    None
+}
+
+pub fn go_to_definition(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, _) = get_editor_char_range(ctx, id, &text);
+    let sb = char_to_byte_idx(&text, sc);
+    let Some(sym) = word_under_cursor(&text, sb) else {
+        m.status_message = m.strings.tr("No symbol under cursor.", "Kein Symbol unter dem Cursor.").to_string();
+        return;
+    };
+
+    if let Some(def_b) = find_symbol_def_byte(&text, &sym) {
+        let c = byte_to_char_idx(&text, def_b);
+        set_editor_char_range(ctx, id, c, c);
+        m.status_message = format!("{} {}", m.strings.tr("Definition found:", "Definition gefunden:"), sym);
+        return;
+    }
+
+    let files = m.explorer_files.clone();
+    for path in files {
+        if let Ok(content) = std::fs::read_to_string(&path) {
+            if let Some(def_b) = find_symbol_def_byte(&content, &sym) {
+                let line_1 = content[..def_b].matches('\n').count() + 1;
+                execute_command(
+                    m,
+                    Command::OpenFile {
+                        path: path.to_string_lossy().to_string(),
+                    },
+                    ctx,
+                );
+                jump_to_line_1based(m, ctx, line_1);
+                m.status_message = format!(
+                    "{} {}:{}",
+                    m.strings.tr("Definition:", "Definition:"),
+                    path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+                    line_1
+                );
+                return;
+            }
+        }
+    }
+    m.status_message = format!("{} {}", m.strings.tr("Definition not found:", "Definition nicht gefunden:"), sym);
+}
+
+pub fn go_to_references(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, _) = get_editor_char_range(ctx, id, &text);
+    let sb = char_to_byte_idx(&text, sc);
+    let Some(sym) = word_under_cursor(&text, sb) else {
+        m.status_message = m.strings.tr("No symbol under cursor.", "Kein Symbol unter dem Cursor.").to_string();
+        return;
+    };
+    let in_file = text.matches(&sym).count();
+    selection_jump_occurrence(m, ctx, true);
+    m.status_message = format!(
+        "{} '{}' ({} {})",
+        m.strings.tr("References for", "Verweise für"),
+        sym,
+        in_file,
+        m.strings.tr("in current file", "in aktueller Datei")
+    );
+}
+
+pub fn go_to_problem(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool) {
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Problems;
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, _) = get_editor_char_range(ctx, id, &text);
+    let sb = char_to_byte_idx(&text, sc);
+    let cur_line = text[..sb].matches('\n').count() + 1;
+
+    let mut marker_lines: Vec<usize> = Vec::new();
+    for (idx, line) in text.lines().enumerate() {
+        if line.contains("TODO") || line.contains("FIXME") || line.contains("ERROR") || line.contains("todo!(") || line.contains("unimplemented!(") {
+            marker_lines.push(idx + 1);
+        }
+    }
+    if marker_lines.is_empty() {
+        return;
+    }
+    let next_line = if forward {
+        marker_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(marker_lines[0])
+    } else {
+        marker_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(*marker_lines.last().unwrap())
+    };
+    jump_to_line_1based(m, ctx, next_line);
+}
+
+pub fn go_to_git_change(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let Some(path) = m.tabs[t_idx].path.clone() else {
+        m.status_message = m.strings.tr("File is not saved in a Git repository.", "Datei ist nicht in einem Git-Repository gespeichert.").to_string();
+        return;
+    };
+    let workdir = m.workspace_root.clone().or_else(|| path.parent().map(|p| p.to_path_buf()));
+    let Some(wd) = workdir else { return };
+
+    let out = std::process::Command::new("git")
+        .current_dir(wd)
+        .args(["diff", "-U0", "--"])
+        .arg(&path)
+        .output();
+    let Ok(out) = out else { return };
+    let diff_txt = String::from_utf8_lossy(&out.stdout);
+
+    let mut hunk_lines: Vec<usize> = Vec::new();
+    for line in diff_txt.lines() {
+        if line.starts_with("@@ ") {
+            if let Some(plus_pos) = line.find('+') {
+                let rest = &line[plus_pos + 1..];
+                let num_str: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+                if let Ok(n) = num_str.parse::<usize>() {
+                    hunk_lines.push(n.max(1));
+                }
+            }
+        }
+    }
+    if hunk_lines.is_empty() {
+        m.status_message = m.strings.tr("No uncommitted Git changes in this file.", "Keine ungesicherten Git-Änderungen in dieser Datei.").to_string();
+        return;
+    }
+
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, _) = get_editor_char_range(ctx, id, &text);
+    let sb = char_to_byte_idx(&text, sc);
+    let cur_line = text[..sb].matches('\n').count() + 1;
+
+    let target = if forward {
+        hunk_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(hunk_lines[0])
+    } else {
+        hunk_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(*hunk_lines.last().unwrap())
+    };
+    jump_to_line_1based(m, ctx, target);
+    m.status_message = format!("{} {}", m.strings.tr("Git change at line", "Git-Änderung in Zeile"), target);
+}
+
+fn ensure_terminal_ready(m: &mut CodeCraftModel) {
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    let ws = m.workspace_root.clone();
+    m.pty.start(ws.as_deref());
+}
+
+fn send_to_terminal(m: &mut CodeCraftModel, cmd: &str) {
+    ensure_terminal_ready(m);
+    m.pty.send_line(cmd);
+    m.terminal_lines.push(format!("$ {}", cmd));
+}
+
+pub fn terminal_new(m: &mut CodeCraftModel) {
+    ensure_terminal_ready(m);
+    m.status_message = m.strings.tr("Terminal ready.", "Terminal bereit.").to_string();
+}
+
+pub fn terminal_split(m: &mut CodeCraftModel) {
+    ensure_terminal_ready(m);
+    m.pty.send_line("clear");
+    m.status_message = m.strings.tr("Terminal session refreshed.", "Terminal-Sitzung aktualisiert.").to_string();
+}
+
+pub fn terminal_run_build_task(m: &mut CodeCraftModel) {
+    let ws = m
+        .workspace_root
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let cmd = if ws.join("Cargo.toml").exists() {
+        "cargo build"
+    } else if ws.join("package.json").exists() {
+        "npm run build"
+    } else if ws.join("Makefile").exists() {
+        "make"
+    } else if ws.join("pyproject.toml").exists() {
+        "python3 -m build"
+    } else {
+        "echo 'No standard build file found (Cargo.toml, package.json, Makefile)'"
+    };
+    send_to_terminal(m, cmd);
+    m.status_message = format!("{} {}", m.strings.tr("Build task:", "Buildaufgabe:"), cmd);
+}
+
+pub fn terminal_run_task(m: &mut CodeCraftModel) {
+    let ws = m
+        .workspace_root
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let cmd = if ws.join("Cargo.toml").exists() {
+        "cargo check"
+    } else if ws.join("package.json").exists() {
+        "npm test"
+    } else if ws.join("pytest.ini").exists() || ws.join("pyproject.toml").exists() {
+        "pytest"
+    } else {
+        "ls -la"
+    };
+    send_to_terminal(m, cmd);
+    m.status_message = format!("{} {}", m.strings.tr("Task:", "Aufgabe:"), cmd);
+}
+
+pub fn terminal_run_active_file(m: &mut CodeCraftModel) {
+    let active_path = active_group_tab_indices(m)
+        .and_then(|(_, t_idx)| m.tabs.get(t_idx))
+        .and_then(|t| t.path.clone());
+    let Some(path) = active_path else {
+        m.status_message = m.strings.tr("Save the active file before running.", "Aktive Datei vor dem Ausführen speichern.").to_string();
+        return;
+    };
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    let p_str = path.display().to_string();
+    let cmd = match ext {
+        "rs" => "cargo run".to_string(),
+        "py" => format!("python3 \"{}\"", p_str),
+        "js" => format!("node \"{}\"", p_str),
+        "ts" => format!("npx ts-node \"{}\"", p_str),
+        "sh" => format!("bash \"{}\"", p_str),
+        "go" => format!("go run \"{}\"", p_str),
+        "c" => format!("cc \"{}\" -o /tmp/codecraft_run && /tmp/codecraft_run", p_str),
+        "cpp" | "cc" => format!("c++ \"{}\" -o /tmp/codecraft_run && /tmp/codecraft_run", p_str),
+        _ => format!("echo 'No runner configured for .{}'", ext),
+    };
+    send_to_terminal(m, &cmd);
+    m.status_message = format!("{} {}", m.strings.tr("Running:", "Ausführen:"), path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+}
+
+pub fn terminal_run_selected_text(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, ec) = get_editor_char_range(ctx, id, &text);
+    let (sb, eb) = (char_to_byte_idx(&text, sc), char_to_byte_idx(&text, ec));
+    let snippet = if sb != eb {
+        text[sb..eb].trim().to_string()
+    } else {
+        let (ls, le) = line_bounds_for_range(&text, sb, eb);
+        text[ls..le].trim().to_string()
+    };
+    if snippet.is_empty() {
+        m.status_message = m.strings.tr("No text selected to run.", "Kein Text zum Ausführen markiert.").to_string();
+        return;
+    }
+    send_to_terminal(m, &snippet);
+}
+
+pub fn terminal_open_or_create_tasks_json(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let ws = m
+        .workspace_root
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let vscode_dir = ws.join(".vscode");
+    let tasks_file = vscode_dir.join("tasks.json");
+    if !tasks_file.exists() {
+        let _ = std::fs::create_dir_all(&vscode_dir);
+        let template = r#"{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "cargo build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
+"#;
+        let _ = std::fs::write(&tasks_file, template);
+        refresh_explorer(m);
+    }
+    execute_command(
+        m,
+        Command::OpenFile {
+            path: tasks_file.to_string_lossy().to_string(),
+        },
+        ctx,
+    );
+}
+
+pub fn run_open_or_create_launch_json(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let ws = m
+        .workspace_root
+        .clone()
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let vscode_dir = ws.join(".vscode");
+    let launch_file = vscode_dir.join("launch.json");
+    if !launch_file.exists() {
+        let _ = std::fs::create_dir_all(&vscode_dir);
+        let template = r#"{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CodeCraft Run",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/app",
+      "args": [],
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
+"#;
+        let _ = std::fs::write(&launch_file, template);
+        refresh_explorer(m);
+    }
+    execute_command(
+        m,
+        Command::OpenFile {
+            path: launch_file.to_string_lossy().to_string(),
+        },
+        ctx,
+    );
+}
+
+pub fn run_start_debugging(m: &mut CodeCraftModel) {
+    m.show_left_sidebar = true;
+    m.sidebar_mode = SidebarMode::Debug;
+    let bp_count: usize = m.debug.breakpoints.values().map(|s| s.len()).sum();
+    terminal_run_active_file(m);
+    m.status_message = format!(
+        "{} ({} {})",
+        m.strings.tr("Run started", "Ausführung gestartet"),
+        bp_count,
+        m.strings.tr("breakpoints", "Haltepunkte")
+    );
+}
+
+pub fn debug_toggle_breakpoint_at_cursor(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let Some((t_idx, id)) = active_editor_id(m) else { return };
+    let Some(path) = m.tabs[t_idx].path.clone() else {
+        m.status_message = m.strings.tr("Save file to set breakpoints.", "Datei speichern, um Haltepunkte zu setzen.").to_string();
+        return;
+    };
+    let text = m.tabs[t_idx].content.clone();
+    let (sc, _) = get_editor_char_range(ctx, id, &text);
+    let sb = char_to_byte_idx(&text, sc);
+    let line_1 = text[..sb].matches('\n').count() + 1;
+    m.debug.toggle_breakpoint(&path, line_1);
+    let active = m.debug.has_breakpoint(&path, line_1);
+    m.status_message = if active {
+        format!("{} {}", m.strings.tr("Breakpoint set at line", "Haltepunkt gesetzt in Zeile"), line_1)
+    } else {
+        format!("{} {}", m.strings.tr("Breakpoint removed at line", "Haltepunkt entfernt in Zeile"), line_1)
+    };
+}
+
+pub fn debug_disable_all_breakpoints(m: &mut CodeCraftModel) {
+    if m.debug.breakpoints.is_empty() {
+        return;
+    }
+    for (p, lines) in m.debug.breakpoints.drain() {
+        m.disabled_breakpoints.entry(p).or_default().extend(lines);
+    }
+    m.status_message = m.strings.tr("All breakpoints disabled.", "Alle Haltepunkte deaktiviert.").to_string();
+}
+
+pub fn debug_enable_all_breakpoints(m: &mut CodeCraftModel) {
+    if m.disabled_breakpoints.is_empty() {
+        return;
+    }
+    for (p, lines) in m.disabled_breakpoints.drain() {
+        m.debug.breakpoints.entry(p).or_default().extend(lines);
+    }
+    m.status_message = m.strings.tr("All breakpoints enabled.", "Alle Haltepunkte aktiviert.").to_string();
+}
+
+pub fn debug_remove_all_breakpoints(m: &mut CodeCraftModel) {
+    m.debug.breakpoints.clear();
+    m.disabled_breakpoints.clear();
+    m.status_message = m.strings.tr("All breakpoints removed.", "Alle Haltepunkte entfernt.").to_string();
+}
+
+pub fn open_url_in_browser(m: &mut CodeCraftModel, url: &str) {
+    #[cfg(target_os = "macos")]
+    let launcher = "open";
+    #[cfg(target_os = "windows")]
+    let launcher = "cmd";
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    let launcher = "xdg-open";
+
+    let mut cmd = std::process::Command::new(launcher);
+    #[cfg(target_os = "windows")]
+    cmd.args(["/C", "start", "", url]);
+    #[cfg(not(target_os = "windows"))]
+    cmd.arg(url);
+
+    match cmd.spawn() {
+        Ok(_) => {
+            m.status_message = format!("{} {}", m.strings.tr("Opened:", "Geöffnet:"), url);
+        }
+        Err(e) => {
+            m.status_message = format!("{} {}", m.strings.tr("Browser error:", "Browser-Fehler:"), e);
+        }
+    }
+}
+
+fn open_help_tab(m: &mut CodeCraftModel, title: &str, content: String) {
+    if let Some(existing_idx) = m.tabs.iter().position(|t| t.path.is_none() && t.title == title) {
+        m.tabs[existing_idx].content = content;
+        m.tabs[existing_idx].dirty = false;
+        m.tabs[existing_idx].sync_rope();
+        m.active_tab = existing_idx;
+        m.welcome_active = false;
+        if let Some(g) = m.groups.get_mut(m.active_group) {
+            if let Some(pos) = g.tabs.iter().position(|&i| i == existing_idx) {
+                g.active_tab = pos;
+            } else {
+                g.tabs.push(existing_idx);
+                g.active_tab = g.tabs.len() - 1;
+            }
+        }
+        return;
+    }
+
+    let mut tab = EditorTab::new_untitled(0);
+    tab.title = title.to_string();
+    tab.content = content;
+    tab.dirty = false;
+    tab.sync_rope();
+    m.tabs.push(tab);
+    let idx = m.tabs.len() - 1;
+    m.active_tab = idx;
+    m.welcome_active = false;
+    if let Some(g) = m.groups.get_mut(m.active_group) {
+        g.tabs.push(idx);
+        g.active_tab = g.tabs.len() - 1;
+    }
+}
+
+pub fn help_open_playground(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Editor Playground.rs", "Editor-Playground.rs");
+    let body = m.strings.tr(
+        "// CodeCraft Interactive Editor Playground\n// Try out your shortcuts and menu actions here:\n//  - Alt+Z: Toggle Word Wrap\n//  - F9: Toggle Breakpoint on current line\n//  - Edit -> Toggle Line/Block Comment\n//  - Selection -> Move/Copy Line Up/Down\n//  - Type `div.card` or `ul>li*3` and trigger Emmet: Expand Abbreviation\n\nfn greet(name: &str) -> String {\n    format!(\"Hello, {}! Welcome to CodeCraft.\", name)\n}\n\nfn main() {\n    let msg = greet(\"Developer\");\n    println!(\"{}\", msg);\n}\n",
+        "// CodeCraft Interaktiver Editor-Playground\n// Probiere hier direkt Shortcuts und Menü-Aktionen aus:\n//  - Alt+Z: Zeilenumbruch umschalten\n//  - F9: Haltepunkt an aktueller Zeile umschalten\n//  - Bearbeiten -> Zeilen-/Blockkommentar umschalten\n//  - Auswahl -> Zeile nach oben/unten verschieben & kopieren\n//  - Tippe `div.card` oder `ul>li*3` und starte Emmet: Abkürzung erweitern\n\nfn begruessung(name: &str) -> String {\n    format!(\"Hallo, {}! Willkommen in CodeCraft.\", name)\n}\n\nfn main() {\n    let text = begruessung(\"Entwickler\");\n    println!(\"{}\", text);\n}\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_shortcuts_ref(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Keyboard Shortcuts.md", "Tastenkombinationen.md");
+    let body = m.strings.tr(
+        "# CodeCraft Keyboard Shortcuts\n\n## File\n- Ctrl+N — New Text File\n- Ctrl+O — Open File\n- Ctrl+K Ctrl+O — Open Folder\n- Ctrl+S — Save\n- Ctrl+Shift+S — Save As\n- Ctrl+W — Close Editor\n- Ctrl+Q — Exit\n\n## Edit & Selection\n- Ctrl+Z / Ctrl+Y — Undo / Redo\n- Ctrl+X / Ctrl+C / Ctrl+V — Cut / Copy / Paste\n- Ctrl+F / Ctrl+H — Find / Replace\n- Ctrl+Shift+F — Find in Files\n- Ctrl+A — Select All\n- Ctrl+D — Jump to Next Occurrence\n\n## View & Go\n- Ctrl+Shift+P — Command Palette\n- Ctrl+B — Toggle Primary Side Bar\n- Ctrl+J — Toggle Bottom Panel\n- Ctrl+Alt+I — Toggle Agent Chat\n- Alt+Z — Toggle Word Wrap\n- Ctrl+P — Go to File\n- Ctrl+G — Go to Line/Column\n- F12 — Go to Definition\n- F8 / Shift+F8 — Next / Previous Problem\n- Alt+F3 — Next Git Change\n\n## Run & Terminal\n- F5 — Start Debugging / Run\n- Ctrl+F5 — Run Active File\n- F9 — Toggle Breakpoint\n- Ctrl+Shift+B — Run Build Task\n",
+        "# CodeCraft Tastenkombinationen\n\n## Datei\n- STRG+N — Neue Textdatei\n- STRG+O — Datei öffnen\n- STRG+K STRG+O — Ordner öffnen\n- STRG+S — Speichern\n- STRG+UMSCHALT+S — Speichern unter\n- STRG+W — Editor schließen\n- STRG+Q — Beenden\n\n## Bearbeiten & Auswahl\n- STRG+Z / STRG+Y — Rückgängig / Wiederholen\n- STRG+X / STRG+C / STRG+V — Ausschneiden / Kopieren / Einfügen\n- STRG+F / STRG+H — Suchen / Ersetzen\n- STRG+UMSCHALT+F — In Dateien suchen\n- STRG+A — Alles auswählen\n- STRG+D — Nächstes Vorkommen anspringen\n\n## Anzeigen & Gehe zu\n- STRG+UMSCHALT+P — Befehlspalette\n- STRG+B — Primäre Seitenleiste umschalten\n- STRG+J — Unteres Panel umschalten\n- STRG+ALT+I — Agent-Chat umschalten\n- ALT+Z — Zeilenumbruch umschalten\n- STRG+P — Gehe zu Datei\n- STRG+G — Gehe zu Zeile/Spalte\n- F12 — Gehe zu Definition\n- F8 / UMSCHALT+F8 — Nächstes / Vorheriges Problem\n- ALT+F3 — Nächste Git-Änderung\n\n## Ausführen & Terminal\n- F5 — Debugging / Ausführen starten\n- STRG+F5 — Aktive Datei ausführen\n- F9 — Haltepunkt umschalten\n- STRG+UMSCHALT+B — Buildaufgabe ausführen\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_release_notes(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Release Notes.md", "Versionshinweise.md");
+    let body = m.strings.tr(
+        "# CodeCraft v0.1.0 — Release Notes\n\n- Pure Rust / egui native IDE (no Electron, local-first)\n- Bilingual UI (English / German) with live language switching\n- Full VS Code-style menu bar with cascading submenus & hover switching\n- Split editor groups, syntax highlighting (syntect) & Word Wrap\n- Interactive gutter with breakpoints, Git diff markers & diagnostics\n- Integrated PTY terminal with build task & active file runner\n- Built-in AI Agent window with Ask / Smart / Auto modes & Ollama support\n",
+        "# CodeCraft v0.1.0 — Versionshinweise\n\n- Native Rust-/egui-IDE (ohne Electron, Local-First)\n- Zweisprachige Oberfläche (Deutsch / Englisch) ohne Neustart umschaltbar\n- Vollständige Menüleiste im VS-Code-Design mit kaskadierenden Untermenüs & Hover-Wechsel\n- Geteilte Editor-Gruppen, Syntax-Highlighting (syntect) & Zeilenumbruch\n- Interaktiver Gutter mit Haltepunkten, Git-Diff-Markierungen & Diagnosen\n- Integriertes PTY-Terminal mit Build- & Datei-Ausführung\n- Eingebautes KI-Agent-Fenster mit Ask / Smart / Auto Modi & Ollama-Unterstützung\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_tips(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Tips and Tricks.md", "Tipps und Tricks.md");
+    let body = m.strings.tr(
+        "# CodeCraft Tips & Tricks\n\n1. **Quick File Switch:** Press Ctrl+P or click the top search bar to jump to any workspace file.\n2. **Word Wrap:** Press Alt+Z anytime to wrap long lines.\n3. **Run Active File:** Use Terminal -> Run Active File (or Ctrl+F5) to run Rust, Python, JS, Go, C/C++ or Shell files directly in the integrated PTY.\n4. **Smart Comments:** Edit -> Toggle Line Comment automatically picks `//`, `#`, `--` or `<!-- -->` based on the file extension.\n5. **Local AI Agents:** Switch between Ask, Smart and Auto modes in the right Agent panel.\n",
+        "# CodeCraft Tipps & Tricks\n\n1. **Schnell zwischen Dateien wechseln:** Drücke STRG+P oder klicke oben auf die Suchleiste.\n2. **Zeilenumbruch:** Mit ALT+Z schaltest du jederzeit den Zeilenumbruch um.\n3. **Aktive Datei ausführen:** Über Terminal -> Aktive Datei ausführen (oder STRG+F5) laufen Rust-, Python-, JS-, Go-, C/C++- und Shell-Dateien direkt im PTY-Terminal.\n4. **Intelligente Kommentare:** Zeilenkommentar umschalten wählt automatisch `//`, `#`, `--` oder `<!-- -->` passend zur Dateiendung.\n5. **Lokale KI-Agenten:** Im rechten Agent-Panel kannst du jederzeit zwischen Ask, Smart und Auto wechseln.\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_accessibility(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Accessibility.md", "Barrierefreiheit.md");
+    let body = m.strings.tr(
+        "# Accessibility in CodeCraft\n\n- **High-Contrast Dark Theme:** Clear contrast ratios across menus, tabs, gutter and editor.\n- **Keyboard Navigation:** Full shortcut support for File, Edit, View, Go, Run and Terminal.\n- **Scalable UI Font:** Native system NotoSans (13px) & DejaVuSansMono (13.5px) rendering.\n- **Word Wrap (Alt+Z):** Prevents horizontal scrolling for long lines.\n",
+        "# Barrierefreiheit in CodeCraft\n\n- **Kontrastreiches Dark-Theme:** Klare Lesbarkeit in Menüs, Tabs, Gutter und Editor.\n- **Tastatursteuerung:** Umfangreiche Shortcuts für Datei, Bearbeiten, Anzeigen, Gehe zu, Ausführen und Terminal.\n- **Klare Systemschriften:** Native Darstellung mit NotoSans (13 px) & DejaVuSansMono (13,5 px).\n- **Zeilenumbruch (ALT+Z):** Vermeidet horizontales Scrollen bei langen Zeilen.\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_license(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("LICENSE.txt", "LIZENZ.txt");
+    let body = "CodeCraft — Dual-Licensed under MIT OR Apache-2.0\nCopyright (c) René Wallburg (MrSyreal)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, subject to the MIT or Apache-2.0 license terms.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nRepository: https://github.com/MrSyreal/CodeCraft\n";
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_privacy(m: &mut CodeCraftModel) {
+    let title = m.strings.tr("Privacy Statement.md", "Datenschutz.md");
+    let body = m.strings.tr(
+        "# CodeCraft Privacy Statement\n\n- **Local-First & Zero Telemetry:** CodeCraft does not collect, track or transmit usage telemetry.\n- **Local Config:** Settings and provider presets are stored locally under `~/.config/codecraft/`.\n- **Optional Cloud AI:** Network requests are only made when you explicitly query an external AI provider or search Open VSX.\n",
+        "# CodeCraft Datenschutzbestimmungen\n\n- **Local-First & Keine Telemetrie:** CodeCraft erfasst und versendet keinerlei Nutzungs- oder Telemetriedaten.\n- **Lokale Konfiguration:** Einstellungen und Provider-Presets liegen ausschließlich lokal unter `~/.config/codecraft/`.\n- **Optionale Cloud-KI:** Netzwerkverbindungen erfolgen nur dann, wenn du explizit einen externen KI-Anbieter nutzt oder Open VSX durchsuchst.\n",
+    );
+    open_help_tab(m, title, body.to_string());
+}
+
+pub fn help_open_process_explorer(m: &mut CodeCraftModel) {
+    let pid = std::process::id();
+    let exe = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|_| "unknown".to_string());
+    let mut rss = String::from("n/a");
+    let mut threads = String::from("n/a");
+    if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
+        for line in status.lines() {
+            if let Some(v) = line.strip_prefix("VmRSS:") {
+                rss = v.trim().to_string();
+            } else if let Some(v) = line.strip_prefix("Threads:") {
+                threads = v.trim().to_string();
+            }
+        }
+    }
+    let ws = m
+        .workspace_root
+        .as_ref()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|| "-".to_string());
+    let bp_count: usize = m.debug.breakpoints.values().map(|s| s.len()).sum();
+
+    let report = format!(
+        "=== CodeCraft Process Explorer ===\n\nPID:              {}\nExecutable:       {}\nMemory (VmRSS):   {}\nThreads:          {}\nWorkspace:        {}\nOpen Tabs:        {}\nEditor Groups:    {}\nBreakpoints:      {}\nAuto Save:        {}\nWord Wrap:        {}\n",
+        pid, exe, rss, threads, ws, m.tabs.len(), m.groups.len(), bp_count, m.auto_save, m.word_wrap
+    );
+    open_help_tab(m, m.strings.tr("Process Explorer.txt", "Prozess-Explorer.txt"), report);
+}
+
+#[allow(unused_variables)]
+pub fn is_devtools_enabled(ctx: &egui::Context) -> bool {
+    #[cfg(debug_assertions)]
+    {
+        ctx.style().debug.debug_on_hover
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        false
+    }
+}
+
+#[allow(unused_variables)]
+pub fn help_toggle_devtools(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    #[cfg(debug_assertions)]
+    {
+        let next = !ctx.style().debug.debug_on_hover;
+        ctx.style_mut(|s| s.debug.debug_on_hover = next);
+        m.status_message = if next {
+            m.strings.tr("Developer Tools (egui inspector) enabled.", "Entwicklungstools (egui-Inspektor) aktiviert.").to_string()
+        } else {
+            m.strings.tr("Developer Tools disabled.", "Entwicklungstools deaktiviert.").to_string()
+        };
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        help_open_process_explorer(m);
+        m.status_message = m.strings.tr(
+            "egui Inspector is only available in debug builds (cargo run); opened Process Explorer instead.",
+            "Der egui-Inspektor ist nur im Debug-Build (cargo run) aktiv; Prozess-Explorer wurde geöffnet.",
+        ).to_string();
+    }
+}

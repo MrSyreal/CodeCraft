@@ -161,6 +161,8 @@ pub struct CodeCraftModel {
     pub sidebar_mode: SidebarMode,
     pub bottom_tab: BottomTab,
     pub word_wrap: bool,
+    pub disabled_breakpoints: std::collections::HashMap<PathBuf, std::collections::BTreeSet<usize>>,
+    pub last_edit_location: Option<(usize, usize)>,
     pub html_preview_mode: u8, // 0=Code, 1=Split, 2=Vorschau
     pub show_find_bar: bool,
     pub show_about: bool,
@@ -284,6 +286,8 @@ impl Default for CodeCraftModel {
             sidebar_mode: SidebarMode::Explorer,
             bottom_tab: BottomTab::Terminal,
             word_wrap: false,
+            disabled_breakpoints: std::collections::HashMap::new(),
+            last_edit_location: None,
             html_preview_mode: 0,
             show_find_bar: false,
             show_about: false,

@@ -698,9 +698,10 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                             .and_then(|p| p.file_name())
                                                             .map(|n| n.to_string_lossy().to_string())
                                                             .unwrap_or_else(|| tab.title.clone());
+                                                        let g_word_wrap = m.word_wrap;
                                                         let mut g_layouter = |ui: &egui::Ui, string: &str, wrap_width: f32| {
                                                             let mut job = crate::highlight::highlight_to_layout_job(string, &g_fname, 13.5);
-                                                            job.wrap.max_width = wrap_width;
+                                                            job.wrap.max_width = if g_word_wrap { wrap_width } else { f32::INFINITY };
                                                             ui.fonts(|f| f.layout_job(job))
                                                         };
 
@@ -796,6 +797,14 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                     }
                                                                     if resp.changed() {
                                                                         tab.sync_rope();
+                                                                        if let Some(st) = egui::text_edit::TextEditState::load(
+                                                                            ui.ctx(),
+                                                                            egui::Id::new(("group_editor", g_idx, t_idx)),
+                                                                        ) {
+                                                                            if let Some(r) = st.cursor.char_range() {
+                                                                                m.last_edit_location = Some((t_idx, r.primary.index));
+                                                                            }
+                                                                        }
                                                                     }
                                                                 });
                                                             });

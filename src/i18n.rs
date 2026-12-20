@@ -38,9 +38,6 @@ impl Strings {
     pub fn move_to(&self) -> &'static str { self.tr("Move To...", "Verschieben nach...") }
 
     // --- Top Menu & General ---
-    pub fn run_debug(&self) -> &'static str { self.tr("Run / Debug", "Ausführen / Debuggen") }
-    pub fn new_terminal(&self) -> &'static str { self.tr("New Terminal", "Neues Terminal") }
-    pub fn help_about(&self) -> &'static str { self.tr("Help / About CodeCraft", "Hilfe / Über CodeCraft") }
     pub fn cancel(&self) -> &'static str { self.tr("Cancel", "Abbrechen") }
     pub fn close(&self) -> &'static str { self.tr("Close", "Schließen") }
     pub fn create(&self) -> &'static str { self.tr("Create", "Erstellen") }

@@ -30,34 +30,220 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.separator();
                 match m.bottom_tab {
                     BottomTab::Terminal => {
-                        let list_h = (ui.available_height() - 28.0).max(20.0);
-                        egui::ScrollArea::vertical()
-                            .id_salt("term_scroll")
-                            .max_height(list_h)
-                            .auto_shrink([false, false])
-                            .show(ui, |ui| {
-                                if !m.pty.running {
-                                    m.pty.start(m.workspace_root.as_deref());
-                                }
-                                ui.monospace(RichText::new(&m.pty.buffer).size(12.0).color(TEXT_BRIGHT));
-                                for line in &m.terminal_lines {
-                                    ui.monospace(RichText::new(line).size(11.5).color(TEXT_MUTED));
-                                }
+                        if !m.pty.running {
+                            m.pty.start(m.workspace_root.as_deref());
+                        }
+                        if m.pty.poll() {
+                            ctx.request_repaint();
+                        } else if m.pty.running {
+                            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+                        }
+
+                        let term_id = ui.make_persistent_id("interactive_pty_terminal");
+                        let has_focus = ui.memory(|mem| mem.has_focus(term_id));
+
+                        if has_focus {
+                            ui.memory_mut(|mem| {
+                                mem.set_focus_lock_filter(
+                                    term_id,
+                                    egui::EventFilter {
+                                        tab: true,
+                                        horizontal_arrows: true,
+                                        vertical_arrows: true,
+                                        escape: true,
+                                    },
+                                );
                             });
-                        ui.horizontal(|ui| {
-                            if ui.small_button(if m.pty.running { "Shell aktiv" } else { "Shell starten" }).clicked() {
-                                m.pty.start(m.workspace_root.as_deref());
-                            }
-                            let r = ui.add_sized([ui.available_width(), 20.0], egui::TextEdit::singleline(&mut m.terminal_input).hint_text(m.strings.tr("Run command in real shell...", "Befehl in echter Shell ausführen...")));
-                            if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                                let cmd = m.terminal_input.trim().to_string();
-                                if !cmd.is_empty() {
-                                    m.pty.send_line(&cmd);
-                                    m.terminal_input.clear();
+
+                            let events = ui.input(|i| i.events.clone());
+                            let mut handled_ctrl_c = false;
+                            for ev in events {
+                                match ev {
+                                    egui::Event::Text(text) => {
+                                        if !text.is_empty() {
+                                            m.pty.clear_selection();
+                                            m.pty.send_bytes(text.as_bytes());
+                                        }
+                                    }
+                                    egui::Event::Paste(text) => {
+                                        if !text.is_empty() {
+                                            m.pty.clear_selection();
+                                            m.pty.send_bytes(text.as_bytes());
+                                        }
+                                    }
+                                    egui::Event::Copy => {
+                                        if !handled_ctrl_c {
+                                            handled_ctrl_c = true;
+                                            if let Some(sel) = m.pty.selected_text() {
+                                                ctx.copy_text(sel);
+                                                m.pty.clear_selection();
+                                                m.status_message = m.strings.tr("Terminal selection copied.", "Terminal-Auswahl kopiert.").to_string();
+                                            } else {
+                                                m.pty.send_bytes(b"\x03");
+                                            }
+                                        }
+                                    }
+                                    egui::Event::Key {
+                                        key,
+                                        pressed: true,
+                                        modifiers,
+                                        ..
+                                    } => {
+                                        if modifiers.ctrl && !modifiers.alt {
+                                            match key {
+                                                egui::Key::C => {
+                                                    if !handled_ctrl_c {
+                                                        handled_ctrl_c = true;
+                                                        if let Some(sel) = m.pty.selected_text() {
+                                                            ctx.copy_text(sel);
+                                                            m.pty.clear_selection();
+                                                            m.status_message = m.strings.tr("Terminal selection copied.", "Terminal-Auswahl kopiert.").to_string();
+                                                        } else if !modifiers.shift {
+                                                            m.pty.send_bytes(b"\x03");
+                                                        }
+                                                    }
+                                                }
+                                                egui::Key::A if modifiers.shift => {
+                                                    m.pty.select_all();
+                                                }
+                                                egui::Key::D => m.pty.send_bytes(b"\x04"),
+                                                egui::Key::Z => m.pty.send_bytes(b"\x1a"),
+                                                egui::Key::L => {
+                                                    m.pty.clear_selection();
+                                                    m.pty.send_bytes(b"\x0c");
+                                                }
+                                                egui::Key::A => m.pty.send_bytes(b"\x01"),
+                                                egui::Key::E => m.pty.send_bytes(b"\x05"),
+                                                egui::Key::U => m.pty.send_bytes(b"\x15"),
+                                                egui::Key::K => m.pty.send_bytes(b"\x0b"),
+                                                egui::Key::W => m.pty.send_bytes(b"\x17"),
+                                                egui::Key::R => m.pty.send_bytes(b"\x12"),
+                                                _ => {}
+                                            }
+                                        } else {
+                                            match key {
+                                                egui::Key::Enter => {
+                                                    m.pty.clear_selection();
+                                                    m.pty.send_bytes(b"\r");
+                                                }
+                                                egui::Key::Backspace => {
+                                                    m.pty.clear_selection();
+                                                    m.pty.send_bytes(b"\x7f");
+                                                }
+                                                egui::Key::Tab => m.pty.send_bytes(b"\t"),
+                                                egui::Key::Escape => {
+                                                    if m.pty.has_selection() {
+                                                        m.pty.clear_selection();
+                                                    } else {
+                                                        m.pty.send_bytes(b"\x1b");
+                                                    }
+                                                }
+                                                egui::Key::ArrowUp => m.pty.send_bytes(b"\x1b[A"),
+                                                egui::Key::ArrowDown => m.pty.send_bytes(b"\x1b[B"),
+                                                egui::Key::ArrowRight => m.pty.send_bytes(b"\x1b[C"),
+                                                egui::Key::ArrowLeft => m.pty.send_bytes(b"\x1b[D"),
+                                                egui::Key::Home => m.pty.send_bytes(b"\x1b[H"),
+                                                egui::Key::End => m.pty.send_bytes(b"\x1b[F"),
+                                                egui::Key::Delete => m.pty.send_bytes(b"\x1b[3~"),
+                                                egui::Key::PageUp => m.pty.send_bytes(b"\x1b[5~"),
+                                                egui::Key::PageDown => m.pty.send_bytes(b"\x1b[6~"),
+                                                _ => {}
+                                            }
+                                        }
+                                    }
+                                    _ => {}
                                 }
-                                r.request_focus();
                             }
-                        });
+                        }
+
+                        let border_col = if has_focus {
+                            Color32::from_rgb(0, 122, 204)
+                        } else {
+                            Color32::from_rgb(45, 45, 48)
+                        };
+
+                        egui::Frame::none()
+                            .fill(Color32::from_rgb(24, 24, 24))
+                            .stroke(egui::Stroke::new(1.0_f32, border_col))
+                            .rounding(egui::Rounding::same(3.0))
+                            .inner_margin(egui::Margin::symmetric(8.0, 6.0))
+                            .show(ui, |ui| {
+                                let avail = ui.available_size();
+                                let font_size = 12.5_f32;
+                                let font_id = egui::FontId::monospace(font_size);
+                                let char_w = ui.fonts(|f| f.glyph_width(&font_id, 'M')).max(1.0);
+                                let row_h = ui.fonts(|f| f.row_height(&font_id)).max(1.0);
+
+                                egui::ScrollArea::vertical()
+                                    .id_salt("term_scroll")
+                                    .max_height(avail.y.max(40.0))
+                                    .stick_to_bottom(true)
+                                    .auto_shrink([false, false])
+                                    .show(ui, |ui| {
+                                        let job = m.pty.build_layout_job(font_size, has_focus);
+                                        let galley = ui.fonts(|f| f.layout_job(job));
+                                        let min_w = ui.available_width().max(galley.size().x).max(100.0);
+                                        let min_h = (avail.y - 4.0).max(galley.size().y).max(row_h);
+
+                                        let (rect, resp) = ui.allocate_exact_size(
+                                            egui::vec2(min_w, min_h),
+                                            egui::Sense::click_and_drag(),
+                                        );
+                                        ui.painter().galley(rect.min, galley, TEXT_BRIGHT);
+
+                                        let max_row = m.pty.line_count().saturating_sub(1);
+                                        let pos_to_cell = |p: egui::Pos2| -> (usize, usize) {
+                                            let r = (((p.y - rect.min.y).max(0.0) / row_h).floor() as usize).min(max_row);
+                                            let c = ((p.x - rect.min.x).max(0.0) / char_w).round() as usize;
+                                            (r, c)
+                                        };
+
+                                        if resp.double_clicked() {
+                                            ui.memory_mut(|mem| mem.request_focus(term_id));
+                                            if let Some(p) = resp.interact_pointer_pos() {
+                                                let (r, c) = pos_to_cell(p);
+                                                m.pty.select_word_at(r, c);
+                                            }
+                                        } else if resp.drag_started() {
+                                            ui.memory_mut(|mem| mem.request_focus(term_id));
+                                            let origin = ui.input(|i| i.pointer.press_origin())
+                                                .or_else(|| resp.interact_pointer_pos());
+                                            if let Some(p) = origin {
+                                                let cell = pos_to_cell(p);
+                                                m.pty.sel_start = Some(cell);
+                                                m.pty.sel_end = Some(cell);
+                                            }
+                                        } else if resp.dragged() {
+                                            if let Some(p) = resp.interact_pointer_pos() {
+                                                m.pty.sel_end = Some(pos_to_cell(p));
+                                            }
+                                        } else if resp.clicked() {
+                                            ui.memory_mut(|mem| mem.request_focus(term_id));
+                                            m.pty.clear_selection();
+                                        }
+
+                                        resp.context_menu(|ui| {
+                                            let has_sel = m.pty.has_selection();
+                                            if ui.add_enabled(has_sel, egui::Button::new(m.strings.tr("Copy (Ctrl+C)", "Kopieren (STRG+C)"))).clicked() {
+                                                if let Some(sel) = m.pty.selected_text() {
+                                                    ctx.copy_text(sel);
+                                                    m.pty.clear_selection();
+                                                }
+                                                ui.close_menu();
+                                            }
+                                            if ui.button(m.strings.tr("Select All", "Alles auswählen")).clicked() {
+                                                m.pty.select_all();
+                                                ui.close_menu();
+                                            }
+                                            ui.separator();
+                                            if ui.button(m.strings.tr("Clear Terminal", "Terminal leeren")).clicked() {
+                                                m.pty.clear_selection();
+                                                m.pty.send_bytes(b"\x0c");
+                                                ui.close_menu();
+                                            }
+                                        });
+                                    });
+                            });
                     }
                     BottomTab::Problems => {
                         m.lsp.poll();
