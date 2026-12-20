@@ -115,6 +115,13 @@ pub struct PendingAction {
     pub call: ToolCall,
 }
 
+#[derive(Clone, Debug)]
+pub struct EditorGroup {
+    pub tabs: Vec<usize>,      // Indizes in CodeCraftModel::tabs
+    pub active_tab: usize,     // Position innerhalb von self.tabs
+    pub width_ratio: f32,      // Relativer Breitenanteil (Standard 1.0)
+}
+
 pub struct CodeCraftModel {
     pub strings: crate::i18n::Strings,
     pub show_settings: bool,
@@ -122,7 +129,10 @@ pub struct CodeCraftModel {
     pub settings_category: usize,
     pub tabs: Vec<EditorTab>,
     pub active_tab: usize,
+    #[allow(dead_code)]
     pub split_tab: Option<usize>,
+    pub groups: Vec<EditorGroup>,
+    pub active_group: usize,
     pub show_welcome_tab: bool,
     pub welcome_active: bool,
     pub welcome_page: u8, // 0 = Übersicht, 1 = Erste Schritte, 2 = Grundlagen, 3 = Lokale KI
@@ -236,6 +246,12 @@ impl Default for CodeCraftModel {
             tabs: Vec::new(),
             active_tab: 0,
             split_tab: None,
+            groups: vec![EditorGroup {
+                tabs: vec![],
+                active_tab: 0,
+                width_ratio: 1.0,
+            }],
+            active_group: 0,
             show_welcome_tab: true,
             welcome_active: true,
             welcome_page: 0,
@@ -349,5 +365,94 @@ impl Default for CodeCraftModel {
             ],
             status_message: "Launchpad".into(),
         }
+    }
+}
+
+impl CodeCraftModel {
+    /// Stellt sicher, dass immer mindestens 1 Gruppe existiert und Indizes gültig sind.
+    pub fn ensure_groups(&mut self) {
+        if self.groups.is_empty() {
+            let tabs = if self.tabs.is_empty() {
+                vec![]
+            } else {
+                vec![self.active_tab.min(self.tabs.len() - 1)]
+            };
+            self.groups.push(EditorGroup {
+                tabs,
+                active_tab: 0,
+                width_ratio: 1.0,
+            });
+            self.active_group = 0;
+        }
+        if self.active_group >= self.groups.len() {
+            self.active_group = self.groups.len() - 1;
+        }
+        let tab_len = self.tabs.len();
+        for g in &mut self.groups {
+            g.tabs.retain(|&idx| idx < tab_len);
+            if !g.tabs.is_empty() && g.active_tab >= g.tabs.len() {
+                g.active_tab = g.tabs.len() - 1;
+            }
+        }
+    }
+
+    /// Teilt eine Gruppe rechts daneben mit demselben aktiven Tab.
+    pub fn split_group_right(&mut self, group_idx: usize) {
+        self.ensure_groups();
+        if group_idx >= self.groups.len() {
+            return;
+        }
+        let tab_idx = self.groups[group_idx]
+            .tabs
+            .get(self.groups[group_idx].active_tab)
+            .copied()
+            .unwrap_or(self.active_tab);
+        let new_group = EditorGroup {
+            tabs: vec![tab_idx],
+            active_tab: 0,
+            width_ratio: self.groups[group_idx].width_ratio,
+        };
+        let insert_at = group_idx + 1;
+        self.groups.insert(insert_at, new_group);
+        self.active_group = insert_at;
+        self.active_tab = tab_idx;
+    }
+
+    /// Schließt ein Register in einer Gruppe. Ist die Gruppe danach leer (und es gibt >1),
+    /// wird die gesamte Gruppe geschlossen.
+    pub fn close_tab_in_group(&mut self, group_idx: usize, pos_in_group: usize) {
+        if group_idx >= self.groups.len() || pos_in_group >= self.groups[group_idx].tabs.len() {
+            return;
+        }
+        let tab_idx = self.groups[group_idx].tabs.remove(pos_in_group);
+        if self.groups[group_idx].tabs.is_empty() {
+            if self.groups.len() > 1 {
+                self.groups.remove(group_idx);
+                if self.active_group >= self.groups.len() {
+                    self.active_group = self.groups.len() - 1;
+                }
+            }
+        } else if self.groups[group_idx].active_tab >= self.groups[group_idx].tabs.len() {
+            self.groups[group_idx].active_tab = self.groups[group_idx].tabs.len() - 1;
+        }
+
+        // Wenn der Tab in keiner anderen Gruppe mehr offen ist, wirklich aus `self.tabs` entfernen
+        let still_open = self.groups.iter().any(|g| g.tabs.contains(&tab_idx));
+        if !still_open && tab_idx < self.tabs.len() {
+            self.tabs.remove(tab_idx);
+            for g in &mut self.groups {
+                for idx in &mut g.tabs {
+                    if *idx > tab_idx {
+                        *idx -= 1;
+                    }
+                }
+            }
+            if self.tabs.is_empty() {
+                self.active_tab = 0;
+            } else if self.active_tab >= self.tabs.len() {
+                self.active_tab = self.tabs.len() - 1;
+            }
+        }
+        self.ensure_groups();
     }
 }

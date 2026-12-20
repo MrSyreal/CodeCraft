@@ -56,13 +56,19 @@ impl Strings {
     pub fn reset(&self) -> &'static str { self.tr("○ Reset", "○ Zurücksetzen") }
 
     // --- Tabs & Editors ---
+    #[allow(dead_code)]
     pub fn close_tab(&self) -> &'static str { self.tr("Close (Ctrl+W)", "Schließen (Strg+W)") }
     pub fn close_saved(&self) -> &'static str { self.tr("Close Saved (Ctrl+K U)", "Gespeicherte schließen (Strg+K U)") }
     pub fn close_all(&self) -> &'static str { self.tr("Close All (Ctrl+K W)", "Alle schließen (Strg+K W)") }
+    #[allow(dead_code)]
     pub fn close_others(&self) -> &'static str { self.tr("Close Others", "Andere schließen") }
+    #[allow(dead_code)]
     pub fn close_right(&self) -> &'static str { self.tr("Close to the Right", "Rechts schließen") }
+    #[allow(dead_code)]
     pub fn show_open_editors(&self) -> &'static str { self.tr("Show Open Editors", "Geöffnete Editoren anzeigen") }
+    #[allow(dead_code)]
     pub fn enable_preview_editors(&self) -> &'static str { self.tr("✓ Enable Preview Editors", "✓ Vorschau-Editoren aktivieren") }
+    #[allow(dead_code)]
     pub fn lock_group(&self) -> &'static str { self.tr("Lock Group", "Gruppe sperren") }
     pub fn configure_editors(&self) -> &'static str { self.tr("Configure Editors", "Editoren konfigurieren") }
 

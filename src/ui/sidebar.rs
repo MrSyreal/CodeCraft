@@ -10,6 +10,45 @@ const ACCENT_BLUE: Color32 = Color32::from_rgb(55, 148, 255);
 const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
 const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
+fn file_badge(name: &str) -> (&'static str, Color32) {
+    let lower = name.to_lowercase();
+    if lower == ".gitignore" || lower == ".gitattributes" || lower == ".git" {
+        return ("GI", Color32::from_rgb(240, 80, 50));
+    }
+    let ext = lower.rsplit('.').next().unwrap_or("");
+    match ext {
+        "rs" => ("RS", Color32::from_rgb(222, 165, 132)),
+        "py" => ("PY", Color32::from_rgb(75, 139, 190)),
+        "html" | "htm" => ("<>", Color32::from_rgb(227, 79, 38)),
+        "css" | "scss" | "sass" => ("# ", Color32::from_rgb(66, 165, 245)),
+        "js" | "mjs" | "cjs" => ("JS", Color32::from_rgb(247, 223, 30)),
+        "ts" | "tsx" => ("TS", Color32::from_rgb(49, 120, 198)),
+        "json" => ("{}", Color32::from_rgb(235, 195, 90)),
+        "toml" | "yaml" | "yml" | "ini" => ("CF", Color32::from_rgb(203, 166, 247)),
+        "md" | "txt" | "rst" => ("MD", Color32::from_rgb(166, 173, 200)),
+        "png" | "jpg" | "jpeg" | "gif" | "svg" | "webp" | "ico" => ("IM", Color32::from_rgb(198, 120, 221)),
+        "sh" | "bash" | "zsh" => ("$_", Color32::from_rgb(115, 201, 145)),
+        "sql" | "db" => ("DB", Color32::from_rgb(229, 192, 123)),
+        "c" | "h" => ("C ", Color32::from_rgb(100, 149, 237)),
+        "cpp" | "cc" | "hpp" => ("C+", Color32::from_rgb(100, 149, 237)),
+        "lock" => ("LK", Color32::from_rgb(140, 140, 140)),
+        _ => ("· ", Color32::from_rgb(140, 140, 140)),
+    }
+}
+
+fn draw_folder_icon(ui: &egui::Ui, rect: egui::Rect, color: Color32) {
+    let tab = egui::Rect::from_min_max(
+        egui::pos2(rect.left(), rect.top() + 1.0),
+        egui::pos2(rect.left() + 5.5, rect.top() + 4.0),
+    );
+    let body = egui::Rect::from_min_max(
+        egui::pos2(rect.left(), rect.top() + 3.0),
+        egui::pos2(rect.right(), rect.bottom() - 1.0),
+    );
+    ui.painter().rect_filled(tab, 1.0, color);
+    ui.painter().rect_filled(body, 1.5, color);
+}
+
 fn render_dir_tree(
     ui: &mut egui::Ui,
     dir: &std::path::Path,
@@ -30,7 +69,7 @@ fn render_dir_tree(
         .map(|e| e.path())
         .filter(|p| {
             let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            name != "target" && name != ".git"
+            name != "target"
         })
         .collect();
 
@@ -56,7 +95,38 @@ fn render_dir_tree(
             let id = ui.make_persistent_id(&entry);
             let header = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, depth == 0)
                 .show_header(ui, |ui| {
-                    let r = ui.label(RichText::new(format!("▸ {}", name)).color(TEXT_BRIGHT).strong());
+                    let r = ui.horizontal(|ui| {
+                        let (icon_rect, _) = ui.allocate_exact_size(egui::vec2(13.0, 12.0), egui::Sense::hover());
+                        let folder_color = if name.starts_with('.') { TEXT_MUTED } else { Color32::from_rgb(220, 182, 122) };
+                        draw_folder_icon(ui, icon_rect, folder_color);
+                        ui.add(
+                            egui::Label::new(RichText::new(&name).color(TEXT_BRIGHT).strong())
+                                .sense(egui::Sense::click_and_drag()),
+                        )
+                    }).inner.on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if r.dnd_hover_payload::<std::path::PathBuf>()
+                        .map(|p| *p != entry && !entry.starts_with(p.as_path()))
+                        .unwrap_or(false)
+                    {
+                        ui.painter().rect_stroke(r.rect, 2.0, Stroke::new(1.0_f32, ACCENT_BLUE));
+                    }
+
+                    // Drag & Drop Quelle (Ordner selbst verschieben)
+                    r.dnd_set_drag_payload(entry.clone());
+
+                    // Drag & Drop Ziel (Datei oder anderen Ordner hierher verschieben)
+                    if let Some(dropped) = r.dnd_release_payload::<std::path::PathBuf>() {
+                        let src = (*dropped).clone();
+                        if src != entry && !entry.starts_with(&src) {
+                            if let Some(fname) = src.file_name() {
+                                let dest = entry.join(fname);
+                                if dest != src {
+                                    let _ = std::fs::rename(&src, &dest);
+                                }
+                            }
+                        }
+                    }
+
                     r.context_menu(|ui| {
                         if ui.button(m.strings.new_file_here()).clicked() {
                             m.fs_dialog_mode = 1;
@@ -68,8 +138,40 @@ fn render_dir_tree(
                             m.fs_dialog_input = format!("{}/", rel);
                             ui.close_menu();
                         }
+                        ui.separator();
+                        if ui.button(m.strings.tr("Open in Integrated Terminal", "In integriertem Terminal öffnen")).clicked() {
+                            m.show_bottom_panel = true;
+                            m.bottom_tab = BottomTab::Terminal;
+                            m.terminal_input = format!("cd \"{}\"", entry.to_string_lossy());
+                            ui.close_menu();
+                        }
+                        if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
+                            #[cfg(target_os = "linux")]
+                            let _ = std::process::Command::new("xdg-open").arg(&entry).spawn();
+                            #[cfg(target_os = "macos")]
+                            let _ = std::process::Command::new("open").arg(&entry).spawn();
+                            #[cfg(target_os = "windows")]
+                            let _ = std::process::Command::new("explorer").arg(&entry).spawn();
+                            ui.close_menu();
+                        }
+                        ui.separator();
+                        if ui.button(m.strings.tr("Copy Path", "Pfad kopieren")).clicked() {
+                            ui.output_mut(|o| o.copied_text = entry.to_string_lossy().to_string());
+                            ui.close_menu();
+                        }
+                        if ui.button(m.strings.tr("Copy Relative Path", "Relativen Pfad kopieren")).clicked() {
+                            ui.output_mut(|o| o.copied_text = rel.clone());
+                            ui.close_menu();
+                        }
+                        ui.separator();
                         if ui.button(m.strings.rename()).clicked() {
                             m.fs_dialog_mode = 3;
+                            m.fs_dialog_target = Some(entry.clone());
+                            m.fs_dialog_input = rel.clone();
+                            ui.close_menu();
+                        }
+                        if ui.button(m.strings.move_to()).clicked() {
+                            m.fs_dialog_mode = 4;
                             m.fs_dialog_target = Some(entry.clone());
                             m.fs_dialog_input = rel.clone();
                             ui.close_menu();
@@ -93,7 +195,20 @@ fn render_dir_tree(
                 .map(|p| p == &entry)
                 .unwrap_or(false)
                 && !m.welcome_active;
-            let resp = ui.selectable_label(is_active, format!("  {}", name));
+            let file_color = if is_active { ACCENT_BLUE } else { TEXT_BRIGHT };
+            let (badge, badge_color) = file_badge(&name);
+            let resp = ui.horizontal(|ui| {
+                ui.add_space(4.0);
+                ui.label(RichText::new(badge).monospace().size(10.5).color(badge_color).strong());
+                ui.add(
+                    egui::Label::new(RichText::new(&name).color(file_color))
+                        .sense(egui::Sense::click_and_drag()),
+                )
+            }).inner.on_hover_cursor(egui::CursorIcon::PointingHand);
+
+            // Drag & Drop Quelle (Datei verschieben)
+            resp.dnd_set_drag_payload(entry.clone());
+
             if resp.clicked() {
                 controller::execute_command(
                     m,
@@ -116,6 +231,56 @@ fn render_dir_tree(
                     m.welcome_active = false;
                     ui.close_menu();
                 }
+                if ui.button(m.strings.tr("Open to the Side", "An der Seite öffnen")).clicked() {
+                    controller::execute_command(
+                        m,
+                        Command::OpenFile {
+                            path: entry.to_string_lossy().to_string(),
+                        },
+                        ctx,
+                    );
+                    m.welcome_active = false;
+                    m.split_group_right(m.active_group);
+                    ui.close_menu();
+                }
+                if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
+                    if let Some(parent) = entry.parent() {
+                        #[cfg(target_os = "linux")]
+                        let _ = std::process::Command::new("xdg-open").arg(parent).spawn();
+                        #[cfg(target_os = "macos")]
+                        let _ = std::process::Command::new("open").arg(parent).spawn();
+                        #[cfg(target_os = "windows")]
+                        let _ = std::process::Command::new("explorer").arg(parent).spawn();
+                    }
+                    ui.close_menu();
+                }
+                if ui.button(m.strings.tr("Open in Integrated Terminal", "In integriertem Terminal öffnen")).clicked() {
+                    if let Some(parent) = entry.parent() {
+                        m.show_bottom_panel = true;
+                        m.bottom_tab = BottomTab::Terminal;
+                        m.terminal_input = format!("cd \"{}\"", parent.to_string_lossy());
+                    }
+                    ui.close_menu();
+                }
+                ui.separator();
+                if ui.button(m.strings.tr("Add File to Chat", "Datei zum Chat hinzufügen")).clicked() {
+                    m.show_right_chat = true;
+                    let snippet = format!("@{} ", rel);
+                    if !m.chat_input.contains(&snippet) {
+                        m.chat_input.push_str(&snippet);
+                    }
+                    ui.close_menu();
+                }
+                ui.separator();
+                if ui.button(m.strings.tr("Copy Path", "Pfad kopieren")).clicked() {
+                    ui.output_mut(|o| o.copied_text = entry.to_string_lossy().to_string());
+                    ui.close_menu();
+                }
+                if ui.button(m.strings.tr("Copy Relative Path", "Relativen Pfad kopieren")).clicked() {
+                    ui.output_mut(|o| o.copied_text = rel.clone());
+                    ui.close_menu();
+                }
+                ui.separator();
                 if ui.button(m.strings.rename()).clicked() {
                     m.fs_dialog_mode = 3;
                     m.fs_dialog_target = Some(entry.clone());

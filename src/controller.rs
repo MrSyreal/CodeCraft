@@ -660,6 +660,7 @@ pub fn rename_or_move_path(m: &mut CodeCraftModel, target: &PathBuf, new_rel: &s
 }
 
 
+#[allow(dead_code)]
 pub fn open_in_system_browser(path: &std::path::Path) {
     if cfg!(target_os = "windows") {
         let _ = std::process::Command::new("cmd").args(["/c", "start", ""]).arg(path).spawn();
