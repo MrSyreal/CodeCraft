@@ -596,6 +596,7 @@ pub fn create_file_in_ws(m: &mut CodeCraftModel, rel: &str) {
     if std::fs::write(&full, "").is_ok() {
         m.workspace_root = Some(ws);
         refresh_explorer(m);
+            sync_terminals_to_workspace(m);
         if let Ok(tab) = EditorTab::from_file(full.clone()) {
             m.tabs.push(tab);
             m.active_tab = m.tabs.len() - 1;
@@ -1922,7 +1923,7 @@ fn word_under_cursor(text: &str, byte_pos: usize) -> Option<String> {
     }
 }
 
-fn jump_to_line_1based(m: &mut CodeCraftModel, ctx: &egui::Context, line_1based: usize) {
+pub fn jump_to_line_1based(m: &mut CodeCraftModel, ctx: &egui::Context, line_1based: usize) {
     let Some((t_idx, id)) = active_editor_id(m) else { return };
     let text = m.tabs[t_idx].content.clone();
     let target_line = line_1based.saturating_sub(1);
@@ -2185,24 +2186,35 @@ fn ensure_terminal_ready(m: &mut CodeCraftModel) {
     m.show_bottom_panel = true;
     m.bottom_tab = crate::model::BottomTab::Terminal;
     let ws = m.workspace_root.clone();
-    m.pty.start(ws.as_deref());
+    m.active_pty_mut().start(ws.as_deref());
 }
 
 fn send_to_terminal(m: &mut CodeCraftModel, cmd: &str) {
     ensure_terminal_ready(m);
-    m.pty.send_line(cmd);
+    m.active_pty_mut().send_line(cmd);
     m.terminal_lines.push(format!("$ {}", cmd));
 }
 
 pub fn terminal_new(m: &mut CodeCraftModel) {
-    ensure_terminal_ready(m);
-    m.status_message = m.strings.tr("Terminal ready.", "Terminal bereit.").to_string();
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    let idx = m.add_terminal_session();
+    m.status_message = format!(
+        "{} {}",
+        m.strings.tr("New terminal:", "Neues Terminal:"),
+        m.terminals[idx].title
+    );
 }
 
 pub fn terminal_split(m: &mut CodeCraftModel) {
-    ensure_terminal_ready(m);
-    m.pty.send_line("clear");
-    m.status_message = m.strings.tr("Terminal session refreshed.", "Terminal-Sitzung aktualisiert.").to_string();
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    m.split_active_terminal();
+    m.status_message = if m.split_terminal.is_some() {
+        m.strings.tr("Terminal split enabled.", "Terminal geteilt.").to_string()
+    } else {
+        m.strings.tr("Terminal split closed.", "Terminal-Teilung beendet.").to_string()
+    };
 }
 
 pub fn terminal_run_build_task(m: &mut CodeCraftModel) {
@@ -2594,4 +2606,96 @@ pub fn help_toggle_devtools(m: &mut CodeCraftModel, ctx: &egui::Context) {
             "Der egui-Inspektor ist nur im Debug-Build (cargo run) aktiv; Prozess-Explorer wurde geöffnet.",
         ).to_string();
     }
+}
+
+pub fn open_file_at_line(
+    m: &mut CodeCraftModel,
+    ctx: &egui::Context,
+    path: &std::path::Path,
+    line_1based: Option<usize>,
+) {
+    execute_command(
+        m,
+        Command::OpenFile {
+            path: path.to_string_lossy().to_string(),
+        },
+        ctx,
+    );
+    if let Some(ln) = line_1based {
+        jump_to_line_1based(m, ctx, ln);
+    }
+    m.status_message = match line_1based {
+        Some(ln) => format!(
+            "{} {}:{}",
+            m.strings.tr("Opened:", "Geöffnet:"),
+            path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+            ln
+        ),
+        None => format!(
+            "{} {}",
+            m.strings.tr("Opened:", "Geöffnet:"),
+            path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()
+        ),
+    };
+}
+
+pub fn sync_terminals_to_workspace(m: &mut CodeCraftModel) {
+    let Some(ws) = m.workspace_root.clone() else { return };
+    let escaped = ws.display().to_string().replace('"', "\\\"");
+    let cmd = format!("cd \"{}\"", escaped);
+    for sess in &mut m.terminals {
+        if sess.pty.running {
+            sess.pty.send_line(&cmd);
+        }
+    }
+}
+
+pub fn terminal_run_selection(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    if let Some(sel) = m.active_pty_mut().selected_text() {
+        m.last_terminal_command = sel.clone();
+        m.active_pty_mut().send_bytes(sel.as_bytes());
+        m.active_pty_mut().send_bytes(b"\r");
+        return;
+    }
+    let first_line = m
+        .tabs
+        .get(m.active_tab)
+        .and_then(|tab| tab.content.lines().map(str::trim).find(|l| !l.is_empty()))
+        .map(str::to_string);
+    if let Some(line) = first_line {
+        m.last_terminal_command = line.clone();
+        m.active_pty_mut().send_line(&line);
+        return;
+    }
+    let _ = ctx;
+    m.status_message = m.strings.tr("No selected text to run.", "Kein ausgewählter Text zum Ausführen.").to_string();
+}
+
+pub fn terminal_cd_workspace(m: &mut CodeCraftModel) {
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    sync_terminals_to_workspace(m);
+}
+
+pub fn terminal_run_last_command(m: &mut CodeCraftModel) {
+    m.show_bottom_panel = true;
+    m.bottom_tab = crate::model::BottomTab::Terminal;
+    if m.last_terminal_command.is_empty() {
+        m.active_pty_mut().send_bytes(b"\x12");
+    } else {
+        let cmd = m.last_terminal_command.clone();
+        m.active_pty_mut().send_line(&cmd);
+    }
+}
+
+pub fn terminal_open_new_window(m: &mut CodeCraftModel) {
+    let cwd = m.workspace_root.clone();
+    let exe = std::env::current_exe().unwrap_or_else(|_| "codecraft".into());
+    let mut cmd = std::process::Command::new(exe);
+    if let Some(dir) = cwd {
+        cmd.current_dir(dir);
+    }
+    let _ = cmd.spawn();
 }

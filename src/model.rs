@@ -24,6 +24,18 @@ pub struct ForwardedPort {
     pub active: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StatusQuickPickMode {
+    RemoteWindow,
+    Launchpad,
+    GoToLine,
+    Indentation,
+    Encoding,
+    EndOfLine,
+    LanguageMode,
+    AiQuickMenu,
+}
+
 #[derive(PartialEq, Eq, Clone, Copy)]
 pub enum BottomTab {
     Problems,
@@ -122,6 +134,12 @@ pub struct EditorGroup {
     pub width_ratio: f32,      // Relativer Breitenanteil (Standard 1.0)
 }
 
+pub struct TerminalSession {
+    pub id: usize,
+    pub title: String,
+    pub pty: crate::terminal::PtyTerminal,
+}
+
 pub struct CodeCraftModel {
     pub strings: crate::i18n::Strings,
     pub show_settings: bool,
@@ -207,7 +225,28 @@ pub struct CodeCraftModel {
 
     pub terminal_input: String,
     pub terminal_lines: Vec<String>,
-    pub pty: crate::terminal::PtyTerminal,
+    pub terminals: Vec<TerminalSession>,
+    pub active_terminal: usize,
+    pub split_terminal: Option<usize>,
+    pub terminal_counter: usize,
+    pub default_shell_profile: String,
+    pub last_terminal_command: String,
+    pub status_indent_spaces: u8,
+    pub status_use_tabs: bool,
+    pub status_crlf: bool,
+    pub status_encoding: String,
+    pub status_language_override: Option<String>,
+    pub status_auto_import: bool,
+    pub status_type_check: String,
+    pub status_autocomplete: bool,
+    pub ui_zoom_level: i32,
+    pub quick_pick_mode: Option<StatusQuickPickMode>,
+    pub quick_pick_query: String,
+    pub quick_pick_selected: usize,
+    pub notifications: Vec<(String, String)>,
+    pub notifications_dnd: bool,
+    pub notifications_open: bool,
+    pub last_logged_status: String,
     pub lsp: crate::lsp::LspClient,
     pub git: crate::git::GitState,
     pub search: crate::search::SearchState,
@@ -343,7 +382,32 @@ impl Default for CodeCraftModel {
             auto_pilot: true,
             workflow_stage: 0,
             terminal_input: String::new(),
-            pty: crate::terminal::PtyTerminal::default(),
+            terminals: vec![TerminalSession {
+                id: 1,
+                title: "bash 1".to_string(),
+                pty: crate::terminal::PtyTerminal::default(),
+            }],
+            active_terminal: 0,
+            split_terminal: None,
+            terminal_counter: 1,
+            default_shell_profile: "bash".to_string(),
+            last_terminal_command: String::new(),
+            status_indent_spaces: 4,
+            status_use_tabs: false,
+            status_crlf: false,
+            status_encoding: "UTF-8".to_string(),
+            status_language_override: None,
+            status_auto_import: false,
+            status_type_check: "strict".to_string(),
+            status_autocomplete: true,
+            ui_zoom_level: 0,
+            quick_pick_mode: None,
+            quick_pick_query: String::new(),
+            quick_pick_selected: 0,
+            notifications: Vec::new(),
+            notifications_dnd: false,
+            notifications_open: false,
+            last_logged_status: String::new(),
             lsp: crate::lsp::LspClient::default(),
             git: crate::git::GitState::default(),
             search: crate::search::SearchState::default(),
@@ -478,5 +542,107 @@ impl CodeCraftModel {
             }
         }
         self.ensure_groups();
+    }
+}
+
+impl CodeCraftModel {
+    pub fn ensure_terminal_session(&mut self) {
+        if self.terminals.is_empty() {
+            self.terminal_counter += 1;
+            let id = self.terminal_counter;
+            self.terminals.push(TerminalSession {
+                id,
+                title: format!("bash {}", id),
+                pty: crate::terminal::PtyTerminal::default(),
+            });
+            self.active_terminal = 0;
+            self.split_terminal = None;
+        }
+        if self.active_terminal >= self.terminals.len() {
+            self.active_terminal = self.terminals.len() - 1;
+        }
+        if let Some(sp) = self.split_terminal {
+            if sp >= self.terminals.len() || sp == self.active_terminal {
+                self.split_terminal = None;
+            }
+        }
+    }
+
+    pub fn active_pty_mut(&mut self) -> &mut crate::terminal::PtyTerminal {
+        self.ensure_terminal_session();
+        let idx = self.active_terminal;
+        &mut self.terminals[idx].pty
+    }
+
+    pub fn add_terminal_session(&mut self) -> usize {
+        self.add_terminal_session_with_shell(None, None)
+    }
+
+    pub fn add_terminal_session_with_shell(
+        &mut self,
+        label: Option<&str>,
+        shell_override: Option<&str>,
+    ) -> usize {
+        self.terminal_counter += 1;
+        let id = self.terminal_counter;
+        let mut pty = crate::terminal::PtyTerminal::default();
+        pty.start_with_shell(self.workspace_root.as_deref(), shell_override);
+        let title = label
+            .map(|l| format!("{} {}", l, id))
+            .unwrap_or_else(|| format!("bash {}", id));
+        self.terminals.push(TerminalSession { id, title, pty });
+        let idx = self.terminals.len() - 1;
+        self.active_terminal = idx;
+        idx
+    }
+
+    pub fn split_active_terminal(&mut self) {
+        self.ensure_terminal_session();
+        if self.split_terminal.is_some() {
+            self.split_terminal = None;
+            return;
+        }
+        self.terminal_counter += 1;
+        let id = self.terminal_counter;
+        let mut pty = crate::terminal::PtyTerminal::default();
+        pty.start(self.workspace_root.as_deref());
+        self.terminals.push(TerminalSession {
+            id,
+            title: format!("bash {}", id),
+            pty,
+        });
+        self.split_terminal = Some(self.terminals.len() - 1);
+    }
+
+
+    pub fn split_active_terminal_with_shell(&mut self, label: Option<&str>, shell_override: Option<&str>) {
+        self.ensure_terminal_session();
+        self.terminal_counter += 1;
+        let id = self.terminal_counter;
+        let mut pty = crate::terminal::PtyTerminal::default();
+        pty.start_with_shell(self.workspace_root.as_deref(), shell_override);
+        let title = label
+            .map(|l| format!("{} {}", l, id))
+            .unwrap_or_else(|| format!("bash {}", id));
+        self.terminals.push(TerminalSession { id, title, pty });
+        self.split_terminal = Some(self.terminals.len() - 1);
+    }
+
+    pub fn close_terminal_session(&mut self, idx: usize) {
+        if idx >= self.terminals.len() {
+            return;
+        }
+        self.terminals.remove(idx);
+        if let Some(sp) = self.split_terminal {
+            if sp == idx {
+                self.split_terminal = None;
+            } else if sp > idx {
+                self.split_terminal = Some(sp - 1);
+            }
+        }
+        if self.active_terminal >= self.terminals.len() && !self.terminals.is_empty() {
+            self.active_terminal = self.terminals.len() - 1;
+        }
+        self.ensure_terminal_session();
     }
 }
