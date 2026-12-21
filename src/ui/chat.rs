@@ -25,6 +25,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         if ui.small_button("⚙").on_hover_text(m.strings.tr("Open agents.json in editor", "agents.json im Editor öffnen")).clicked() {
                             controller::open_doc_file(m, "agents.json");
                         }
+                        if ui.small_button("QA").on_hover_text("QA & VS-Code-Parity-Self-Test öffnen (Strg+Alt+T)").clicked() {
+                        }
                         if ui.small_button("API").on_hover_text(m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten")).clicked() {
                             m.show_api_dialog = !m.show_api_dialog;
                         }

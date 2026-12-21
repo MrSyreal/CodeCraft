@@ -670,3 +670,5 @@ impl CodeCraftModel {
         self.ensure_terminal_session();
     }
 }
+
+
