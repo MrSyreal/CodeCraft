@@ -1,0 +1,46 @@
+{
+  "extends": [
+    "sql"
+  ],
+  "keywords": [
+    "DECLARE",
+    "PROCEDURE",
+    "FUNCTION",
+    "PACKAGE",
+    "BODY",
+    "RETURN",
+    "IS",
+    "CURSOR",
+    "OPEN",
+    "FETCH",
+    "CLOSE",
+    "LOOP",
+    "EXIT",
+    "FOR",
+    "WHILE",
+    "EXCEPTION",
+    "OTHERS",
+    "RAISE",
+    "DBMS_OUTPUT",
+    "PRAGMA",
+    "RECORD",
+    "TYPE",
+    "%TYPE",
+    "%ROWTYPE"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "DBMS_OUTPUT.PUT_LINE",
+      "insert": "DBMS_OUTPUT.PUT_LINE('');",
+      "detail": "Oracle Konsolenausgabe"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "plsql_blk",
+      "insert": "DECLARE\n    v_val NUMBER := 0;\nBEGIN\n    DBMS_OUTPUT.PUT_LINE(v_val);\nEND;\n/",
+      "detail": "Snippet: PL/SQL Block"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "extends": [],
+  "keywords": [
+    "module",
+    "func",
+    "param",
+    "result",
+    "local",
+    "global",
+    "memory",
+    "table",
+    "elem",
+    "data",
+    "import",
+    "export",
+    "start",
+    "type",
+    "call",
+    "call_indirect",
+    "if",
+    "then",
+    "else",
+    "loop",
+    "block",
+    "br",
+    "br_if",
+    "return",
+    "drop",
+    "select",
+    "nop",
+    "unreachable"
+  ],
+  "types": [
+    "i32",
+    "i64",
+    "f32",
+    "f64",
+    "v128",
+    "funcref",
+    "externref"
+  ],
+  "builtins": [
+    {
+      "label": "i32.const",
+      "insert": "i32.const 0",
+      "detail": "32-Bit Integer-Konstante"
+    },
+    {
+      "label": "i32.add",
+      "insert": "i32.add",
+      "detail": "32-Bit Addition"
+    },
+    {
+      "label": "local.get",
+      "insert": "local.get $x",
+      "detail": "Lokale Variable lesen"
+    },
+    {
+      "label": "local.set",
+      "insert": "local.set $x",
+      "detail": "Lokale Variable schreiben"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "wat_mod",
+      "insert": "(module\n  (func (export \"add\") (param $a i32) (param $b i32) (result i32)\n    local.get $a\n    local.get $b\n    i32.add)\n)",
+      "detail": "Snippet: WAT-Modul"
+    }
+  ]
+}

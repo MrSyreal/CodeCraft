@@ -1,0 +1,52 @@
+{
+  "extends": [],
+  "keywords": [
+    "if",
+    "then",
+    "else",
+    "case",
+    "of",
+    "let",
+    "in",
+    "type",
+    "alias",
+    "module",
+    "exposing",
+    "import",
+    "as",
+    "port",
+    "where"
+  ],
+  "types": [
+    "Int",
+    "Float",
+    "Bool",
+    "String",
+    "Char",
+    "List",
+    "Maybe",
+    "Result",
+    "Cmd",
+    "Sub",
+    "Html"
+  ],
+  "builtins": [
+    {
+      "label": "Html.text",
+      "insert": "Html.text \"\"",
+      "detail": "Text-Node"
+    },
+    {
+      "label": "List.map",
+      "insert": "List.map ",
+      "detail": "Liste transformieren"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "elm_case",
+      "insert": "case msg of\n    _ ->\n        model",
+      "detail": "Snippet: Elm case"
+    }
+  ]
+}

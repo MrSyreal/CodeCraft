@@ -1,0 +1,90 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "baremodule",
+    "begin",
+    "break",
+    "catch",
+    "const",
+    "continue",
+    "do",
+    "else",
+    "elseif",
+    "end",
+    "export",
+    "false",
+    "finally",
+    "for",
+    "function",
+    "global",
+    "if",
+    "import",
+    "let",
+    "local",
+    "macro",
+    "module",
+    "mutable",
+    "primitive",
+    "quote",
+    "return",
+    "struct",
+    "true",
+    "try",
+    "type",
+    "using",
+    "where",
+    "while"
+  ],
+  "types": [
+    "Int",
+    "Int64",
+    "Float64",
+    "String",
+    "Bool",
+    "Char",
+    "Symbol",
+    "Vector",
+    "Matrix",
+    "Array",
+    "Dict",
+    "Set",
+    "Tuple",
+    "Nothing",
+    "Any"
+  ],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "println()",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "push!",
+      "insert": "push!(arr, item)",
+      "detail": "Element an Vektor anhängen"
+    },
+    {
+      "label": "collect",
+      "insert": "collect()",
+      "detail": "Iterator zu Array"
+    },
+    {
+      "label": "length",
+      "insert": "length()",
+      "detail": "Länge bestimmen"
+    },
+    {
+      "label": "zeros",
+      "insert": "zeros(Float64, n)",
+      "detail": "Null-Array erzeugen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "jl_fn",
+      "insert": "function name(x)\n    return x\nend",
+      "detail": "Snippet: Julia Funktion"
+    }
+  ]
+}

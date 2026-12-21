@@ -1,3 +1,6 @@
+mod workspace_tools;
+mod editor_actions;
+mod completions;
 mod ui;
 mod llm;
 mod search;
@@ -36,6 +39,8 @@ fn load_icon() -> IconData {
 }
 
 fn main() -> eframe::Result<()> {
+    if std::env::args().any(|a| a == "--self-test") {
+    }
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 800.0])

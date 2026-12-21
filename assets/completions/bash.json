@@ -1,0 +1,98 @@
+{
+  "extends": [],
+  "keywords": [
+    "if",
+    "then",
+    "else",
+    "elif",
+    "fi",
+    "for",
+    "in",
+    "do",
+    "done",
+    "while",
+    "until",
+    "case",
+    "esac",
+    "function",
+    "return",
+    "local",
+    "export",
+    "readonly",
+    "declare",
+    "typeset",
+    "set",
+    "unset",
+    "shift",
+    "exit",
+    "trap",
+    "source",
+    "true",
+    "false"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "echo",
+      "insert": "echo \"\"",
+      "detail": "Text ausgeben"
+    },
+    {
+      "label": "printf",
+      "insert": "printf \"%s\\n\" \"\"",
+      "detail": "Formatiert ausgeben"
+    },
+    {
+      "label": "grep",
+      "insert": "grep -rn \"\" .",
+      "detail": "Rekursiv suchen"
+    },
+    {
+      "label": "find",
+      "insert": "find . -name \"\"",
+      "detail": "Dateien suchen"
+    },
+    {
+      "label": "sed",
+      "insert": "sed -i 's/alt/neu/g' ",
+      "detail": "Stream-Editor"
+    },
+    {
+      "label": "awk",
+      "insert": "awk '{print $1}' ",
+      "detail": "Spalten verarbeiten"
+    },
+    {
+      "label": "curl",
+      "insert": "curl -fsSL ",
+      "detail": "HTTP-Abruf"
+    },
+    {
+      "label": "xargs",
+      "insert": "xargs -I {} ",
+      "detail": "Argumente weiterreichen"
+    },
+    {
+      "label": "chmod",
+      "insert": "chmod +x ",
+      "detail": "Ausführbar machen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "shebang",
+      "insert": "#!/usr/bin/env bash\nset -euo pipefail\n\n",
+      "detail": "Snippet: Strict Bash Header"
+    },
+    {
+      "label": "bash_if",
+      "insert": "if [[ -f \"$file\" ]]; then\n    \nfi",
+      "detail": "Snippet: Datei-Prüfung"
+    },
+    {
+      "label": "bash_for",
+      "insert": "for item in \"$@\"; do\n    echo \"$item\"\ndone",
+      "detail": "Snippet: for-Schleife"
+    }
+  ]
+}

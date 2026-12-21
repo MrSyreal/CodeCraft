@@ -1,0 +1,57 @@
+{
+  "extends": [],
+  "keywords": [
+    "let",
+    "unlet",
+    "set",
+    "setlocal",
+    "function",
+    "endfunction",
+    "return",
+    "if",
+    "elseif",
+    "else",
+    "endif",
+    "for",
+    "endfor",
+    "while",
+    "endwhile",
+    "try",
+    "catch",
+    "finally",
+    "endtry",
+    "call",
+    "command",
+    "autocmd",
+    "augroup",
+    "nnoremap",
+    "inoremap",
+    "vnoremap",
+    "map",
+    "noremap",
+    "silent",
+    "echo",
+    "echom",
+    "lua"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "nnoremap",
+      "insert": "nnoremap <leader> ",
+      "detail": "Normal-Mode Mapping"
+    },
+    {
+      "label": "set",
+      "insert": "set number relativenumber",
+      "detail": "Option setzen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "vim_fn",
+      "insert": "function! s:Name()\n  \nendfunction",
+      "detail": "Snippet: Vimscript Funktion"
+    }
+  ]
+}

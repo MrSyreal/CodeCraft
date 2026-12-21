@@ -1,0 +1,81 @@
+{
+  "extends": [],
+  "keywords": [
+    "def",
+    "defp",
+    "defmodule",
+    "defstruct",
+    "defprotocol",
+    "defimpl",
+    "defmacro",
+    "do",
+    "end",
+    "if",
+    "else",
+    "unless",
+    "case",
+    "cond",
+    "with",
+    "for",
+    "fn",
+    "try",
+    "rescue",
+    "catch",
+    "after",
+    "raise",
+    "import",
+    "alias",
+    "require",
+    "use",
+    "true",
+    "false",
+    "nil",
+    "and",
+    "or",
+    "not",
+    "in",
+    "when"
+  ],
+  "types": [
+    "Enum",
+    "List",
+    "Map",
+    "Keyword",
+    "String",
+    "IO",
+    "Task",
+    "GenServer",
+    "Agent",
+    "Supervisor",
+    "Stream"
+  ],
+  "builtins": [
+    {
+      "label": "IO.puts",
+      "insert": "IO.puts(\"\")",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "IO.inspect",
+      "insert": "IO.inspect(label: \"dbg\")",
+      "detail": "Debug-Inspektion"
+    },
+    {
+      "label": "Enum.map",
+      "insert": "Enum.map(fn x -> x end)",
+      "detail": "Collection transformieren"
+    },
+    {
+      "label": "Enum.filter",
+      "insert": "Enum.filter(fn x -> true end)",
+      "detail": "Collection filtern"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "ex_mod",
+      "insert": "defmodule Name do\n  def run do\n    :ok\n  end\nend",
+      "detail": "Snippet: Elixir Modul"
+    }
+  ]
+}

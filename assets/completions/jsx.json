@@ -1,0 +1,42 @@
+{
+  "extends": [
+    "javascript",
+    "html"
+  ],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "useState",
+      "insert": "const [state, setState] = useState();",
+      "detail": "React State-Hook"
+    },
+    {
+      "label": "useEffect",
+      "insert": "useEffect(() => {\n  \n}, []);",
+      "detail": "React Effect-Hook"
+    },
+    {
+      "label": "useMemo",
+      "insert": "const val = useMemo(() => , []);",
+      "detail": "React Memo-Hook"
+    },
+    {
+      "label": "useCallback",
+      "insert": "const fn = useCallback(() => {}, []);",
+      "detail": "React Callback-Hook"
+    },
+    {
+      "label": "useRef",
+      "insert": "const ref = useRef(null);",
+      "detail": "React Ref-Hook"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "rfc",
+      "insert": "export function Component() {\n  return (\n    <div>\n      \n    </div>\n  );\n}",
+      "detail": "Snippet: React Component"
+    }
+  ]
+}

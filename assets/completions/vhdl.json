@@ -1,0 +1,63 @@
+{
+  "extends": [],
+  "keywords": [
+    "library",
+    "use",
+    "entity",
+    "is",
+    "port",
+    "generic",
+    "end",
+    "architecture",
+    "of",
+    "begin",
+    "signal",
+    "variable",
+    "constant",
+    "type",
+    "subtype",
+    "process",
+    "if",
+    "then",
+    "elsif",
+    "else",
+    "case",
+    "when",
+    "others",
+    "for",
+    "loop",
+    "generate",
+    "downto",
+    "to",
+    "in",
+    "out",
+    "inout",
+    "rising_edge",
+    "falling_edge",
+    "component",
+    "map"
+  ],
+  "types": [
+    "std_logic",
+    "std_logic_vector",
+    "unsigned",
+    "signed",
+    "integer",
+    "boolean",
+    "natural"
+  ],
+  "builtins": [
+    {
+      "label": "rising_edge",
+      "insert": "rising_edge(clk)",
+      "detail": "Steigende Taktflanke"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "vhdl_ent",
+      "insert": "entity name is\n    port (\n        clk : in std_logic\n    );\nend entity name;",
+      "detail": "Snippet: VHDL Entity"
+    }
+  ]
+}

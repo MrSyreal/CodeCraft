@@ -1,0 +1,120 @@
+{
+  "extends": [],
+  "keywords": [
+    "addr",
+    "and",
+    "as",
+    "asm",
+    "bind",
+    "block",
+    "break",
+    "case",
+    "cast",
+    "concept",
+    "const",
+    "continue",
+    "converter",
+    "defer",
+    "discard",
+    "distinct",
+    "div",
+    "do",
+    "elif",
+    "else",
+    "end",
+    "enum",
+    "except",
+    "export",
+    "finally",
+    "for",
+    "from",
+    "func",
+    "if",
+    "import",
+    "in",
+    "include",
+    "interface",
+    "is",
+    "isnot",
+    "iterator",
+    "let",
+    "macro",
+    "method",
+    "mixin",
+    "mod",
+    "nil",
+    "not",
+    "notin",
+    "object",
+    "of",
+    "or",
+    "out",
+    "proc",
+    "ptr",
+    "raise",
+    "ref",
+    "return",
+    "shl",
+    "shr",
+    "static",
+    "template",
+    "try",
+    "tuple",
+    "type",
+    "using",
+    "var",
+    "when",
+    "while",
+    "xor",
+    "yield"
+  ],
+  "types": [
+    "int",
+    "int64",
+    "uint",
+    "float",
+    "float64",
+    "bool",
+    "char",
+    "string",
+    "cstring",
+    "seq",
+    "Table",
+    "Option",
+    "Result"
+  ],
+  "builtins": [
+    {
+      "label": "echo",
+      "insert": "echo \"\"",
+      "detail": "Ausgabe auf stdout"
+    },
+    {
+      "label": "len",
+      "insert": "len()",
+      "detail": "Länge einer Sequenz"
+    },
+    {
+      "label": "add",
+      "insert": "add(item)",
+      "detail": "Element anhängen"
+    },
+    {
+      "label": "fmt",
+      "insert": "fmt\"{}\"",
+      "detail": "strformat Interpolation"
+    },
+    {
+      "label": "readFile",
+      "insert": "readFile(\"path\")",
+      "detail": "Datei lesen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "nim_proc",
+      "insert": "proc name(x: int): int =\n  result = x",
+      "detail": "Snippet: Nim proc"
+    }
+  ]
+}

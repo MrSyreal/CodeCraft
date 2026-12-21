@@ -1,0 +1,22 @@
+{
+  "extends": [],
+  "keywords": [
+    "true",
+    "false",
+    "null"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "json_obj",
+      "insert": "{\n  \"key\": \"value\"\n}",
+      "detail": "Snippet: JSON-Objekt"
+    },
+    {
+      "label": "json_kv",
+      "insert": "\"key\": \"value\",",
+      "detail": "Snippet: Key-Value"
+    }
+  ]
+}

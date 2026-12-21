@@ -1,0 +1,26 @@
+{
+  "extends": [
+    "typescript",
+    "html",
+    "css"
+  ],
+  "keywords": [
+    "Astro.props",
+    "Astro.params",
+    "Astro.url",
+    "Astro.glob",
+    "client:load",
+    "client:visible",
+    "client:idle",
+    "is:global"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "astro_page",
+      "insert": "---\nconst title = \"Seite\";\n---\n<html>\n  <body><h1>{title}</h1></body>\n</html>",
+      "detail": "Snippet: Astro Komponente"
+    }
+  ]
+}

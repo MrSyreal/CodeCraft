@@ -1,0 +1,148 @@
+{
+  "extends": [],
+  "keywords": [
+    "auto",
+    "break",
+    "case",
+    "char",
+    "const",
+    "continue",
+    "default",
+    "do",
+    "double",
+    "else",
+    "enum",
+    "extern",
+    "float",
+    "for",
+    "goto",
+    "if",
+    "inline",
+    "int",
+    "long",
+    "register",
+    "restrict",
+    "return",
+    "short",
+    "signed",
+    "sizeof",
+    "static",
+    "struct",
+    "switch",
+    "typedef",
+    "union",
+    "unsigned",
+    "void",
+    "volatile",
+    "while",
+    "_Bool",
+    "_Atomic",
+    "#include",
+    "#define",
+    "#ifdef",
+    "#ifndef",
+    "#endif",
+    "#elif",
+    "#pragma"
+  ],
+  "types": [
+    "size_t",
+    "ssize_t",
+    "ptrdiff_t",
+    "int8_t",
+    "int16_t",
+    "int32_t",
+    "int64_t",
+    "uint8_t",
+    "uint16_t",
+    "uint32_t",
+    "uint64_t",
+    "bool",
+    "FILE",
+    "NULL"
+  ],
+  "builtins": [
+    {
+      "label": "printf",
+      "insert": "printf(\"%s\\n\", );",
+      "detail": "stdio.h Formatierte Ausgabe"
+    },
+    {
+      "label": "fprintf",
+      "insert": "fprintf(stderr, \"%s\\n\", );",
+      "detail": "stdio.h Stream-Ausgabe"
+    },
+    {
+      "label": "snprintf",
+      "insert": "snprintf(buf, sizeof(buf), \"%s\", );",
+      "detail": "stdio.h Sicher formatieren"
+    },
+    {
+      "label": "fopen",
+      "insert": "fopen(\"file.txt\", \"r\")",
+      "detail": "stdio.h Datei öffnen"
+    },
+    {
+      "label": "fclose",
+      "insert": "fclose(fp);",
+      "detail": "stdio.h Datei schließen"
+    },
+    {
+      "label": "malloc",
+      "insert": "malloc(sizeof())",
+      "detail": "stdlib.h Heap-Speicher"
+    },
+    {
+      "label": "calloc",
+      "insert": "calloc(n, sizeof())",
+      "detail": "stdlib.h Null-Speicher"
+    },
+    {
+      "label": "realloc",
+      "insert": "realloc(ptr, new_size)",
+      "detail": "stdlib.h Speicher anpassen"
+    },
+    {
+      "label": "free",
+      "insert": "free(ptr);",
+      "detail": "stdlib.h Speicher freigeben"
+    },
+    {
+      "label": "memcpy",
+      "insert": "memcpy(dst, src, n);",
+      "detail": "string.h Speicher kopieren"
+    },
+    {
+      "label": "memset",
+      "insert": "memset(dst, 0, n);",
+      "detail": "string.h Speicher füllen"
+    },
+    {
+      "label": "strlen",
+      "insert": "strlen(s)",
+      "detail": "string.h Stringlänge"
+    },
+    {
+      "label": "strcmp",
+      "insert": "strcmp(a, b)",
+      "detail": "string.h Stringvergleich"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "c_main",
+      "insert": "#include <stdio.h>\n\nint main(int argc, char **argv) {\n    return 0;\n}",
+      "detail": "Snippet: C main()"
+    },
+    {
+      "label": "header_guard",
+      "insert": "#ifndef HEADER_H\n#define HEADER_H\n\n#endif",
+      "detail": "Snippet: Include-Guard"
+    },
+    {
+      "label": "for_i",
+      "insert": "for (size_t i = 0; i < n; ++i) {\n    \n}",
+      "detail": "Snippet: for-Schleife"
+    }
+  ]
+}

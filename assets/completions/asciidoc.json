@@ -1,0 +1,23 @@
+{
+  "extends": [],
+  "keywords": [
+    "[source,rust]",
+    "NOTE:",
+    "TIP:",
+    "WARNING:",
+    "IMPORTANT:",
+    "include::",
+    "image::",
+    ":toc:",
+    ":icons:"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "adoc_src",
+      "insert": "[source,rust]\n----\n\n----",
+      "detail": "Snippet: AsciiDoc Codeblock"
+    }
+  ]
+}

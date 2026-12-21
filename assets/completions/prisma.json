@@ -1,0 +1,57 @@
+{
+  "extends": [],
+  "keywords": [
+    "datasource",
+    "generator",
+    "model",
+    "enum",
+    "type",
+    "provider",
+    "url",
+    "env",
+    "@id",
+    "@unique",
+    "@default",
+    "@relation",
+    "@map",
+    "@updatedAt",
+    "@@index",
+    "@@unique",
+    "@@map"
+  ],
+  "types": [
+    "String",
+    "Int",
+    "BigInt",
+    "Float",
+    "Decimal",
+    "Boolean",
+    "DateTime",
+    "Json",
+    "Bytes"
+  ],
+  "builtins": [
+    {
+      "label": "@default(autoincrement())",
+      "insert": "@default(autoincrement())",
+      "detail": "Auto-Increment ID"
+    },
+    {
+      "label": "@default(uuid())",
+      "insert": "@default(uuid())",
+      "detail": "UUID Default"
+    },
+    {
+      "label": "@default(now())",
+      "insert": "@default(now())",
+      "detail": "Aktueller Zeitstempel"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "prisma_model",
+      "insert": "model User {\n  id        Int      @id @default(autoincrement())\n  email     String   @unique\n  createdAt DateTime @default(now())\n}",
+      "detail": "Snippet: Prisma Model"
+    }
+  ]
+}

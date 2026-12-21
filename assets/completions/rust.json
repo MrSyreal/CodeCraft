@@ -1,0 +1,198 @@
+{
+  "extends": [],
+  "keywords": [
+    "as",
+    "async",
+    "await",
+    "break",
+    "const",
+    "continue",
+    "crate",
+    "dyn",
+    "else",
+    "enum",
+    "extern",
+    "false",
+    "fn",
+    "for",
+    "if",
+    "impl",
+    "in",
+    "let",
+    "loop",
+    "match",
+    "mod",
+    "move",
+    "mut",
+    "pub",
+    "ref",
+    "return",
+    "self",
+    "Self",
+    "static",
+    "struct",
+    "super",
+    "trait",
+    "true",
+    "type",
+    "unsafe",
+    "use",
+    "where",
+    "while"
+  ],
+  "types": [
+    "String",
+    "str",
+    "Vec",
+    "Option",
+    "Result",
+    "Box",
+    "Rc",
+    "Arc",
+    "Mutex",
+    "RwLock",
+    "HashMap",
+    "HashSet",
+    "BTreeMap",
+    "VecDeque",
+    "Path",
+    "PathBuf",
+    "Cow",
+    "Pin",
+    "Future",
+    "usize",
+    "isize",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "f32",
+    "f64",
+    "bool",
+    "char",
+    "Some",
+    "None",
+    "Ok",
+    "Err"
+  ],
+  "builtins": [
+    {
+      "label": "println!",
+      "insert": "println!(\"{}\", );",
+      "detail": "macro! Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "print!",
+      "insert": "print!(\"{}\", );",
+      "detail": "macro! Ausgabe ohne Zeilenumbruch"
+    },
+    {
+      "label": "eprintln!",
+      "insert": "eprintln!(\"{}\", );",
+      "detail": "macro! Fehlerausgabe stderr"
+    },
+    {
+      "label": "format!",
+      "insert": "format!(\"{}\", )",
+      "detail": "macro! String formatieren"
+    },
+    {
+      "label": "vec!",
+      "insert": "vec![]",
+      "detail": "macro! Vec initialisieren"
+    },
+    {
+      "label": "dbg!",
+      "insert": "dbg!()",
+      "detail": "macro! Debug-Ausgabe"
+    },
+    {
+      "label": "assert!",
+      "insert": "assert!()",
+      "detail": "macro! Zusicherung"
+    },
+    {
+      "label": "assert_eq!",
+      "insert": "assert_eq!(, )",
+      "detail": "macro! Gleichheit prüfen"
+    },
+    {
+      "label": "matches!",
+      "insert": "matches!(val, pat)",
+      "detail": "macro! Pattern-Prüfung"
+    },
+    {
+      "label": "todo!",
+      "insert": "todo!()",
+      "detail": "macro! Noch nicht implementiert"
+    },
+    {
+      "label": "unwrap_or_else",
+      "insert": "unwrap_or_else(|| )",
+      "detail": "Option/Result Fallback-Closure"
+    },
+    {
+      "label": "unwrap_or_default",
+      "insert": "unwrap_or_default()",
+      "detail": "Default bei None/Err"
+    },
+    {
+      "label": "into_iter",
+      "insert": "into_iter()",
+      "detail": "Besitzender Iterator"
+    },
+    {
+      "label": "iter",
+      "insert": "iter()",
+      "detail": "Referenz-Iterator"
+    },
+    {
+      "label": "collect",
+      "insert": "collect::<Vec<_>>()",
+      "detail": "Iterator in Collection sammeln"
+    },
+    {
+      "label": "filter_map",
+      "insert": "filter_map(|x| )",
+      "detail": "Filtern und Transformieren"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "fn_main",
+      "insert": "fn main() {\n    \n}",
+      "detail": "Snippet: main-Funktion"
+    },
+    {
+      "label": "impl_new",
+      "insert": "impl Name {\n    pub fn new() -> Self {\n        Self {}\n    }\n}",
+      "detail": "Snippet: impl-Konstruktor"
+    },
+    {
+      "label": "match_opt",
+      "insert": "match expr {\n    Some(v) => {},\n    None => {},\n}",
+      "detail": "Snippet: match Option"
+    },
+    {
+      "label": "match_res",
+      "insert": "match expr {\n    Ok(v) => {},\n    Err(e) => {},\n}",
+      "detail": "Snippet: match Result"
+    },
+    {
+      "label": "test_fn",
+      "insert": "#[test]\nfn it_works() {\n    assert_eq!(2 + 2, 4);\n}",
+      "detail": "Snippet: Unit-Test"
+    },
+    {
+      "label": "derive_dbg",
+      "insert": "#[derive(Debug, Clone, PartialEq, Eq)]",
+      "detail": "Snippet: Standard-Derives"
+    }
+  ]
+}

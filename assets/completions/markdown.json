@@ -1,0 +1,33 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "code_block",
+      "insert": "```rust\n\n```",
+      "detail": "Snippet: Codeblock"
+    },
+    {
+      "label": "table",
+      "insert": "| Spalte 1 | Spalte 2 |\n| :--- | :--- |\n| Wert 1 | Wert 2 |",
+      "detail": "Snippet: Tabelle"
+    },
+    {
+      "label": "link",
+      "insert": "[Text](https://)",
+      "detail": "Snippet: Link"
+    },
+    {
+      "label": "image",
+      "insert": "![Alt-Text](pfad.png)",
+      "detail": "Snippet: Bild"
+    },
+    {
+      "label": "task_list",
+      "insert": "- [ ] Aufgabe 1\n- [x] Aufgabe 2",
+      "detail": "Snippet: Checkliste"
+    }
+  ]
+}

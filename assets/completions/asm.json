@@ -1,0 +1,93 @@
+{
+  "extends": [],
+  "keywords": [
+    "section",
+    "global",
+    "extern",
+    "db",
+    "dw",
+    "dd",
+    "dq",
+    "resb",
+    "resw",
+    "equ",
+    "mov",
+    "lea",
+    "add",
+    "sub",
+    "mul",
+    "imul",
+    "div",
+    "idiv",
+    "inc",
+    "dec",
+    "and",
+    "or",
+    "xor",
+    "not",
+    "shl",
+    "shr",
+    "cmp",
+    "test",
+    "jmp",
+    "je",
+    "jne",
+    "jg",
+    "jge",
+    "jl",
+    "jle",
+    "call",
+    "ret",
+    "push",
+    "pop",
+    "nop",
+    "syscall",
+    "int",
+    "ldr",
+    "str",
+    "bl",
+    "bx"
+  ],
+  "types": [
+    "rax",
+    "rbx",
+    "rcx",
+    "rdx",
+    "rsi",
+    "rdi",
+    "rbp",
+    "rsp",
+    "r8",
+    "r9",
+    "r10",
+    "r11",
+    "eax",
+    "ebx",
+    "ecx",
+    "edx",
+    "x0",
+    "x1",
+    "sp",
+    "lr",
+    "pc"
+  ],
+  "builtins": [
+    {
+      "label": "syscall_exit",
+      "insert": "mov rax, 60\nxor rdi, rdi\nsyscall",
+      "detail": "Linux x86_64 sys_exit"
+    },
+    {
+      "label": "syscall_write",
+      "insert": "mov rax, 1\nmov rdi, 1\nsyscall",
+      "detail": "Linux x86_64 sys_write"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "asm_start",
+      "insert": "section .text\nglobal _start\n\n_start:\n    \n    mov rax, 60\n    xor rdi, rdi\n    syscall",
+      "detail": "Snippet: ELF _start"
+    }
+  ]
+}

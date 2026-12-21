@@ -1,0 +1,111 @@
+{
+  "extends": [],
+  "keywords": [
+    "break",
+    "case",
+    "chan",
+    "const",
+    "continue",
+    "default",
+    "defer",
+    "else",
+    "fallthrough",
+    "for",
+    "func",
+    "go",
+    "goto",
+    "if",
+    "import",
+    "interface",
+    "map",
+    "package",
+    "range",
+    "return",
+    "select",
+    "struct",
+    "switch",
+    "type",
+    "var",
+    "true",
+    "false",
+    "nil",
+    "iota"
+  ],
+  "types": [
+    "string",
+    "int",
+    "int32",
+    "int64",
+    "uint",
+    "uint64",
+    "float32",
+    "float64",
+    "bool",
+    "byte",
+    "rune",
+    "error",
+    "any",
+    "context.Context",
+    "sync.Mutex",
+    "sync.WaitGroup"
+  ],
+  "builtins": [
+    {
+      "label": "fmt.Println",
+      "insert": "fmt.Println()",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "fmt.Printf",
+      "insert": "fmt.Printf(\"%v\\n\", )",
+      "detail": "Formatierte Ausgabe"
+    },
+    {
+      "label": "fmt.Errorf",
+      "insert": "fmt.Errorf(\": %w\", err)",
+      "detail": "Fehler wrappen"
+    },
+    {
+      "label": "make",
+      "insert": "make([]T, 0)",
+      "detail": "Slice/Map/Channel anlegen"
+    },
+    {
+      "label": "append",
+      "insert": "append(slice, item)",
+      "detail": "An Slice anhängen"
+    },
+    {
+      "label": "len",
+      "insert": "len()",
+      "detail": "Länge ermitteln"
+    },
+    {
+      "label": "cap",
+      "insert": "cap()",
+      "detail": "Kapazität ermitteln"
+    },
+    {
+      "label": "delete",
+      "insert": "delete(m, key)",
+      "detail": "Map-Eintrag löschen"
+    },
+    {
+      "label": "close",
+      "insert": "close(ch)",
+      "detail": "Channel schließen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "if_err",
+      "insert": "if err != nil {\n\treturn err\n}",
+      "detail": "Snippet: Go Fehlerprüfung"
+    },
+    {
+      "label": "go_main",
+      "insert": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello\")\n}",
+      "detail": "Snippet: Go main"
+    }
+  ]
+}

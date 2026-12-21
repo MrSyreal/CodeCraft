@@ -1,0 +1,26 @@
+{
+  "extends": [
+    "java"
+  ],
+  "keywords": [
+    "def",
+    "in",
+    "trait",
+    "as",
+    "with"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "println \"\"",
+      "detail": "Ausgabe"
+    },
+    {
+      "label": "each",
+      "insert": "each { it -> }",
+      "detail": "Closure-Iteration"
+    }
+  ],
+  "snippets": []
+}

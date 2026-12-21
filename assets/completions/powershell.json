@@ -1,0 +1,91 @@
+{
+  "extends": [],
+  "keywords": [
+    "function",
+    "param",
+    "begin",
+    "process",
+    "end",
+    "if",
+    "elseif",
+    "else",
+    "switch",
+    "for",
+    "foreach",
+    "while",
+    "do",
+    "until",
+    "break",
+    "continue",
+    "return",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "class",
+    "enum",
+    "using",
+    "filter",
+    "$true",
+    "$false",
+    "$null",
+    "$_"
+  ],
+  "types": [
+    "[string]",
+    "[int]",
+    "[bool]",
+    "[hashtable]",
+    "[array]",
+    "[PSCustomObject]"
+  ],
+  "builtins": [
+    {
+      "label": "Write-Host",
+      "insert": "Write-Host \"\"",
+      "detail": "Konsolenausgabe"
+    },
+    {
+      "label": "Write-Output",
+      "insert": "Write-Output ",
+      "detail": "Pipeline-Ausgabe"
+    },
+    {
+      "label": "Get-ChildItem",
+      "insert": "Get-ChildItem -Path .",
+      "detail": "Dateien auflisten"
+    },
+    {
+      "label": "Get-Content",
+      "insert": "Get-Content -Path \"\"",
+      "detail": "Datei lesen"
+    },
+    {
+      "label": "Set-Content",
+      "insert": "Set-Content -Path \"\" -Value \"\"",
+      "detail": "Datei schreiben"
+    },
+    {
+      "label": "ForEach-Object",
+      "insert": "ForEach-Object { $_ }",
+      "detail": "Pipeline-Schleife"
+    },
+    {
+      "label": "Where-Object",
+      "insert": "Where-Object { $_ }",
+      "detail": "Pipeline-Filter"
+    },
+    {
+      "label": "Invoke-RestMethod",
+      "insert": "Invoke-RestMethod -Uri \"\"",
+      "detail": "REST-Request"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "ps_fn",
+      "insert": "function Invoke-Task {\n    param([string]$Name)\n    Write-Output $Name\n}",
+      "detail": "Snippet: PowerShell Funktion"
+    }
+  ]
+}

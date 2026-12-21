@@ -1,0 +1,66 @@
+{
+  "extends": [],
+  "keywords": [
+    "terraform",
+    "required_providers",
+    "provider",
+    "resource",
+    "data",
+    "variable",
+    "output",
+    "locals",
+    "module",
+    "for_each",
+    "count",
+    "depends_on",
+    "lifecycle",
+    "dynamic",
+    "content",
+    "true",
+    "false",
+    "null"
+  ],
+  "types": [
+    "string",
+    "number",
+    "bool",
+    "list(string)",
+    "map(string)",
+    "object({})",
+    "any"
+  ],
+  "builtins": [
+    {
+      "label": "lookup",
+      "insert": "lookup(map, key, default)",
+      "detail": "Map-Lookup"
+    },
+    {
+      "label": "merge",
+      "insert": "merge(a, b)",
+      "detail": "Maps zusammenführen"
+    },
+    {
+      "label": "file",
+      "insert": "file(\"path\")",
+      "detail": "Datei einlesen"
+    },
+    {
+      "label": "templatefile",
+      "insert": "templatefile(\"path\", {})",
+      "detail": "Template rendern"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "tf_res",
+      "insert": "resource \"type\" \"name\" {\n  \n}",
+      "detail": "Snippet: Terraform Resource"
+    },
+    {
+      "label": "tf_var",
+      "insert": "variable \"name\" {\n  type        = string\n  description = \"\"\n}",
+      "detail": "Snippet: Terraform Variable"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "extends": [
+    "bash"
+  ],
+  "keywords": [
+    "autoload",
+    "compdef",
+    "zstyle",
+    "setopt",
+    "unsetopt",
+    "bindkey",
+    "alias",
+    "fpath"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "print -P",
+      "insert": "print -P \"%F{green}OK%f\"",
+      "detail": "Zsh Prompt-Farbausgabe"
+    }
+  ],
+  "snippets": []
+}

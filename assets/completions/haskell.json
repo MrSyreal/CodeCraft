@@ -1,0 +1,78 @@
+{
+  "extends": [],
+  "keywords": [
+    "case",
+    "class",
+    "data",
+    "default",
+    "deriving",
+    "do",
+    "else",
+    "forall",
+    "foreign",
+    "if",
+    "import",
+    "in",
+    "infix",
+    "infixl",
+    "infixr",
+    "instance",
+    "let",
+    "module",
+    "newtype",
+    "of",
+    "qualified",
+    "then",
+    "type",
+    "where"
+  ],
+  "types": [
+    "Int",
+    "Integer",
+    "Double",
+    "Float",
+    "Bool",
+    "Char",
+    "String",
+    "Maybe",
+    "Either",
+    "IO",
+    "Functor",
+    "Applicative",
+    "Monad"
+  ],
+  "builtins": [
+    {
+      "label": "putStrLn",
+      "insert": "putStrLn \"\"",
+      "detail": "Zeile auf stdout"
+    },
+    {
+      "label": "print",
+      "insert": "print ",
+      "detail": "Show-Wert ausgeben"
+    },
+    {
+      "label": "fmap",
+      "insert": "fmap ",
+      "detail": "Functor-Map"
+    },
+    {
+      "label": "foldl'",
+      "insert": "foldl' ",
+      "detail": "Strikter Left-Fold"
+    },
+    {
+      "label": "filter",
+      "insert": "filter ",
+      "detail": "Liste filtern"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "hs_main",
+      "insert": "main :: IO ()\nmain = putStrLn \"Hello\"",
+      "detail": "Snippet: Haskell main"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "extends": [],
+  "keywords": [
+    "BEGIN",
+    "END",
+    "if",
+    "else",
+    "while",
+    "do",
+    "for",
+    "in",
+    "break",
+    "continue",
+    "delete",
+    "next",
+    "exit",
+    "function",
+    "return",
+    "print",
+    "printf",
+    "getline",
+    "NR",
+    "NF",
+    "FS",
+    "OFS",
+    "RS",
+    "FILENAME"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "printf",
+      "insert": "printf \"%s\\n\", $1",
+      "detail": "Formatierte Ausgabe"
+    },
+    {
+      "label": "split",
+      "insert": "split($0, arr, \",\")",
+      "detail": "Zeile teilen"
+    },
+    {
+      "label": "gsub",
+      "insert": "gsub(/alt/, \"neu\")",
+      "detail": "Global ersetzen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "awk_tpl",
+      "insert": "BEGIN { FS=\",\" }\n{\n    print $1\n}\nEND { }",
+      "detail": "Snippet: AWK Skript"
+    }
+  ]
+}

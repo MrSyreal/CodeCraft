@@ -1,0 +1,45 @@
+{
+  "extends": [],
+  "keywords": [
+    "function",
+    "end",
+    "if",
+    "else",
+    "for",
+    "in",
+    "while",
+    "switch",
+    "case",
+    "break",
+    "continue",
+    "return",
+    "set",
+    "and",
+    "or",
+    "not",
+    "begin",
+    "status",
+    "abbr",
+    "alias"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "set -gx",
+      "insert": "set -gx VAR value",
+      "detail": "Globale Export-Variable"
+    },
+    {
+      "label": "string match",
+      "insert": "string match -r ''",
+      "detail": "Regex-Match"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "fish_fn",
+      "insert": "function name\n    echo $argv\nend",
+      "detail": "Snippet: Fish Funktion"
+    }
+  ]
+}

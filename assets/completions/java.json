@@ -1,0 +1,122 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "assert",
+    "boolean",
+    "break",
+    "byte",
+    "case",
+    "catch",
+    "char",
+    "class",
+    "continue",
+    "default",
+    "do",
+    "double",
+    "else",
+    "enum",
+    "extends",
+    "false",
+    "final",
+    "finally",
+    "float",
+    "for",
+    "if",
+    "implements",
+    "import",
+    "instanceof",
+    "int",
+    "interface",
+    "long",
+    "native",
+    "new",
+    "null",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "record",
+    "return",
+    "sealed",
+    "permits",
+    "short",
+    "static",
+    "super",
+    "switch",
+    "synchronized",
+    "this",
+    "throw",
+    "throws",
+    "transient",
+    "true",
+    "try",
+    "var",
+    "void",
+    "volatile",
+    "while"
+  ],
+  "types": [
+    "String",
+    "Integer",
+    "Long",
+    "Double",
+    "Boolean",
+    "Object",
+    "List",
+    "ArrayList",
+    "Map",
+    "HashMap",
+    "Set",
+    "HashSet",
+    "Optional",
+    "Stream",
+    "CompletableFuture",
+    "Path",
+    "Exception"
+  ],
+  "builtins": [
+    {
+      "label": "System.out.println",
+      "insert": "System.out.println();",
+      "detail": "Ausgabe auf stdout"
+    },
+    {
+      "label": "System.err.println",
+      "insert": "System.err.println();",
+      "detail": "Ausgabe auf stderr"
+    },
+    {
+      "label": "List.of",
+      "insert": "List.of()",
+      "detail": "Unveränderliche Liste"
+    },
+    {
+      "label": "Map.of",
+      "insert": "Map.of()",
+      "detail": "Unveränderliche Map"
+    },
+    {
+      "label": "Optional.ofNullable",
+      "insert": "Optional.ofNullable()",
+      "detail": "Nullable in Optional"
+    },
+    {
+      "label": "Files.readString",
+      "insert": "Files.readString(Path.of(\"\"))",
+      "detail": "Datei als String lesen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "psvm",
+      "insert": "public static void main(String[] args) {\n    \n}",
+      "detail": "Snippet: main-Methode"
+    },
+    {
+      "label": "jclass",
+      "insert": "public class Name {\n    \n}",
+      "detail": "Snippet: Java Klasse"
+    }
+  ]
+}

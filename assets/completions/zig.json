@@ -1,0 +1,121 @@
+{
+  "extends": [],
+  "keywords": [
+    "addrspace",
+    "align",
+    "allowzero",
+    "and",
+    "anyframe",
+    "anytype",
+    "asm",
+    "async",
+    "await",
+    "break",
+    "callconv",
+    "catch",
+    "comptime",
+    "const",
+    "continue",
+    "defer",
+    "else",
+    "enum",
+    "errdefer",
+    "error",
+    "export",
+    "extern",
+    "fn",
+    "for",
+    "if",
+    "inline",
+    "linksection",
+    "noalias",
+    "noinline",
+    "nosuspend",
+    "opaque",
+    "or",
+    "orelse",
+    "packed",
+    "pub",
+    "resume",
+    "return",
+    "struct",
+    "suspend",
+    "switch",
+    "test",
+    "threadlocal",
+    "try",
+    "union",
+    "unreachable",
+    "var",
+    "volatile",
+    "while",
+    "true",
+    "false",
+    "null",
+    "undefined"
+  ],
+  "types": [
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "isize",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "usize",
+    "f32",
+    "f64",
+    "bool",
+    "void",
+    "anyerror",
+    "std.mem.Allocator",
+    "std.ArrayList",
+    "std.StringHashMap"
+  ],
+  "builtins": [
+    {
+      "label": "@import",
+      "insert": "@import(\"std\")",
+      "detail": "Builtin: Modul importieren"
+    },
+    {
+      "label": "@as",
+      "insert": "@as(T, val)",
+      "detail": "Builtin: Typ-Cast"
+    },
+    {
+      "label": "@intCast",
+      "insert": "@intCast(val)",
+      "detail": "Builtin: Integer-Cast"
+    },
+    {
+      "label": "@ptrCast",
+      "insert": "@ptrCast(ptr)",
+      "detail": "Builtin: Pointer-Cast"
+    },
+    {
+      "label": "std.debug.print",
+      "insert": "std.debug.print(\"{s}\\n\", .{});",
+      "detail": "Debug-Ausgabe"
+    },
+    {
+      "label": "std.testing.expectEqual",
+      "insert": "try std.testing.expectEqual(expected, actual);",
+      "detail": "Test-Assertion"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "zig_main",
+      "insert": "const std = @import(\"std\");\n\npub fn main() !void {\n    std.debug.print(\"Hello\\n\", .{});\n}",
+      "detail": "Snippet: Zig main"
+    },
+    {
+      "label": "zig_test",
+      "insert": "test \"case\" {\n    try std.testing.expect(true);\n}",
+      "detail": "Snippet: Zig Test"
+    }
+  ]
+}

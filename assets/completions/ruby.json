@@ -1,0 +1,99 @@
+{
+  "extends": [],
+  "keywords": [
+    "alias",
+    "and",
+    "begin",
+    "break",
+    "case",
+    "class",
+    "def",
+    "defined?",
+    "do",
+    "else",
+    "elsif",
+    "end",
+    "ensure",
+    "false",
+    "for",
+    "if",
+    "in",
+    "module",
+    "next",
+    "nil",
+    "not",
+    "or",
+    "redo",
+    "rescue",
+    "retry",
+    "return",
+    "self",
+    "super",
+    "then",
+    "true",
+    "undef",
+    "unless",
+    "until",
+    "when",
+    "while",
+    "yield",
+    "require",
+    "require_relative",
+    "include",
+    "extend",
+    "attr_reader",
+    "attr_accessor"
+  ],
+  "types": [
+    "String",
+    "Integer",
+    "Float",
+    "Array",
+    "Hash",
+    "Symbol",
+    "TrueClass",
+    "FalseClass",
+    "NilClass",
+    "Regexp",
+    "Time"
+  ],
+  "builtins": [
+    {
+      "label": "puts",
+      "insert": "puts ",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "p",
+      "insert": "p ",
+      "detail": "Inspect-Ausgabe"
+    },
+    {
+      "label": "each",
+      "insert": "each do |item|\n  \nend",
+      "detail": "Iteration"
+    },
+    {
+      "label": "map",
+      "insert": "map { |x|  }",
+      "detail": "Array transformieren"
+    },
+    {
+      "label": "select",
+      "insert": "select { |x|  }",
+      "detail": "Array filtern"
+    },
+    {
+      "label": "File.read",
+      "insert": "File.read('')",
+      "detail": "Datei lesen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "rb_class",
+      "insert": "class Name\n  def initialize\n    \n  end\nend",
+      "detail": "Snippet: Ruby Klasse"
+    }
+  ]
+}

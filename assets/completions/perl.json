@@ -1,0 +1,66 @@
+{
+  "extends": [],
+  "keywords": [
+    "my",
+    "our",
+    "local",
+    "sub",
+    "if",
+    "elsif",
+    "else",
+    "unless",
+    "while",
+    "until",
+    "for",
+    "foreach",
+    "last",
+    "next",
+    "redo",
+    "return",
+    "use",
+    "require",
+    "package",
+    "strict",
+    "warnings",
+    "die",
+    "warn",
+    "eval",
+    "print",
+    "say"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "print",
+      "insert": "print \"\\n\";",
+      "detail": "Ausgabe"
+    },
+    {
+      "label": "chomp",
+      "insert": "chomp($line);",
+      "detail": "Zeilenumbruch entfernen"
+    },
+    {
+      "label": "split",
+      "insert": "split(/,/, $str)",
+      "detail": "String teilen"
+    },
+    {
+      "label": "join",
+      "insert": "join(',', @arr)",
+      "detail": "Array verbinden"
+    },
+    {
+      "label": "open",
+      "insert": "open(my $fh, '<', $file) or die $!;",
+      "detail": "Datei öffnen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "perl_hdr",
+      "insert": "#!/usr/bin/env perl\nuse strict;\nuse warnings;\n\n",
+      "detail": "Snippet: Perl Header"
+    }
+  ]
+}

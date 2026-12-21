@@ -1,0 +1,20 @@
+{
+  "extends": [],
+  "keywords": [
+    "NODE_ENV",
+    "PORT",
+    "DATABASE_URL",
+    "API_KEY",
+    "LOG_LEVEL",
+    "DEBUG"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "env_pair",
+      "insert": "KEY=\"value\"",
+      "detail": "Snippet: Umgebungsvariable"
+    }
+  ]
+}

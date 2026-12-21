@@ -1,0 +1,85 @@
+{
+  "extends": [],
+  "keywords": [
+    "and",
+    "as",
+    "assert",
+    "begin",
+    "class",
+    "constraint",
+    "do",
+    "done",
+    "downto",
+    "else",
+    "end",
+    "exception",
+    "external",
+    "false",
+    "for",
+    "fun",
+    "function",
+    "functor",
+    "if",
+    "in",
+    "include",
+    "inherit",
+    "initializer",
+    "lazy",
+    "let",
+    "match",
+    "method",
+    "module",
+    "mutable",
+    "new",
+    "nonrec",
+    "object",
+    "of",
+    "open",
+    "or",
+    "private",
+    "rec",
+    "sig",
+    "struct",
+    "then",
+    "to",
+    "true",
+    "try",
+    "type",
+    "val",
+    "virtual",
+    "when",
+    "while",
+    "with"
+  ],
+  "types": [
+    "int",
+    "float",
+    "bool",
+    "char",
+    "string",
+    "unit",
+    "list",
+    "array",
+    "option",
+    "result"
+  ],
+  "builtins": [
+    {
+      "label": "print_endline",
+      "insert": "print_endline \"\"",
+      "detail": "Ausgabe"
+    },
+    {
+      "label": "List.map",
+      "insert": "List.map (fun x -> x) ",
+      "detail": "Liste mappen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "ml_match",
+      "insert": "match x with\n| Some v -> v\n| None -> ",
+      "detail": "Snippet: OCaml match"
+    }
+  ]
+}

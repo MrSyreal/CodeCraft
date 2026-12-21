@@ -129,6 +129,90 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         }
                     });
             });
-        });
+        
+            ui.separator();
+            if ui.collapsing("✦ Editor, LSP & KI-Komfort (Zentral)", |ui| {
+                ui.checkbox(&mut m.status_autocomplete, "Autocomplete-Popup aktiv");
+                ui.checkbox(&mut m.attach_active_tab, "Kontext: Aktive Datei automatisch an Chat anhängen");
+                if ui.button("💾 save_settings (~/.config/codecraft/settings.json)").clicked() {
+                    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+                    let dir = std::path::PathBuf::from(home).join(".config/codecraft");
+                    let _ = std::fs::create_dir_all(&dir);
+                    let json_txt = serde_json::to_string_pretty(&serde_json::json!({
+                        "status_autocomplete": m.status_autocomplete,
+                        "attach_active_tab": m.attach_active_tab,
+                        "setting_auto_pairs": true,
+                        "setting_smart_indent": true,
+                        "setting_commit_chars": true,
+                        "setting_html_autoclose": true,
+                        "setting_inline_error_lens": true,
+                    })).unwrap_or_default();
+                    let _ = std::fs::write(dir.join("settings.json"), json_txt);
+                    m.status_message = "Komfort-Einstellungen in ~/.config/codecraft/settings.json gespeichert.".into();
+                }
+            }).body_returned.is_some() {}
+});
     m.show_settings = open;
+
+
+}
+
+
+#[allow(dead_code)]
+pub fn render_comfort_settings_section(ui: &mut egui::Ui, m: &mut crate::model::CodeCraftModel) {
+    let mut tab_size: usize = ui.ctx().data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_tab_size"), 4usize));
+    let mut editor_font_size: f32 = ui.ctx().data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
+
+    ui.add_space(8.0);
+    ui.separator();
+    ui.collapsing(
+        egui::RichText::new("✦ Editor, LSP & KI-Komfort (Zentral)")
+            .strong()
+            .color(egui::Color32::from_rgb(130, 190, 255)),
+        |ui| {
+            ui.checkbox(&mut m.status_autocomplete, "Autocomplete-Popup aktiv");
+            ui.checkbox(&mut m.attach_active_tab, "Kontext: Aktive Datei automatisch an Chat anhängen");
+            ui.horizontal(|ui| {
+                ui.label("Tab-Breite (tab_size):");
+                ui.add(egui::Slider::new(&mut tab_size, 2..=8).suffix(" spaces"));
+            });
+            ui.horizontal(|ui| {
+                ui.label("Editor-Schriftgröße (editor_font_size):");
+                ui.add(egui::Slider::new(&mut editor_font_size, 10.0..=24.0).suffix(" px"));
+            });
+            ui.horizontal(|ui| {
+                if ui.button("💾 save_settings (~/.config/codecraft/settings.json)").clicked() {
+                    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
+                    let dir = std::path::PathBuf::from(home).join(".config/codecraft");
+                    let _ = std::fs::create_dir_all(&dir);
+                    let json_txt = serde_json::to_string_pretty(&serde_json::json!({
+                        "status_autocomplete": m.status_autocomplete,
+                        "attach_active_tab": m.attach_active_tab,
+                        "tab_size": tab_size,
+                        "editor_font_size": editor_font_size,
+                        "setting_auto_pairs": true,
+                        "setting_smart_indent": true,
+                        "setting_commit_chars": true,
+                        "setting_html_autoclose": true,
+                        "setting_inline_error_lens": true,
+                    }))
+                    .unwrap_or_default();
+                    let _ = std::fs::write(dir.join("settings.json"), json_txt);
+                    m.status_message = "Komfort-Einstellungen in ~/.config/codecraft/settings.json gespeichert.".into();
+                }
+            });
+            ui.label(
+                egui::RichText::new(
+                    "Aktiv: setting_auto_pairs · setting_smart_indent · setting_commit_chars · setting_html_autoclose · setting_inline_error_lens",
+                )
+                .size(10.5)
+                .color(egui::Color32::from_rgb(145, 145, 145)),
+            );
+        },
+    );
+
+    ui.ctx().data_mut(|d| {
+        d.insert_temp(egui::Id::new("cc_tab_size"), tab_size);
+        d.insert_temp(egui::Id::new("cc_font_size"), editor_font_size);
+    });
 }

@@ -1,0 +1,45 @@
+{
+  "extends": [],
+  "keywords": [
+    ".PHONY",
+    ".DEFAULT_GOAL",
+    "all",
+    "clean",
+    "build",
+    "test",
+    "install",
+    "ifeq",
+    "ifneq",
+    "else",
+    "endif",
+    "include",
+    "export",
+    "define",
+    "endef"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "$(shell ...)",
+      "insert": "$(shell )",
+      "detail": "Shell-Kommando ausführen"
+    },
+    {
+      "label": "$(wildcard ...)",
+      "insert": "$(wildcard src/*.c)",
+      "detail": "Dateien matchen"
+    },
+    {
+      "label": "$(patsubst ...)",
+      "insert": "$(patsubst %.c,%.o,$(SRCS))",
+      "detail": "Muster ersetzen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "mk_rule",
+      "insert": ".PHONY: build\nbuild:\n\t",
+      "detail": "Snippet: Make Target"
+    }
+  ]
+}

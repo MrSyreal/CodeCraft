@@ -1,0 +1,49 @@
+{
+  "extends": [],
+  "keywords": [
+    "defun",
+    "define",
+    "lambda",
+    "let",
+    "let*",
+    "if",
+    "cond",
+    "case",
+    "when",
+    "unless",
+    "progn",
+    "begin",
+    "setq",
+    "set!",
+    "car",
+    "cdr",
+    "cons",
+    "list",
+    "quote",
+    "and",
+    "or",
+    "not",
+    "nil",
+    "t"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "format",
+      "insert": "(format t \"~a~%\" )",
+      "detail": "Common Lisp Ausgabe"
+    },
+    {
+      "label": "display",
+      "insert": "(display )",
+      "detail": "Scheme Ausgabe"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "lisp_fn",
+      "insert": "(defun name (arg)\n  arg)",
+      "detail": "Snippet: Lisp Funktion"
+    }
+  ]
+}

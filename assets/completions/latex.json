@@ -1,0 +1,47 @@
+{
+  "extends": [],
+  "keywords": [
+    "\\documentclass",
+    "\\usepackage",
+    "\\begin",
+    "\\end",
+    "\\section",
+    "\\subsection",
+    "\\subsubsection",
+    "\\paragraph",
+    "\\textbf",
+    "\\textit",
+    "\\emph",
+    "\\cite",
+    "\\ref",
+    "\\label",
+    "\\caption",
+    "\\includegraphics",
+    "\\item",
+    "\\frac",
+    "\\sum",
+    "\\int",
+    "\\alpha",
+    "\\beta",
+    "\\gamma"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "tex_doc",
+      "insert": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\begin{document}\n\n\\end{document}",
+      "detail": "Snippet: LaTeX Dokument"
+    },
+    {
+      "label": "tex_eq",
+      "insert": "\\begin{equation}\n    \n\\end{equation}",
+      "detail": "Snippet: Gleichung"
+    },
+    {
+      "label": "tex_fig",
+      "insert": "\\begin{figure}[h]\n    \\centering\n    \\includegraphics[width=0.8\\linewidth]{image.png}\n    \\caption{}\n\\end{figure}",
+      "detail": "Snippet: Abbildung"
+    }
+  ]
+}

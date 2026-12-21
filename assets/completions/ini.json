@@ -1,0 +1,16 @@
+{
+  "extends": [],
+  "keywords": [
+    "true",
+    "false"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "ini_sec",
+      "insert": "[section]\nkey = value",
+      "detail": "Snippet: INI Sektion"
+    }
+  ]
+}

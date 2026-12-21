@@ -29,7 +29,7 @@ pub fn render(m: &mut CodeCraftModel, ctx: &egui::Context) {
     // Debug-Shortcuts wie in VS Code
     if ctx.input(|i| i.key_pressed(egui::Key::F5) && !i.modifiers.shift) {
         if m.debug.active {
-            m.pty.send_line(m.debug.cmd_continue());
+            { let c = m.debug.cmd_continue().to_string(); m.active_pty_mut().send_line(&c); }
         } else if let Some(p) = m.tabs.get(m.active_tab).and_then(|t| t.path.clone()) {
             if let Some((eng, cmds)) = m.debug.start_commands_for_file(&p) {
                 m.show_bottom_panel = true;
@@ -37,23 +37,23 @@ pub fn render(m: &mut CodeCraftModel, ctx: &egui::Context) {
                 m.debug.engine = eng;
                 m.debug.active = true;
                 for c in cmds {
-                    m.pty.send_line(&c);
+                    m.active_pty_mut().send_line(&c);
                 }
             }
         }
     }
     if ctx.input(|i| i.key_pressed(egui::Key::F5) && i.modifiers.shift) && m.debug.active {
-        m.pty.send_line(m.debug.cmd_stop());
+        { let c = m.debug.cmd_stop().to_string(); m.active_pty_mut().send_line(&c); }
         m.debug.active = false;
     }
     if ctx.input(|i| i.key_pressed(egui::Key::F10)) && m.debug.active {
-        m.pty.send_line(m.debug.cmd_step_over());
+        { let c = m.debug.cmd_step_over().to_string(); m.active_pty_mut().send_line(&c); }
     }
     if ctx.input(|i| i.key_pressed(egui::Key::F11) && !i.modifiers.shift) && m.debug.active {
-        m.pty.send_line(m.debug.cmd_step_into());
+        { let c = m.debug.cmd_step_into().to_string(); m.active_pty_mut().send_line(&c); }
     }
     if ctx.input(|i| i.key_pressed(egui::Key::F11) && i.modifiers.shift) && m.debug.active {
-        m.pty.send_line(m.debug.cmd_step_out());
+        { let c = m.debug.cmd_step_out().to_string(); m.active_pty_mut().send_line(&c); }
     }
 
     // Shortcuts für Suchen/Ersetzen, Gehe zu Zeile, Undo/Redo

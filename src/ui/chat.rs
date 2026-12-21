@@ -230,7 +230,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 if let Some(cmd) = run_install {
                     m.show_bottom_panel = true;
                     m.bottom_tab = BottomTab::Terminal;
-                    m.pty.send_line(&cmd);
+                    m.active_pty_mut().send_line(&cmd);
                     m.install_suggestion = None;
                 } else if dismiss_install {
                     m.install_suggestion = None;
@@ -250,6 +250,55 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 .clicked()
                             {
                                 controller::send_agent_message(m, None);
+
+                    ui.horizontal_wrapped(|ui| {
+                        for (cmd, tip) in [
+                            ("/fix", "LSP-Fehler analysieren & fixen"),
+                            ("/explain", "Aktiven Code erklären"),
+                            ("/test", "Tests für aktuelle Datei vorschlagen"),
+                            ("/compact", "Chat-Verlauf kompakt zusammenfassen"),
+                            ("/qa", "Vollständigen QA-Self-Test starten"),
+                        ] {
+                            if ui.small_button(cmd).on_hover_text(tip).clicked() {
+                                if cmd == "/qa" {
+                                } else if cmd == "/compact" {
+                                    let n = m.chat_history.len();
+                                    if n > 2 {
+                                        m.chat_history.drain(0..n - 2);
+                                        m.status_message = "Chat-Kontext komprimiert.".into();
+                                    }
+                                } else {
+                                    let file_ctx = m.tabs.get(m.active_tab)
+                                        .and_then(|t| t.path.as_ref())
+                                        .map(|p| p.display().to_string())
+                                        .unwrap_or_else(|| "aktuelle Datei".into());
+                                    let err_ctx = if m.lsp.diagnostics.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!("\nLSP:\n{}", m.lsp.diagnostics.iter().take(8).cloned().collect::<Vec<_>>().join("\n"))
+                                    };
+                                    controller::send_agent_message(
+                                        m,
+                                        Some(format!("{} für {}{}", cmd, file_ctx, err_ctx)),
+                                    );
+                                }
+                            }
+                        }
+                    });
+                    egui::CollapsingHeader::new(format!("Kontext: Datei / LSP ({}) / Terminal", m.lsp.diagnostics.len()))
+                        .default_open(false)
+                        .show(ui, |ui| {
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "Aktive Datei: {} | Diagnosen: {}",
+                                    m.tabs.get(m.active_tab).map(|t| t.title.as_str()).unwrap_or("keine"),
+                                    m.lsp.diagnostics.len()
+                                ))
+                                .size(11.0)
+                                .color(TEXT_MUTED),
+                            );
+                        });
+
                             }
                         });
                     });

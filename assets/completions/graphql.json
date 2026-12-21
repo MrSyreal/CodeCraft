@@ -1,0 +1,38 @@
+{
+  "extends": [],
+  "keywords": [
+    "type",
+    "interface",
+    "union",
+    "enum",
+    "input",
+    "scalar",
+    "query",
+    "mutation",
+    "subscription",
+    "fragment",
+    "on",
+    "schema",
+    "extend",
+    "implements",
+    "directive",
+    "true",
+    "false",
+    "null"
+  ],
+  "types": [
+    "ID",
+    "String",
+    "Int",
+    "Float",
+    "Boolean"
+  ],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "gql_type",
+      "insert": "type User {\n  id: ID!\n  name: String!\n}",
+      "detail": "Snippet: GraphQL Type"
+    }
+  ]
+}

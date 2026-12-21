@@ -1,0 +1,52 @@
+{
+  "extends": [],
+  "keywords": [
+    "proc",
+    "set",
+    "unset",
+    "if",
+    "elseif",
+    "else",
+    "for",
+    "foreach",
+    "while",
+    "switch",
+    "break",
+    "continue",
+    "return",
+    "global",
+    "upvar",
+    "namespace",
+    "package",
+    "source",
+    "puts",
+    "expr",
+    "list",
+    "lappend",
+    "llength",
+    "lindex",
+    "dict",
+    "string",
+    "regexp"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "puts",
+      "insert": "puts \"\"",
+      "detail": "Ausgabe"
+    },
+    {
+      "label": "expr",
+      "insert": "expr {}",
+      "detail": "Ausdruck berechnen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "tcl_proc",
+      "insert": "proc name {arg} {\n    return $arg\n}",
+      "detail": "Snippet: Tcl proc"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "extends": [],
+  "keywords": [
+    "FROM",
+    "AS",
+    "RUN",
+    "CMD",
+    "LABEL",
+    "EXPOSE",
+    "ENV",
+    "ADD",
+    "COPY",
+    "ENTRYPOINT",
+    "VOLUME",
+    "USER",
+    "WORKDIR",
+    "ARG",
+    "ONBUILD",
+    "STOPSIGNAL",
+    "HEALTHCHECK",
+    "SHELL"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "docker_multi",
+      "insert": "FROM rust:1.82 AS builder\nWORKDIR /app\nCOPY . .\nRUN cargo build --release\n\nFROM debian:bookworm-slim\nCOPY --from=builder /app/target/release/app /usr/local/bin/app\nENTRYPOINT [\"app\"]",
+      "detail": "Snippet: Multi-Stage Build"
+    }
+  ]
+}

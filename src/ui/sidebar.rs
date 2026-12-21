@@ -462,7 +462,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         if ui.small_button(m.strings.tr("↻ Load History (Terminal)", "↻ Verlauf laden (Terminal)")).clicked() {
                                             m.show_bottom_panel = true;
                                             m.bottom_tab = BottomTab::Terminal;
-                                            m.pty.send_line(&format!("git log -n 10 --oneline -- \"{}\"", file.display()));
+                                            m.active_pty_mut().send_line(&format!("git log -n 10 --oneline -- \"{}\"", file.display()));
                                         }
                                     } else {
                                         ui.add(
@@ -740,7 +740,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         {
                                             m.show_bottom_panel = true;
                                             m.bottom_tab = BottomTab::Terminal;
-                                            m.pty.send_line(&format!("git diff --cached -- \"{}\"", ch.path));
+                                            m.active_pty_mut().send_line(&format!("git diff --cached -- \"{}\"", ch.path));
                                         }
                                         if ui.small_button("−").on_hover_text("Aus Staging entfernen").clicked() {
                                             m.git.unstage_file(&ws, &ch.path);
@@ -773,7 +773,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         {
                                             m.show_bottom_panel = true;
                                             m.bottom_tab = BottomTab::Terminal;
-                                            m.pty.send_line(&format!("git diff -- \"{}\"", ch.path));
+                                            m.active_pty_mut().send_line(&format!("git diff -- \"{}\"", ch.path));
                                         }
                                         if ui.small_button("+").on_hover_text("Stagen").clicked() {
                                             m.git.stage_file(&ws, &ch.path);
@@ -830,9 +830,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         {
                             m.show_bottom_panel = true;
                             m.bottom_tab = BottomTab::Terminal;
-                            if let Some(ws) = m.workspace_root.as_deref() {
-                                m.pty.start(Some(ws));
-                                m.pty.send_line("cargo run");
+                            if let Some(ws) = m.workspace_root.clone() {
+                                    m.active_pty_mut().start(Some(ws.as_path()));
+                                m.active_pty_mut().send_line("cargo run");
                             } else {
                                 m.status_message = m.strings.tr("Please open a file or folder first.", "Bitte zuerst eine Datei oder einen Ordner öffnen.").into();
                             }
@@ -881,13 +881,13 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     .as_deref()
                                     .and_then(crate::debug::DebugState::run_command_for_file)
                                     .unwrap_or_else(|| "cargo run".to_string());
-                                m.pty.send_line(&cmd);
+                                m.active_pty_mut().send_line(&cmd);
                             }
                             if ui.small_button("⏭ F10").on_hover_text("Step Over").clicked() {
-                                m.pty.send_line("n");
+                                m.active_pty_mut().send_line("n");
                             }
                             if ui.small_button("⤵ F11").on_hover_text("Step Into").clicked() {
-                                m.pty.send_line("s");
+                                m.active_pty_mut().send_line("s");
                             }
                             if ui.small_button("■").on_hover_text("Stoppen").clicked() {
                                 m.debug.active = false;
@@ -896,10 +896,10 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             if ui.small_button("Locals").on_hover_text("Lokale Variablen ausgeben").clicked() {
-                                m.pty.send_line(m.debug.cmd_inspect_locals());
+                                { let c = m.debug.cmd_inspect_locals().to_string(); m.active_pty_mut().send_line(&c); }
                             }
                             if ui.small_button("Backtrace").on_hover_text("Call-Stack ausgeben").clicked() {
-                                m.pty.send_line(m.debug.cmd_backtrace());
+                                { let c = m.debug.cmd_backtrace().to_string(); m.active_pty_mut().send_line(&c); }
                             }
                         });
                         ui.add_space(6.0);
@@ -948,7 +948,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         {
                                             let expr = m.debug.watch_expr.trim().to_string();
                                             m.debug.watch_results.push((expr.clone(), "(ausstehend)".into()));
-                                            m.pty.send_line(&format!("p {}", expr));
+                                            m.active_pty_mut().send_line(&format!("p {}", expr));
                                             m.debug.watch_expr.clear();
                                         }
                                     });

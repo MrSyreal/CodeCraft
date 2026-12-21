@@ -1,0 +1,35 @@
+{
+  "extends": [],
+  "keywords": [
+    "cmake_minimum_required",
+    "project",
+    "add_executable",
+    "add_library",
+    "target_link_libraries",
+    "target_include_directories",
+    "target_compile_options",
+    "find_package",
+    "set",
+    "option",
+    "if",
+    "elseif",
+    "else",
+    "endif",
+    "foreach",
+    "endforeach",
+    "install",
+    "PUBLIC",
+    "PRIVATE",
+    "INTERFACE",
+    "REQUIRED"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "cmake_min",
+      "insert": "cmake_minimum_required(VERSION 3.20)\nproject(app LANGUAGES CXX)\nset(CMAKE_CXX_STANDARD 20)\nadd_executable(app src/main.cpp)",
+      "detail": "Snippet: CMakeLists.txt"
+    }
+  ]
+}

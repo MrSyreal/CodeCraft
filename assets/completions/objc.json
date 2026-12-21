@@ -1,0 +1,67 @@
+{
+  "extends": [
+    "c"
+  ],
+  "keywords": [
+    "@interface",
+    "@implementation",
+    "@end",
+    "@protocol",
+    "@property",
+    "@synthesize",
+    "@dynamic",
+    "@class",
+    "@selector",
+    "@try",
+    "@catch",
+    "@finally",
+    "@throw",
+    "@autoreleasepool",
+    "@synchronized",
+    "YES",
+    "NO",
+    "nil",
+    "Nil",
+    "self",
+    "super",
+    "id",
+    "instancetype",
+    "nonatomic",
+    "strong",
+    "weak",
+    "copy",
+    "readonly"
+  ],
+  "types": [
+    "NSString",
+    "NSArray",
+    "NSMutableArray",
+    "NSDictionary",
+    "NSMutableDictionary",
+    "NSNumber",
+    "NSObject",
+    "NSInteger",
+    "NSUInteger",
+    "CGFloat",
+    "NSError"
+  ],
+  "builtins": [
+    {
+      "label": "NSLog",
+      "insert": "NSLog(@\"%@\", );",
+      "detail": "Foundation Log-Ausgabe"
+    },
+    {
+      "label": "alloc_init",
+      "insert": "[[Class alloc] init]",
+      "detail": "Objekt instanziieren"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "objc_iface",
+      "insert": "@interface Name : NSObject\n@end",
+      "detail": "Snippet: @interface"
+    }
+  ]
+}

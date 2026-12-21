@@ -1,0 +1,15 @@
+{
+  "extends": [
+    "css"
+  ],
+  "keywords": [
+    "@import",
+    "when",
+    "and",
+    "not",
+    "extend"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

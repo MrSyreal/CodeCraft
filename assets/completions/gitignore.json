@@ -1,0 +1,22 @@
+{
+  "extends": [],
+  "keywords": [
+    "target/",
+    "node_modules/",
+    "dist/",
+    "build/",
+    ".env",
+    ".env.local",
+    "__pycache__/",
+    "*.pyc",
+    ".venv/",
+    ".DS_Store",
+    "*.log",
+    "*.tmp",
+    ".idea/",
+    ".vscode/"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

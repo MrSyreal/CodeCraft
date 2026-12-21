@@ -1,0 +1,13 @@
+{
+  "extends": [],
+  "keywords": [
+    "diff --git",
+    "index",
+    "--- a/",
+    "+++ b/",
+    "@@"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

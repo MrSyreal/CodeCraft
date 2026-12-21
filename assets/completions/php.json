@@ -1,0 +1,131 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "and",
+    "array",
+    "as",
+    "break",
+    "callable",
+    "case",
+    "catch",
+    "class",
+    "clone",
+    "const",
+    "continue",
+    "declare",
+    "default",
+    "do",
+    "echo",
+    "else",
+    "elseif",
+    "empty",
+    "enddeclare",
+    "endfor",
+    "endforeach",
+    "endif",
+    "endswitch",
+    "endwhile",
+    "enum",
+    "extends",
+    "false",
+    "final",
+    "finally",
+    "fn",
+    "for",
+    "foreach",
+    "function",
+    "global",
+    "goto",
+    "if",
+    "implements",
+    "include",
+    "include_once",
+    "instanceof",
+    "interface",
+    "isset",
+    "list",
+    "match",
+    "namespace",
+    "new",
+    "null",
+    "or",
+    "print",
+    "private",
+    "protected",
+    "public",
+    "readonly",
+    "require",
+    "require_once",
+    "return",
+    "static",
+    "switch",
+    "throw",
+    "trait",
+    "true",
+    "try",
+    "unset",
+    "use",
+    "var",
+    "while",
+    "xor",
+    "yield"
+  ],
+  "types": [
+    "string",
+    "int",
+    "float",
+    "bool",
+    "array",
+    "object",
+    "mixed",
+    "void",
+    "never",
+    "iterable",
+    "DateTimeImmutable"
+  ],
+  "builtins": [
+    {
+      "label": "var_dump",
+      "insert": "var_dump();",
+      "detail": "Variable debuggen"
+    },
+    {
+      "label": "json_encode",
+      "insert": "json_encode($data, JSON_PRETTY_PRINT)",
+      "detail": "Zu JSON konvertieren"
+    },
+    {
+      "label": "json_decode",
+      "insert": "json_decode($json, true)",
+      "detail": "JSON parsen"
+    },
+    {
+      "label": "array_map",
+      "insert": "array_map(fn($x) => $x, $arr)",
+      "detail": "Array transformieren"
+    },
+    {
+      "label": "array_filter",
+      "insert": "array_filter($arr, fn($x) => )",
+      "detail": "Array filtern"
+    },
+    {
+      "label": "file_get_contents",
+      "insert": "file_get_contents('')",
+      "detail": "Datei lesen"
+    },
+    {
+      "label": "str_contains",
+      "insert": "str_contains($haystack, $needle)",
+      "detail": "Substring prüfen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "php_tag",
+      "insert": "<?php\n\ndeclare(strict_types=1);\n\n",
+      "detail": "Snippet: PHP Strict Header"
+    }
+  ]
+}

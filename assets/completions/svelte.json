@@ -1,0 +1,57 @@
+{
+  "extends": [
+    "typescript",
+    "html",
+    "css"
+  ],
+  "keywords": [
+    "#if",
+    ":else",
+    "/if",
+    "#each",
+    "/each",
+    "#await",
+    ":then",
+    ":catch",
+    "/await",
+    "@html",
+    "@const",
+    "bind:value",
+    "on:click"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "$state",
+      "insert": "let count = $state(0);",
+      "detail": "Svelte 5 State-Rune"
+    },
+    {
+      "label": "$derived",
+      "insert": "let doubled = $derived(count * 2);",
+      "detail": "Svelte 5 Derived-Rune"
+    },
+    {
+      "label": "$effect",
+      "insert": "$effect(() => {});",
+      "detail": "Svelte 5 Effect-Rune"
+    },
+    {
+      "label": "$props",
+      "insert": "let { title } = $props();",
+      "detail": "Svelte 5 Props-Rune"
+    },
+    {
+      "label": "onMount",
+      "insert": "onMount(() => {});",
+      "detail": "Lifecycle-Hook"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "svelte_sfc",
+      "insert": "<script lang=\"ts\">\n  let count = $state(0);\n</script>\n\n<button onclick={() => count++}>{count}</button>",
+      "detail": "Snippet: Svelte 5 Component"
+    }
+  ]
+}

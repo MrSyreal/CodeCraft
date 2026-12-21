@@ -1,0 +1,130 @@
+{
+  "extends": [
+    "c"
+  ],
+  "keywords": [
+    "alignas",
+    "alignof",
+    "bool",
+    "catch",
+    "class",
+    "co_await",
+    "co_return",
+    "co_yield",
+    "concept",
+    "consteval",
+    "constexpr",
+    "constinit",
+    "const_cast",
+    "decltype",
+    "delete",
+    "dynamic_cast",
+    "explicit",
+    "export",
+    "false",
+    "friend",
+    "mutable",
+    "namespace",
+    "new",
+    "noexcept",
+    "nullptr",
+    "operator",
+    "override",
+    "final",
+    "private",
+    "protected",
+    "public",
+    "reinterpret_cast",
+    "requires",
+    "static_assert",
+    "static_cast",
+    "template",
+    "this",
+    "thread_local",
+    "throw",
+    "true",
+    "try",
+    "typeid",
+    "typename",
+    "using",
+    "virtual"
+  ],
+  "types": [
+    "std::string",
+    "std::string_view",
+    "std::vector",
+    "std::array",
+    "std::map",
+    "std::unordered_map",
+    "std::set",
+    "std::optional",
+    "std::variant",
+    "std::expected",
+    "std::span",
+    "std::unique_ptr",
+    "std::shared_ptr",
+    "std::weak_ptr",
+    "std::function",
+    "std::thread",
+    "std::mutex"
+  ],
+  "builtins": [
+    {
+      "label": "std::cout",
+      "insert": "std::cout <<  << '\\n';",
+      "detail": "iostream Ausgabe"
+    },
+    {
+      "label": "std::cerr",
+      "insert": "std::cerr <<  << '\\n';",
+      "detail": "iostream Fehlerausgabe"
+    },
+    {
+      "label": "std::format",
+      "insert": "std::format(\"{}\", )",
+      "detail": "C++20 String-Formatierung"
+    },
+    {
+      "label": "std::make_unique",
+      "insert": "std::make_unique<>()",
+      "detail": "unique_ptr erzeugen"
+    },
+    {
+      "label": "std::make_shared",
+      "insert": "std::make_shared<>()",
+      "detail": "shared_ptr erzeugen"
+    },
+    {
+      "label": "std::move",
+      "insert": "std::move()",
+      "detail": "Rvalue-Cast / Move"
+    },
+    {
+      "label": "std::forward",
+      "insert": "std::forward<T>()",
+      "detail": "Perfect Forwarding"
+    },
+    {
+      "label": "std::sort",
+      "insert": "std::sort(v.begin(), v.end());",
+      "detail": "algorithm Sortieren"
+    },
+    {
+      "label": "std::find_if",
+      "insert": "std::find_if(v.begin(), v.end(), [](const auto& x) { return ; })",
+      "detail": "algorithm Suchen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "cpp_class",
+      "insert": "class Name {\npublic:\n    Name() = default;\n    ~Name() = default;\nprivate:\n    \n};",
+      "detail": "Snippet: C++ Klasse"
+    },
+    {
+      "label": "range_for",
+      "insert": "for (const auto& item : container) {\n    \n}",
+      "detail": "Snippet: Range-based for"
+    }
+  ]
+}

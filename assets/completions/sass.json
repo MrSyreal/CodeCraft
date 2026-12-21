@@ -1,0 +1,9 @@
+{
+  "extends": [
+    "scss"
+  ],
+  "keywords": [],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

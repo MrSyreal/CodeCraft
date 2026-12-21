@@ -1,0 +1,30 @@
+{
+  "extends": [
+    "css"
+  ],
+  "keywords": [
+    "@use",
+    "@forward",
+    "@import",
+    "@mixin",
+    "@include",
+    "@extend",
+    "@function",
+    "@return",
+    "@if",
+    "@else",
+    "@each",
+    "@for",
+    "@while",
+    "!default"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "mixin",
+      "insert": "@mixin name($arg) {\n  \n}",
+      "detail": "Snippet: SCSS Mixin"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "extends": [
+    "typescript",
+    "html",
+    "css"
+  ],
+  "keywords": [
+    "v-if",
+    "v-else-if",
+    "v-else",
+    "v-for",
+    "v-model",
+    "v-show",
+    "v-bind",
+    "v-on",
+    "v-slot",
+    "scoped",
+    "setup"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "ref",
+      "insert": "const count = ref(0);",
+      "detail": "Vue 3 Reaktiver Wert"
+    },
+    {
+      "label": "reactive",
+      "insert": "const state = reactive({});",
+      "detail": "Vue 3 Reaktives Objekt"
+    },
+    {
+      "label": "computed",
+      "insert": "const val = computed(() => );",
+      "detail": "Vue 3 Computed Property"
+    },
+    {
+      "label": "watch",
+      "insert": "watch(source, (newVal) => {});",
+      "detail": "Vue 3 Watcher"
+    },
+    {
+      "label": "onMounted",
+      "insert": "onMounted(() => {});",
+      "detail": "Vue 3 Lifecycle-Hook"
+    },
+    {
+      "label": "defineProps",
+      "insert": "const props = defineProps<{}>();",
+      "detail": "Vue 3 Props"
+    },
+    {
+      "label": "defineEmits",
+      "insert": "const emit = defineEmits<{}>();",
+      "detail": "Vue 3 Emits"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "vbase",
+      "insert": "<script setup lang=\"ts\">\n\n</script>\n\n<template>\n  <div></div>\n</template>\n\n<style scoped>\n\n</style>",
+      "detail": "Snippet: Vue 3 SFC"
+    }
+  ]
+}

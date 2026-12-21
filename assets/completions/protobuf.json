@@ -1,0 +1,41 @@
+{
+  "extends": [],
+  "keywords": [
+    "syntax",
+    "package",
+    "import",
+    "option",
+    "message",
+    "enum",
+    "service",
+    "rpc",
+    "returns",
+    "stream",
+    "repeated",
+    "optional",
+    "oneof",
+    "map",
+    "reserved"
+  ],
+  "types": [
+    "string",
+    "bool",
+    "bytes",
+    "int32",
+    "int64",
+    "uint32",
+    "uint64",
+    "sint32",
+    "sint64",
+    "float",
+    "double"
+  ],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "proto3",
+      "insert": "syntax = \"proto3\";\n\npackage app;\n\nmessage Request {\n  string id = 1;\n}",
+      "detail": "Snippet: Proto3 Message"
+    }
+  ]
+}

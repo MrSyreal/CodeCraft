@@ -1,0 +1,85 @@
+{
+  "extends": [],
+  "keywords": [
+    "as",
+    "asm",
+    "assert",
+    "atomic",
+    "break",
+    "const",
+    "continue",
+    "defer",
+    "else",
+    "enum",
+    "false",
+    "fn",
+    "for",
+    "go",
+    "goto",
+    "if",
+    "implements",
+    "import",
+    "in",
+    "interface",
+    "is",
+    "isreftype",
+    "lock",
+    "match",
+    "module",
+    "mut",
+    "none",
+    "or",
+    "pub",
+    "return",
+    "rlock",
+    "select",
+    "shared",
+    "sizeof",
+    "spawn",
+    "static",
+    "struct",
+    "true",
+    "type",
+    "typeof",
+    "union",
+    "unsafe",
+    "volatile"
+  ],
+  "types": [
+    "int",
+    "i64",
+    "u32",
+    "u64",
+    "f32",
+    "f64",
+    "bool",
+    "string",
+    "rune",
+    "byte",
+    "voidptr"
+  ],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "println('')",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "eprintln",
+      "insert": "eprintln('')",
+      "detail": "Fehlerausgabe"
+    },
+    {
+      "label": "os.read_file",
+      "insert": "os.read_file('path')!",
+      "detail": "Datei lesen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "v_main",
+      "insert": "fn main() {\n    println('Hello')\n}",
+      "detail": "Snippet: V main"
+    }
+  ]
+}

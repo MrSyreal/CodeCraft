@@ -1,0 +1,24 @@
+{
+  "extends": [],
+  "keywords": [
+    "true",
+    "false",
+    "null",
+    "yes",
+    "no"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "yml_list",
+      "insert": "items:\n  - name: item1\n    value: 1",
+      "detail": "Snippet: YAML Liste"
+    },
+    {
+      "label": "gha_job",
+      "insert": "jobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4",
+      "detail": "Snippet: GitHub Actions Job"
+    }
+  ]
+}

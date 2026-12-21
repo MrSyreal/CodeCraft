@@ -1,0 +1,146 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "actual",
+    "annotation",
+    "as",
+    "break",
+    "by",
+    "catch",
+    "class",
+    "companion",
+    "const",
+    "constructor",
+    "continue",
+    "crossinline",
+    "data",
+    "do",
+    "else",
+    "enum",
+    "expect",
+    "external",
+    "false",
+    "final",
+    "finally",
+    "for",
+    "fun",
+    "get",
+    "if",
+    "import",
+    "in",
+    "infix",
+    "init",
+    "inline",
+    "inner",
+    "interface",
+    "internal",
+    "is",
+    "lateinit",
+    "noinline",
+    "null",
+    "object",
+    "open",
+    "operator",
+    "out",
+    "override",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "reified",
+    "return",
+    "sealed",
+    "set",
+    "super",
+    "suspend",
+    "tailrec",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typealias",
+    "val",
+    "var",
+    "vararg",
+    "when",
+    "where",
+    "while"
+  ],
+  "types": [
+    "Int",
+    "Long",
+    "Double",
+    "Float",
+    "Boolean",
+    "String",
+    "Char",
+    "Unit",
+    "Any",
+    "Nothing",
+    "List",
+    "MutableList",
+    "Map",
+    "MutableMap",
+    "Set",
+    "Pair",
+    "Triple",
+    "Result",
+    "Flow",
+    "Deferred"
+  ],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "println()",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "listOf",
+      "insert": "listOf()",
+      "detail": "Unveränderliche Liste"
+    },
+    {
+      "label": "mutableListOf",
+      "insert": "mutableListOf()",
+      "detail": "Veränderliche Liste"
+    },
+    {
+      "label": "mapOf",
+      "insert": "mapOf(k to v)",
+      "detail": "Unveränderliche Map"
+    },
+    {
+      "label": "also",
+      "insert": "also { it -> }",
+      "detail": "Scope-Funktion also"
+    },
+    {
+      "label": "apply",
+      "insert": "apply { }",
+      "detail": "Scope-Funktion apply"
+    },
+    {
+      "label": "let",
+      "insert": "let { }",
+      "detail": "Scope-Funktion let"
+    },
+    {
+      "label": "runCatching",
+      "insert": "runCatching { }",
+      "detail": "Result-Wrapper"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "kt_main",
+      "insert": "fun main() {\n    println(\"Hello\")\n}",
+      "detail": "Snippet: Kotlin main"
+    },
+    {
+      "label": "kt_data",
+      "insert": "data class Name(val id: Int, val name: String)",
+      "detail": "Snippet: Data Class"
+    }
+  ]
+}

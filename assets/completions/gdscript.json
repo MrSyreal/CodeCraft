@@ -1,0 +1,111 @@
+{
+  "extends": [],
+  "keywords": [
+    "if",
+    "elif",
+    "else",
+    "for",
+    "while",
+    "match",
+    "break",
+    "continue",
+    "pass",
+    "return",
+    "class",
+    "class_name",
+    "extends",
+    "is",
+    "in",
+    "as",
+    "self",
+    "signal",
+    "func",
+    "static",
+    "const",
+    "enum",
+    "var",
+    "breakpoint",
+    "preload",
+    "await",
+    "yield",
+    "assert",
+    "void",
+    "true",
+    "false",
+    "null",
+    "and",
+    "or",
+    "not",
+    "@export",
+    "@onready",
+    "@tool"
+  ],
+  "types": [
+    "int",
+    "float",
+    "bool",
+    "String",
+    "Vector2",
+    "Vector3",
+    "Color",
+    "Node",
+    "Node2D",
+    "Node3D",
+    "CharacterBody2D",
+    "CharacterBody3D",
+    "Area2D",
+    "PackedScene",
+    "Array",
+    "Dictionary",
+    "Callable"
+  ],
+  "builtins": [
+    {
+      "label": "print",
+      "insert": "print()",
+      "detail": "Ausgabe in Godot-Konsole"
+    },
+    {
+      "label": "get_node",
+      "insert": "get_node(\"Node\")",
+      "detail": "Child-Node holen"
+    },
+    {
+      "label": "queue_free",
+      "insert": "queue_free()",
+      "detail": "Node sicher entfernen"
+    },
+    {
+      "label": "move_and_slide",
+      "insert": "move_and_slide()",
+      "detail": "Bewegung mit Kollision"
+    },
+    {
+      "label": "Input.get_vector",
+      "insert": "Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")",
+      "detail": "2D-Eingabevektor"
+    },
+    {
+      "label": "lerp",
+      "insert": "lerp(a, b, weight)",
+      "detail": "Lineare Interpolation"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "gd_ready",
+      "insert": "func _ready() -> void:\n\tpass",
+      "detail": "Snippet: _ready()"
+    },
+    {
+      "label": "gd_proc",
+      "insert": "func _process(delta: float) -> void:\n\tpass",
+      "detail": "Snippet: _process(delta)"
+    },
+    {
+      "label": "gd_phys",
+      "insert": "func _physics_process(delta: float) -> void:\n\tpass",
+      "detail": "Snippet: _physics_process(delta)"
+    }
+  ]
+}

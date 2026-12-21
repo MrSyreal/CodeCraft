@@ -782,15 +782,104 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                                         }
                                                                     });
                                                                     ui.add_space(4.0);
-                                                                    let resp = ui.add_sized(
-                                                                        egui::vec2((gw - 58.0).max(120.0), avail_h),
-                                                                        egui::TextEdit::multiline(&mut tab.content)
-                                                                            .id(egui::Id::new(("group_editor", g_idx, t_idx)))
-                                                                            .font(egui::FontId::monospace(13.5))
-                                                                            .frame(false)
-                                                                            .code_editor()
-                                                                            .layouter(&mut g_layouter),
+                                                                    let te_output = egui::TextEdit::multiline(&mut tab.content)
+                                                                        .id(egui::Id::new(("group_editor", g_idx, t_idx)))
+                                                                        .desired_width((gw - 58.0).max(120.0))
+                                                                        .min_size(egui::vec2((gw - 58.0).max(120.0), avail_h))
+                                                                        .font(egui::FontId::monospace(13.5))
+                                                                        .frame(false)
+                                                                        .code_editor()
+                                                                        .layouter(&mut g_layouter)
+                                                                        .show(ui);
+                                                                    if let Some(cr) = te_output.cursor_range {
+                                                                        let (ln, col) = crate::completions::cursor_line_col(&tab.content, cr.primary.ccursor.index);
+                                                                        m.editor_cursor_line = ln;
+                                                                        m.editor_cursor_col = col;
+                                                                    }
+                                                                    let ac_lang = crate::completions::detect_language(
+                                                                        m.status_language_override.as_deref(),
+                                                                        tab.path.as_deref(),
+                                                                        &tab.title,
                                                                     );
+                                                                    let lsp_items = if m.status_autocomplete && te_output.response.has_focus() {
+                                                                        m.lsp.sync_and_complete(
+                                                                            ui.ctx(),
+                                                                            &ac_lang,
+                                                                            m.workspace_root.as_deref(),
+                                                                            tab.path.as_deref(),
+                                                                            &tab.content,
+                                                                            m.editor_cursor_line,
+                                                                            m.editor_cursor_col,
+                                                                            true,
+                                                                        )
+                                                                    } else {
+                                                                        Vec::new()
+                                                                    };
+                                                                    if crate::completions::render_autocomplete(
+                                                                        ui.ctx(),
+                                                                        &te_output,
+                                                                        &mut tab.content,
+                                                                        &ac_lang,
+                                                                        m.status_autocomplete,
+                                                                        &mut m.autocomplete_selected,
+                                                                        &mut m.autocomplete_dismissed_prefix,
+                                                                        &lsp_items,
+                                                                    ) {
+                                                                                                                                                tab.dirty = true;
+                                                                    }
+                                                                    if crate::editor_actions::handle_editor_enhancements(
+                                                                        ui.ctx(),
+                                                                        &te_output,
+                                                                        &mut tab.content,
+                                                                        &ac_lang,
+                                                                    ) {
+                                                                        
+                                                                        tab.dirty = true;
+                                                                    }
+                                                                    let inline_diags = m.lsp.diagnostics_for_file(tab.path.as_deref());
+                                                                    crate::editor_actions::render_inline_error_lens(ui, &te_output, &inline_diags);
+                                                                    if te_output.response.has_focus() {
+                                                                        if ui.ctx().input(|i| i.modifiers.alt && i.key_pressed(egui::Key::K)) {
+                                                                            m.lsp.request_hover(
+                                                                                ui.ctx(),
+                                                                                &ac_lang,
+                                                                                m.workspace_root.as_deref(),
+                                                                                tab.path.as_deref(),
+                                                                                m.editor_cursor_line,
+                                                                                m.editor_cursor_col,
+                                                                            );
+                                                                        } else if ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
+                                                                            m.lsp.clear_hover(&ac_lang);
+                                                                        }
+                                                                        if ui.ctx().input(|i| i.key_pressed(egui::Key::F12)) {
+                                                                            m.lsp.request_definition(
+                                                                                ui.ctx(),
+                                                                                &ac_lang,
+                                                                                m.workspace_root.as_deref(),
+                                                                                tab.path.as_deref(),
+                                                                                m.editor_cursor_line,
+                                                                                m.editor_cursor_col,
+                                                                            );
+                                                                        }
+                                                                        let htxt = m.lsp.current_hover(&ac_lang);
+                                                                        crate::editor_actions::render_hover_popup(ui.ctx(), &te_output, htxt.as_deref());
+                                                                    }
+                                                                    if let Some((def_path, def_ln, def_col)) = m.lsp.take_definition(&ac_lang) {
+                                                                        m.pending_jump = Some((def_path, def_ln, def_col));
+                                                                    }
+                                                                    if let Some((ref jp, jln, jcol)) = m.pending_jump.clone() {
+                                                                        if tab.path.as_ref() == Some(jp) {
+                                                                            let cidx = crate::workspace_tools::line_col_to_char_idx(&tab.content, jln, jcol);
+                                                                            let mut st = te_output.state.clone();
+                                                                            st.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(cidx))));
+                                                                            st.store(ui.ctx(), te_output.response.id);
+                                                                            ui.ctx().memory_mut(|mem| mem.request_focus(te_output.response.id));
+                                                                            m.editor_cursor_line = jln;
+                                                                            m.editor_cursor_col = jcol;
+                                                                            m.pending_jump = None;
+                                                                        }
+                                                                    }
+                                                                    let resp = te_output.response;
                                                                     if resp.has_focus() || resp.clicked() {
                                                                         pending_focus_group = Some(g_idx);
                                                                         m.active_tab = t_idx;
@@ -868,14 +957,63 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 let tab = &mut m.tabs[active_idx];
                                 ui.columns(2, |cols| {
                                     egui::ScrollArea::both().id_salt("split_code").show(&mut cols[0], |ui| {
-                                        let r = ui.add_sized(
-                                            ui.available_size(),
-                                            egui::TextEdit::multiline(&mut tab.content)
-                                                .font(egui::FontId::monospace(13.5))
-                                                .frame(false)
-                                                .code_editor()
-                                                .layouter(&mut layouter),
+                                        let avail_sz = ui.available_size();
+                                        let te_output = egui::TextEdit::multiline(&mut tab.content)
+                                            .desired_width(avail_sz.x)
+                                            .min_size(avail_sz)
+                                            .font(egui::FontId::monospace(13.5))
+                                            .frame(false)
+                                            .code_editor()
+                                            .layouter(&mut layouter)
+                                            .show(ui);
+                                        if let Some(cr) = te_output.cursor_range {
+                                            let (ln, col) = crate::completions::cursor_line_col(&tab.content, cr.primary.ccursor.index);
+                                            m.editor_cursor_line = ln;
+                                            m.editor_cursor_col = col;
+                                        }
+                                        let ac_lang = crate::completions::detect_language(
+                                            m.status_language_override.as_deref(),
+                                            tab.path.as_deref(),
+                                            &tab.title,
                                         );
+                                        let lsp_items = if m.status_autocomplete && te_output.response.has_focus() {
+                                            m.lsp.sync_and_complete(
+                                                ui.ctx(),
+                                                &ac_lang,
+                                                m.workspace_root.as_deref(),
+                                                tab.path.as_deref(),
+                                                &tab.content,
+                                                m.editor_cursor_line,
+                                                m.editor_cursor_col,
+                                                true,
+                                            )
+                                        } else {
+                                            Vec::new()
+                                        };
+                                        if crate::completions::render_autocomplete(
+                                            ui.ctx(),
+                                            &te_output,
+                                            &mut tab.content,
+                                            &ac_lang,
+                                            m.status_autocomplete,
+                                            &mut m.autocomplete_selected,
+                                            &mut m.autocomplete_dismissed_prefix,
+                                            &lsp_items,
+                                        ) {
+                                                                                        tab.dirty = true;
+                                        }
+                                        if crate::editor_actions::handle_editor_enhancements(
+                                            ui.ctx(),
+                                            &te_output,
+                                            &mut tab.content,
+                                            &ac_lang,
+                                        ) {
+                                            
+                                            tab.dirty = true;
+                                        }
+                                        let inline_diags = m.lsp.diagnostics_for_file(tab.path.as_deref());
+                                        crate::editor_actions::render_inline_error_lens(ui, &te_output, &inline_diags);
+                                        let r = te_output.response;
                                         if r.changed() {
                                             tab.sync_rope();
                                         }

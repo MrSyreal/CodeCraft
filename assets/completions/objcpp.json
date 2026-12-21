@@ -1,0 +1,10 @@
+{
+  "extends": [
+    "objc",
+    "cpp"
+  ],
+  "keywords": [],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

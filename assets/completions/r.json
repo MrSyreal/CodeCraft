@@ -1,0 +1,84 @@
+{
+  "extends": [],
+  "keywords": [
+    "if",
+    "else",
+    "repeat",
+    "while",
+    "function",
+    "for",
+    "in",
+    "next",
+    "break",
+    "TRUE",
+    "FALSE",
+    "NULL",
+    "Inf",
+    "NaN",
+    "NA",
+    "library",
+    "require",
+    "return"
+  ],
+  "types": [
+    "numeric",
+    "integer",
+    "character",
+    "logical",
+    "factor",
+    "list",
+    "data.frame",
+    "tibble",
+    "matrix",
+    "vector"
+  ],
+  "builtins": [
+    {
+      "label": "c",
+      "insert": "c()",
+      "detail": "Vektor kombinieren"
+    },
+    {
+      "label": "print",
+      "insert": "print()",
+      "detail": "Objekt ausgeben"
+    },
+    {
+      "label": "summary",
+      "insert": "summary()",
+      "detail": "Statistische Zusammenfassung"
+    },
+    {
+      "label": "read.csv",
+      "insert": "read.csv(\"data.csv\")",
+      "detail": "CSV einlesen"
+    },
+    {
+      "label": "ggplot",
+      "insert": "ggplot(df, aes(x = , y = )) + geom_point()",
+      "detail": "ggplot2 Plot"
+    },
+    {
+      "label": "mean",
+      "insert": "mean(x, na.rm = TRUE)",
+      "detail": "Mittelwert"
+    },
+    {
+      "label": "mutate",
+      "insert": "mutate()",
+      "detail": "dplyr Spalte berechnen"
+    },
+    {
+      "label": "filter",
+      "insert": "filter()",
+      "detail": "dplyr Zeilen filtern"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "r_fn",
+      "insert": "name <- function(x) {\n  return(x)\n}",
+      "detail": "Snippet: R Funktion"
+    }
+  ]
+}

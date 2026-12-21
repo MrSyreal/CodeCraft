@@ -1,0 +1,83 @@
+{
+  "extends": [],
+  "keywords": [
+    "break",
+    "case",
+    "catch",
+    "classdef",
+    "continue",
+    "else",
+    "elseif",
+    "end",
+    "for",
+    "function",
+    "global",
+    "if",
+    "methods",
+    "otherwise",
+    "parfor",
+    "persistent",
+    "properties",
+    "return",
+    "spmd",
+    "switch",
+    "try",
+    "while"
+  ],
+  "types": [
+    "double",
+    "single",
+    "int32",
+    "uint8",
+    "logical",
+    "char",
+    "string",
+    "cell",
+    "struct",
+    "table"
+  ],
+  "builtins": [
+    {
+      "label": "disp",
+      "insert": "disp()",
+      "detail": "Ausgabe im Command Window"
+    },
+    {
+      "label": "fprintf",
+      "insert": "fprintf('%s\\n', );",
+      "detail": "Formatierte Ausgabe"
+    },
+    {
+      "label": "linspace",
+      "insert": "linspace(0, 1, 100)",
+      "detail": "Linearer Vektor"
+    },
+    {
+      "label": "zeros",
+      "insert": "zeros(m, n)",
+      "detail": "Nullmatrix"
+    },
+    {
+      "label": "ones",
+      "insert": "ones(m, n)",
+      "detail": "Einsmatrix"
+    },
+    {
+      "label": "plot",
+      "insert": "plot(x, y);",
+      "detail": "2D-Plot zeichnen"
+    },
+    {
+      "label": "size",
+      "insert": "size()",
+      "detail": "Matrix-Dimensionen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "mat_fn",
+      "insert": "function y = name(x)\n    y = x;\nend",
+      "detail": "Snippet: MATLAB Funktion"
+    }
+  ]
+}

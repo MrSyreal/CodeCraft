@@ -1,0 +1,115 @@
+{
+  "extends": [],
+  "keywords": [
+    "!important",
+    "inherit",
+    "initial",
+    "unset",
+    "auto",
+    "none",
+    "block",
+    "inline",
+    "flex",
+    "grid",
+    "relative",
+    "absolute",
+    "fixed",
+    "sticky",
+    "hidden",
+    "visible",
+    "solid",
+    "dashed",
+    "transparent",
+    "currentColor"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "display: flex",
+      "insert": "display: flex;",
+      "detail": "Flexbox-Container"
+    },
+    {
+      "label": "display: grid",
+      "insert": "display: grid;",
+      "detail": "CSS-Grid-Container"
+    },
+    {
+      "label": "grid-template-columns",
+      "insert": "grid-template-columns: repeat(3, 1fr);",
+      "detail": "Grid-Spalten"
+    },
+    {
+      "label": "justify-content",
+      "insert": "justify-content: center;",
+      "detail": "Hauptachsen-Ausrichtung"
+    },
+    {
+      "label": "align-items",
+      "insert": "align-items: center;",
+      "detail": "Querachsen-Ausrichtung"
+    },
+    {
+      "label": "gap",
+      "insert": "gap: 12px;",
+      "detail": "Abstand zwischen Kindern"
+    },
+    {
+      "label": "background-color",
+      "insert": "background-color: #1e1e1e;",
+      "detail": "Hintergrundfarbe"
+    },
+    {
+      "label": "color",
+      "insert": "color: #d4d4d4;",
+      "detail": "Textfarbe"
+    },
+    {
+      "label": "padding",
+      "insert": "padding: 8px 12px;",
+      "detail": "Innenabstand"
+    },
+    {
+      "label": "margin",
+      "insert": "margin: 0 auto;",
+      "detail": "Außenabstand"
+    },
+    {
+      "label": "border-radius",
+      "insert": "border-radius: 6px;",
+      "detail": "Eckenradius"
+    },
+    {
+      "label": "box-shadow",
+      "insert": "box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);",
+      "detail": "Schatten"
+    },
+    {
+      "label": "transition",
+      "insert": "transition: all 0.2s ease;",
+      "detail": "Übergangseffekt"
+    },
+    {
+      "label": "var()",
+      "insert": "var(--color-primary)",
+      "detail": "CSS-Variable"
+    },
+    {
+      "label": "@media",
+      "insert": "@media (max-width: 768px) {\n  \n}",
+      "detail": "Media Query"
+    },
+    {
+      "label": "@keyframes",
+      "insert": "@keyframes fadeIn {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}",
+      "detail": "Animation"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "flex_center",
+      "insert": "display: flex;\njustify-content: center;\nalign-items: center;",
+      "detail": "Snippet: Flexbox Zentrierung"
+    }
+  ]
+}

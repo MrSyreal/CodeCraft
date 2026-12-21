@@ -1,0 +1,16 @@
+{
+  "extends": [],
+  "keywords": [
+    "true",
+    "false"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "cargo_pkg",
+      "insert": "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n",
+      "detail": "Snippet: Cargo.toml"
+    }
+  ]
+}

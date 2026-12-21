@@ -1,0 +1,66 @@
+{
+  "extends": [],
+  "keywords": [
+    "def",
+    "defn",
+    "defn-",
+    "defmacro",
+    "defprotocol",
+    "defrecord",
+    "deftype",
+    "ns",
+    "require",
+    "import",
+    "let",
+    "fn",
+    "if",
+    "when",
+    "cond",
+    "case",
+    "do",
+    "loop",
+    "recur",
+    "try",
+    "catch",
+    "finally",
+    "throw",
+    "true",
+    "false",
+    "nil"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "(println \"\")",
+      "detail": "Ausgabe"
+    },
+    {
+      "label": "map",
+      "insert": "(map #() coll)",
+      "detail": "Sequenz transformieren"
+    },
+    {
+      "label": "filter",
+      "insert": "(filter #() coll)",
+      "detail": "Sequenz filtern"
+    },
+    {
+      "label": "reduce",
+      "insert": "(reduce + 0 coll)",
+      "detail": "Sequenz reduzieren"
+    },
+    {
+      "label": "assoc",
+      "insert": "(assoc m :key val)",
+      "detail": "Map aktualisieren"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "clj_defn",
+      "insert": "(defn name [arg]\n  arg)",
+      "detail": "Snippet: Clojure defn"
+    }
+  ]
+}

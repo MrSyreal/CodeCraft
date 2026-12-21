@@ -321,7 +321,7 @@ pub fn render(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui::Context) {
                     if cols[0].button(m.strings.tr("💻 Open PTY Terminal", "💻 PTY-Terminal öffnen")).clicked() {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Terminal;
-                        m.pty.start(m.workspace_root.as_deref());
+                        { let ws = m.workspace_root.clone(); m.active_pty_mut().start(ws.as_deref()); }
                     }
                     if cols[0].button(m.strings.tr("🔍 Search in Workspace (Ctrl+Shift+F)", "🔍 Im Workspace suchen (Strg+Umschalt+F)")).clicked() {
                         m.show_left_sidebar = true;

@@ -1,0 +1,116 @@
+{
+  "extends": [],
+  "keywords": [
+    "DOCTYPE",
+    "html",
+    "head",
+    "body",
+    "meta",
+    "title",
+    "charset",
+    "viewport",
+    "class",
+    "id",
+    "style",
+    "href",
+    "src",
+    "alt",
+    "type",
+    "name",
+    "value",
+    "placeholder",
+    "disabled",
+    "required",
+    "aria-label"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "div",
+      "insert": "<div></div>",
+      "detail": "Block-Container"
+    },
+    {
+      "label": "span",
+      "insert": "<span></span>",
+      "detail": "Inline-Container"
+    },
+    {
+      "label": "section",
+      "insert": "<section></section>",
+      "detail": "Abschnitt"
+    },
+    {
+      "label": "article",
+      "insert": "<article></article>",
+      "detail": "Artikel"
+    },
+    {
+      "label": "header",
+      "insert": "<header></header>",
+      "detail": "Kopfzeile"
+    },
+    {
+      "label": "footer",
+      "insert": "<footer></footer>",
+      "detail": "Fußzeile"
+    },
+    {
+      "label": "nav",
+      "insert": "<nav></nav>",
+      "detail": "Navigation"
+    },
+    {
+      "label": "main",
+      "insert": "<main></main>",
+      "detail": "Hauptinhalt"
+    },
+    {
+      "label": "a",
+      "insert": "<a href=\"\"></a>",
+      "detail": "Hyperlink"
+    },
+    {
+      "label": "img",
+      "insert": "<img src=\"\" alt=\"\" />",
+      "detail": "Bild"
+    },
+    {
+      "label": "button",
+      "insert": "<button type=\"button\"></button>",
+      "detail": "Button"
+    },
+    {
+      "label": "input",
+      "insert": "<input type=\"text\" />",
+      "detail": "Eingabefeld"
+    },
+    {
+      "label": "form",
+      "insert": "<form action=\"\" method=\"post\"></form>",
+      "detail": "Formular"
+    },
+    {
+      "label": "ul_li",
+      "insert": "<ul>\n  <li></li>\n</ul>",
+      "detail": "Aufzählungsliste"
+    },
+    {
+      "label": "script",
+      "insert": "<script src=\"\"></script>",
+      "detail": "Script einbinden"
+    },
+    {
+      "label": "link_css",
+      "insert": "<link rel=\"stylesheet\" href=\"styles.css\" />",
+      "detail": "CSS einbinden"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "html5",
+      "insert": "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Dokument</title>\n</head>\n<body>\n  \n</body>\n</html>",
+      "detail": "Snippet: HTML5-Grundgerüst"
+    }
+  ]
+}

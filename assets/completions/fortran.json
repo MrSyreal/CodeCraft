@@ -1,0 +1,80 @@
+{
+  "extends": [],
+  "keywords": [
+    "program",
+    "end",
+    "subroutine",
+    "function",
+    "module",
+    "use",
+    "implicit",
+    "none",
+    "integer",
+    "real",
+    "double",
+    "precision",
+    "complex",
+    "logical",
+    "character",
+    "parameter",
+    "dimension",
+    "allocatable",
+    "intent",
+    "in",
+    "out",
+    "inout",
+    "if",
+    "then",
+    "else",
+    "elseif",
+    "endif",
+    "do",
+    "enddo",
+    "select",
+    "case",
+    "call",
+    "return",
+    "contains",
+    "print",
+    "write",
+    "read",
+    "open",
+    "close"
+  ],
+  "types": [
+    "integer",
+    "real(8)",
+    "character(len=*)",
+    "logical",
+    "complex"
+  ],
+  "builtins": [
+    {
+      "label": "print *",
+      "insert": "print *, ",
+      "detail": "Standardausgabe"
+    },
+    {
+      "label": "allocate",
+      "insert": "allocate(arr(n))",
+      "detail": "Array allokieren"
+    },
+    {
+      "label": "deallocate",
+      "insert": "deallocate(arr)",
+      "detail": "Array freigeben"
+    },
+    {
+      "label": "size",
+      "insert": "size(arr)",
+      "detail": "Array-Größe"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "f90_prog",
+      "insert": "program main\n    implicit none\n    print *, 'Hello'\nend program main",
+      "detail": "Snippet: Fortran Program"
+    }
+  ]
+}

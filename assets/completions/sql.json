@@ -1,0 +1,136 @@
+{
+  "extends": [],
+  "keywords": [
+    "SELECT",
+    "DISTINCT",
+    "FROM",
+    "WHERE",
+    "INSERT",
+    "INTO",
+    "VALUES",
+    "UPDATE",
+    "SET",
+    "DELETE",
+    "CREATE",
+    "ALTER",
+    "DROP",
+    "TABLE",
+    "VIEW",
+    "INDEX",
+    "TRIGGER",
+    "JOIN",
+    "INNER",
+    "LEFT",
+    "RIGHT",
+    "FULL",
+    "OUTER",
+    "CROSS",
+    "ON",
+    "USING",
+    "GROUP",
+    "BY",
+    "HAVING",
+    "ORDER",
+    "ASC",
+    "DESC",
+    "LIMIT",
+    "OFFSET",
+    "UNION",
+    "ALL",
+    "AS",
+    "AND",
+    "OR",
+    "NOT",
+    "IN",
+    "EXISTS",
+    "BETWEEN",
+    "LIKE",
+    "IS",
+    "NULL",
+    "PRIMARY",
+    "KEY",
+    "FOREIGN",
+    "REFERENCES",
+    "UNIQUE",
+    "CHECK",
+    "DEFAULT",
+    "CONSTRAINT",
+    "CASCADE",
+    "BEGIN",
+    "COMMIT",
+    "ROLLBACK",
+    "WITH",
+    "CASE",
+    "WHEN",
+    "THEN",
+    "ELSE",
+    "END"
+  ],
+  "types": [
+    "INT",
+    "BIGINT",
+    "SMALLINT",
+    "SERIAL",
+    "NUMERIC",
+    "DECIMAL",
+    "FLOAT",
+    "BOOLEAN",
+    "VARCHAR(255)",
+    "TEXT",
+    "DATE",
+    "TIMESTAMP",
+    "TIMESTAMPTZ",
+    "UUID",
+    "JSONB",
+    "BYTEA"
+  ],
+  "builtins": [
+    {
+      "label": "COUNT(*)",
+      "insert": "COUNT(*)",
+      "detail": "Zeilen zählen"
+    },
+    {
+      "label": "SUM",
+      "insert": "SUM()",
+      "detail": "Summe"
+    },
+    {
+      "label": "AVG",
+      "insert": "AVG()",
+      "detail": "Durchschnitt"
+    },
+    {
+      "label": "COALESCE",
+      "insert": "COALESCE(a, b)",
+      "detail": "Erster Nicht-NULL-Wert"
+    },
+    {
+      "label": "NOW()",
+      "insert": "NOW()",
+      "detail": "Aktueller Zeitstempel"
+    },
+    {
+      "label": "LOWER",
+      "insert": "LOWER()",
+      "detail": "Kleinschreibung"
+    },
+    {
+      "label": "ROW_NUMBER()",
+      "insert": "ROW_NUMBER() OVER (PARTITION BY  ORDER BY )",
+      "detail": "Window-Funktion"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "create_tbl",
+      "insert": "CREATE TABLE users (\n    id SERIAL PRIMARY KEY,\n    email VARCHAR(255) NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);",
+      "detail": "Snippet: CREATE TABLE"
+    },
+    {
+      "label": "sel_join",
+      "insert": "SELECT a.*, b.*\nFROM table_a a\nINNER JOIN table_b b ON a.id = b.a_id\nWHERE ;",
+      "detail": "Snippet: SELECT JOIN"
+    }
+  ]
+}

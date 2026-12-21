@@ -1,0 +1,91 @@
+{
+  "extends": [],
+  "keywords": [
+    "package",
+    "import",
+    "foreign",
+    "proc",
+    "struct",
+    "union",
+    "enum",
+    "bit_set",
+    "map",
+    "dynamic",
+    "distinct",
+    "context",
+    "defer",
+    "if",
+    "else",
+    "when",
+    "for",
+    "in",
+    "switch",
+    "case",
+    "fallthrough",
+    "break",
+    "continue",
+    "return",
+    "using",
+    "or_else",
+    "or_return",
+    "or_break",
+    "cast",
+    "auto_cast",
+    "transmute",
+    "size_of",
+    "type_of",
+    "true",
+    "false",
+    "nil"
+  ],
+  "types": [
+    "int",
+    "uint",
+    "i32",
+    "i64",
+    "u32",
+    "u64",
+    "f32",
+    "f64",
+    "bool",
+    "string",
+    "cstring",
+    "rawptr",
+    "any",
+    "rune"
+  ],
+  "builtins": [
+    {
+      "label": "fmt.println",
+      "insert": "fmt.println()",
+      "detail": "Standardausgabe"
+    },
+    {
+      "label": "fmt.printf",
+      "insert": "fmt.printf(\"%v\\n\", )",
+      "detail": "Formatierte Ausgabe"
+    },
+    {
+      "label": "make",
+      "insert": "make([]T, n)",
+      "detail": "Speicher allokieren"
+    },
+    {
+      "label": "delete",
+      "insert": "delete()",
+      "detail": "Speicher freigeben"
+    },
+    {
+      "label": "append",
+      "insert": "append(&arr, val)",
+      "detail": "An Dynamic Array anhängen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "odin_main",
+      "insert": "package main\n\nimport \"core:fmt\"\n\nmain :: proc() {\n    fmt.println(\"Hello\")\n}",
+      "detail": "Snippet: Odin main"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "extends": [],
+  "keywords": [
+    "and",
+    "break",
+    "do",
+    "else",
+    "elseif",
+    "end",
+    "false",
+    "for",
+    "function",
+    "goto",
+    "if",
+    "in",
+    "local",
+    "nil",
+    "not",
+    "or",
+    "repeat",
+    "return",
+    "then",
+    "true",
+    "until",
+    "while"
+  ],
+  "types": [
+    "table",
+    "string",
+    "number",
+    "boolean",
+    "function",
+    "thread",
+    "userdata"
+  ],
+  "builtins": [
+    {
+      "label": "print",
+      "insert": "print()",
+      "detail": "Standardausgabe"
+    },
+    {
+      "label": "pairs",
+      "insert": "pairs(t)",
+      "detail": "Alle Table-Einträge iterieren"
+    },
+    {
+      "label": "ipairs",
+      "insert": "ipairs(t)",
+      "detail": "Array-Indizes iterieren"
+    },
+    {
+      "label": "table.insert",
+      "insert": "table.insert(t, val)",
+      "detail": "In Table einfügen"
+    },
+    {
+      "label": "table.concat",
+      "insert": "table.concat(t, \", \")",
+      "detail": "Table verbinden"
+    },
+    {
+      "label": "string.format",
+      "insert": "string.format(\"%s\", )",
+      "detail": "String formatieren"
+    },
+    {
+      "label": "require",
+      "insert": "require(\"\")",
+      "detail": "Modul laden"
+    },
+    {
+      "label": "pcall",
+      "insert": "local ok, err = pcall(fn)",
+      "detail": "Geschützter Aufruf"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "lua_fn",
+      "insert": "local function name()\n  \nend",
+      "detail": "Snippet: Lua Funktion"
+    }
+  ]
+}

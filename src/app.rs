@@ -101,7 +101,7 @@ impl eframe::App for CodeCraftApp {
         controller::ensure_textures(&mut self.model, ctx);
         controller::handle_shortcuts(&mut self.model, ctx);
         controller::poll_agent(&mut self.model, ctx);
-        if self.model.pty.poll() { ctx.request_repaint(); }
+        if self.model.terminals.iter_mut().any(|s| s.pty.poll()) { ctx.request_repaint(); }
         controller::poll_terminal(&mut self.model, ctx);
         self.model.lsp.poll();
         if !self.model.ext_initial_loaded {
@@ -109,6 +109,8 @@ impl eframe::App for CodeCraftApp {
             controller::load_local_themes_and_snippets(&mut self.model);
         }
         controller::poll_ext_search(&mut self.model, ctx);
+        crate::editor_actions::capture_line_shortcuts(ctx);
         view::render(&mut self.model, ctx);
+        crate::workspace_tools::render_overlays(&mut self.model, ctx);
     }
 }

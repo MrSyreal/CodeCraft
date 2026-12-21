@@ -1,0 +1,58 @@
+{
+  "extends": [],
+  "keywords": [
+    "after",
+    "and",
+    "andalso",
+    "band",
+    "begin",
+    "bnot",
+    "bor",
+    "bsl",
+    "bsr",
+    "bxor",
+    "case",
+    "catch",
+    "cond",
+    "div",
+    "end",
+    "fun",
+    "if",
+    "let",
+    "not",
+    "of",
+    "or",
+    "orelse",
+    "receive",
+    "rem",
+    "try",
+    "when",
+    "xor",
+    "-module",
+    "-export",
+    "-import",
+    "-record",
+    "-define",
+    "-behaviour"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "io:format",
+      "insert": "io:format(\"~p~n\", [])",
+      "detail": "Formatierte Ausgabe"
+    },
+    {
+      "label": "lists:map",
+      "insert": "lists:map(fun(X) -> X end, List)",
+      "detail": "Liste mappen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "erl_mod",
+      "insert": "-module(name).\n-export([start/0]).\n\nstart() ->\n    ok.",
+      "detail": "Snippet: Erlang Modul"
+    }
+  ]
+}

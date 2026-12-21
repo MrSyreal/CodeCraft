@@ -1,0 +1,87 @@
+{
+  "extends": [],
+  "keywords": [
+    "#version",
+    "in",
+    "out",
+    "inout",
+    "uniform",
+    "layout",
+    "location",
+    "binding",
+    "flat",
+    "smooth",
+    "const",
+    "struct",
+    "void",
+    "if",
+    "else",
+    "for",
+    "while",
+    "return",
+    "discard",
+    "true",
+    "false"
+  ],
+  "types": [
+    "float",
+    "int",
+    "uint",
+    "bool",
+    "vec2",
+    "vec3",
+    "vec4",
+    "ivec2",
+    "ivec3",
+    "ivec4",
+    "mat2",
+    "mat3",
+    "mat4",
+    "sampler2D",
+    "samplerCube"
+  ],
+  "builtins": [
+    {
+      "label": "texture",
+      "insert": "texture(tex, uv)",
+      "detail": "Textur-Lookup"
+    },
+    {
+      "label": "normalize",
+      "insert": "normalize()",
+      "detail": "Vektor normieren"
+    },
+    {
+      "label": "dot",
+      "insert": "dot(a, b)",
+      "detail": "Skalarprodukt"
+    },
+    {
+      "label": "cross",
+      "insert": "cross(a, b)",
+      "detail": "Kreuzprodukt"
+    },
+    {
+      "label": "mix",
+      "insert": "mix(a, b, t)",
+      "detail": "Lineare Interpolation"
+    },
+    {
+      "label": "clamp",
+      "insert": "clamp(x, 0.0, 1.0)",
+      "detail": "Wert begrenzen"
+    },
+    {
+      "label": "smoothstep",
+      "insert": "smoothstep(e0, e1, x)",
+      "detail": "Hermite-Interpolation"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "glsl_frag",
+      "insert": "#version 450\n\nin vec2 v_uv;\nout vec4 fragColor;\n\nvoid main() {\n    fragColor = vec4(v_uv, 0.0, 1.0);\n}",
+      "detail": "Snippet: Fragment Shader"
+    }
+  ]
+}

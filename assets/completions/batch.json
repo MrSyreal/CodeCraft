@@ -1,0 +1,52 @@
+{
+  "extends": [],
+  "keywords": [
+    "@echo",
+    "echo",
+    "off",
+    "on",
+    "set",
+    "setlocal",
+    "endlocal",
+    "enabledelayedexpansion",
+    "if",
+    "else",
+    "exist",
+    "not",
+    "for",
+    "in",
+    "do",
+    "goto",
+    "call",
+    "exit",
+    "rem",
+    "pause",
+    "cd",
+    "dir",
+    "copy",
+    "xcopy",
+    "del",
+    "mkdir",
+    "rmdir"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "exit /b",
+      "insert": "exit /b 0",
+      "detail": "Skript mit Exitcode beenden"
+    },
+    {
+      "label": "set /p",
+      "insert": "set /p VAR=Eingabe: ",
+      "detail": "Benutzereingabe"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "bat_hdr",
+      "insert": "@echo off\nsetlocal enabledelayedexpansion\n\n",
+      "detail": "Snippet: Batch Header"
+    }
+  ]
+}

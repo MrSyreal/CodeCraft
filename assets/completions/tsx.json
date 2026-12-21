@@ -1,0 +1,22 @@
+{
+  "extends": [
+    "typescript",
+    "jsx"
+  ],
+  "keywords": [],
+  "types": [
+    "React.FC",
+    "React.ReactNode",
+    "React.ChangeEvent",
+    "React.MouseEvent",
+    "React.FormEvent"
+  ],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "tsrfc",
+      "insert": "interface Props {\n  \n}\n\nexport function Component({}: Props) {\n  return <div></div>;\n}",
+      "detail": "Snippet: Typed React Component"
+    }
+  ]
+}

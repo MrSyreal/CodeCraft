@@ -1,0 +1,61 @@
+{
+  "extends": [
+    "javascript"
+  ],
+  "keywords": [
+    "abstract",
+    "as",
+    "asserts",
+    "declare",
+    "enum",
+    "implements",
+    "infer",
+    "interface",
+    "is",
+    "keyof",
+    "namespace",
+    "never",
+    "override",
+    "private",
+    "protected",
+    "public",
+    "readonly",
+    "satisfies",
+    "type",
+    "unknown"
+  ],
+  "types": [
+    "string",
+    "number",
+    "boolean",
+    "bigint",
+    "symbol",
+    "void",
+    "unknown",
+    "never",
+    "any",
+    "Record",
+    "Partial",
+    "Required",
+    "Readonly",
+    "Pick",
+    "Omit",
+    "Exclude",
+    "Extract",
+    "ReturnType",
+    "Awaited"
+  ],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "ts_iface",
+      "insert": "export interface Name {\n  id: string;\n}",
+      "detail": "Snippet: Interface"
+    },
+    {
+      "label": "ts_type",
+      "insert": "export type Name = {\n  \n};",
+      "detail": "Snippet: Type Alias"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "extends": [],
+  "keywords": [
+    "False",
+    "None",
+    "True",
+    "and",
+    "as",
+    "assert",
+    "async",
+    "await",
+    "break",
+    "class",
+    "continue",
+    "def",
+    "del",
+    "elif",
+    "else",
+    "except",
+    "finally",
+    "for",
+    "from",
+    "global",
+    "if",
+    "import",
+    "in",
+    "is",
+    "lambda",
+    "nonlocal",
+    "not",
+    "or",
+    "pass",
+    "raise",
+    "return",
+    "try",
+    "while",
+    "with",
+    "yield",
+    "match",
+    "case"
+  ],
+  "types": [
+    "int",
+    "float",
+    "str",
+    "bool",
+    "list",
+    "dict",
+    "set",
+    "tuple",
+    "bytes",
+    "bytearray",
+    "object",
+    "Exception",
+    "ValueError",
+    "TypeError",
+    "KeyError",
+    "RuntimeError",
+    "Path",
+    "Optional",
+    "Union",
+    "Any",
+    "Callable",
+    "Iterable",
+    "Sequence",
+    "dataclass"
+  ],
+  "builtins": [
+    {
+      "label": "print",
+      "insert": "print()",
+      "detail": "Ausgabe auf stdout"
+    },
+    {
+      "label": "len",
+      "insert": "len()",
+      "detail": "Anzahl Elemente"
+    },
+    {
+      "label": "range",
+      "insert": "range()",
+      "detail": "Zahlenbereich"
+    },
+    {
+      "label": "enumerate",
+      "insert": "enumerate()",
+      "detail": "Index & Element iterieren"
+    },
+    {
+      "label": "zip",
+      "insert": "zip(, )",
+      "detail": "Iterables paarweise kombinieren"
+    },
+    {
+      "label": "isinstance",
+      "insert": "isinstance(obj, cls)",
+      "detail": "Typprüfung"
+    },
+    {
+      "label": "open",
+      "insert": "open(\"\", \"r\", encoding=\"utf-8\")",
+      "detail": "Datei öffnen"
+    },
+    {
+      "label": "sorted",
+      "insert": "sorted()",
+      "detail": "Sortierte Liste"
+    },
+    {
+      "label": "sum",
+      "insert": "sum()",
+      "detail": "Summe berechnen"
+    },
+    {
+      "label": "min",
+      "insert": "min()",
+      "detail": "Kleinster Wert"
+    },
+    {
+      "label": "max",
+      "insert": "max()",
+      "detail": "Größter Wert"
+    },
+    {
+      "label": "map",
+      "insert": "map(fn, iter)",
+      "detail": "Funktion auf Elemente anwenden"
+    },
+    {
+      "label": "filter",
+      "insert": "filter(fn, iter)",
+      "detail": "Elemente filtern"
+    },
+    {
+      "label": "any",
+      "insert": "any()",
+      "detail": "Mindestens ein Element wahr"
+    },
+    {
+      "label": "all",
+      "insert": "all()",
+      "detail": "Alle Elemente wahr"
+    },
+    {
+      "label": "input",
+      "insert": "input()",
+      "detail": "Eingabe von stdin"
+    },
+    {
+      "label": "super",
+      "insert": "super().__init__()",
+      "detail": "Basisklasse aufrufen"
+    },
+    {
+      "label": "json.loads",
+      "insert": "json.loads(text)",
+      "detail": "JSON-String parsen"
+    },
+    {
+      "label": "json.dumps",
+      "insert": "json.dumps(obj, indent=2)",
+      "detail": "Objekt als JSON"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "if_main",
+      "insert": "if __name__ == \"__main__\":\n    main()",
+      "detail": "Snippet: Entrypoint"
+    },
+    {
+      "label": "def_fn",
+      "insert": "def name(arg):\n    return arg",
+      "detail": "Snippet: Funktion"
+    },
+    {
+      "label": "class_def",
+      "insert": "class Name:\n    def __init__(self):\n        pass",
+      "detail": "Snippet: Klasse"
+    },
+    {
+      "label": "with_open",
+      "insert": "with open(\"file.txt\", \"r\", encoding=\"utf-8\") as f:\n    data = f.read()",
+      "detail": "Snippet: Datei lesen"
+    },
+    {
+      "label": "try_exc",
+      "insert": "try:\n    \nexcept Exception as e:\n    print(e)",
+      "detail": "Snippet: try/except"
+    }
+  ]
+}

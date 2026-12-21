@@ -1,0 +1,92 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "case",
+    "catch",
+    "class",
+    "def",
+    "do",
+    "else",
+    "enum",
+    "export",
+    "extends",
+    "false",
+    "final",
+    "finally",
+    "for",
+    "given",
+    "if",
+    "implicit",
+    "import",
+    "lazy",
+    "match",
+    "new",
+    "null",
+    "object",
+    "override",
+    "package",
+    "private",
+    "protected",
+    "return",
+    "sealed",
+    "super",
+    "then",
+    "this",
+    "throw",
+    "trait",
+    "true",
+    "try",
+    "type",
+    "using",
+    "val",
+    "var",
+    "while",
+    "with",
+    "yield"
+  ],
+  "types": [
+    "Int",
+    "Long",
+    "Double",
+    "Boolean",
+    "String",
+    "Unit",
+    "Any",
+    "Option",
+    "Some",
+    "None",
+    "Either",
+    "Try",
+    "Future",
+    "Seq",
+    "List",
+    "Vector",
+    "Map",
+    "Set"
+  ],
+  "builtins": [
+    {
+      "label": "println",
+      "insert": "println()",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "List",
+      "insert": "List()",
+      "detail": "Unveränderliche Liste"
+    },
+    {
+      "label": "Map",
+      "insert": "Map(k -> v)",
+      "detail": "Unveränderliche Map"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "scala_case",
+      "insert": "case class Name(id: Int, name: String)",
+      "detail": "Snippet: Case Class"
+    }
+  ]
+}

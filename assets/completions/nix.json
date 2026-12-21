@@ -1,0 +1,44 @@
+{
+  "extends": [],
+  "keywords": [
+    "let",
+    "in",
+    "with",
+    "rec",
+    "inherit",
+    "if",
+    "then",
+    "else",
+    "assert",
+    "import",
+    "builtins",
+    "true",
+    "false",
+    "null"
+  ],
+  "types": [],
+  "builtins": [
+    {
+      "label": "pkgs.mkShell",
+      "insert": "pkgs.mkShell {\n  packages = with pkgs; [ ];\n}",
+      "detail": "DevShell definieren"
+    },
+    {
+      "label": "pkgs.stdenv.mkDerivation",
+      "insert": "pkgs.stdenv.mkDerivation {\n  pname = \"\";\n  version = \"0.1.0\";\n  src = ./.;\n}",
+      "detail": "Derivation bauen"
+    },
+    {
+      "label": "builtins.fetchGit",
+      "insert": "builtins.fetchGit { url = \"\"; }",
+      "detail": "Git-Repo laden"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "nix_flake",
+      "insert": "{\n  inputs.nixpkgs.url = \"github:NixOS/nixpkgs/nixos-unstable\";\n  outputs = { self, nixpkgs }: {\n    \n  };\n}",
+      "detail": "Snippet: Nix Flake"
+    }
+  ]
+}

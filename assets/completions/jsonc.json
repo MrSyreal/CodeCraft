@@ -1,0 +1,9 @@
+{
+  "extends": [
+    "json"
+  ],
+  "keywords": [],
+  "types": [],
+  "builtins": [],
+  "snippets": []
+}

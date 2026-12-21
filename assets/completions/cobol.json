@@ -1,0 +1,61 @@
+{
+  "extends": [],
+  "keywords": [
+    "IDENTIFICATION",
+    "DIVISION",
+    "PROGRAM-ID",
+    "ENVIRONMENT",
+    "DATA",
+    "WORKING-STORAGE",
+    "SECTION",
+    "PROCEDURE",
+    "PIC",
+    "VALUE",
+    "MOVE",
+    "TO",
+    "ADD",
+    "SUBTRACT",
+    "MULTIPLY",
+    "DIVIDE",
+    "COMPUTE",
+    "IF",
+    "ELSE",
+    "END-IF",
+    "PERFORM",
+    "UNTIL",
+    "VARYING",
+    "DISPLAY",
+    "ACCEPT",
+    "STOP",
+    "RUN",
+    "OPEN",
+    "READ",
+    "WRITE",
+    "CLOSE"
+  ],
+  "types": [
+    "PIC 9(4)",
+    "PIC X(30)",
+    "PIC S9(7)V99",
+    "COMP-3"
+  ],
+  "builtins": [
+    {
+      "label": "DISPLAY",
+      "insert": "DISPLAY \"\"",
+      "detail": "Ausgabe auf Konsole"
+    },
+    {
+      "label": "STOP RUN",
+      "insert": "STOP RUN.",
+      "detail": "Programm beenden"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "cob_prog",
+      "insert": "IDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\nPROCEDURE DIVISION.\n    DISPLAY \"HELLO WORLD\".\n    STOP RUN.",
+      "detail": "Snippet: COBOL Programm"
+    }
+  ]
+}

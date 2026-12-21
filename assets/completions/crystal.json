@@ -1,0 +1,102 @@
+{
+  "extends": [],
+  "keywords": [
+    "abstract",
+    "alias",
+    "annotation",
+    "as",
+    "asm",
+    "begin",
+    "break",
+    "case",
+    "class",
+    "def",
+    "do",
+    "else",
+    "elsif",
+    "end",
+    "ensure",
+    "enum",
+    "extend",
+    "false",
+    "for",
+    "fun",
+    "if",
+    "in",
+    "include",
+    "instance_sizeof",
+    "is_a?",
+    "lib",
+    "macro",
+    "module",
+    "next",
+    "nil",
+    "nil?",
+    "of",
+    "out",
+    "pointerof",
+    "private",
+    "protected",
+    "require",
+    "rescue",
+    "responds_to?",
+    "return",
+    "select",
+    "self",
+    "sizeof",
+    "struct",
+    "super",
+    "then",
+    "true",
+    "type",
+    "typeof",
+    "uninitialized",
+    "union",
+    "unless",
+    "until",
+    "verbatim",
+    "when",
+    "while",
+    "with",
+    "yield"
+  ],
+  "types": [
+    "Int32",
+    "Int64",
+    "Float64",
+    "String",
+    "Bool",
+    "Char",
+    "Symbol",
+    "Array",
+    "Hash",
+    "Tuple",
+    "NamedTuple",
+    "Nil",
+    "Proc"
+  ],
+  "builtins": [
+    {
+      "label": "puts",
+      "insert": "puts \"\"",
+      "detail": "Ausgabe mit Zeilenumbruch"
+    },
+    {
+      "label": "p!",
+      "insert": "p! ",
+      "detail": "Debug-Ausdruck mit Namen"
+    },
+    {
+      "label": "File.read",
+      "insert": "File.read(\"path\")",
+      "detail": "Datei lesen"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "cr_class",
+      "insert": "class Name\n  def initialize(@x : Int32)\n  end\nend",
+      "detail": "Snippet: Crystal Klasse"
+    }
+  ]
+}

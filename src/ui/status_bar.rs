@@ -1,4 +1,5 @@
 use eframe::egui::{self, Color32, Margin, RichText, Stroke};
+use crate::completions::ALL_LANGUAGES;
 use crate::model::{BottomTab, CodeCraftModel, StatusQuickPickMode};
 
 const BG_STATUS: Color32 = Color32::from_rgb(24, 24, 24);
@@ -12,49 +13,6 @@ const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 const TEXT_MUTED: Color32 = Color32::from_rgb(150, 150, 150);
 const GREEN_OK: Color32 = Color32::from_rgb(78, 201, 176);
 
-const ALL_LANGUAGES: &[(&str, &str)] = &[
-    ("Automatisch erkennen", "auto"),
-    ("Rust", "rs"),
-    ("Python", "py"),
-    ("C", "c"),
-    ("C++", "cpp"),
-    ("C#", "cs"),
-    ("Java", "java"),
-    ("JavaScript", "js"),
-    ("JavaScript React (JSX)", "jsx"),
-    ("TypeScript", "ts"),
-    ("TypeScript React (TSX)", "tsx"),
-    ("HTML", "html"),
-    ("CSS", "css"),
-    ("SCSS", "scss"),
-    ("JSON", "json"),
-    ("JSON mit Kommentaren", "jsonc"),
-    ("YAML", "yaml"),
-    ("TOML", "toml"),
-    ("Markdown", "md"),
-    ("Shell Script (Bash)", "sh"),
-    ("PowerShell", "ps1"),
-    ("Batch", "bat"),
-    ("Go", "go"),
-    ("PHP", "php"),
-    ("Ruby", "rb"),
-    ("Kotlin", "kt"),
-    ("Swift", "swift"),
-    ("Dart", "dart"),
-    ("Lua", "lua"),
-    ("Perl", "pl"),
-    ("R", "r"),
-    ("SQL", "sql"),
-    ("GraphQL", "graphql"),
-    ("Dockerfile", "dockerfile"),
-    ("Makefile", "makefile"),
-    ("CMake", "cmake"),
-    ("XML", "xml"),
-    ("INI / Config", "ini"),
-    ("Diff / Patch", "diff"),
-    ("LaTeX", "tex"),
-    ("Plain Text", "txt"),
-];
 
 const ALL_ENCODINGS: &[(&str, &str)] = &[
     ("UTF-8", "Standard (empfohlen)"),
@@ -799,17 +757,63 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 }
 
                 // 4. Probleme (⊗ 0  ⚠ 0 -> öffnet Panel direkt im Tab "Probleme")
+                let (lsp_errs, lsp_warns) = m.lsp.diagnostic_counts();
                 if paint_problems_widget(
                     ui,
-                    0,
-                    0,
-                    m.strings.tr("No Problems · Click to open Problems Panel", "Keine Probleme · Klick öffnet Tab Probleme"),
+                    lsp_errs,
+                    lsp_warns,
+                    m.strings.tr("Problems · Click to open Problems Panel", "Probleme · Klick öffnet Tab Probleme"),
                 )
                 .clicked()
                 {
                     if m.show_bottom_panel && matches!(m.bottom_tab, BottomTab::Problems) {
                         m.show_bottom_panel = false;
-                    } else {
+                    }
+                if lsp_errs > 0 || lsp_warns > 0 {
+                    if ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new("✦ Fix")
+                                    .size(11.0)
+                                    .color(egui::Color32::from_rgb(255, 214, 102)),
+                            )
+                            .frame(false),
+                        )
+                        .on_hover_text("Aktuelle LSP-Fehler direkt an den KI-Agenten zum Fixen senden")
+                        .clicked()
+                    {
+                        crate::workspace_tools::send_errors_to_agent(m);
+                    }
+                }
+                if let Some((run_label, run_cmd)) = crate::workspace_tools::detect_run_command(m) {
+                    if ui
+                        .add(
+                            egui::Button::new(
+                                egui::RichText::new(format!("▶ {}", run_label))
+                                    .size(11.0)
+                                    .color(egui::Color32::from_rgb(115, 210, 130)),
+                            )
+                            .frame(false),
+                        )
+                        .on_hover_text(format!("Im Terminal ausführen: {}", run_cmd))
+                        .clicked()
+                    {
+                        crate::controller::start_terminal_command_async(m, &run_cmd);
+                    }
+                }
+                if ui
+                    .add(
+                        egui::Button::new(
+                            egui::RichText::new("🧪 QA")
+                                .size(11.0)
+                                .color(egui::Color32::from_rgb(160, 210, 255)),
+                        )
+                        .frame(false),
+                    )
+                    .on_hover_text("CodeCraft komplett durchtesten & KI-Optimierungsvorschläge anfordern (Strg+Alt+T)")
+                    .clicked()
+                {
+                } else {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Problems;
                     }
@@ -908,6 +912,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 });
                             });
                             ui.separator();
+                            let lsp_state = m.lsp.server_status(&lang);
+                            ui.label(format!("Sprachserver: {}", lsp_state));
+                            ui.separator();
                             ui.horizontal(|ui| {
                                 ui.label(format!("Sprachmodus: {}", lang));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -979,8 +986,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     // 8. Cursor-Position (Zeile X, Spalte Y -> Quick-Pick ":" oben)
                     let (ln, col) = if m.show_bottom_panel && matches!(m.bottom_tab, BottomTab::Terminal) {
                         m.terminals[term_idx].pty.cursor_pos()
-                    } else if let Some(tab) = m.tabs.get(m.active_tab) {
-                        (tab.content.lines().count().max(1), 1)
+                    } else if m.tabs.get(m.active_tab).is_some() {
+                        (m.editor_cursor_line.max(1), m.editor_cursor_col.max(1))
                     } else {
                         (1, 1)
                     };

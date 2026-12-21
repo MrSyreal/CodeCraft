@@ -1,0 +1,18 @@
+{
+  "extends": [],
+  "keywords": [
+    "version",
+    "encoding",
+    "xmlns",
+    "xsi"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "xml_hdr",
+      "insert": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root>\n  \n</root>",
+      "detail": "Snippet: XML Dokument"
+    }
+  ]
+}

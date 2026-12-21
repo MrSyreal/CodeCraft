@@ -1,0 +1,62 @@
+{
+  "extends": [],
+  "keywords": [
+    "cbuffer",
+    "struct",
+    "return",
+    "if",
+    "else",
+    "for",
+    "while",
+    "register",
+    "packoffset",
+    "static",
+    "const",
+    "uniform",
+    "in",
+    "out",
+    "inout",
+    "discard"
+  ],
+  "types": [
+    "float",
+    "float2",
+    "float3",
+    "float4",
+    "float4x4",
+    "int",
+    "uint",
+    "bool",
+    "Texture2D",
+    "SamplerState"
+  ],
+  "builtins": [
+    {
+      "label": "Sample",
+      "insert": "tex.Sample(samp, uv)",
+      "detail": "Textur samplen"
+    },
+    {
+      "label": "lerp",
+      "insert": "lerp(a, b, t)",
+      "detail": "Interpolation"
+    },
+    {
+      "label": "saturate",
+      "insert": "saturate()",
+      "detail": "Clamp 0..1"
+    },
+    {
+      "label": "mul",
+      "insert": "mul(a, b)",
+      "detail": "Matrixmultiplikation"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "hlsl_ps",
+      "insert": "float4 PSMain(float2 uv : TEXCOORD0) : SV_Target {\n    return float4(uv, 0.0, 1.0);\n}",
+      "detail": "Snippet: HLSL Pixel Shader"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "extends": [],
+  "keywords": [
+    ".. code-block::",
+    ".. note::",
+    ".. warning::",
+    ".. toctree::",
+    ".. image::",
+    ".. figure::",
+    ":maxdepth:",
+    ":caption:"
+  ],
+  "types": [],
+  "builtins": [],
+  "snippets": [
+    {
+      "label": "rst_code",
+      "insert": ".. code-block:: python\n\n   print(\"Hello\")",
+      "detail": "Snippet: RST Codeblock"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "extends": [],
+  "keywords": [
+    "async",
+    "await",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "export",
+    "extends",
+    "false",
+    "finally",
+    "for",
+    "from",
+    "function",
+    "if",
+    "import",
+    "in",
+    "instanceof",
+    "let",
+    "new",
+    "null",
+    "of",
+    "return",
+    "static",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typeof",
+    "undefined",
+    "var",
+    "void",
+    "while",
+    "yield"
+  ],
+  "types": [
+    "Array",
+    "Object",
+    "Map",
+    "Set",
+    "WeakMap",
+    "Promise",
+    "Date",
+    "RegExp",
+    "Error",
+    "URL",
+    "FormData",
+    "Response",
+    "Request",
+    "Uint8Array"
+  ],
+  "builtins": [
+    {
+      "label": "console.log",
+      "insert": "console.log()",
+      "detail": "Log-Ausgabe"
+    },
+    {
+      "label": "console.error",
+      "insert": "console.error()",
+      "detail": "Fehler-Ausgabe"
+    },
+    {
+      "label": "fetch",
+      "insert": "await fetch(\"\")",
+      "detail": "HTTP-Request"
+    },
+    {
+      "label": "JSON.stringify",
+      "insert": "JSON.stringify(obj, null, 2)",
+      "detail": "Objekt zu JSON"
+    },
+    {
+      "label": "JSON.parse",
+      "insert": "JSON.parse(str)",
+      "detail": "JSON zu Objekt"
+    },
+    {
+      "label": "setTimeout",
+      "insert": "setTimeout(() => {}, 1000)",
+      "detail": "Verzögerter Aufruf"
+    },
+    {
+      "label": "setInterval",
+      "insert": "setInterval(() => {}, 1000)",
+      "detail": "Intervall-Timer"
+    },
+    {
+      "label": "Promise.all",
+      "insert": "await Promise.all([])",
+      "detail": "Parallele Promises"
+    },
+    {
+      "label": "Array.isArray",
+      "insert": "Array.isArray()",
+      "detail": "Array prüfen"
+    },
+    {
+      "label": "Object.keys",
+      "insert": "Object.keys()",
+      "detail": "Schlüssel-Array"
+    },
+    {
+      "label": "Object.entries",
+      "insert": "Object.entries()",
+      "detail": "Schlüssel/Wert-Paare"
+    },
+    {
+      "label": "document.querySelector",
+      "insert": "document.querySelector(\"\")",
+      "detail": "DOM-Element finden"
+    },
+    {
+      "label": "addEventListener",
+      "insert": "addEventListener(\"click\", (e) => {})",
+      "detail": "Event-Listener"
+    }
+  ],
+  "snippets": [
+    {
+      "label": "arrow_fn",
+      "insert": "const name = () => {\n  \n};",
+      "detail": "Snippet: Arrow-Funktion"
+    },
+    {
+      "label": "try_catch",
+      "insert": "try {\n  \n} catch (err) {\n  console.error(err);\n}",
+      "detail": "Snippet: try/catch"
+    },
+    {
+      "label": "async_fn",
+      "insert": "async function name() {\n  \n}",
+      "detail": "Snippet: async-Funktion"
+    }
+  ]
+}
