@@ -5,6 +5,21 @@
   "builtins": [],
   "snippets": [
     {
+      "label": "h1",
+      "insert": "# Überschrift",
+      "detail": "Snippet: H1 Überschrift"
+    },
+    {
+      "label": "h2",
+      "insert": "## Abschnitt",
+      "detail": "Snippet: H2 Abschnitt"
+    },
+    {
+      "label": "h3",
+      "insert": "### Unterabschnitt",
+      "detail": "Snippet: H3 Unterabschnitt"
+    },
+    {
       "label": "code_block",
       "insert": "```rust\n\n```",
       "detail": "Snippet: Codeblock"
@@ -28,6 +43,16 @@
       "label": "task_list",
       "insert": "- [ ] Aufgabe 1\n- [x] Aufgabe 2",
       "detail": "Snippet: Checkliste"
+    },
+    {
+      "label": "quote",
+      "insert": "> Zitat oder Hinweis",
+      "detail": "Snippet: Blockquote"
+    },
+    {
+      "label": "details",
+      "insert": "<details>\n<summary>Details</summary>\n\nInhalt\n\n</details>",
+      "detail": "Snippet: Einklappbarer Block"
     }
   ]
 }

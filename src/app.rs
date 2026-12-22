@@ -7,6 +7,8 @@ use eframe::egui;
 pub struct CodeCraftApp {
     model: CodeCraftModel,
     fonts_loaded: bool,
+    models_scan_started: bool,
+    model_scan_rx: Option<std::sync::mpsc::Receiver<Vec<String>>>,
 }
 
 
@@ -92,6 +94,39 @@ fn apply_vs_global_menu_style(ctx: &egui::Context) {
 
 impl eframe::App for CodeCraftApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if !self.models_scan_started {
+            self.models_scan_started = true;
+            let mut cfg = self.model.agents_config.for_role(&self.model.active_role).clone();
+            cfg.provider = "auto".into();
+            if let Some(prof) = self.model.llm_profiles.get(self.model.active_llm_profile) {
+                if !prof.base_url.trim().is_empty() {
+                    cfg.server = prof.base_url.clone();
+                }
+            }
+            let urls = self.model.agents_config.discovery_urls.clone();
+            let ctx_clone = ctx.clone();
+            let (tx, rx) = std::sync::mpsc::channel();
+            self.model_scan_rx = Some(rx);
+            std::thread::spawn(move || {
+                let found = crate::controller::discover_models(&cfg, &urls);
+                let _ = tx.send(found);
+                ctx_clone.request_repaint();
+            });
+        }
+        if let Some(rx) = &self.model_scan_rx {
+            match rx.try_recv() {
+                Ok(found) => {
+                    self.model.available_models = found;
+                    self.model_scan_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint();
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.model_scan_rx = None;
+                }
+            }
+        }
         if !self.fonts_loaded {
             setup_vs_fonts(ctx);
             self.fonts_loaded = true;
@@ -112,5 +147,5 @@ impl eframe::App for CodeCraftApp {
         crate::editor_actions::capture_line_shortcuts(ctx);
         view::render(&mut self.model, ctx);
         crate::workspace_tools::render_overlays(&mut self.model, ctx);
-    }
+}
 }

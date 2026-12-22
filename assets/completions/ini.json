@@ -2,7 +2,14 @@
   "extends": [],
   "keywords": [
     "true",
-    "false"
+    "false",
+    "yes",
+    "no",
+    "on",
+    "off",
+    "enabled",
+    "disabled",
+    "default"
   ],
   "types": [],
   "builtins": [],
@@ -11,6 +18,16 @@
       "label": "ini_sec",
       "insert": "[section]\nkey = value",
       "detail": "Snippet: INI Sektion"
+    },
+    {
+      "label": "ini_kv",
+      "insert": "key = value",
+      "detail": "Snippet: Key-Value"
+    },
+    {
+      "label": "systemd_unit",
+      "insert": "[Unit]\nDescription=My Service\nAfter=network.target\n\n[Service]\nExecStart=/usr/bin/app\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target",
+      "detail": "Snippet: systemd Unit"
     }
   ]
 }

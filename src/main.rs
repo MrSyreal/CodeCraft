@@ -39,6 +39,19 @@ fn load_icon() -> IconData {
 }
 
 fn main() -> eframe::Result<()> {
+    if std::env::args().any(|a| a == "--self-test") {
+        #[cfg(feature = "maintainer-qa")]
+        {
+            let ok = self_test::run_cli_self_test();
+            std::process::exit(if ok { 0 } else { 1 });
+        }
+
+        #[cfg(not(feature = "maintainer-qa"))]
+        {
+            eprintln!("--self-test requires building with `--features maintainer-qa`.");
+            std::process::exit(2);
+        }
+    }
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 800.0])

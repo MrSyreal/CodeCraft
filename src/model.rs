@@ -100,9 +100,9 @@ impl AgentsConfig {
 
     pub fn for_role(&self, role: &AgentRole) -> &SingleAgentConfig {
         match role {
-            AgentRole::Planner => &self.planner,
-            AgentRole::Coder => &self.coder,
-            AgentRole::Reviewer => &self.reviewer,
+            AgentRole::Planner | AgentRole::Architect => &self.planner,
+            AgentRole::Coder | AgentRole::Debugger | AgentRole::Tester => &self.coder,
+            AgentRole::Reviewer | AgentRole::Docs => &self.reviewer,
         }
     }
 }
@@ -140,7 +140,20 @@ pub struct TerminalSession {
     pub pty: crate::terminal::PtyTerminal,
 }
 
+#[derive(Debug, Clone)]
+pub enum AgentEvent {
+    StageReply {
+        role_label: String,
+        model_used: String,
+        text: String,
+        is_final: bool,
+    },
+    Status(String),
+    Error(String),
+}
+
 pub struct CodeCraftModel {
+    pub available_models: Vec<String>,
     pub strings: crate::i18n::Strings,
     pub show_settings: bool,
     pub settings_search: String,
@@ -213,11 +226,14 @@ pub struct CodeCraftModel {
 
     pub agents_config: AgentsConfig,
     pub active_role: AgentRole,
+    pub active_roles: Vec<AgentRole>,
+    pub focus_chat_input: bool,
     pub active_endpoint_info: String,
     pub chat_input: String,
     pub chat_history: Vec<ChatMessage>,
     pub pending_action: Option<PendingAction>,
-    pub agent_rx: Option<Receiver<Result<String, String>>>,
+    pub agent_rx: Option<Receiver<AgentEvent>>,
+    pub agent_pipeline_mode: bool,
     pub agent_busy: bool,
     pub auto_pilot: bool,
     pub agent_mode: u8,
@@ -251,7 +267,7 @@ pub struct CodeCraftModel {
     pub project_search_last_query: String,
     pub project_search_results: Vec<(std::path::PathBuf, usize, String)>,
     pub pending_jump: Option<(std::path::PathBuf, usize, usize)>,
-    pub ui_zoom_level: i32,
+pub ui_zoom_level: i32,
     pub quick_pick_mode: Option<StatusQuickPickMode>,
     pub quick_pick_query: String,
     pub quick_pick_selected: usize,
@@ -298,6 +314,7 @@ impl Default for CodeCraftModel {
     fn default() -> Self {
         let agents_config = AgentsConfig::load_or_default();
         Self {
+            available_models: Vec::new(),
             strings: crate::i18n::Strings::load_or_default(),
             show_settings: false,
             settings_search: String::new(),
@@ -382,6 +399,8 @@ impl Default for CodeCraftModel {
             show_timeline: false,
             agents_config,
             active_role: AgentRole::Coder,
+            active_roles: vec![AgentRole::Coder],
+            focus_chat_input: false,
             active_endpoint_info: "Auto-discovery active".into(),
             chat_input: String::new(),
             chat_history: vec![ChatMessage {
@@ -390,6 +409,7 @@ impl Default for CodeCraftModel {
             }],
             pending_action: None,
             agent_rx: None,
+            agent_pipeline_mode: false,
             agent_busy: false,
             auto_pilot: true,
             workflow_stage: 0,
@@ -424,7 +444,7 @@ impl Default for CodeCraftModel {
             project_search_last_query: String::new(),
             project_search_results: Vec::new(),
             pending_jump: None,
-            ui_zoom_level: 0,
+ui_zoom_level: 0,
             quick_pick_mode: None,
             quick_pick_query: String::new(),
             quick_pick_selected: 0,

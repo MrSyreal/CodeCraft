@@ -5,5 +5,16 @@
   "keywords": [],
   "types": [],
   "builtins": [],
-  "snippets": []
+  "snippets": [
+    {
+      "label": "comment_line",
+      "insert": "// Kommentar",
+      "detail": "Snippet: Zeilenkommentar"
+    },
+    {
+      "label": "comment_block",
+      "insert": "/* Kommentar */",
+      "detail": "Snippet: Blockkommentar"
+    }
+  ]
 }

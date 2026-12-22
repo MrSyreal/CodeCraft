@@ -240,11 +240,394 @@ fn resolve_endpoint(
     Err("Kein erreichbarer Ollama- oder Bonsai-Server gefunden. Starte Ollama oder prüfe discovery_urls in agents.json.".into())
 }
 
+/// Sammelt alle erreichbaren Modellnamen über Ollama (/api/tags) und OpenAI-kompatible (/v1/models) Endpunkte.
+pub fn discover_models(
+    cfg: &crate::model::SingleAgentConfig,
+    discovery_urls: &[String],
+) -> Vec<String> {
+    let mut candidates = Vec::new();
+    if cfg.server != "auto" && !cfg.server.trim().is_empty() {
+        candidates.push(cfg.server.trim_end_matches('/').to_string());
+    }
+    for u in discovery_urls {
+        let trimmed = u.trim_end_matches('/').to_string();
+        if !candidates.contains(&trimmed) {
+            candidates.push(trimmed);
+        }
+    }
+
+    let check_ollama = cfg.provider == "auto" || cfg.provider.eq_ignore_ascii_case("ollama");
+    let check_openai = cfg.provider == "auto" || cfg.provider.eq_ignore_ascii_case("openai");
+
+    let mut found = Vec::new();
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = candidates
+            .iter()
+            .map(|base| {
+                let base = base.as_str();
+                scope.spawn(move || {
+                    let agent = ureq::AgentBuilder::new()
+                        .timeout_connect(std::time::Duration::from_millis(250))
+                        .timeout_read(std::time::Duration::from_secs(2))
+                        .build();
+                    let mut local = Vec::new();
+                    let mut host_reachable = true;
+
+                    if check_ollama {
+                        let url = format!("{}/api/tags", base);
+                        match agent.get(&url).call() {
+                            Ok(r) => {
+                                if let Ok(v) = r.into_json::<serde_json::Value>() {
+                                    if let Some(arr) = v["models"].as_array() {
+                                        for item in arr {
+                                            if let Some(name) = item["name"].as_str() {
+                                                local.push(name.to_string());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Err(ureq::Error::Transport(_)) => host_reachable = false,
+                            Err(_) => {}
+                        }
+                    }
+
+                    if host_reachable && check_openai && local.is_empty() {
+                        let url = format!("{}/v1/models", base);
+                        if let Ok(r) = agent.get(&url).call() {
+                            if let Ok(v) = r.into_json::<serde_json::Value>() {
+                                if let Some(arr) = v["data"].as_array() {
+                                    for item in arr {
+                                        if let Some(id) = item["id"].as_str() {
+                                            local.push(id.to_string());
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    local
+                })
+            })
+            .collect();
+
+        for h in handles {
+            if let Ok(list) = h.join() {
+                for s in list {
+                    if !found.contains(&s) {
+                        found.push(s);
+                    }
+                }
+            }
+        }
+    });
+
+    found.sort();
+    found
+}
+
+/// Bewertet alle lokal erkannten Modelle für Rolle, Befehl und Kontextgröße.
+pub fn select_best_model_for_task(
+    roles: &[crate::agent::AgentRole],
+    prompt: &str,
+    available: &[String],
+) -> Option<(String, String)> {
+    if available.is_empty() {
+        return None;
+    }
+    let prompt_len = prompt.chars().count();
+    let is_large_ctx = prompt_len > 2500;
+    let is_quick = prompt_len < 600;
+    let p_lc = prompt.to_lowercase();
+
+    let wants_coding = roles.iter().any(|r| {
+        matches!(
+            r,
+            crate::agent::AgentRole::Coder
+                | crate::agent::AgentRole::Debugger
+                | crate::agent::AgentRole::Tester
+        )
+    }) || p_lc.contains("/fix")
+        || p_lc.contains("/refactor")
+        || p_lc.contains("/test")
+        || p_lc.contains("```");
+
+    let wants_reasoning = roles.iter().any(|r| {
+        matches!(
+            r,
+            crate::agent::AgentRole::Debugger
+                | crate::agent::AgentRole::Architect
+                | crate::agent::AgentRole::Planner
+                | crate::agent::AgentRole::Reviewer
+        )
+    }) || p_lc.contains("/debug")
+        || p_lc.contains("/review")
+        || p_lc.contains("audit")
+        || p_lc.contains("architektur");
+
+    let wants_docs = roles
+        .iter()
+        .all(|r| matches!(r, crate::agent::AgentRole::Docs))
+        || p_lc.contains("erkläre")
+        || p_lc.contains("doc-kommentare")
+        || p_lc.contains("conventional-commit");
+
+    let mut best_model: Option<String> = None;
+    let mut best_score = i32::MIN;
+    let mut best_reason = String::new();
+
+    for name in available {
+        let lc = name.to_lowercase();
+        let mut score = 0i32;
+        let mut tags: Vec<&'static str> = Vec::new();
+
+        let is_coder = lc.contains("coder") || lc.contains("codellama") || lc.contains("starcoder");
+        let is_reasoning = lc.contains("deepseek-r1") || lc.contains(":r1") || lc.contains("-r1") || lc.contains("qwq");
+        let is_32k = lc.contains("32k") || lc.contains("64k") || lc.contains("128k");
+        let is_16k = lc.contains("16k");
+        let is_14b = lc.contains("14b") || lc.contains("32b") || lc.contains("70b");
+        let is_fast = lc.contains("7b") || lc.contains("8b") || lc.contains("9b") || lc.contains("mini") || lc.contains("gemma4");
+        let is_gemma = lc.contains("gemma");
+
+        if wants_coding && is_coder {
+            score += 45;
+            tags.push("Coding");
+        }
+        if wants_reasoning && is_reasoning {
+            score += 48;
+            tags.push("Reasoning");
+        }
+        if wants_reasoning && is_14b {
+            score += 24;
+            tags.push("14B");
+        }
+        if is_large_ctx {
+            if is_32k {
+                score += 40;
+                tags.push("32k-Kontext");
+            } else if is_16k {
+                score += 28;
+                tags.push("16k-Kontext");
+            }
+        } else if is_16k || is_32k {
+            score += 10;
+        }
+        if wants_docs {
+            if is_gemma {
+                score += 42;
+                tags.push("Sprache/Doku");
+            } else if is_fast {
+                score += 20;
+                tags.push("Schnell");
+            }
+        }
+        if is_quick && is_fast && !wants_reasoning {
+            score += 28;
+            tags.push("Schnell");
+        }
+        if lc.contains("qwen") {
+            score += 8;
+        }
+
+        if score > best_score {
+            best_score = score;
+            best_model = Some(name.clone());
+            best_reason = if tags.is_empty() {
+                "Standard-Passung".to_string()
+            } else {
+                tags.join(" + ")
+            };
+        }
+    }
+
+    best_model.map(|m| (m, best_reason))
+}
+
+fn resolve_profile_for_roles(
+    base_profile: &crate::llm::LlmProviderProfile,
+    cfg: &crate::model::SingleAgentConfig,
+    discovery_urls: &[String],
+    available_models: &[String],
+    roles: &[crate::agent::AgentRole],
+    prompt: &str,
+) -> (crate::llm::LlmProviderProfile, Option<String>) {
+    let mut profile = base_profile.clone();
+    let mut route_reason: Option<String> = None;
+
+    if profile.kind == crate::llm::LlmProviderKind::Ollama {
+        let is_auto = profile.model.trim().is_empty() || profile.model.eq_ignore_ascii_case("auto");
+        if is_auto {
+            if let Some((best, reason)) = select_best_model_for_task(roles, prompt, available_models) {
+                profile.model = best;
+                route_reason = Some(reason);
+            }
+        }
+        let mut probe_cfg = cfg.clone();
+        if !profile.model.trim().is_empty() && !profile.model.eq_ignore_ascii_case("auto") {
+            probe_cfg.model = profile.model.clone();
+        }
+        if let Ok((base, _prov, fallback_model)) = resolve_endpoint(&probe_cfg, discovery_urls) {
+            profile.base_url = base;
+            if profile.model.trim().is_empty() || profile.model.eq_ignore_ascii_case("auto") {
+                profile.model = fallback_model;
+                route_reason.get_or_insert_with(|| "Ollama Auto-Discovery".to_string());
+            }
+        }
+    }
+
+    (profile, route_reason)
+}
+
+pub fn build_slash_prompt(
+    m: &CodeCraftModel,
+    cmd: &str,
+    user_arg: &str,
+) -> Result<String, &'static str> {
+    let arg = user_arg.trim();
+    let active_tab = if !m.welcome_active {
+        m.tabs.get(m.active_tab)
+    } else {
+        None
+    };
+
+    let mut ctx_block = String::new();
+    let mut has_file_ctx = false;
+    if let Some(tab) = active_tab {
+        let fname = tab
+            .path
+            .as_ref()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|| tab.title.clone());
+        let trimmed_content = tab.content.trim();
+        if !trimmed_content.is_empty() || tab.path.is_some() {
+            has_file_ctx = true;
+            let max_chars = 8000usize;
+            let snippet: String = tab.content.chars().take(max_chars).collect();
+            let trunc = if tab.content.chars().count() > max_chars {
+                "\n... (gekürzt)"
+            } else {
+                ""
+            };
+            ctx_block.push_str(&format!(
+                "\n\nAktive Datei: `{}`\n```\n{}{}\n```",
+                fname, snippet, trunc
+            ));
+        }
+    }
+    if !m.lsp.diagnostics.is_empty() {
+        ctx_block.push_str(&format!(
+            "\n\nAktive LSP-Diagnosen:\n{}",
+            m.lsp
+                .diagnostics
+                .iter()
+                .take(10)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n")
+        ));
+    }
+
+    if cmd == "/commit" {
+        let mut git_info = String::new();
+        if let Some(ws) = &m.workspace_root {
+            if let Ok(out) = std::process::Command::new("git")
+                .args(["status", "-s"])
+                .current_dir(ws)
+                .output()
+            {
+                let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if !s.is_empty() {
+                    git_info.push_str(&format!("\n\ngit status -s:\n```\n{}\n```", s));
+                }
+            }
+            if let Ok(out) = std::process::Command::new("git")
+                .args(["diff", "--stat"])
+                .current_dir(ws)
+                .output()
+            {
+                let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if !s.is_empty() {
+                    git_info.push_str(&format!("\n\ngit diff --stat:\n```\n{}\n```", s));
+                }
+            }
+        }
+        let extra = if arg.is_empty() {
+            String::new()
+        } else {
+            format!("\nHinweis: {}", arg)
+        };
+        return Ok(format!(
+            "Erstelle eine prägnante Conventional-Commit-Nachricht (Titel + max. 3 Bulletpoints) auf Basis der Änderungen.{}{}",
+            extra, git_info
+        ));
+    }
+
+    if !has_file_ctx && arg.is_empty() {
+        return Err("Bitte Dateiname, Funktion oder Code im Eingabefeld eingeben (oder eine Datei öffnen).");
+    }
+
+    let instruction = match cmd {
+        "/fix" => "Finde und behebe Fehler oder Probleme im folgenden Kontext und erkläre kurz die Ursache.",
+        "/explain" => "Erkläre Aufbau, Ablauf und Besonderheiten des folgenden Codes klar und verständlich auf Deutsch.",
+        "/debug" => "Analysiere die Fehlerursache Schritt für Schritt (inkl. Hypothesen & minimalem Fix).",
+        "/test" => "Schlage konkrete Unit-/Integrations-Tests inklusive wichtiger Randfälle vor.",
+        "/refactor" => "Vereinfache und strukturiere den Code sauberer und idiomatischer, ohne Verhalten zu brechen.",
+        "/optimize" => "Analysiere Engpässe (Performance, Speicher, UI-Frame-Zeit) und schlage konkrete Optimierungen vor.",
+        "/review" => "Führe ein kritisches Code-Review durch (Bugs, Sicherheit, Edge-Cases, Lesbarkeit).",
+        "/doc" => "Ergänze prägnante Doc-Kommentare und eine kurze Nutzungsbeschreibung.",
+        _ => "Bearbeite die folgende Anfrage präzise.",
+    };
+
+    let focus_line = if arg.is_empty() {
+        String::new()
+    } else {
+        format!("\nFokus / Eingabe: {}", arg)
+    };
+    Ok(format!("{}{}{}", instruction, focus_line, ctx_block))
+}
+
 pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String>) {
-    let msg = extra_user_text.unwrap_or_else(|| m.chat_input.trim().to_string());
-    if msg.is_empty() || m.agent_busy {
+    let raw_msg = extra_user_text.unwrap_or_else(|| m.chat_input.trim().to_string());
+    if raw_msg.is_empty() || m.agent_busy {
         return;
     }
+
+    // Eingebaute Slash-Befehle direkt aus dem Chatfeld erkennen
+    let mut msg = raw_msg.clone();
+    if raw_msg.starts_with('/') {
+        let mut parts = raw_msg.splitn(2, char::is_whitespace);
+        let cmd = parts.next().unwrap_or("");
+        let rest = parts.next().unwrap_or("").trim();
+        match cmd {
+            "/compact" => {
+                let n = m.chat_history.len();
+                if n > 2 {
+                    m.chat_history.drain(0..n - 2);
+                }
+                m.chat_input.clear();
+                m.status_message = "Chat-Kontext komprimiert.".into();
+                return;
+            }
+            "/fix" | "/explain" | "/debug" | "/test" | "/refactor" | "/optimize" | "/review" | "/doc" | "/commit" => {
+                match build_slash_prompt(m, cmd, rest) {
+                    Ok(expanded) => msg = expanded,
+                    Err(hint) => {
+                        m.chat_input = format!("{} ", cmd);
+                        m.focus_chat_input = true;
+                        m.status_message = hint.into();
+                        return;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    if m.active_roles.is_empty() {
+        m.active_roles.push(m.active_role);
+    }
+    m.active_role = m.active_roles[0];
+
     m.chat_history.push(ChatMessage {
         role: "Du".into(),
         text: msg,
@@ -252,9 +635,9 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     m.chat_input.clear();
     m.agent_busy = true;
     m.workflow_stage = match m.active_role {
-        crate::agent::AgentRole::Planner => 1,
-        crate::agent::AgentRole::Coder => 2,
-        crate::agent::AgentRole::Reviewer => 3,
+        crate::agent::AgentRole::Planner | crate::agent::AgentRole::Architect => 1,
+        crate::agent::AgentRole::Coder | crate::agent::AgentRole::Debugger | crate::agent::AgentRole::Tester => 2,
+        crate::agent::AgentRole::Reviewer | crate::agent::AgentRole::Docs => 3,
     };
 
     let cfg = m.agents_config.for_role(&m.active_role).clone();
@@ -262,7 +645,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     let active_profile = m.llm_profiles.get(m.active_llm_profile).cloned();
     let sys_prompt = format!(
         "{}\nVerfügbare Tools: {}",
-        m.active_role.system_prompt(),
+        crate::agent::combined_system_prompt(&m.active_roles),
         tool_schema_prompt()
     );
 
@@ -299,48 +682,252 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         }
     }
 
+    let roles_snapshot = m.active_roles.clone();
+    let pipeline_mode = m.agent_pipeline_mode && roles_snapshot.len() > 1;
+    let available_models = m.available_models.clone();
+    let user_prompt_snapshot = m
+        .chat_history
+        .last()
+        .map(|c| c.text.clone())
+        .unwrap_or_default();
+
     let (tx, rx) = channel();
     m.agent_rx = Some(rx);
 
     thread::spawn(move || {
-        let res = match active_profile {
-            Some(mut profile) => {
-                // Für lokales Ollama optional die bestehende Auto-Discovery nutzen
-                if profile.kind == crate::llm::LlmProviderKind::Ollama {
-                    if let Ok((base, _prov, model)) = resolve_endpoint(&cfg, &discovery_urls) {
-                        profile.base_url = base;
-                        profile.model = model;
+        let Some(base_profile) = active_profile else {
+            let _ = tx.send(crate::model::AgentEvent::Error(
+                "Kein LLM-Provider-Profil ausgewählt.".into(),
+            ));
+            return;
+        };
+
+        if !pipeline_mode {
+            let (profile, reason) = resolve_profile_for_roles(
+                &base_profile,
+                &cfg,
+                &discovery_urls,
+                &available_models,
+                &roles_snapshot,
+                &user_prompt_snapshot,
+            );
+            if let Some(r) = &reason {
+                let _ = tx.send(crate::model::AgentEvent::Status(format!(
+                    "✦ Auto → {} ({})",
+                    profile.model, r
+                )));
+            }
+            let model_used = profile.model.clone();
+            let role_label = crate::agent::combined_label(&roles_snapshot);
+            match crate::llm::send_chat_request(&profile, &llm_messages) {
+                Ok(raw) => {
+                    let _ = tx.send(crate::model::AgentEvent::StageReply {
+                        role_label,
+                        model_used,
+                        text: raw,
+                        is_final: true,
+                    });
+                }
+                Err(e) => {
+                    let _ = tx.send(crate::model::AgentEvent::Error(e));
+                }
+            }
+            return;
+        }
+
+        // Multi-Modell-Orchestrierung (Stufe für Stufe)
+        let total = roles_snapshot.len();
+        let history_tail: Vec<crate::llm::ChatMessage> =
+            llm_messages.iter().skip(1).cloned().collect();
+        let mut stage_outputs: Vec<(String, String)> = Vec::new();
+
+        for (idx, &role) in roles_snapshot.iter().enumerate() {
+            let is_last = idx + 1 == total;
+            let mut stage_context = user_prompt_snapshot.clone();
+            if !stage_outputs.is_empty() {
+                stage_context.push_str("\n\nVorherige Pipeline-Ergebnisse:\n");
+                for (prev_role, prev_text) in &stage_outputs {
+                    stage_context.push_str(&format!("\n--- {} ---\n{}\n", prev_role, prev_text));
+                }
+            }
+
+            let (profile, reason) = resolve_profile_for_roles(
+                &base_profile,
+                &cfg,
+                &discovery_urls,
+                &available_models,
+                &[role],
+                &stage_context,
+            );
+            let reason_suffix = reason
+                .as_ref()
+                .map(|r| format!(" · {}", r))
+                .unwrap_or_default();
+            if tx
+                .send(crate::model::AgentEvent::Status(format!(
+                    "🔗 Pipeline {}/{}: {} [{}]{}",
+                    idx + 1,
+                    total,
+                    role.label(),
+                    profile.model,
+                    reason_suffix
+                )))
+                .is_err()
+            {
+                return;
+            }
+
+            let stage_sys = if is_last {
+                format!(
+                    "{}\nDu bist die Abschluss-Stufe ({}/{}) einer Multi-Agenten-Pipeline. Baue auf den vorherigen Ergebnissen auf und liefere das beste, überprüfte Endergebnis.\nVerfügbare Tools: {}",
+                    crate::agent::combined_system_prompt(&[role]),
+                    idx + 1,
+                    total,
+                    tool_schema_prompt()
+                )
+            } else {
+                format!(
+                    "{}\nDu bist Stufe {}/{} einer Multi-Agenten-Pipeline. Arbeite deinen Teil klar und strukturiert in Markdown für die nächste Stufe aus (ohne JSON-Tool-Aufrufe).",
+                    crate::agent::combined_system_prompt(&[role]),
+                    idx + 1,
+                    total
+                )
+            };
+
+            let mut stage_msgs = vec![crate::llm::ChatMessage {
+                role: "system".into(),
+                content: stage_sys,
+            }];
+            stage_msgs.extend(history_tail.iter().cloned());
+            if !stage_outputs.is_empty() {
+                let mut handoff = String::from("Bisherige Ergebnisse der vorherigen Agenten-Stufen:\n");
+                for (prev_role, prev_text) in &stage_outputs {
+                    handoff.push_str(&format!("\n### {}\n{}\n", prev_role, prev_text));
+                }
+                handoff.push_str(&format!(
+                    "\nFühre jetzt deine Aufgabe als {} aus.",
+                    role.label()
+                ));
+                stage_msgs.push(crate::llm::ChatMessage {
+                    role: "user".into(),
+                    content: handoff,
+                });
+            }
+
+            let model_used = profile.model.clone();
+            match crate::llm::send_chat_request(&profile, &stage_msgs) {
+                Ok(raw) => {
+                    stage_outputs.push((role.label().to_string(), raw.clone()));
+                    if tx
+                        .send(crate::model::AgentEvent::StageReply {
+                            role_label: format!("{}/{} {}", idx + 1, total, role.label()),
+                            model_used,
+                            text: raw,
+                            is_final: is_last,
+                        })
+                        .is_err()
+                    {
+                        return;
                     }
                 }
-                crate::llm::send_chat_request(&profile, &llm_messages)
+                Err(e) => {
+                    let _ = tx.send(crate::model::AgentEvent::Error(format!(
+                        "Pipeline Stufe {}/{} ({}) fehlgeschlagen: {}",
+                        idx + 1,
+                        total,
+                        role.label(),
+                        e
+                    )));
+                    return;
+                }
             }
-            None => Err("Kein LLM-Provider-Profil ausgewählt.".into()),
-        };
-        let _ = tx.send(res);
+        }
     });
 }
 
-pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
-    let incoming = if let Some(rx) = &m.agent_rx {
-        match rx.try_recv() {
-            Ok(res) => Some(res),
-            Err(_) => {
-                ctx.request_repaint();
-                None
+fn parse_agent_step(raw: &str) -> Option<AgentStep> {
+    let trimmed = raw.trim();
+    if let Ok(step) = serde_json::from_str::<AgentStep>(trimmed) {
+        return Some(step);
+    }
+    if let Some(rest) = trimmed.strip_prefix("```") {
+        let after_lang = rest.find('\n').map(|i| &rest[i + 1..]).unwrap_or(rest);
+        if let Some(inner) = after_lang.trim().strip_suffix("```") {
+            if let Ok(step) = serde_json::from_str::<AgentStep>(inner.trim()) {
+                return Some(step);
             }
         }
-    } else {
-        None
-    };
+    }
+    None
+}
 
-    if let Some(result) = incoming {
+pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let mut disconnected = false;
+    let mut events = Vec::new();
+    if let Some(rx) = &m.agent_rx {
+        loop {
+            match rx.try_recv() {
+                Ok(ev) => events.push(ev),
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint();
+                    break;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    disconnected = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    let mut final_incoming: Option<(String, Result<String, String>)> = None;
+    for ev in events {
+        match ev {
+            crate::model::AgentEvent::Status(s) => {
+                m.status_message = s;
+                ctx.request_repaint();
+            }
+            crate::model::AgentEvent::StageReply {
+                role_label,
+                model_used,
+                text,
+                is_final,
+            } => {
+                let badge = if model_used.is_empty() {
+                    role_label
+                } else {
+                    format!("{} [{}]", role_label, model_used)
+                };
+                if is_final {
+                    final_incoming = Some((badge, Ok(text)));
+                } else {
+                    m.chat_history.push(ChatMessage { role: badge, text });
+                    ctx.request_repaint();
+                }
+            }
+            crate::model::AgentEvent::Error(e) => {
+                final_incoming = Some((String::new(), Err(e)));
+            }
+        }
+    }
+
+    if disconnected && final_incoming.is_none() {
+        m.agent_busy = false;
+        m.agent_rx = None;
+    }
+
+    if let Some((routed_role_label, result)) = final_incoming {
         m.agent_busy = false;
         m.agent_rx = None;
         match result {
             Ok(raw) => {
-                let role_label = m.active_role.label().to_string();
+                let role_label = if routed_role_label.is_empty() {
+                    crate::agent::combined_label(&m.active_roles)
+                } else {
+                    routed_role_label
+                };
                 // Prüfen, ob das Modell ein Tool-JSON geliefert hat
-                if let Ok(step) = serde_json::from_str::<AgentStep>(raw.trim()) {
+                if let Some(step) = parse_agent_step(&raw) {
                     let is_real_action = step
                         .action
                         .as_ref()

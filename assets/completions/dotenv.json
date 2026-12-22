@@ -3,10 +3,17 @@
   "keywords": [
     "NODE_ENV",
     "PORT",
+    "HOST",
     "DATABASE_URL",
+    "REDIS_URL",
     "API_KEY",
+    "SECRET_KEY",
+    "JWT_SECRET",
     "LOG_LEVEL",
-    "DEBUG"
+    "RUST_LOG",
+    "DEBUG",
+    "OLLAMA_HOST",
+    "OPENAI_API_KEY"
   ],
   "types": [],
   "builtins": [],
@@ -15,6 +22,11 @@
       "label": "env_pair",
       "insert": "KEY=\"value\"",
       "detail": "Snippet: Umgebungsvariable"
+    },
+    {
+      "label": "env_db",
+      "insert": "DATABASE_URL=\"postgres://user:pass@localhost:5432/db\"",
+      "detail": "Snippet: Postgres URL"
     }
   ]
 }

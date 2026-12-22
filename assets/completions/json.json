@@ -3,7 +3,13 @@
   "keywords": [
     "true",
     "false",
-    "null"
+    "null",
+    "name",
+    "version",
+    "description",
+    "scripts",
+    "dependencies",
+    "devDependencies"
   ],
   "types": [],
   "builtins": [],
@@ -17,6 +23,21 @@
       "label": "json_kv",
       "insert": "\"key\": \"value\",",
       "detail": "Snippet: Key-Value"
+    },
+    {
+      "label": "json_arr",
+      "insert": "\"items\": [\n  \"a\",\n  \"b\"\n]",
+      "detail": "Snippet: JSON-Array"
+    },
+    {
+      "label": "package_json",
+      "insert": "{\n  \"name\": \"app\",\n  \"version\": \"1.0.0\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n  }\n}",
+      "detail": "Snippet: package.json"
+    },
+    {
+      "label": "tsconfig",
+      "insert": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"strict\": true\n  }\n}",
+      "detail": "Snippet: tsconfig.json"
     }
   ]
 }

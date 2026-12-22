@@ -150,6 +150,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     let _ = std::fs::write(dir.join("settings.json"), json_txt);
                     m.status_message = "Komfort-Einstellungen in ~/.config/codecraft/settings.json gespeichert.".into();
                 }
+                if ui.button("🧪 QA-Audit öffnen").clicked() {
+                }
             }).body_returned.is_some() {}
 });
     m.show_settings = open;
@@ -199,6 +201,8 @@ pub fn render_comfort_settings_section(ui: &mut egui::Ui, m: &mut crate::model::
                     .unwrap_or_default();
                     let _ = std::fs::write(dir.join("settings.json"), json_txt);
                     m.status_message = "Komfort-Einstellungen in ~/.config/codecraft/settings.json gespeichert.".into();
+                }
+                if ui.button("🧪 QA-Audit öffnen").clicked() {
                 }
             });
             ui.label(

@@ -3,8 +3,13 @@
   "keywords": [
     "version",
     "encoding",
+    "standalone",
     "xmlns",
-    "xsi"
+    "xsi",
+    "schemaLocation",
+    "id",
+    "name",
+    "type"
   ],
   "types": [],
   "builtins": [],
@@ -13,6 +18,21 @@
       "label": "xml_hdr",
       "insert": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<root>\n  \n</root>",
       "detail": "Snippet: XML Dokument"
+    },
+    {
+      "label": "xml_cdata",
+      "insert": "<![CDATA[\n  \n]]>",
+      "detail": "Snippet: CDATA-Block"
+    },
+    {
+      "label": "xml_comment",
+      "insert": "<!-- Kommentar -->",
+      "detail": "Snippet: XML Kommentar"
+    },
+    {
+      "label": "xml_tag",
+      "insert": "<element attr=\"value\"></element>",
+      "detail": "Snippet: Element mit Attribut"
     }
   ]
 }

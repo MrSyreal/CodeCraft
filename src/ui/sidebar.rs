@@ -307,8 +307,22 @@ fn render_dir_tree(
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_left_sidebar {
+        let screen_w = ctx.screen_rect().width();
+        let compact = screen_w > 0.0 && screen_w <= 960.0;
+        let (min_w, def_w, max_w) = if compact {
+            (140.0_f32, 180.0_f32, 200.0_f32)
+        } else {
+            let max_normal = if screen_w.is_finite() && screen_w > 0.0 {
+                (screen_w * 0.40).max(250.0)
+            } else {
+                500.0
+            };
+            (150.0_f32, 250.0_f32, max_normal)
+        };
         egui::SidePanel::left("left_sidebar")
-            .default_width(250.0)
+            .default_width(def_w)
+            .min_width(min_w)
+            .max_width(max_w)
             .resizable(true)
             .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(10.0, 8.0)).stroke(Stroke::new(1.0_f32, BORDER)))
             .show(ctx, |ui| match m.sidebar_mode {

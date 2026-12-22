@@ -5,7 +5,13 @@
     "false",
     "null",
     "yes",
-    "no"
+    "no",
+    "on",
+    "off",
+    "services",
+    "volumes",
+    "networks",
+    "environment"
   ],
   "types": [],
   "builtins": [],
@@ -19,6 +25,16 @@
       "label": "gha_job",
       "insert": "jobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4",
       "detail": "Snippet: GitHub Actions Job"
+    },
+    {
+      "label": "docker_compose",
+      "insert": "services:\n  app:\n    image: alpine:latest\n    ports:\n      - \"8080:8080\"\n    restart: unless-stopped",
+      "detail": "Snippet: docker-compose Service"
+    },
+    {
+      "label": "yml_multiline",
+      "insert": "description: |\n  Zeile 1\n  Zeile 2",
+      "detail": "Snippet: Mehrzeiliger Block"
     }
   ]
 }

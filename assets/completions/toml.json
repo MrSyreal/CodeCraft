@@ -2,7 +2,15 @@
   "extends": [],
   "keywords": [
     "true",
-    "false"
+    "false",
+    "name",
+    "version",
+    "edition",
+    "authors",
+    "license",
+    "repository",
+    "features",
+    "default"
   ],
   "types": [],
   "builtins": [],
@@ -11,6 +19,21 @@
       "label": "cargo_pkg",
       "insert": "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n",
       "detail": "Snippet: Cargo.toml"
+    },
+    {
+      "label": "cargo_features",
+      "insert": "[features]\ndefault = []\nextra = []",
+      "detail": "Snippet: Cargo Features"
+    },
+    {
+      "label": "cargo_profile",
+      "insert": "[profile.release]\nlto = true\ncodegen-units = 1\nopt-level = 3",
+      "detail": "Snippet: Release-Profil"
+    },
+    {
+      "label": "cargo_workspace",
+      "insert": "[workspace]\nmembers = [\"crates/*\"]\nresolver = \"2\"",
+      "detail": "Snippet: Cargo Workspace"
     }
   ]
 }

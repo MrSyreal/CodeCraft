@@ -5,54 +5,119 @@ use std::path::Path;
 use std::process::Command as SysCommand;
 use walkdir::WalkDir;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AgentRole {
     Planner,
     Coder,
     Reviewer,
+    Debugger,
+    Tester,
+    Architect,
+    Docs,
 }
 
 impl AgentRole {
+    pub fn all() -> &'static [AgentRole] {
+        &[
+            AgentRole::Planner,
+            AgentRole::Coder,
+            AgentRole::Reviewer,
+            AgentRole::Debugger,
+            AgentRole::Tester,
+            AgentRole::Architect,
+            AgentRole::Docs,
+        ]
+    }
+
     pub fn label(&self) -> &'static str {
         match self {
             AgentRole::Planner => "Planner",
             AgentRole::Coder => "Coder",
             AgentRole::Reviewer => "Reviewer",
+            AgentRole::Debugger => "Debugger",
+            AgentRole::Tester => "Tester",
+            AgentRole::Architect => "Architect",
+            AgentRole::Docs => "Docs",
         }
     }
 
-    pub fn system_prompt(&self) -> String {
-        let os_hint = if cfg!(target_os = "windows") {
-            "Betriebssystem: Windows. Nutze 'py' oder 'python' (nicht 'python3'), '.venv\\Scripts\\pip' / '.venv\\Scripts\\python' für virtuelle Umgebungen und schlage bei fehlenden System-Tools 'winget install ...' vor."
-        } else {
-            "Betriebssystem: Linux. Nutze 'python3' (nicht 'python'), '.venv/bin/pip' / '.venv/bin/python' für virtuelle Umgebungen und schlage bei fehlenden System-Tools 'sudo apt install ...' vor."
-        };
-        let base = match self {
+    pub fn short_desc(&self) -> &'static str {
+        match self {
+            AgentRole::Planner => "Aufgaben in Schritte & Dateien zerlegen",
+            AgentRole::Coder => "Vollständigen Code schreiben & ändern",
+            AgentRole::Reviewer => "Code-Qualität, Edge-Cases & Stil prüfen",
+            AgentRole::Debugger => "Compiler-, Laufzeit- & LSP-Fehler analysieren",
+            AgentRole::Tester => "Unit-/Integrations-Tests & Grenzfälle bauen",
+            AgentRole::Architect => "Modulstruktur, Performance & Public/Privat",
+            AgentRole::Docs => "Erklärungen, Kommentare & Doku schreiben",
+        }
+    }
+
+    fn role_instruction(&self) -> &'static str {
+        match self {
             AgentRole::Planner => {
-                "Du bist der Planner-Agent in CodeCraft. Zerlege Aufgaben in klare, kleine Schritte \
-                und entscheide, welche Tools (list_dir, read_file, search_workspace, write_file, run_command) nötig sind. \
-                Antworte NUR mit einem gültigen JSON-Objekt: \
-                {\"thought\":\"...\",\"action\":null} (echtes JSON-null, kein String!) oder \
-                {\"thought\":\"...\",\"action\":{\"tool\":\"...\",\"args\":{...}}}."
+                "Planner: Zerlege Aufgaben in klare, kleine Schritte und nenne konkrete Dateien, Prioritäten und Maßnahmen."
             }
             AgentRole::Coder => {
-                "Du bist der Coder-Agent in CodeCraft für ALLE Programmiersprachen (Rust, Python, C/C++, JS/TS, HTML/CSS, Go, Java, Bash, SQL, JSON, YAML usw.). \
-                Erkenne die Zielsprache anhand der Anfrage oder Dateiendung und schreibe IMMER vollständigen, lauffähigen, idiomatischen Quellcode in Dateien — niemals nur Klartext oder Platzhalter. \
-                Lege Dateien standardmäßig im Projekt-Hauptverzeichnis ab, außer ein Unterordner ist gewünscht. \
-                Nutze read_file vor dem Ändern bestehender Dateien. \
-                Wenn die Aufgabe erledigt ist, antworte mit \"action\":null (echtes JSON-null, nicht \"null\"). \
-                Antworte NUR im JSON-Format: \
-                {\"thought\":\"...\",\"action\":{\"tool\":\"...\",\"args\":{...}}} oder {\"thought\":\"...\",\"action\":null}."
+                "Coder: Schreibe vollständigen, lauffähigen, idiomatischen Code für die Zielsprache. Lies bestehende Dateien vor Änderungen mit read_file, wenn du direkt im Projekt editierst."
             }
             AgentRole::Reviewer => {
-                "Du bist der Reviewer- & Debugger-Agent in CodeCraft. Prüfe geschriebene Dateien mit read_file \
-                oder führe bei Rust-Projekten cargo check/test über run_command aus. \
-                Analysiere Fehler präzise und korrigiere sie. \
-                Wenn alles sauber ist, antworte mit {\"thought\":\"...\",\"action\":null} (echtes JSON-null)."
+                "Reviewer: Prüfe Code kritisch auf Bugs, Sicherheitslücken, Edge-Cases, Borrow-Checker-/Typprobleme und Lesbarkeit."
             }
-        };
-        format!("{} {}", base, os_hint)
+            AgentRole::Debugger => {
+                "Debugger: Analysiere Fehlermeldungen, Stacktraces und LSP-Diagnosen systematisch bis zur Grundursache und liefere den minimalen, sicheren Fix."
+            }
+            AgentRole::Tester => {
+                "Tester: Entwirf aussagekräftige Unit-, Integrations- und Regressionstests inklusive Randfällen und Verifikationsschritten."
+            }
+            AgentRole::Architect => {
+                "Architect: Bewerte Modulstruktur, Schnittstellen, Performance, egui-Layout und die saubere Trennung der Module."
+            }
+            AgentRole::Docs => {
+                "Docs: Erkläre komplexe Zusammenhänge klar und verständlich auf Deutsch und ergänze präzise Doc-Kommentare oder kurze Nutzungsbeispiele."
+            }
+        }
     }
+
+    #[allow(dead_code)]
+    pub fn system_prompt(&self) -> String {
+        combined_system_prompt(&[*self])
+    }
+}
+
+pub fn combined_label(roles: &[AgentRole]) -> String {
+    if roles.is_empty() {
+        return AgentRole::Coder.label().to_string();
+    }
+    roles.iter().map(|r| r.label()).collect::<Vec<_>>().join(" + ")
+}
+
+pub fn combined_system_prompt(roles: &[AgentRole]) -> String {
+    let active: Vec<AgentRole> = if roles.is_empty() {
+        vec![AgentRole::Coder]
+    } else {
+        roles.to_vec()
+    };
+    let os_hint = if cfg!(target_os = "windows") {
+        "Betriebssystem: Windows. Nutze 'py' oder 'python' (nicht 'python3'), '.venv\\Scripts\\pip' / '.venv\\Scripts\\python' für virtuelle Umgebungen und schlage bei fehlenden System-Tools 'winget install ...' vor."
+    } else {
+        "Betriebssystem: Linux. Nutze 'python3' (nicht 'python'), '.venv/bin/pip' / '.venv/bin/python' für virtuelle Umgebungen und schlage bei fehlenden System-Tools 'sudo apt install ...' vor."
+    };
+    let tool_rules = "WICHTIGE FORMATREGEL:         (1) Bei Fragen, Erklärungen, Code-Reviews, Architektur-Tipps oder QA-/Layout-Audits antworte DIREKT in klarem Markdown/Klartext auf Deutsch — OHNE JSON und OHNE Tool-Aufruf.         (2) Nur wenn du wirklich eine Datei lesen/schreiben, im Workspace suchen oder einen Befehl ausführen musst, antworte ausschließlich mit einem rohen JSON-Objekt (ohne ```json-Codeblock):         {\"thought\":\"...\",\"action\":{\"tool\":\"...\",\"args\":{...}}}.         (3) Rufe NIEMALS suggest_extension, install_extension oder create_extension auf, außer der Nutzer fragt ausdrücklich nach Extensions/Plugins. Kopiere niemals Beispiel-Argumente aus der Tool-Liste.";
+
+    let role_lines = active
+        .iter()
+        .map(|r| format!("- {}", r.role_instruction()))
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    format!(
+        "Du arbeitest in CodeCraft in folgender Rolle / Rollenkombination ({}):\n{}\n{} {}",
+        combined_label(&active),
+        role_lines,
+        tool_rules,
+        os_hint
+    )
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -75,7 +140,7 @@ pub fn tool_schema_prompt() -> Value {
         { "tool": "write_file", "args": { "path": "src/foo.rs", "content": "..." } },
         { "tool": "search_workspace", "args": { "query": "suchbegriff" } },
         { "tool": "run_command", "args": { "cmd": "cargo check" } },
-        { "tool": "suggest_extension", "args": { "query": "rust-analyzer oder @popular" } },
+        { "tool": "suggest_extension", "args": { "query": "<nur auf explizite Extension-Anfrage>" } },
         { "tool": "install_extension", "args": { "id": "rust-lang.rust-analyzer" } },
         { "tool": "create_extension", "args": { "id": "mein-plugin", "name": "Mein Plugin", "kind": "snippet|theme|mcp", "description": "..." } }
     ])

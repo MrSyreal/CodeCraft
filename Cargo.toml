@@ -22,3 +22,4 @@ portable-pty = "0.9.0"
 similar = "3.3.0"
 [features]
 default = []
+maintainer-qa = []
