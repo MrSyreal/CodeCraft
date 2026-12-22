@@ -554,8 +554,6 @@ ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 }
                             }
                         }
-else if let Some(focus) = trigger_qa_focus {
-                                crate::self_test::trigger_ai_audit(m, focus);
                             }
                         }
 
