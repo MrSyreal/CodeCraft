@@ -1,0 +1,7 @@
+mod discovery;
+mod prompt;
+mod runtime;
+
+pub use discovery::{discover_models, reload_agents_config};
+pub use prompt::{build_slash_prompt, send_agent_message};
+pub use runtime::{approve_pending_action, poll_agent, reject_pending_action};

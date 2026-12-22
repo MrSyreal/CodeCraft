@@ -1,0 +1,103 @@
+use eframe::egui::{self, Color32, RichText};
+use crate::model::CodeCraftModel;
+
+use super::*;
+
+#[allow(unused_variables)]
+pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
+                // Zentraler Chat-Verlauf nimmt exakt den restlichen freien Platz ein
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::none())
+                    .show_inside(ui, |ui| {
+                        let pointer_dragging = ui.ctx().input(|i| i.pointer.any_down());
+                        let has_selection = ui.memory(|mem| mem.has_focus(ui.id()))
+                            || ui.ctx().input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Copy)));
+                        let stick = !pointer_dragging && !has_selection;
+                        let mut copied_msg: Option<String> = None;
+
+                        egui::ScrollArea::vertical()
+                            .id_salt("chat_history_scroll")
+                            .auto_shrink([false, false])
+                            .stick_to_bottom(stick)
+                            .show(ui, |ui| {
+                                for (idx, msg) in m.chat_history.iter().enumerate() {
+                                    let col = match msg.role.as_str() {
+                                        "Du" => TEXT_BRIGHT,
+                                        "Fehler" => Color32::from_rgb(244, 135, 113),
+                                        "Tool-Ergebnis" => Color32::from_rgb(137, 209, 133),
+                                        _ => ACCENT_BLUE,
+                                    };
+                                    ui.horizontal(|ui| {
+                                        ui.label(
+                                            RichText::new(format!("{}:", msg.role))
+                                                .size(11.0)
+                                                .color(col)
+                                                .strong(),
+                                        );
+                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                            if ui
+                                                .small_button(m.strings.tr("Copy", "Kopieren"))
+                                                .on_hover_text(m.strings.tr("Copy message", "Nachricht kopieren"))
+                                                .clicked()
+                                            {
+                                                ui.ctx().copy_text(msg.text.clone());
+                                                copied_msg = Some(
+                                                    m.strings
+                                                        .tr(
+                                                            "Message copied to clipboard.",
+                                                            "Nachricht in Zwischenablage kopiert.",
+                                                        )
+                                                        .to_string(),
+                                                );
+                                            }
+                                        });
+                                    });
+                                    let is_long_tool = msg.role == "Tool-Ergebnis"
+                                        && (msg.text.len() > 240 || msg.text.lines().count() > 5);
+                                    if is_long_tool {
+                                        let line_count = msg.text.lines().count();
+                                        egui::CollapsingHeader::new(
+                                            RichText::new(format!(
+                                                "{} ({} Zeilen)",
+                                                m.strings.tr("Show tool output", "Tool-Ausgabe anzeigen"),
+                                                line_count
+                                            ))
+                                            .size(11.0)
+                                            .color(Color32::from_rgb(137, 209, 133)),
+                                        )
+                                        .id_salt(("tool_out", idx))
+                                        .default_open(false)
+                                        .show(ui, |ui| {
+                                            ui.add(
+                                                egui::Label::new(
+                                                    RichText::new(&msg.text)
+                                                        .size(11.5)
+                                                        .monospace()
+                                                        .color(TEXT_BRIGHT),
+                                                )
+                                                .selectable(true),
+                                            );
+                                        });
+                                    } else {
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(&msg.text).size(12.0).color(TEXT_BRIGHT),
+                                            )
+                                            .selectable(true),
+                                        );
+                                    }
+                                    ui.add_space(6.0);
+                                }
+                                if m.agent_busy {
+                                    ui.label(
+                                        RichText::new(m.strings.tr("Agent is working...", "Agent arbeitet..."))
+                                            .italics()
+                                            .color(TEXT_MUTED),
+                                    );
+                                }
+                            });
+                        if let Some(note) = copied_msg {
+                            m.status_message = note;
+                        }
+                    });
+}

@@ -1,0 +1,269 @@
+use crate::agent::tool_schema_prompt;
+use crate::model::{ChatMessage, CodeCraftModel};
+use std::sync::mpsc::channel;
+use std::thread;
+
+
+use crate::controller::agent::discovery::*;
+
+use super::*;
+
+pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String>) {
+    let raw_msg = extra_user_text.unwrap_or_else(|| m.chat_input.trim().to_string());
+    if raw_msg.is_empty() || m.agent_busy {
+        return;
+    }
+
+    // Eingebaute Slash-Befehle direkt aus dem Chatfeld erkennen
+    let mut msg = raw_msg.clone();
+    if raw_msg.starts_with('/') {
+        let mut parts = raw_msg.splitn(2, char::is_whitespace);
+        let cmd = parts.next().unwrap_or("");
+        let rest = parts.next().unwrap_or("").trim();
+        match cmd {
+            "/compact" => {
+                let n = m.chat_history.len();
+                if n > 2 {
+                    m.chat_history.drain(0..n - 2);
+                }
+                m.chat_input.clear();
+                m.status_message = "Chat-Kontext komprimiert.".into();
+                return;
+            }
+            "/fix" | "/explain" | "/debug" | "/test" | "/refactor" | "/optimize" | "/review" | "/doc" | "/commit" => {
+                match build_slash_prompt(m, cmd, rest) {
+                    Ok(expanded) => msg = expanded,
+                    Err(hint) => {
+                        m.chat_input = format!("{} ", cmd);
+                        m.focus_chat_input = true;
+                        m.status_message = hint.into();
+                        return;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    if m.active_roles.is_empty() {
+        m.active_roles.push(m.active_role);
+    }
+    m.active_role = m.active_roles[0];
+
+    m.chat_history.push(ChatMessage {
+        role: "Du".into(),
+        text: msg,
+    });
+    m.chat_input.clear();
+    m.agent_busy = true;
+    m.workflow_stage = match m.active_role {
+        crate::agent::AgentRole::Planner | crate::agent::AgentRole::Architect => 1,
+        crate::agent::AgentRole::Coder | crate::agent::AgentRole::Debugger | crate::agent::AgentRole::Tester => 2,
+        crate::agent::AgentRole::Reviewer | crate::agent::AgentRole::Docs => 3,
+    };
+
+    let cfg = m.agents_config.for_role(&m.active_role).clone();
+    let discovery_urls = m.agents_config.discovery_urls.clone();
+    let active_profile = m.llm_profiles.get(m.active_llm_profile).cloned();
+    let sys_prompt = format!(
+        "{}\nVerfügbare Tools: {}",
+        crate::agent::combined_system_prompt(&m.active_roles),
+        tool_schema_prompt()
+    );
+
+    let mut llm_messages = vec![crate::llm::ChatMessage {
+        role: "system".into(),
+        content: sys_prompt,
+    }];
+    for entry in &m.chat_history {
+        let role = if entry.role == "Du" || entry.role == "Tool-Ergebnis" {
+            "user"
+        } else {
+            "assistant"
+        };
+        llm_messages.push(crate::llm::ChatMessage {
+            role: role.into(),
+            content: entry.text.clone(),
+        });
+    }
+
+    // Aktive Datei als Kontext anhängen, wenn der Chip im Chat aktiviert ist
+    if m.attach_active_tab {
+        if let Some(tab) = m.tabs.get(m.active_tab) {
+            let snippet = if tab.content.len() > 12000 {
+                &tab.content[..12000]
+            } else {
+                &tab.content
+            };
+            if let Some(last) = llm_messages.last_mut() {
+                last.content = format!(
+                    "{}\n\n[Aktive Datei: {}]\n```\n{}\n```",
+                    last.content, tab.title, snippet
+                );
+            }
+        }
+    }
+
+    let roles_snapshot = m.active_roles.clone();
+    let pipeline_mode = m.agent_pipeline_mode && roles_snapshot.len() > 1;
+    let available_models = m.available_models.clone();
+    let user_prompt_snapshot = m
+        .chat_history
+        .last()
+        .map(|c| c.text.clone())
+        .unwrap_or_default();
+
+    let (tx, rx) = channel();
+    m.agent_rx = Some(rx);
+
+    thread::spawn(move || {
+        let Some(base_profile) = active_profile else {
+            let _ = tx.send(crate::model::AgentEvent::Error(
+                "Kein LLM-Provider-Profil ausgewählt.".into(),
+            ));
+            return;
+        };
+
+        if !pipeline_mode {
+            let (profile, reason) = resolve_profile_for_roles(
+                &base_profile,
+                &cfg,
+                &discovery_urls,
+                &available_models,
+                &roles_snapshot,
+                &user_prompt_snapshot,
+            );
+            if let Some(r) = &reason {
+                let _ = tx.send(crate::model::AgentEvent::Status(format!(
+                    "✦ Auto → {} ({})",
+                    profile.model, r
+                )));
+            }
+            let model_used = profile.model.clone();
+            let role_label = crate::agent::combined_label(&roles_snapshot);
+            match crate::llm::send_chat_request(&profile, &llm_messages) {
+                Ok(raw) => {
+                    let _ = tx.send(crate::model::AgentEvent::StageReply {
+                        role_label,
+                        model_used,
+                        text: raw,
+                        is_final: true,
+                    });
+                }
+                Err(e) => {
+                    let _ = tx.send(crate::model::AgentEvent::Error(e));
+                }
+            }
+            return;
+        }
+
+        // Multi-Modell-Orchestrierung (Stufe für Stufe)
+        let total = roles_snapshot.len();
+        let history_tail: Vec<crate::llm::ChatMessage> =
+            llm_messages.iter().skip(1).cloned().collect();
+        let mut stage_outputs: Vec<(String, String)> = Vec::new();
+
+        for (idx, &role) in roles_snapshot.iter().enumerate() {
+            let is_last = idx + 1 == total;
+            let mut stage_context = user_prompt_snapshot.clone();
+            if !stage_outputs.is_empty() {
+                stage_context.push_str("\n\nVorherige Pipeline-Ergebnisse:\n");
+                for (prev_role, prev_text) in &stage_outputs {
+                    stage_context.push_str(&format!("\n--- {} ---\n{}\n", prev_role, prev_text));
+                }
+            }
+
+            let (profile, reason) = resolve_profile_for_roles(
+                &base_profile,
+                &cfg,
+                &discovery_urls,
+                &available_models,
+                &[role],
+                &stage_context,
+            );
+            let reason_suffix = reason
+                .as_ref()
+                .map(|r| format!(" · {}", r))
+                .unwrap_or_default();
+            if tx
+                .send(crate::model::AgentEvent::Status(format!(
+                    "🔗 Pipeline {}/{}: {} [{}]{}",
+                    idx + 1,
+                    total,
+                    role.label(),
+                    profile.model,
+                    reason_suffix
+                )))
+                .is_err()
+            {
+                return;
+            }
+
+            let stage_sys = if is_last {
+                format!(
+                    "{}\nDu bist die Abschluss-Stufe ({}/{}) einer Multi-Agenten-Pipeline. Baue auf den vorherigen Ergebnissen auf und liefere das beste, überprüfte Endergebnis.\nVerfügbare Tools: {}",
+                    crate::agent::combined_system_prompt(&[role]),
+                    idx + 1,
+                    total,
+                    tool_schema_prompt()
+                )
+            } else {
+                format!(
+                    "{}\nDu bist Stufe {}/{} einer Multi-Agenten-Pipeline. Arbeite deinen Teil klar und strukturiert in Markdown für die nächste Stufe aus (ohne JSON-Tool-Aufrufe).",
+                    crate::agent::combined_system_prompt(&[role]),
+                    idx + 1,
+                    total
+                )
+            };
+
+            let mut stage_msgs = vec![crate::llm::ChatMessage {
+                role: "system".into(),
+                content: stage_sys,
+            }];
+            stage_msgs.extend(history_tail.iter().cloned());
+            if !stage_outputs.is_empty() {
+                let mut handoff = String::from("Bisherige Ergebnisse der vorherigen Agenten-Stufen:\n");
+                for (prev_role, prev_text) in &stage_outputs {
+                    handoff.push_str(&format!("\n### {}\n{}\n", prev_role, prev_text));
+                }
+                handoff.push_str(&format!(
+                    "\nFühre jetzt deine Aufgabe als {} aus.",
+                    role.label()
+                ));
+                stage_msgs.push(crate::llm::ChatMessage {
+                    role: "user".into(),
+                    content: handoff,
+                });
+            }
+
+            let model_used = profile.model.clone();
+            match crate::llm::send_chat_request(&profile, &stage_msgs) {
+                Ok(raw) => {
+                    stage_outputs.push((role.label().to_string(), raw.clone()));
+                    if tx
+                        .send(crate::model::AgentEvent::StageReply {
+                            role_label: format!("{}/{} {}", idx + 1, total, role.label()),
+                            model_used,
+                            text: raw,
+                            is_final: is_last,
+                        })
+                        .is_err()
+                    {
+                        return;
+                    }
+                }
+                Err(e) => {
+                    let _ = tx.send(crate::model::AgentEvent::Error(format!(
+                        "Pipeline Stufe {}/{} ({}) fehlgeschlagen: {}",
+                        idx + 1,
+                        total,
+                        role.label(),
+                        e
+                    )));
+                    return;
+                }
+            }
+        }
+    });
+}
+

@@ -1,0 +1,231 @@
+use std::collections::HashMap;
+use std::io::BufReader;
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+use eframe::egui;
+use serde_json::json;
+
+use crate::completions::{detect_language, language_slug};
+
+use crate::lsp::*;
+use crate::lsp::protocol::*;
+use crate::lsp::servers::*;
+
+
+impl LspClient {
+    pub(super) fn ensure_server(
+        &mut self,
+        slug: &str,
+        workspace_root: Option<&Path>,
+        ctx: Option<&egui::Context>,
+    ) -> Option<&mut LspServerHandle> {
+        if !self.servers.contains_key(slug) {
+            let Some(spec) = server_spec_for_slug(slug) else {
+                self.servers.insert(
+                    slug.to_string(),
+                    ServerSlot::Unavailable("Kein LSP-Profil hinterlegt (JSON-Library aktiv)".to_string()),
+                );
+                return None;
+            };
+
+            let mut spawned: Option<(String, Child)> = None;
+            for (bin, args) in spec.commands {
+                let mut cmd = Command::new(bin);
+                cmd.args(*args)
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::null());
+                if let Some(ws) = workspace_root {
+                    cmd.current_dir(ws);
+                }
+                if let Ok(child) = cmd.spawn() {
+                    spawned = Some(((*bin).to_string(), child));
+                    break;
+                }
+            }
+
+            let Some((bin_name, mut child)) = spawned else {
+                self.servers.insert(
+                    slug.to_string(),
+                    ServerSlot::Unavailable(format!(
+                        "{} nicht installiert (JSON-Library aktiv)",
+                        spec.display_name
+                    )),
+                );
+                return None;
+            };
+
+            let Some(mut stdin) = child.stdin.take() else {
+                let _ = child.kill();
+                return None;
+            };
+            let Some(stdout) = child.stdout.take() else {
+                let _ = child.kill();
+                return None;
+            };
+
+            let shared = Arc::new(Mutex::new(LspSharedState::default()));
+            let shared_reader = Arc::clone(&shared);
+            let ctx_opt = ctx.cloned();
+
+            thread::spawn(move || {
+                let mut reader = BufReader::new(stdout);
+                while let Some(msg) = read_lsp_message(&mut reader) {
+                    if let Some(method) = msg.get("method").and_then(|v| v.as_str()) {
+                        if method == "textDocument/publishDiagnostics" {
+                            if let Some(params) = msg.get("params") {
+                                if let (Some(uri), Some(diags)) = (
+                                    params.get("uri").and_then(|v| v.as_str()),
+                                    params.get("diagnostics").and_then(|v| v.as_array()),
+                                ) {
+                                    let file_short = uri.rsplit('/').next().unwrap_or(uri);
+                                    let mut errs = 0usize;
+                                    let mut warns = 0usize;
+                                    let mut lines = Vec::new();
+                                    let mut entries = Vec::new();
+                                    for d in diags {
+                                        let sev = match d.get("severity").and_then(|v| v.as_u64()) {
+                                            Some(1) => {
+                                                errs += 1;
+                                                "Fehler"
+                                            }
+                                            Some(2) => {
+                                                warns += 1;
+                                                "Warnung"
+                                            }
+                                            _ => "Info",
+                                        };
+                                        let ln = d
+                                            .pointer("/range/start/line")
+                                            .and_then(|v| v.as_u64())
+                                            .unwrap_or(0)
+                                            + 1;
+                                        let text = d
+                                            .get("message")
+                                            .and_then(|v| v.as_str())
+                                            .unwrap_or("")
+                                            .lines()
+                                            .next()
+                                            .unwrap_or("");
+                                        let sev_code = d.get("severity").and_then(|v| v.as_u64()).unwrap_or(3);
+                                        entries.push((ln as usize, sev_code, text.to_string()));
+                                        lines.push(format!("Zeile {}: [{}] {} ({})", ln, sev, text, file_short));
+                                    }
+                                    if let Ok(mut st) = shared_reader.lock() {
+                                        st.diagnostics.insert(uri.to_string(), (errs, warns));
+                                        st.diagnostic_messages.insert(uri.to_string(), lines);
+                                        st.diagnostic_entries.insert(uri.to_string(), entries);
+                                    }
+                                    if let Some(c) = &ctx_opt {
+                                        c.request_repaint();
+                                    }
+                                }
+                            }
+                        }
+                    } else if let Some(id) = msg.get("id").and_then(|v| v.as_u64()) {
+                        if id == 1 {
+                            if let Ok(mut st) = shared_reader.lock() {
+                                st.initialized = true;
+                            }
+                            if let Some(c) = &ctx_opt {
+                                c.request_repaint();
+                            }
+                        } else if let Some(result) = msg.get("result") {
+                            if let Ok(mut st) = shared_reader.lock() {
+                                if id == st.pending_completion_id {
+                                    st.completions_uri = st.pending_completion_uri.clone();
+                                    st.completions = parse_completion_result(result);
+                                } else if id == st.pending_hover_id {
+                                    st.hover_text = parse_hover_result(result);
+                                } else if id == st.pending_def_id {
+                                    st.definition_target = parse_definition_result(result);
+                                }
+                            }
+                            if let Some(c) = &ctx_opt {
+                                c.request_repaint();
+                            }
+                        }
+                    }
+                }
+            });
+
+            let root_uri = workspace_root.map(path_to_uri);
+            let init_req = json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "processId": std::process::id(),
+                    "rootUri": root_uri,
+                    "capabilities": {
+                        "textDocument": {
+                            "completion": {
+                                "completionItem": {
+                                    "snippetSupport": false
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            let _ = write_lsp_message(&mut stdin, &init_req);
+            let initialized_notif = json!({
+                "jsonrpc": "2.0",
+                "method": "initialized",
+                "params": {}
+            });
+            let _ = write_lsp_message(&mut stdin, &initialized_notif);
+
+            self.language = bin_name.clone();
+            self.active = true;
+            self.servers.insert(
+                slug.to_string(),
+                ServerSlot::Running(LspServerHandle {
+                    server_name: bin_name,
+                    lsp_lang_id: spec.lsp_lang_id,
+                    child,
+                    stdin,
+                    next_id: 2,
+                    opened_docs: HashMap::new(),
+                    last_req: None,
+                    shared,
+                }),
+            );
+        }
+
+        match self.servers.get_mut(slug) {
+            Some(ServerSlot::Running(h)) => Some(h),
+            _ => None,
+        }
+    }
+
+    pub fn start_for_file(&mut self, file: &Path, workspace: &Path) {
+        let lang = detect_language(None, Some(file), "");
+        let slug = language_slug(&lang);
+        if let Some(h) = self.ensure_server(slug, Some(workspace), None) {
+            self.language = h.server_name.clone();
+            self.active = true;
+        }
+    }
+
+    pub fn poll(&mut self) {
+        let mut collected = Vec::new();
+        let mut any_running = false;
+        for slot in self.servers.values() {
+            if let ServerSlot::Running(h) = slot {
+                any_running = true;
+                if let Ok(st) = h.shared.lock() {
+                    for msgs in st.diagnostic_messages.values() {
+                        collected.extend(msgs.iter().cloned());
+                    }
+                }
+            }
+        }
+        self.active = any_running;
+        self.diagnostics = collected;
+    }
+
+}

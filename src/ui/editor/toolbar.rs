@@ -1,0 +1,103 @@
+use eframe::egui::{self, Color32, Margin, RichText, Stroke};
+use crate::model::CodeCraftModel;
+
+use super::*;
+
+#[allow(unused_variables)]
+pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize, fname: &str, is_web: bool) {
+    let tab = &mut m.tabs[active_idx];
+// 2. Suchen & Ersetzen-Leiste (Strg+F / Strg+H)
+                if m.show_find_bar {
+                    egui::Frame::none()
+                        .fill(BG_CHROME)
+                        .inner_margin(Margin::symmetric(10.0, 4.0))
+                        .stroke(Stroke::new(1.0_f32, BORDER))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new(m.strings.tr("Find:", "Suchen:")).size(11.5).color(TEXT_BRIGHT));
+                                ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.find_query));
+                                ui.label(RichText::new("Ersetzen:").size(11.5).color(TEXT_BRIGHT));
+                                ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.replace_query));
+                                if ui.small_button("Alle ersetzen").clicked() && !m.find_query.is_empty() {
+                                    m.undo_stack.push(tab.content.clone());
+                                    m.redo_stack.clear();
+                                    let count = tab.content.matches(&m.find_query).count();
+                                    tab.content = tab.content.replace(&m.find_query, &m.replace_query);
+                                    tab.sync_rope();
+                                    m.status_message = format!("{} Treffer ersetzt.", count);
+                                }
+                                if !m.find_query.is_empty() {
+                                    let hits = tab.content.matches(&m.find_query).count();
+                                    ui.label(RichText::new(format!("({} Treffer)", hits)).size(11.0).color(ACCENT_BLUE));
+                                }
+                                if ui.small_button("×").clicked() {
+                                    m.show_find_bar = false;
+                                }
+                            });
+                        });
+                }
+
+                // 3. Web-Dateien Kontext-Leiste (Code | Split | Vorschau | Browser)
+                // 4. Autovervollständigung mit Pfeiltasten & Tab-Übernahme
+                let (ac_prefix, ac_items) = crate::autocomplete::suggest(&tab.content, &fname);
+                let mut ac_accept: Option<String> = None;
+                if !ac_items.is_empty() && (!is_web || m.html_preview_mode != 2) {
+                    if m.ac_selected >= ac_items.len() {
+                        m.ac_selected = 0;
+                    }
+                    if ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowRight)) {
+                        ac_accept = ac_items.get(m.ac_selected).cloned();
+                    }
+
+                    let ac_pos = ui
+                        .ctx()
+                        .data(|d| d.get_temp::<egui::Pos2>(egui::Id::new("ac_cursor_pos")))
+                        .unwrap_or_else(|| egui::pos2(ui.available_rect_before_wrap().left() + 60.0, ui.available_rect_before_wrap().top() + 40.0));
+                    egui::Area::new(egui::Id::new("ac_floating_popup"))
+                        .fixed_pos(ac_pos)
+                        .order(egui::Order::Foreground)
+                        .interactable(false)
+                        .show(ui.ctx(), |ui| {
+                            egui::Frame::none()
+                                .fill(Color32::from_rgb(35, 39, 46))
+                                .inner_margin(Margin::symmetric(10.0, 4.0))
+                                .rounding(4.0)
+                                .stroke(Stroke::new(1.0_f32, ACCENT_BLUE))
+                                .show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        ui.label(RichText::new(m.strings.tr("-> Right:", "-> Rechts:")).size(11.0).color(ACCENT_BLUE));
+                                        for (i, item) in ac_items.iter().enumerate() {
+                                            let selected = i == m.ac_selected;
+                                            let bg = if selected { BG_BUTTON_BLUE } else { Color32::from_rgb(45, 48, 55) };
+                                            let fg = if selected { Color32::WHITE } else { TEXT_BRIGHT };
+                                            let resp = ui.add(
+                                                egui::Label::new(
+                                                    RichText::new(format!(" {} ", item)).size(11.5).color(fg).background_color(bg),
+                                                )
+                                                .sense(egui::Sense::click()),
+                                            );
+                                            if resp.clicked() {
+                                                ac_accept = Some(item.clone());
+                                            }
+                                        }
+                                    });
+                                });
+                        });
+                }
+                if let Some(chosen) = ac_accept {
+                    m.undo_stack.push(tab.content.clone());
+                    m.redo_stack.clear();
+                    let suffix = chosen.strip_prefix(&ac_prefix).unwrap_or(&chosen).to_string();
+                    if !suffix.is_empty() {
+                        ui.ctx().input_mut(|i| {
+                            i.events.push(egui::Event::Text(suffix));
+                        });
+                    }
+                    let editor_id = egui::Id::new("main_code_editor");
+                    ui.ctx().memory_mut(|mem| mem.request_focus(editor_id));
+                    ui.ctx().request_repaint();
+                }
+
+
+                
+}
