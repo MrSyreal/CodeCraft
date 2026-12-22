@@ -48,7 +48,6 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             controller::open_doc_file(m, "agents.json");
                         }
                         if ui.small_button("QA").on_hover_text("QA & VS-Code-Parity-Self-Test öffnen (Strg+Alt+T)").clicked() {
-                            crate::model::open_self_test(m);
                         }
                         if ui.small_button("API").on_hover_text(m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten")).clicked() {
                             m.show_api_dialog = !m.show_api_dialog;
@@ -552,8 +551,6 @@ ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                         m.status_message = hint.into();
                                     }
                                 }
-                            }
-                        }
                             }
                         }
 
