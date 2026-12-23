@@ -2,7 +2,6 @@ use eframe::egui::{self, RichText};
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_docs_menu {
@@ -12,7 +11,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
-                ui.label(RichText::new(m.strings.tr("Open directly as a tab in the editor:", "Direkt als Tab im Editor öffnen:")).size(11.0).color(TEXT_MUTED));
+                ui.label(RichText::new(m.strings.tr("Open directly as a tab in the editor:", "Direkt als Tab im Editor öffnen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 ui.add_space(4.0);
                 for (file, desc) in [
                     ("README.md", m.strings.tr("Project overview & quickstart", "Projekt-Übersicht & Schnellstart")),
@@ -25,7 +24,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             open_name = Some(file);
                             close_docs = true;
                         }
-                        ui.label(RichText::new(desc).size(10.5).color(TEXT_MUTED));
+                        ui.label(RichText::new(desc).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                     });
                 }
                 ui.add_space(6.0);

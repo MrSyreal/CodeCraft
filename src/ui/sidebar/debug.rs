@@ -3,7 +3,6 @@ use crate::commands::Command;
 use crate::controller;
 use crate::model::{BottomTab, CodeCraftModel};
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
@@ -12,7 +11,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                         ui.label(
                             RichText::new(m.strings.tr("Run and Debug", "Ausführen Und Debuggen"))
                                 .size(12.5)
-                                .color(TEXT_BRIGHT)
+                                .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -24,7 +23,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                     let active_file = m.tabs.get(m.active_tab).and_then(|t| t.path.clone());
 
                     if active_file.is_none() && !m.debug.active {
-                        // Start-Ansicht exakt wie im VS-Code-Screenshot
+                        // Start-Ansicht exakt wie in der Referenzansicht
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
                             if ui.link(m.strings.tr("Open a file", "Öffnen Sie eine Datei")).clicked() {
@@ -33,7 +32,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             ui.label(
                                 RichText::new(m.strings.tr(" to debug or run.", ", die gedebuggt oder ausgeführt werden kann."))
                                     .size(12.0)
-                                    .color(TEXT_BRIGHT),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
                             );
                         });
                         ui.add_space(12.0);
@@ -43,7 +42,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                 egui::Button::new(
                                     RichText::new(m.strings.tr("Run and Debug", "Ausführen und debuggen")).color(Color32::WHITE),
                                 )
-                                .fill(BG_BUTTON_BLUE),
+                                .fill(crate::ui::theme::current(ui.ctx()).accent),
                             )
                             .clicked()
                         {
@@ -61,7 +60,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             ui.label(
                                 RichText::new(m.strings.tr("To customize Run and Debug, open", "Öffnen Sie zum Anpassen von „Ausführen und debuggen“"))
                                     .size(11.5)
-                                    .color(TEXT_MUTED),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
                             if ui.link(m.strings.tr("a folder", "einen Ordner")).clicked() {
                                 controller::execute_command(m, Command::OpenFolder, ctx);
@@ -69,7 +68,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             ui.label(
                                 RichText::new(", und erstellen Sie eine launch.json-Datei.")
                                     .size(11.5)
-                                    .color(TEXT_MUTED),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
                         });
                     } else {
@@ -82,7 +81,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             ui.label(
                                 RichText::new(format!("Aktive Datei: {}", fname))
                                     .size(11.5)
-                                    .color(ACCENT_BLUE),
+                                    .color(crate::ui::theme::current(ui.ctx()).accent),
                             );
                         }
                         ui.add_space(6.0);
@@ -90,7 +89,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             if ui
                                 .add(
                                     egui::Button::new(RichText::new("▶ Start (F5)").color(Color32::WHITE))
-                                        .fill(BG_BUTTON_BLUE),
+                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
                             {
@@ -129,7 +128,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Variablen").size(11.5).strong().color(TEXT_BRIGHT),
+                                    RichText::new("Variablen").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -137,21 +136,21 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         ui.label(
                                             RichText::new("Keine lokalen Variablen aktiv.")
                                                 .size(11.0)
-                                                .color(TEXT_MUTED),
+                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
                                         for (k, v) in &m.debug.variables {
                                             ui.label(
                                                 RichText::new(format!("{} = {}", k, v))
                                                     .size(11.0)
-                                                    .color(TEXT_BRIGHT),
+                                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                             );
                                         }
                                     }
                                 });
                                 ui.add_space(6.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Watch").size(11.5).strong().color(TEXT_BRIGHT),
+                                    RichText::new("Watch").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -175,14 +174,14 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         ui.label(
                                             RichText::new(format!("{} = {}", expr, val))
                                                 .size(11.0)
-                                                .color(TEXT_MUTED),
+                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     }
                                 });
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Aufrufliste").size(11.5).strong().color(TEXT_BRIGHT),
+                                    RichText::new("Aufrufliste").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -190,12 +189,12 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         ui.label(
                                             RichText::new("Kein aktiver Callstack.")
                                                 .size(11.0)
-                                                .color(TEXT_MUTED),
+                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
                                         for frame in &m.debug.call_stack {
                                             ui.label(
-                                                RichText::new(frame).size(11.0).color(TEXT_BRIGHT),
+                                                RichText::new(frame).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                                             );
                                         }
                                     }
@@ -203,7 +202,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Haltepunkte").size(11.5).strong().color(TEXT_BRIGHT),
+                                    RichText::new("Haltepunkte").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -215,7 +214,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         ui.label(
                                             RichText::new(format!("→ Aktiv: {}:{}", cur_name, cur_line))
                                                 .size(11.0)
-                                                .color(ACCENT_BLUE),
+                                                .color(crate::ui::theme::current(ui.ctx()).accent),
                                         );
                                     }
                                     if let Some(file) = &active_file {
@@ -242,7 +241,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         ui.label(
                                             RichText::new("Keine Haltepunkte gesetzt.")
                                                 .size(11.0)
-                                                .color(TEXT_MUTED),
+                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
                                         for (bp_file, lines) in &m.debug.breakpoints {

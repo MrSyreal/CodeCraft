@@ -1,8 +1,7 @@
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_new_ext_dialog {
@@ -15,12 +14,12 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.label(
                     RichText::new(m.strings.tr("Creates a local plugin scaffold in ~/.codecraft/extensions/<id>/ (incl. package.json & README.md):", "Legt ein lokales Plugin-Grundgerüst in ~/.codecraft/extensions/<id>/ an (inkl. package.json & README.md):"))
                         .size(11.0)
-                        .color(TEXT_MUTED),
+                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
                 );
                 ui.label(
                     RichText::new("• snippet → snippets.json   • theme → theme.json   • mcp → Agenten-/Tool-Basis")
                         .size(10.5)
-                        .color(ACCENT_BLUE),
+                        .color(crate::ui::theme::current(ui.ctx()).accent),
                 );
                 ui.add_space(6.0);
                 egui::Grid::new("new_ext_grid").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
@@ -81,11 +80,11 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .default_width(420.0)
             .show(ctx, |ui| {
                 if let Some(ext) = m.extensions.iter_mut().find(|e| e.name == ext_name) {
-                    ui.label(RichText::new(&ext.name).size(18.0).strong().color(Color32::WHITE));
-                    ui.add(egui::Label::new(RichText::new(&ext.description).color(TEXT_BRIGHT)).wrap());
+                    ui.label(RichText::new(&ext.name).size(18.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
+                    ui.add(egui::Label::new(RichText::new(&ext.description).color(crate::ui::theme::current(ui.ctx()).text_bright)).wrap());
                     ui.add_space(10.0);
                     let btn_label = if ext.installed { "Deinstallieren" } else { "Installieren (.vsix)" };
-                    if ui.add(egui::Button::new(RichText::new(btn_label).color(Color32::WHITE)).fill(BG_BUTTON_BLUE)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(btn_label).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                         ext.installed = !ext.installed;
                         m.status_message = if ext.installed {
                             format!("Erweiterung '{}' aktiviert.", ext.name)

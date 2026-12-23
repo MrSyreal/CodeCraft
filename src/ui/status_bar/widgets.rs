@@ -6,6 +6,7 @@ use crate::model::{BottomTab, CodeCraftModel, StatusQuickPickMode};
 
 pub(super) const BG_STATUS: Color32 = Color32::from_rgb(24, 24, 24);
 pub(super) const BG_POPUP: Color32 = Color32::from_rgb(31, 31, 31);
+#[allow(dead_code)]
 pub(super) const BG_HOVER: Color32 = Color32::from_rgb(45, 45, 48);
 pub(super) const BG_SELECT: Color32 = Color32::from_rgb(4, 57, 94);
 pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
@@ -59,7 +60,7 @@ pub(super) fn status_item(ui: &mut egui::Ui, text: &str, color: Color32, tooltip
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     if ui.is_rect_visible(rect) {
         if resp.hovered() {
-            ui.painter().rect_filled(rect, egui::Rounding::ZERO, BG_HOVER);
+            ui.painter().rect_filled(rect, egui::Rounding::ZERO, crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let pos = egui::pos2(rect.left() + pad_x, rect.center().y - galley.size().y * 0.5);
         ui.painter().galley(pos, galley, color);
@@ -74,14 +75,18 @@ pub(super) fn status_item(ui: &mut egui::Ui, text: &str, color: Color32, tooltip
 pub(super) fn paint_remote_badge(ui: &mut egui::Ui, active: bool, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(30.0, 22.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
-        let fill = if active || resp.hovered() {
-            BG_HOVER
+        let pal = crate::ui::theme::current(ui.ctx());
+        let fill = if active {
+            pal.accent
+        } else if resp.hovered() {
+            pal.hover_bg
         } else {
-            BG_STATUS
+            pal.bg_chrome
         };
         ui.painter().rect_filled(rect, egui::Rounding::ZERO, fill);
         let c = rect.center();
-        let stroke = Stroke::new(1.3_f32, TEXT_BRIGHT);
+        let fg = if active { crate::ui::theme::contrast_on(fill) } else { pal.text_bright };
+        let stroke = Stroke::new(1.3_f32, fg);
         ui.painter().line_segment([egui::pos2(c.x - 4.5, c.y - 3.5), egui::pos2(c.x - 1.0, c.y)], stroke);
         ui.painter().line_segment([egui::pos2(c.x - 1.0, c.y), egui::pos2(c.x - 4.5, c.y + 3.5)], stroke);
         ui.painter().line_segment([egui::pos2(c.x + 4.5, c.y - 3.5), egui::pos2(c.x + 1.0, c.y)], stroke);
@@ -92,23 +97,23 @@ pub(super) fn paint_remote_badge(ui: &mut egui::Ui, active: bool, tooltip: &str)
 
 pub(super) fn paint_launchpad_widget(ui: &mut egui::Ui, label: &str, tooltip: &str) -> egui::Response {
     let font = egui::FontId::proportional(11.5);
-    let galley = ui.painter().layout_no_wrap(label.to_string(), font, TEXT_BRIGHT);
+    let galley = ui.painter().layout_no_wrap(label.to_string(), font, crate::ui::theme::current(ui.ctx()).text_bright);
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0 + galley.size().x + 8.0, 22.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         if resp.hovered() {
-            ui.painter().rect_filled(rect, egui::Rounding::ZERO, BG_HOVER);
+            ui.painter().rect_filled(rect, egui::Rounding::ZERO, crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let cx = rect.left() + 11.0;
         let cy = rect.center().y;
-        let s = Stroke::new(1.15_f32, TEXT_BRIGHT);
+        let s = Stroke::new(1.15_f32, crate::ui::theme::current(ui.ctx()).text_bright);
         // Raketen-Silhouette
         ui.painter().line_segment([egui::pos2(cx - 3.5, cy + 3.5), egui::pos2(cx + 3.5, cy - 3.5)], s);
         ui.painter().line_segment([egui::pos2(cx + 3.5, cy - 3.5), egui::pos2(cx + 3.5, cy + 0.5)], s);
         ui.painter().line_segment([egui::pos2(cx + 3.5, cy - 3.5), egui::pos2(cx - 0.5, cy - 3.5)], s);
-        ui.painter().circle_filled(egui::pos2(cx - 3.5, cy + 3.5), 1.3, ACCENT_BLUE);
+        ui.painter().circle_filled(egui::pos2(cx - 3.5, cy + 3.5), 1.3, crate::ui::theme::current(ui.ctx()).accent);
 
         let pos = egui::pos2(rect.left() + 21.0, cy - galley.size().y * 0.5);
-        ui.painter().galley(pos, galley, TEXT_BRIGHT);
+        ui.painter().galley(pos, galley, crate::ui::theme::current(ui.ctx()).text_bright);
     }
     resp.on_hover_text(tooltip)
 }
@@ -119,11 +124,11 @@ pub(super) fn paint_problems_widget(ui: &mut egui::Ui, errors: usize, warnings: 
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, 22.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         if resp.hovered() {
-            ui.painter().rect_filled(rect, egui::Rounding::ZERO, BG_HOVER);
+            ui.painter().rect_filled(rect, egui::Rounding::ZERO, crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let cy = rect.center().y;
-        let err_col = if errors > 0 { Color32::from_rgb(244, 135, 113) } else { TEXT_BRIGHT };
-        let warn_col = if warnings > 0 { Color32::from_rgb(204, 167, 0) } else { TEXT_BRIGHT };
+        let err_col = if errors > 0 { Color32::from_rgb(244, 135, 113) } else { crate::ui::theme::current(ui.ctx()).text_bright };
+        let warn_col = if warnings > 0 { Color32::from_rgb(204, 167, 0) } else { crate::ui::theme::current(ui.ctx()).text_bright };
 
         let ex = rect.left() + 10.0;
         let estroke = Stroke::new(1.15_f32, err_col);
@@ -145,16 +150,17 @@ pub(super) fn paint_problems_widget(ui: &mut egui::Ui, errors: usize, warnings: 
 pub(super) fn paint_zoom_badge(ui: &mut egui::Ui, zoom_level: i32, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(26.0, 22.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
+        let pal = crate::ui::theme::current(ui.ctx());
         let fill = if zoom_level != 0 {
-            if resp.hovered() { Color32::from_rgb(60, 160, 215) } else { ZOOM_BLUE }
+            if resp.hovered() { pal.hover_bg } else { pal.accent }
         } else if resp.hovered() {
-            BG_HOVER
+            pal.hover_bg
         } else {
-            BG_STATUS
+            pal.bg_chrome
         };
         ui.painter().rect_filled(rect.shrink2(egui::vec2(1.0, 1.0)), egui::Rounding::same(2.0), fill);
         let c = rect.center();
-        let fg = if zoom_level != 0 { Color32::WHITE } else { TEXT_BRIGHT };
+        let fg = if zoom_level != 0 { crate::ui::theme::contrast_on(fill) } else { pal.text_bright };
         let s = Stroke::new(1.25_f32, fg);
         let lc = egui::pos2(c.x - 1.5, c.y - 1.5);
         ui.painter().circle_stroke(lc, 4.2, s);
@@ -170,19 +176,19 @@ pub(super) fn paint_bell_icon(ui: &mut egui::Ui, has_unread: bool, dnd: bool, to
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(26.0, 22.0), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         if resp.hovered() {
-            ui.painter().rect_filled(rect, egui::Rounding::ZERO, BG_HOVER);
+            ui.painter().rect_filled(rect, egui::Rounding::ZERO, crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let c = rect.center();
-        let stroke = Stroke::new(1.2_f32, TEXT_BRIGHT);
+        let stroke = Stroke::new(1.2_f32, crate::ui::theme::current(ui.ctx()).text_bright);
         ui.painter().line_segment([egui::pos2(c.x - 4.5, c.y + 3.0), egui::pos2(c.x + 4.5, c.y + 3.0)], stroke);
         ui.painter().line_segment([egui::pos2(c.x - 3.5, c.y + 3.0), egui::pos2(c.x - 2.5, c.y - 3.0)], stroke);
         ui.painter().line_segment([egui::pos2(c.x + 3.5, c.y + 3.0), egui::pos2(c.x + 2.5, c.y - 3.0)], stroke);
         ui.painter().line_segment([egui::pos2(c.x - 2.5, c.y - 3.0), egui::pos2(c.x + 2.5, c.y - 3.0)], stroke);
-        ui.painter().circle_filled(egui::pos2(c.x, c.y + 4.8), 1.2, TEXT_BRIGHT);
+        ui.painter().circle_filled(egui::pos2(c.x, c.y + 4.8), 1.2, crate::ui::theme::current(ui.ctx()).text_bright);
         if dnd {
             ui.painter().line_segment([egui::pos2(c.x - 5.0, c.y - 4.5), egui::pos2(c.x + 5.0, c.y + 4.5)], Stroke::new(1.3_f32, Color32::from_rgb(244, 135, 113)));
         } else if has_unread {
-            ui.painter().circle_filled(egui::pos2(c.x + 4.2, c.y - 3.5), 2.3, ACCENT_BLUE);
+            ui.painter().circle_filled(egui::pos2(c.x + 4.2, c.y - 3.5), 2.3, crate::ui::theme::current(ui.ctx()).accent);
         }
     }
     resp.on_hover_text(tooltip)

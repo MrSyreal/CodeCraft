@@ -7,3 +7,4 @@ mod bar;
 
 pub use bar::render;
 pub use widgets::menu_item;
+pub use widgets::vs_overflow_icon;

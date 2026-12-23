@@ -315,3 +315,160 @@ pub fn preset_profiles() -> Vec<LlmProviderProfile> {
         },
     ]
 }
+
+
+/// Parst eine einzelne Ollama-NDJSON-Zeile und liefert (Option<chunk>, done).
+fn parse_ollama_stream_line(line: &str) -> (Option<String>, bool) {
+    let trimmed = line.trim();
+    if trimmed.is_empty() {
+        return (None, false);
+    }
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) else {
+        return (None, false);
+    };
+    let done = val["done"].as_bool().unwrap_or(false);
+    let chunk = val["message"]["content"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
+    (chunk, done)
+}
+
+/// Parst eine einzelne OpenAI-SSE-Zeile (`data: {...}`) und liefert (Option<chunk>, done).
+fn parse_openai_sse_line(line: &str) -> (Option<String>, bool) {
+    let trimmed = line.trim();
+    if trimmed.is_empty() {
+        return (None, false);
+    }
+    let payload = trimmed.strip_prefix("data:").map(|s| s.trim()).unwrap_or(trimmed);
+    if payload == "[DONE]" {
+        return (None, true);
+    }
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(payload) else {
+        return (None, false);
+    };
+    let delta = val["choices"][0]["delta"]["content"]
+        .as_str()
+        .or_else(|| val["choices"][0]["message"]["content"].as_str())
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
+    (delta, false)
+}
+
+/// Sendet eine Chat-Anfrage mit Live-Token-Streaming (Ollama NDJSON & OpenAI SSE).
+pub fn send_chat_request_streaming<F>(
+    profile: &LlmProviderProfile,
+    messages: &[ChatMessage],
+    mut on_chunk: F,
+) -> Result<String, String>
+where
+    F: FnMut(&str),
+{
+    use std::io::{BufRead, BufReader};
+
+    let base = profile.base_url.trim_end_matches('/');
+
+    match profile.kind {
+        LlmProviderKind::Ollama => {
+            let url = format!("{}/api/chat", base);
+            let body = serde_json::json!({
+                "model": profile.model,
+                "messages": messages,
+                "stream": true
+            });
+            let resp = ureq::post(&url)
+                .set("Content-Type", "application/json")
+                .send_json(body)
+                .map_err(|e| format!("Ollama-Fehler ({}): {}", url, e))?;
+
+            let reader = BufReader::new(resp.into_reader());
+            let mut full = String::new();
+            for line in reader.lines() {
+                let line = line.map_err(|e| format!("Ollama-Stream-Lesefehler: {}", e))?;
+                let (chunk, done) = parse_ollama_stream_line(&line);
+                if let Some(c) = chunk {
+                    on_chunk(&c);
+                    full.push_str(&c);
+                }
+                if done {
+                    break;
+                }
+            }
+            if full.is_empty() {
+                return Err("Leere Ollama-Stream-Antwort erhalten.".into());
+            }
+            Ok(full)
+        }
+
+        LlmProviderKind::OpenAiCompat => {
+            let url = format!("{}/chat/completions", base);
+            let body = serde_json::json!({
+                "model": profile.model,
+                "messages": messages,
+                "stream": true
+            });
+            let mut req = ureq::post(&url).set("Content-Type", "application/json");
+            if let Some(key) = profile.resolved_api_key() {
+                req = req.set("Authorization", &format!("Bearer {}", key));
+            }
+            let resp = req.send_json(body).map_err(|e| match e {
+                ureq::Error::Status(code, r) => {
+                    let body = r.into_string().unwrap_or_default();
+                    format!("OpenAI-API-Fehler {} ({}): {}", code, url, body)
+                }
+                other => format!("OpenAI-API-Fehler ({}): {}", url, other),
+            })?;
+
+            let reader = BufReader::new(resp.into_reader());
+            let mut full = String::new();
+            for line in reader.lines() {
+                let line = line.map_err(|e| format!("OpenAI-Stream-Lesefehler: {}", e))?;
+                let (chunk, done) = parse_openai_sse_line(&line);
+                if let Some(c) = chunk {
+                    on_chunk(&c);
+                    full.push_str(&c);
+                }
+                if done {
+                    break;
+                }
+            }
+            if full.is_empty() {
+                return Err("Leere OpenAI-Stream-Antwort erhalten.".into());
+            }
+            Ok(full)
+        }
+
+        LlmProviderKind::Anthropic => {
+            let full = send_chat_request(profile, messages)?;
+            on_chunk(&full);
+            Ok(full)
+        }
+    }
+}
+
+#[cfg(test)]
+mod streaming_tests {
+    use super::{parse_ollama_stream_line, parse_openai_sse_line};
+
+    #[test]
+    fn parses_ollama_ndjson_chunks_and_done() {
+        let (c1, d1) = parse_ollama_stream_line(r#"{"message":{"content":"Hallo "},"done":false}"#);
+        let (c2, d2) = parse_ollama_stream_line(r#"{"message":{"content":"Welt"},"done":true}"#);
+        assert_eq!(c1.as_deref(), Some("Hallo "));
+        assert!(!d1);
+        assert_eq!(c2.as_deref(), Some("Welt"));
+        assert!(d2);
+    }
+
+    #[test]
+    fn parses_openai_sse_delta_and_done() {
+        let (c1, d1) = parse_openai_sse_line(
+            r#"data: {"choices":[{"delta":{"content":"fn main()"}}]}"#,
+        );
+        let (c2, d2) = parse_openai_sse_line("data: [DONE]");
+        assert_eq!(c1.as_deref(), Some("fn main()"));
+        assert!(!d1);
+        assert!(c2.is_none());
+        assert!(d2);
+    }
+}

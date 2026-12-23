@@ -1,11 +1,7 @@
 use eframe::egui::{self, Color32};
 use crate::model::CodeCraftModel;
 
-pub(super) const BG_BUTTON_BLUE: Color32 = Color32::from_rgb(0, 120, 212);
 pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
-pub(super) const ACCENT_BLUE: Color32 = Color32::from_rgb(55, 148, 255);
-pub(super) const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
-pub(super) const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 
 mod start_page;

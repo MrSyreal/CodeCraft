@@ -1,19 +1,18 @@
 use eframe::egui::{self, Color32, Margin, RichText, Stroke};
 use crate::model::CodeCraftModel;
 
-use super::widgets::*;
 
 pub(super) fn render_notifications_panel(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if !m.notifications_open {
         return;
     }
-    egui::Area::new(egui::Id::new("vscode_notifications_panel"))
+    egui::Area::new(egui::Id::new("ide_notifications_panel"))
         .order(egui::Order::Foreground)
         .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-8.0, -28.0))
         .show(ctx, |ui| {
             egui::Frame::none()
-                .fill(BG_POPUP)
-                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(69, 69, 69)))
+                .fill(crate::ui::theme::current(ctx).bg_chrome)
+                .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border))
                 .rounding(egui::Rounding::same(6.0))
                 .inner_margin(Margin::same(10.0))
                 .shadow(egui::epaint::Shadow {
@@ -49,7 +48,7 @@ pub(super) fn render_notifications_panel(ctx: &egui::Context, m: &mut CodeCraftM
                     if m.notifications.is_empty() {
                         ui.label(
                             RichText::new(m.strings.tr("No new notifications.", "Keine neuen Benachrichtigungen."))
-                                .color(TEXT_MUTED)
+                                .color(crate::ui::theme::current(ui.ctx()).text_muted)
                                 .size(11.5),
                         );
                     } else {
@@ -60,10 +59,10 @@ pub(super) fn render_notifications_panel(ctx: &egui::Context, m: &mut CodeCraftM
                                     let (ic, col) = match lvl.as_str() {
                                         "error" => ("⊗", Color32::from_rgb(244, 135, 113)),
                                         "warn" => ("⚠", Color32::from_rgb(204, 167, 0)),
-                                        _ => ("ℹ", ACCENT_BLUE),
+                                        _ => ("ℹ", crate::ui::theme::current(ui.ctx()).accent),
                                     };
                                     ui.label(RichText::new(ic).color(col).size(12.0));
-                                    ui.label(RichText::new(msg).color(TEXT_BRIGHT).size(11.5));
+                                    ui.label(RichText::new(msg).color(crate::ui::theme::current(ui.ctx()).text_bright).size(11.5));
                                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                         if ui.small_button("×").clicked() {
                                             remove_idx = Some(idx);

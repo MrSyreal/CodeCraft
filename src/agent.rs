@@ -71,7 +71,7 @@ impl AgentRole {
                 "Tester: Entwirf aussagekräftige Unit-, Integrations- und Regressionstests inklusive Randfällen und Verifikationsschritten."
             }
             AgentRole::Architect => {
-                "Architect: Bewerte Modulstruktur, Schnittstellen, Performance, egui-Layout und die saubere Trennung der Module."
+                "Architect: Bewerte Modulstruktur, Schnittstellen, Performance, egui-Layout und die saubere Trennung zwischen Endnutzer-Build und privatem maintainer-qa."
             }
             AgentRole::Docs => {
                 "Docs: Erkläre komplexe Zusammenhänge klar und verständlich auf Deutsch und ergänze präzise Doc-Kommentare oder kurze Nutzungsbeispiele."
@@ -146,12 +146,41 @@ pub fn tool_schema_prompt() -> Value {
     ])
 }
 
+/// Löst einen relativen Pfad sicher innerhalb des Workspaces auf und blockiert Path-Traversal.
+fn resolve_workspace_path(workspace: &Path, rel: &str) -> Result<std::path::PathBuf, String> {
+    use std::path::Component;
+    let rel_path = Path::new(rel);
+    if rel_path.is_absolute() {
+        let ws_canon = fs::canonicalize(workspace).unwrap_or_else(|_| workspace.to_path_buf());
+        if rel_path.starts_with(&ws_canon) || rel_path.starts_with(workspace) {
+            return Ok(rel_path.to_path_buf());
+        }
+        return Err(format!("Zugriff außerhalb des Workspaces blockiert: {}", rel));
+    }
+    let mut normalized = std::path::PathBuf::new();
+    for comp in rel_path.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::Normal(part) => normalized.push(part),
+            Component::ParentDir => {
+                if !normalized.pop() {
+                    return Err(format!("Path-Traversal außerhalb des Workspaces blockiert: {}", rel));
+                }
+            }
+            Component::RootDir | Component::Prefix(_) => {
+                return Err(format!("Ungültiger Pfad außerhalb des Workspaces: {}", rel));
+            }
+        }
+    }
+    Ok(workspace.join(normalized))
+}
+
 /// Führt ein Tool innerhalb des Workspace-Verzeichnisses aus.
 pub fn execute_tool(workspace: &Path, call: &ToolCall) -> Result<String, String> {
     match call.tool.as_str() {
         "list_dir" => {
             let rel = call.args["path"].as_str().unwrap_or(".");
-            let target = workspace.join(rel);
+            let target = resolve_workspace_path(workspace, rel)?;
             let mut out = Vec::new();
             for entry in WalkDir::new(&target).max_depth(2).into_iter().filter_map(|e| e.ok()) {
                 if let Ok(p) = entry.path().strip_prefix(workspace) {
@@ -164,7 +193,7 @@ pub fn execute_tool(workspace: &Path, call: &ToolCall) -> Result<String, String>
         }
         "read_file" => {
             let rel = call.args["path"].as_str().ok_or("Parameter 'path' fehlt")?;
-            let target = workspace.join(rel);
+            let target = resolve_workspace_path(workspace, rel)?;
             fs::read_to_string(&target)
                 .map(|s| s.chars().take(12_000).collect())
                 .map_err(|e| format!("Fehler beim Lesen von {}: {}", rel, e))
@@ -172,7 +201,7 @@ pub fn execute_tool(workspace: &Path, call: &ToolCall) -> Result<String, String>
         "write_file" => {
             let rel = call.args["path"].as_str().ok_or("Parameter 'path' fehlt")?;
             let content = call.args["content"].as_str().ok_or("Parameter 'content' fehlt")?;
-            let target = workspace.join(rel);
+            let target = resolve_workspace_path(workspace, rel)?;
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }

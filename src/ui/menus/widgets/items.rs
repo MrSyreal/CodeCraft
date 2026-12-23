@@ -1,7 +1,6 @@
-use eframe::egui::{self, Color32, Margin, Pos2, Rounding, Stroke};
+use eframe::egui::{self, Margin, Pos2, Rounding, Stroke};
 
 
-use super::*;
 
 pub fn menu_item(ui: &mut egui::Ui, label: &str, shortcut: &str) -> bool {
     menu_item_core(ui, label, shortcut, true, false)
@@ -18,8 +17,8 @@ pub fn menu_item_checked(ui: &mut egui::Ui, label: &str, shortcut: &str, checked
 fn menu_item_core(ui: &mut egui::Ui, label: &str, shortcut: &str, enabled: bool, checked: bool) -> bool {
     let label_font = egui::FontId::proportional(13.0);
     let sc_font = egui::FontId::proportional(12.0);
-    let label_measure = ui.painter().layout_no_wrap(label.to_string(), label_font.clone(), TEXT_BRIGHT);
-    let sc_measure = ui.painter().layout_no_wrap(shortcut.to_string(), sc_font.clone(), TEXT_MUTED);
+    let label_measure = ui.painter().layout_no_wrap(label.to_string(), label_font.clone(), crate::ui::theme::current(ui.ctx()).text_bright);
+    let sc_measure = ui.painter().layout_no_wrap(shortcut.to_string(), sc_font.clone(), crate::ui::theme::current(ui.ctx()).text_muted);
 
     let pad_left = 24.0_f32;
     let pad_right = 12.0_f32;
@@ -50,22 +49,22 @@ fn menu_item_core(ui: &mut egui::Ui, label: &str, shortcut: &str, enabled: bool,
     }
 
     if hovered {
-        ui.painter().rect_filled(rect, Rounding::same(4.0), Color32::from_rgb(50, 52, 56));
+        ui.painter().rect_filled(rect, Rounding::same(4.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
 
     let fg = if !enabled {
-        Color32::from_rgb(106, 110, 118)
+        { let p = crate::ui::theme::current(ui.ctx()); crate::ui::theme::blend(p.text_muted, p.bg_chrome, 0.35) }
     } else if hovered {
-        Color32::WHITE
+        crate::ui::theme::current(ui.ctx()).text_bright
     } else {
-        Color32::from_rgb(208, 208, 208)
+        crate::ui::theme::current(ui.ctx()).text_bright
     };
     let sc_fg = if !enabled {
-        Color32::from_rgb(96, 100, 108)
+        { let p = crate::ui::theme::current(ui.ctx()); crate::ui::theme::blend(p.text_muted, p.bg_chrome, 0.50) }
     } else if hovered {
-        Color32::from_rgb(212, 212, 212)
+        crate::ui::theme::current(ui.ctx()).text_bright
     } else {
-        Color32::from_rgb(150, 154, 162)
+        crate::ui::theme::current(ui.ctx()).text_muted
     };
 
     if checked {
@@ -105,7 +104,7 @@ pub(in crate::ui::menus) fn vs_submenu_item(
     add_contents: impl FnOnce(&mut egui::Ui),
 ) {
     let label_font = egui::FontId::proportional(13.0);
-    let label_measure = ui.painter().layout_no_wrap(label.to_string(), label_font.clone(), TEXT_BRIGHT);
+    let label_measure = ui.painter().layout_no_wrap(label.to_string(), label_font.clone(), crate::ui::theme::current(ui.ctx()).text_bright);
     let pad_x = 24.0_f32;
     let min_w = pad_x + 12.0 + label_measure.size().x + 28.0;
     let w = ui.available_width().max(min_w);
@@ -124,13 +123,13 @@ pub(in crate::ui::menus) fn vs_submenu_item(
     });
 
     if resp.hovered() || is_open {
-        ui.painter().rect_filled(rect, Rounding::same(4.0), Color32::from_rgb(50, 52, 56));
+        ui.painter().rect_filled(rect, Rounding::same(4.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
 
     let fg = if resp.hovered() || is_open {
-        Color32::WHITE
+        crate::ui::theme::current(ui.ctx()).text_bright
     } else {
-        Color32::from_rgb(208, 208, 208)
+        crate::ui::theme::current(ui.ctx()).text_bright
     };
     let label_g = ui.painter().layout_no_wrap(label.to_string(), label_font, fg);
     let label_pos = Pos2::new(rect.left() + pad_x, rect.center().y - label_g.size().y * 0.5);
@@ -140,9 +139,9 @@ pub(in crate::ui::menus) fn vs_submenu_item(
     let cx = rect.right() - 12.0;
     let cy = rect.center().y;
     let arrow_col = if resp.hovered() || is_open {
-        Color32::from_rgb(220, 224, 230)
+        crate::ui::theme::current(ui.ctx()).text_bright
     } else {
-        Color32::from_rgb(150, 154, 162)
+        crate::ui::theme::current(ui.ctx()).text_muted
     };
     let st = Stroke::new(1.3_f32, arrow_col);
     ui.painter().line_segment([Pos2::new(cx - 2.5, cy - 4.0), Pos2::new(cx + 2.0, cy)], st);
@@ -155,8 +154,8 @@ pub(in crate::ui::menus) fn vs_submenu_item(
             .order(egui::Order::Tooltip)
             .show(ui.ctx(), |ui| {
                 egui::Frame::popup(ui.style())
-                    .fill(Color32::from_rgb(31, 31, 31))
-                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(69, 69, 69)))
+                    .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
+                    .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ui.ctx()).border))
                     .rounding(Rounding::same(6.0))
                     .inner_margin(Margin::symmetric(5.0, 5.0))
                     .show(ui, |ui| {

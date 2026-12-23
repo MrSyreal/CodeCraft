@@ -27,7 +27,7 @@ pub fn terminal_run_build_task(m: &mut CodeCraftModel) {
     } else {
         "echo 'No standard build file found (Cargo.toml, package.json, Makefile)'"
     };
-    send_to_terminal(m, cmd);
+    m.build_diagnostics.start_build(ws, cmd.to_string());
     m.status_message = format!("{} {}", m.strings.tr("Build task:", "Buildaufgabe:"), cmd);
 }
 
@@ -45,7 +45,7 @@ pub fn terminal_run_task(m: &mut CodeCraftModel) {
     } else {
         "ls -la"
     };
-    send_to_terminal(m, cmd);
+    m.build_diagnostics.start_build(ws, cmd.to_string());
     m.status_message = format!("{} {}", m.strings.tr("Task:", "Aufgabe:"), cmd);
 }
 

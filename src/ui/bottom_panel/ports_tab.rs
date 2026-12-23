@@ -12,7 +12,7 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                     m.strings.tr("No forwarded ports. Forward a port to access your locally running services over the internet.", "Keine weitergeleiteten Ports. Leiten Sie einen Port weiter, um über das Internet auf Ihre lokal ausgeführten Dienste zuzugreifen."),
                                 )
                                 .size(12.0)
-                                .color(TEXT_BRIGHT),
+                                .color(crate::ui::theme::current(ui.ctx()).text_bright),
                             );
                             ui.add_space(8.0);
                             if ui
@@ -56,19 +56,19 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                 .num_columns(4)
                                 .spacing([18.0, 4.0])
                                 .show(ui, |ui| {
-                                    ui.label(RichText::new("Port").strong().color(TEXT_MUTED));
-                                    ui.label(RichText::new("Name").strong().color(TEXT_MUTED));
-                                    ui.label(RichText::new("Status").strong().color(TEXT_MUTED));
-                                    ui.label(RichText::new("Aktionen").strong().color(TEXT_MUTED));
+                                    ui.label(RichText::new("Port").strong().color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                    ui.label(RichText::new("Name").strong().color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                    ui.label(RichText::new("Status").strong().color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                    ui.label(RichText::new("Aktionen").strong().color(crate::ui::theme::current(ui.ctx()).text_muted));
                                     ui.end_row();
 
                                     for (idx, p) in m.forwarded_ports.iter().enumerate() {
-                                        ui.label(RichText::new(p.port.to_string()).color(TEXT_BRIGHT));
-                                        ui.label(RichText::new(&p.label).color(TEXT_BRIGHT));
+                                        ui.label(RichText::new(p.port.to_string()).color(crate::ui::theme::current(ui.ctx()).text_bright));
+                                        ui.label(RichText::new(&p.label).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                         let (st_txt, st_col) = if p.active {
                                             ("● Aktiv", Color32::from_rgb(80, 200, 120))
                                         } else {
-                                            ("○ Inaktiv", TEXT_MUTED)
+                                            ("○ Inaktiv", crate::ui::theme::current(ui.ctx()).text_muted)
                                         };
                                         ui.label(RichText::new(st_txt).color(st_col));
                                         ui.horizontal(|ui| {

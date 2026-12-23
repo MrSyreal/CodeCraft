@@ -1,0 +1,65 @@
+use eframe::egui;
+use super::prefs;
+
+pub fn editor_word_wrap(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_word_wrap")).unwrap_or(true))
+}
+
+pub fn editor_minimap_enabled(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_minimap")).unwrap_or(true))
+}
+
+pub fn terminal_font_size(ctx: &egui::Context) -> f32 {
+    ctx.data(|d| d.get_temp::<f32>(egui::Id::new("cc_term_font_size")).unwrap_or(13.0))
+        .clamp(10.0, 22.0)
+}
+
+
+pub fn workbench_show_status_bar(ctx: &egui::Context) -> bool {
+    prefs::IdePrefs::get(ctx).show_status_bar
+}
+
+pub fn workbench_show_activity_bar(ctx: &egui::Context) -> bool {
+    prefs::IdePrefs::get(ctx).show_activity_bar
+}
+
+pub fn workbench_show_breadcrumbs(ctx: &egui::Context) -> bool {
+    prefs::IdePrefs::get(ctx).show_breadcrumbs
+}
+
+pub fn workbench_tab_close_active_only(ctx: &egui::Context) -> bool {
+    prefs::IdePrefs::get(ctx).tab_close_mode == 1
+}
+
+pub fn editor_line_numbers_mode(ctx: &egui::Context) -> u8 {
+    prefs::IdePrefs::get(ctx).line_numbers
+}
+
+pub fn editor_minimap_width(ctx: &egui::Context) -> f32 {
+    prefs::IdePrefs::get(ctx).minimap_width.clamp(40.0, 110.0)
+}
+
+
+pub fn live_files_trim_trailing_ws() -> bool {
+    prefs::live_trim_trailing_ws()
+}
+
+pub fn live_files_insert_final_newline() -> bool {
+    prefs::live_insert_final_newline()
+}
+
+pub fn live_files_default_eol() -> u8 {
+    prefs::live_default_eol()
+}
+
+pub fn live_editor_insert_spaces() -> bool {
+    prefs::live_insert_spaces()
+}
+
+pub fn live_editor_tab_size() -> usize {
+    prefs::live_tab_size()
+}
+
+pub fn live_terminal_scrollback() -> usize {
+    prefs::live_term_scrollback()
+}

@@ -8,7 +8,7 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
     #[allow(unused_mut, unused_variables)]
     let mut layouter = |ui: &egui::Ui, string: &str, wrap_width: f32| {
         let mut job = crate::highlight::highlight_to_layout_job(string, fname, 13.5);
-        job.wrap.max_width = wrap_width;
+        job.wrap.max_width = if crate::ui::settings::editor_word_wrap(ui.ctx()) { wrap_width } else { f32::INFINITY };
         ui.fonts(|f| f.layout_job(job))
     };
 let _split_tab_titles: Vec<(usize, String)> = m
@@ -72,8 +72,11 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                     &mut pending_focus_group,
                                                 );
 
-                                                // --- Schmale Breadcrumb-Zeile (wie in VS Code) ---
-                                                if let Some(&b_idx) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
+                                                // --- Schmale Breadcrumb-Zeile (wie gewohnt) ---
+                                                if crate::ui::settings::workbench_show_breadcrumbs(ui.ctx())
+                                                    && m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab).is_some()
+                                                {
+                                                    let b_idx = m.groups[g_idx].tabs[m.groups[g_idx].active_tab];
                                                     if let Some(b_path) = m.tabs.get(b_idx).and_then(|t| t.path.as_ref()) {
                                                         let rel = m.workspace_root.as_ref()
                                                             .and_then(|root| b_path.strip_prefix(root).ok())
@@ -146,11 +149,14 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                         .collect();
                                                                     ui.vertical(|ui| {
                                                                         ui.spacing_mut().item_spacing.y = 0.0;
+                                                                        let ln_mode = crate::ui::settings::editor_line_numbers_mode(ui.ctx());
+                                                                        let cur_line = ui.ctx().data(|d| d.get_temp::<usize>(egui::Id::new(("cc_active_line", g_idx))).unwrap_or(1)).max(1);
+                                                                        let gutter_w = if ln_mode == 2 { 24.0 } else { 58.0 };
                                                                         let font = egui::FontId::monospace(13.5);
                                                                         let row_h = ui.fonts(|f| f.row_height(&font));
                                                                         for n in 1..=line_count {
                                                                             let (rect, gutter_resp) = ui.allocate_exact_size(
-                                                                                egui::vec2(58.0, row_h),
+                                                                                egui::vec2(gutter_w, row_h),
                                                                                 egui::Sense::click(),
                                                                             );
                                                                             if let Some(tp) = tab.path.as_ref() {
@@ -192,13 +198,25 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                                 );
                                                                                 ui.painter().rect_filled(bar, 0.0, bar_color);
                                                                             }
-                                                                            ui.painter().text(
-                                                                                egui::pos2(rect.right() - 8.0, rect.center().y),
-                                                                                egui::Align2::RIGHT_CENTER,
-                                                                                format!("{}", n),
-                                                                                font.clone(),
-                                                                                Color32::from_rgb(110, 118, 129),
-                                                                            );
+                                                                            if ln_mode != 2 {
+                                                                                let ln_txt = if ln_mode == 1 && n != cur_line {
+                                                                                    format!("{}", n.abs_diff(cur_line))
+                                                                                } else {
+                                                                                    format!("{}", n)
+                                                                                };
+                                                                                let ln_col = if ln_mode == 1 && n == cur_line {
+                                                                                    crate::ui::theme::current(ui.ctx()).text_bright
+                                                                                } else {
+                                                                                    Color32::from_rgb(110, 118, 129)
+                                                                                };
+                                                                                ui.painter().text(
+                                                                                    egui::pos2(rect.right() - 8.0, rect.center().y),
+                                                                                    egui::Align2::RIGHT_CENTER,
+                                                                                    ln_txt,
+                                                                                    font.clone(),
+                                                                                    ln_col,
+                                                                                );
+                                                                            }
                                                                         }
                                                                     });
                                                                     ui.add_space(4.0);
@@ -306,6 +324,11 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                     }
                                                                     if resp.changed() {
                                                                         tab.sync_rope();
+                                                              let active_line = tab.content.lines().count().min(1);
+                                                              ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("cc_active_line", g_idx)), active_line.max(1)));
+                                                              if crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
+                                                                  render_editor_minimap(ui, &tab.content, active_line);
+                                                              }
                                                                         if let Some(st) = egui::text_edit::TextEditState::load(
                                                                             ui.ctx(),
                                                                             egui::Id::new(("group_editor", g_idx, t_idx)),
@@ -373,4 +396,51 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                     }
                                 }
                             
+}
+
+fn render_editor_minimap(ui: &mut egui::Ui, content: &str, active_line: usize) {
+    if !crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
+        return;
+    }
+    let avail = ui.available_size();
+    if avail.x < 460.0 || avail.y < 80.0 {
+        return;
+    }
+    let map_w = crate::ui::settings::editor_minimap_width(ui.ctx());
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(map_w, avail.y), egui::Sense::click_and_drag());
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
+    let pal = crate::ui::theme::current(ui.ctx());
+    let p = ui.painter();
+    p.rect_filled(rect, egui::Rounding::ZERO, crate::ui::theme::blend(pal.bg_chrome, pal.bg_editor, 0.4));
+    p.vline(rect.left(), rect.y_range(), egui::Stroke::new(1.0_f32, pal.border));
+
+    let total_lines = content.lines().count().max(1);
+    let step = (total_lines / 220).max(1);
+    let bar_h = (rect.height() / (total_lines.min(220) as f32)).clamp(1.2, 3.0);
+    let mut drawn = 0usize;
+    for (idx, line) in content.lines().enumerate().step_by(step) {
+        if drawn >= 220 {
+            break;
+        }
+        let y = rect.top() + (idx as f32 / total_lines as f32) * (rect.height() - bar_h);
+        let len_ratio = (line.trim().len() as f32 / 90.0).clamp(0.08, 0.88);
+        if !line.trim().is_empty() {
+            let r = egui::Rect::from_min_size(
+                egui::pos2(rect.left() + 6.0, y),
+                egui::vec2((map_w - 14.0) * len_ratio, bar_h.max(1.0)),
+            );
+            p.rect_filled(r, egui::Rounding::same(0.5), pal.text_muted.linear_multiply(0.35));
+        }
+        drawn += 1;
+    }
+    let cur_y = rect.top() + (active_line.min(total_lines) as f32 / total_lines as f32) * rect.height();
+    let thumb_h = (rect.height() * 0.14).clamp(24.0, rect.height() * 0.5);
+    let thumb = egui::Rect::from_min_size(
+        egui::pos2(rect.left() + 1.0, (cur_y - thumb_h * 0.5).clamp(rect.top(), rect.bottom() - thumb_h)),
+        egui::vec2(map_w - 2.0, thumb_h),
+    );
+    p.rect_filled(thumb, egui::Rounding::same(2.0), pal.accent.linear_multiply(0.22));
+    let _ = resp;
 }

@@ -2,7 +2,6 @@ use eframe::egui::{self, Color32, Margin, RichText, Stroke};
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
@@ -11,7 +10,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                         ui.label(
                             RichText::new("ERWEITERUNGEN")
                                 .size(11.5)
-                                .color(TEXT_BRIGHT)
+                                .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -34,7 +33,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                             }
                             if ui.small_button(".vsix").on_hover_text("Lokale .vsix-Datei installieren").clicked() {
                                 if let Some(path) = rfd::FileDialog::new()
-                                    .add_filter("VS Code Extension", &["vsix"])
+                                    .add_filter("Extension Package", &["vsix"])
                                     .pick_file()
                                 {
                                     controller::install_vsix_from_path(m, &path);
@@ -52,7 +51,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                     });
                     ui.separator();
 
-                    // Suchleiste für Open VSX mit @-Autovervollständigung (wie VS Code)
+                    // Suchleiste für Open VSX mit @-Autovervollständigung (wie gewohnt)
                     const EXT_AT_FILTERS: &[&str] = &[
                         "@agentPlugins",
                         "@builtin",
@@ -123,7 +122,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 .stroke(Stroke::new(1.0_f32, Color32::from_rgb(69, 69, 69)))
                                 .inner_margin(Margin::same(2.0))
                                 .show(ui, |ui| {
-                                    ui.set_min_width(ui.available_width());
+                                    
                                     for (idx, tag) in matches.iter().enumerate() {
                                         let is_sel = idx == sel;
                                         let bg = if is_sel {
@@ -134,11 +133,11 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                         let item = egui::Button::new(
                                             RichText::new(*tag)
                                                 .size(12.0)
-                                                .color(if is_sel { Color32::WHITE } else { TEXT_BRIGHT }),
+                                                .color(if is_sel { Color32::WHITE } else { crate::ui::theme::current(ui.ctx()).text_bright }),
                                         )
                                         .fill(bg)
                                         .frame(false)
-                                        .min_size(egui::vec2(ui.available_width(), 20.0));
+                                        .min_size(egui::vec2(0.0, 20.0));
                                         let ir = ui.add(item);
                                         if ir.hovered() {
                                             sel = idx;
@@ -169,7 +168,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
 
                     if m.ext_searching {
                         ui.add_space(4.0);
-                        ui.label(RichText::new("Suche in Open VSX...").size(11.0).color(TEXT_MUTED));
+                        ui.label(RichText::new("Suche in Open VSX...").size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                     }
                     if let Some(err) = &m.ext_search_error {
                         ui.add_space(4.0);
@@ -215,14 +214,14 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 }
                                 shown += 1;
                                 ui.group(|ui| {
-                                    ui.set_min_width(ui.available_width());
+                                    
                                     ui.horizontal(|ui| {
                                         if ui
                                             .link(
                                                 RichText::new(&ext.name)
                                                     .size(12.0)
                                                     .strong()
-                                                    .color(TEXT_BRIGHT),
+                                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                             )
                                             .clicked()
                                         {
@@ -235,7 +234,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                                 let fill = if ext.installed {
                                                     Color32::from_rgb(60, 60, 60)
                                                 } else {
-                                                    BG_BUTTON_BLUE
+                                                    crate::ui::theme::current(ui.ctx()).accent
                                                 };
                                                 if ui
                                                     .add(
@@ -265,12 +264,12 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                     ui.label(
                                         RichText::new(meta)
                                             .size(10.0)
-                                            .color(ACCENT_BLUE),
+                                            .color(crate::ui::theme::current(ui.ctx()).accent),
                                     );
                                     ui.label(
                                         RichText::new(&ext.description)
                                             .size(11.0)
-                                            .color(TEXT_MUTED),
+                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                     );
                                 });
                                 ui.add_space(4.0);
@@ -287,7 +286,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 ui.label(
                                     RichText::new("Keine Erweiterungen gefunden.")
                                         .size(11.0)
-                                        .color(TEXT_MUTED),
+                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                 );
                             }
                         });

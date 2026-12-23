@@ -134,13 +134,13 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
     let mut chosen_id: Option<String> = None;
     let mut close_now = false;
 
-    egui::Area::new(egui::Id::new("vscode_status_quick_pick"))
+    egui::Area::new(egui::Id::new("ide_status_quick_pick"))
         .order(egui::Order::Foreground)
         .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 34.0))
         .show(ctx, |ui| {
             egui::Frame::none()
-                .fill(BG_POPUP)
-                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(69, 69, 69)))
+                .fill(crate::ui::theme::current(ctx).bg_chrome)
+                .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border))
                 .rounding(egui::Rounding::same(6.0))
                 .inner_margin(Margin::same(8.0))
                 .shadow(egui::epaint::Shadow {
@@ -152,7 +152,7 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                 .show(ui, |ui| {
                     ui.set_width(540.0);
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(title).size(11.5).color(TEXT_MUTED));
+                        ui.label(RichText::new(title).size(11.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if ui.small_button("×").clicked() {
                                 close_now = true;
@@ -161,7 +161,7 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                     });
                     ui.add_space(4.0);
 
-                    let input_id = ui.make_persistent_id("vscode_qp_input");
+                    let input_id = ui.make_persistent_id("ide_qp_input");
                     let edit_resp = ui.add(
                         egui::TextEdit::singleline(&mut m.quick_pick_query)
                             .id(input_id)
@@ -197,11 +197,12 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                                 let (rect, resp) = ui.allocate_exact_size(egui::vec2(520.0, 26.0), egui::Sense::click());
                                 if ui.is_rect_visible(rect) {
                                     if selected {
-                                        ui.painter().rect_filled(rect, egui::Rounding::same(3.0), BG_SELECT);
+                                        ui.painter().rect_filled(rect, egui::Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).accent);
                                     } else if resp.hovered() {
-                                        ui.painter().rect_filled(rect, egui::Rounding::same(3.0), BG_HOVER);
+                                        ui.painter().rect_filled(rect, egui::Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
                                     }
-                                    let fg = if selected { Color32::WHITE } else { TEXT_BRIGHT };
+                                    let pal = crate::ui::theme::current(ui.ctx());
+                                    let fg = if selected { crate::ui::theme::contrast_on(pal.accent) } else { pal.text_bright };
                                     ui.painter().text(
                                         egui::pos2(rect.left() + 10.0, rect.center().y),
                                         egui::Align2::LEFT_CENTER,
@@ -215,7 +216,7 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                                             egui::Align2::RIGHT_CENTER,
                                             detail,
                                             egui::FontId::proportional(11.0),
-                                            if selected { Color32::from_rgb(200, 225, 255) } else { TEXT_MUTED },
+                                            if selected { crate::ui::theme::contrast_on(pal.accent) } else { pal.text_muted },
                                         );
                                     }
                                 }

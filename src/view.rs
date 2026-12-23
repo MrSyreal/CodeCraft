@@ -1,24 +1,6 @@
 use crate::model::{BottomTab, CodeCraftModel, SidebarMode};
-use eframe::egui::{self, Color32, Stroke};
+use eframe::egui;
 
-const BG_EDITOR: Color32 = Color32::from_rgb(31, 31, 31);
-const BG_INPUT: Color32 = Color32::from_rgb(42, 42, 42);
-const BG_BUTTON_BLUE: Color32 = Color32::from_rgb(0, 120, 212);
-const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
-
-pub fn apply_theme(ctx: &egui::Context) {
-    let mut visuals = egui::Visuals::dark();
-    visuals.panel_fill = BG_EDITOR;
-    visuals.window_fill = Color32::from_rgb(37, 37, 38);
-    visuals.extreme_bg_color = BG_INPUT;
-    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, BORDER);
-    visuals.widgets.inactive.bg_fill = Color32::from_rgb(45, 45, 45);
-    visuals.widgets.hovered.bg_fill = Color32::from_rgb(58, 58, 60);
-    visuals.widgets.active.bg_fill = BG_BUTTON_BLUE;
-    visuals.selection.bg_fill = Color32::from_rgb(38, 79, 120);
-    visuals.window_stroke = Stroke::new(1.0_f32, Color32::from_rgb(69, 69, 69));
-    ctx.set_visuals(visuals);
-}
 
 
 
@@ -26,7 +8,7 @@ pub fn apply_theme(ctx: &egui::Context) {
 
 
 pub fn render(m: &mut CodeCraftModel, ctx: &egui::Context) {
-    // Debug-Shortcuts wie in VS Code
+    // Debug-Shortcuts wie gewohnt
     if ctx.input(|i| i.key_pressed(egui::Key::F5) && !i.modifiers.shift) {
         if m.debug.active {
             { let c = m.debug.cmd_continue().to_string(); m.active_pty_mut().send_line(&c); }
@@ -87,12 +69,16 @@ pub fn render(m: &mut CodeCraftModel, ctx: &egui::Context) {
             tab.sync_rope();
         }
     }
-    // 1. OBERE TITELLEISTE (alle 6 VS-Code-Menüs | Suchleiste | Layout-Icons)
+    // 1. OBERE TITELLEISTE (alle 6 Menüs | Suchleiste | Layout-Icons)
     crate::ui::menus::render(ctx, m);
-    crate::ui::status_bar::render(ctx, m);
+    if crate::ui::settings::workbench_show_status_bar(ctx) {
+        crate::ui::status_bar::render(ctx, m);
+    }
 
     // 3. ACTIVITY BAR
-    crate::ui::activity_bar::render(ctx, m);
+    if crate::ui::settings::workbench_show_activity_bar(ctx) {
+        crate::ui::activity_bar::render(ctx, m);
+    }
 
     crate::ui::sidebar::render(ctx, m);
 

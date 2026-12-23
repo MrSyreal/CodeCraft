@@ -1,7 +1,6 @@
 use eframe::egui::{self, Color32, RichText};
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
@@ -22,10 +21,10 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             .show(ui, |ui| {
                                 for (idx, msg) in m.chat_history.iter().enumerate() {
                                     let col = match msg.role.as_str() {
-                                        "Du" => TEXT_BRIGHT,
+                                        "Du" => crate::ui::theme::current(ui.ctx()).text_bright,
                                         "Fehler" => Color32::from_rgb(244, 135, 113),
                                         "Tool-Ergebnis" => Color32::from_rgb(137, 209, 133),
-                                        _ => ACCENT_BLUE,
+                                        _ => crate::ui::theme::current(ui.ctx()).accent,
                                     };
                                     ui.horizontal(|ui| {
                                         ui.label(
@@ -73,7 +72,7 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                     RichText::new(&msg.text)
                                                         .size(11.5)
                                                         .monospace()
-                                                        .color(TEXT_BRIGHT),
+                                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                                 )
                                                 .selectable(true),
                                             );
@@ -81,7 +80,7 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     } else {
                                         ui.add(
                                             egui::Label::new(
-                                                RichText::new(&msg.text).size(12.0).color(TEXT_BRIGHT),
+                                                RichText::new(&msg.text).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                                             )
                                             .selectable(true),
                                         );
@@ -92,7 +91,7 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     ui.label(
                                         RichText::new(m.strings.tr("Agent is working...", "Agent arbeitet..."))
                                             .italics()
-                                            .color(TEXT_MUTED),
+                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                     );
                                 }
                             });

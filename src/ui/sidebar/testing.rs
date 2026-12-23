@@ -2,7 +2,6 @@ use eframe::egui::{self, Color32, RichText};
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
@@ -11,7 +10,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                         ui.label(
                             RichText::new("Testen")
                                 .size(12.5)
-                                .color(TEXT_BRIGHT)
+                                .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -34,7 +33,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                     });
                     ui.separator();
 
-                    // Aktionen wie in VS Code
+                    // Aktionen wie gewohnt
                     if ui.selectable_label(false, "▶ Run Local Tests").clicked() {
                         let ws = m.workspace_root.clone();
                         m.testing.discover(ws.as_deref());
@@ -56,12 +55,12 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
 
                     ui.add_space(4.0);
                     egui::CollapsingHeader::new(
-                        RichText::new("View Evaluation Results").size(11.5).color(TEXT_BRIGHT),
+                        RichText::new("View Evaluation Results").size(11.5).color(crate::ui::theme::current(ui.ctx()).text_bright),
                     )
                     .default_open(true)
                     .show(ui, |ui| {
                         egui::CollapsingHeader::new(
-                            RichText::new("View Local Evaluation Results").size(11.5).color(TEXT_BRIGHT),
+                            RichText::new("View Local Evaluation Results").size(11.5).color(crate::ui::theme::current(ui.ctx()).text_bright),
                         )
                         .default_open(true)
                         .show(ui, |ui| {
@@ -69,14 +68,14 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                                 ui.label(
                                     RichText::new(m.strings.tr("No tests loaded. Click ↻ or open a project.", "Keine Tests geladen. Klicke auf ↻ oder öffne ein Projekt."))
                                         .size(11.0)
-                                        .color(TEXT_MUTED),
+                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                 );
                             } else {
                                 if !m.testing.last_summary.is_empty() {
                                     ui.label(
                                         RichText::new(&m.testing.last_summary)
                                             .size(10.5)
-                                            .color(ACCENT_BLUE),
+                                            .color(crate::ui::theme::current(ui.ctx()).accent),
                                     );
                                     ui.add_space(2.0);
                                 }
@@ -85,7 +84,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                                     let (icon, color) = match item.status {
                                         crate::testing::TestStatus::Passed => ("✔", Color32::from_rgb(115, 201, 145)),
                                         crate::testing::TestStatus::Failed => ("✖", Color32::from_rgb(244, 135, 113)),
-                                        crate::testing::TestStatus::Unknown => ("○", TEXT_BRIGHT),
+                                        crate::testing::TestStatus::Unknown => ("○", crate::ui::theme::current(ui.ctx()).text_bright),
                                     };
                                     let label = format!("{} {}", icon, item.name);
                                     let resp = ui
@@ -118,14 +117,14 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                         });
 
                         egui::CollapsingHeader::new(
-                            RichText::new("View Remote / Ollama Evals").size(11.5).color(TEXT_MUTED),
+                            RichText::new("View Remote / Ollama Evals").size(11.5).color(crate::ui::theme::current(ui.ctx()).text_muted),
                         )
                         .default_open(false)
                         .show(ui, |ui| {
                             ui.label(
                                 RichText::new("⚠ Keine Remote-Foundry konfiguriert (lokales Ollama aktiv).")
                                     .size(10.5)
-                                    .color(TEXT_MUTED),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
                         });
                     });

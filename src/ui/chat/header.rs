@@ -8,13 +8,40 @@ use super::*;
 #[allow(unused_variables)]
 pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(m.strings.tr("Chat", "Chat")).strong().size(13.0).color(TEXT_BRIGHT));
+                    ui.label(RichText::new(m.strings.tr("Chat", "Chat")).strong().size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
+                    let learn_label = if m.learning_mode {
+                        RichText::new(m.strings.tr("Learn: ON", "Lern-Modus: AN")).size(10.5).color(Color32::WHITE)
+                    } else {
+                        RichText::new(m.strings.tr("Learn", "Lern-Modus")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
+                    };
+                    let mut learn_btn = egui::Button::new(learn_label).rounding(Rounding::same(3.0));
+                    if m.learning_mode {
+                        learn_btn = learn_btn.fill(crate::ui::theme::current(ui.ctx()).accent);
+                    }
+                    if ui
+                        .add(learn_btn)
+                        .on_hover_text(m.strings.tr(
+                            "Guided learning mode: simple explanations, Socratic hints & rationale for changes",
+                            "Geführter Lern-Modus: einfache Erklärungen, Denkanstöße (Socratic Hints) & Begründung für Änderungen",
+                        ))
+                        .clicked()
+                    {
+                        m.learning_mode = !m.learning_mode;
+                        m.status_message = if m.learning_mode {
+                            "Lern-Modus aktiviert (Erklärungen & Socratic Hints).".into()
+                        } else {
+                            "Profi-Modus aktiv (Lern-Modus aus).".into()
+                        };
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button("↻").on_hover_text(m.strings.tr("Reload agents.json", "agents.json neu laden")).clicked() {
                             controller::reload_agents_config(m);
                         }
                         if ui.small_button("⚙").on_hover_text(m.strings.tr("Open agents.json in editor", "agents.json im Editor öffnen")).clicked() {
                             controller::open_doc_file(m, "agents.json");
+                        }
+                        if ui.small_button("QA").on_hover_text("QA & Parity-Audit-Self-Test öffnen (Strg+Alt+T)").clicked() {
+                            crate::model::open_self_test(m);
                         }
                         if ui.small_button("API").on_hover_text(m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten")).clicked() {
                             m.show_api_dialog = !m.show_api_dialog;
@@ -27,7 +54,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         }
                     });
                 });
-                // Aktiver Provider + Kontext-Chip im VS-Code-Stil
+                // Aktiver Provider + Kontext-Chip im IDE-Stil
                 ui.horizontal(|ui| {
                     if let Some(p) = m.llm_profiles.get(m.active_llm_profile) {
                         let info = format!("{} · {} ({})", p.kind_badge(), p.model, p.base_url);
@@ -37,7 +64,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         ui.label(
                             RichText::new(format!("[{}] {}", p.kind_badge(), p.name))
                                 .size(10.5)
-                                .color(ACCENT_BLUE),
+                                .color(crate::ui::theme::current(ui.ctx()).accent),
                         )
                         .on_hover_text(&m.active_endpoint_info);
                     }
@@ -49,7 +76,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             .unwrap_or_else(|| m.strings.tr("No file", "Keine Datei").into());
                         ui.checkbox(
                             &mut m.attach_active_tab,
-                            RichText::new(format!("📎 {}", tab_label)).size(10.0).color(TEXT_MUTED),
+                            RichText::new(format!("📎 {}", tab_label)).size(10.0).color(crate::ui::theme::current(ui.ctx()).text_muted),
                         )
                         .on_hover_text(m.strings.tr("Attach active file as context", "Aktive Datei als Kontext anhängen"));
                     });
@@ -62,7 +89,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             .map(|p| format!("{} — {}", p.name, p.model))
                             .unwrap_or_else(|| m.strings.tr("Select provider", "Provider wählen").into()),
                     )
-                    .width(ui.available_width())
+                    .width((ui.available_width() - 16.0).max(80.0))
                     .show_ui(ui, |ui| {
                         let mut any_ready = false;
                         for (i, p) in m.llm_profiles.iter().enumerate() {
@@ -74,7 +101,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             ui.selectable_value(&mut m.active_llm_profile, i, label);
                         }
                         if !any_ready {
-                            ui.label(RichText::new(m.strings.tr("No ready profiles found.", "Keine einsatzbereiten Profile.")).color(TEXT_MUTED));
+                            ui.label(RichText::new(m.strings.tr("No ready profiles found.", "Keine einsatzbereiten Profile.")).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         }
                     });
                 // Automatisch erkannte lokale/OpenAI-Modelle aus m.available_models
@@ -95,7 +122,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     };
                     egui::ComboBox::from_id_salt("llm_model_combo")
                         .selected_text(&display_model)
-                        .width((ui.available_width() - 28.0).max(80.0))
+                        .width((ui.available_width() - 52.0).max(80.0))
                         .show_ui(ui, |ui| {
                             if ui
                                 .selectable_label(
@@ -118,7 +145,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                     RichText::new(
                                         m.strings.tr("No models scanned yet.", "Noch keine Modelle gescannt."),
                                     )
-                                    .color(TEXT_MUTED),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                 );
                             } else {
                                 for model_name in &m.available_models {
@@ -165,7 +192,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         format!("{} {}", role_icon, role_summary)
                     };
                     ui.menu_button(
-                        RichText::new(btn_label).size(11.0).color(Color32::WHITE),
+                        RichText::new(btn_label).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                         |ui| {
                             ui.set_min_width(240.0);
                             ui.label(
@@ -175,7 +202,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                 ))
                                 .size(11.0)
                                 .strong()
-                                .color(TEXT_BRIGHT),
+                                .color(crate::ui::theme::current(ui.ctx()).text_bright),
                             );
                             ui.separator();
                             for &role in AgentRole::all() {
@@ -191,7 +218,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                         }
                                         m.active_role = m.active_roles[0];
                                     }
-                                    ui.label(RichText::new(role.short_desc()).size(10.5).color(TEXT_MUTED));
+                                    ui.label(RichText::new(role.short_desc()).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 });
                             }
                             ui.separator();
@@ -253,9 +280,9 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         let btn = egui::Button::new(
                             RichText::new(label)
                                 .size(10.5)
-                                .color(if active { Color32::WHITE } else { TEXT_MUTED }),
+                                .color(if active { Color32::WHITE } else { crate::ui::theme::current(ui.ctx()).text_muted }),
                         )
-                        .fill(if active { ACCENT_BLUE } else { Color32::from_rgb(42, 44, 50) })
+                        .fill(if active { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).bg_input })
                         .rounding(Rounding::same(3.0));
                         if ui.add(btn).on_hover_text(tip).clicked() {
                             m.agent_mode = val;
@@ -283,7 +310,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         format!("{} @ {}", cfg.model, cfg.server)
                     }
                 };
-                ui.label(RichText::new(host_info).size(10.5).color(TEXT_MUTED));
+                ui.label(RichText::new(host_info).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 ui.separator();
 
 }

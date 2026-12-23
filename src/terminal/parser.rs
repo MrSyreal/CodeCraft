@@ -32,8 +32,10 @@ impl PtyTerminal {
                         self.cur_row += 1;
                         self.cur_col = 0;
                         self.ensure_row();
-                        if self.lines.len() > MAX_SCROLLBACK {
-                            let drop_n = self.lines.len() - MAX_SCROLLBACK;
+                        let max_sb = crate::ui::settings::live_terminal_scrollback()
+                            .clamp(200, MAX_SCROLLBACK.max(50000));
+                        if self.lines.len() > max_sb {
+                            let drop_n = self.lines.len() - max_sb;
                             self.lines.drain(..drop_n);
                             self.cur_row = self.cur_row.saturating_sub(drop_n);
                             self.clear_selection();

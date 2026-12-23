@@ -45,6 +45,34 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let mut final_incoming: Option<(String, Result<String, String>)> = None;
     for ev in events {
         match ev {
+            crate::model::AgentEvent::TokenDelta {
+                role_label,
+                model_used,
+                chunk,
+            } => {
+                let badge = if model_used.is_empty() {
+                    role_label
+                } else {
+                    format!("{} [{}]", role_label, model_used)
+                };
+                let stream_role = format!("{} ▍", badge);
+                if let Some(last) = m.chat_history.last_mut() {
+                    if last.role == stream_role {
+                        last.text.push_str(&chunk);
+                    } else {
+                        m.chat_history.push(ChatMessage {
+                            role: stream_role,
+                            text: chunk,
+                        });
+                    }
+                } else {
+                    m.chat_history.push(ChatMessage {
+                        role: stream_role,
+                        text: chunk,
+                    });
+                }
+                ctx.request_repaint();
+            }
             crate::model::AgentEvent::Status(s) => {
                 m.status_message = s;
                 ctx.request_repaint();
@@ -60,6 +88,13 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
                 } else {
                     format!("{} [{}]", role_label, model_used)
                 };
+                if m.chat_history
+                    .last()
+                    .map(|msg| msg.role.ends_with(" ▍"))
+                    .unwrap_or(false)
+                {
+                    m.chat_history.pop();
+                }
                 if is_final {
                     final_incoming = Some((badge, Ok(text)));
                 } else {
@@ -68,6 +103,13 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
                 }
             }
             crate::model::AgentEvent::Error(e) => {
+                if m.chat_history
+                    .last()
+                    .map(|msg| msg.role.ends_with(" ▍"))
+                    .unwrap_or(false)
+                {
+                    m.chat_history.pop();
+                }
                 final_incoming = Some((String::new(), Err(e)));
             }
         }
@@ -149,6 +191,35 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     let out = match call.tool.as_str() {
+        "write_file" => {
+            let rel = call.args["path"].as_str().unwrap_or("");
+            let content = call.args["content"].as_str().unwrap_or("");
+            if rel.is_empty() {
+                "FEHLER: Parameter 'path' fehlt.".to_string()
+            } else {
+                let target = ws.join(rel);
+                let mut cs = crate::diff::ChangeSet::new(format!("Agent: {}", rel));
+                cs.add_file_change(target.clone(), content.to_string(), None);
+                let (_, added, removed) = cs.stats();
+                match cs.apply_all() {
+                    Ok(_) => {
+                        for tab in &mut m.tabs {
+                            if tab.path.as_deref() == Some(target.as_path()) {
+                                tab.content = content.to_string();
+                                tab.dirty = false;
+                            }
+                        }
+                        m.last_agent_changeset = Some(cs);
+                        refresh_explorer(m);
+                        format!(
+                            "Datei via ChangeSet geschrieben: {} (+{} / -{} Zeilen; Rollback verfügbar)",
+                            rel, added, removed
+                        )
+                    }
+                    Err(e) => format!("FEHLER beim Schreiben von {}: {}", rel, e),
+                }
+            }
+        }
         "suggest_extension" => {
             let query = call.args["query"]
                 .as_str()
@@ -217,3 +288,38 @@ pub fn reject_pending_action(m: &mut CodeCraftModel) {
     }
 }
 
+pub fn rollback_last_agent_changeset(m: &mut CodeCraftModel) {
+    let Some(mut cs) = m.last_agent_changeset.take() else {
+        m.status_message = "Kein Agent-ChangeSet für Rollback vorhanden.".to_string();
+        return;
+    };
+    match cs.rollback_all() {
+        Ok(count) => {
+            for change in &cs.changes {
+                for tab in &mut m.tabs {
+                    if tab.path.as_deref() == Some(change.path.as_path()) {
+                        if let Some(old) = &change.original_content {
+                            tab.content = old.clone();
+                            tab.dirty = false;
+                        }
+                    }
+                }
+            }
+            refresh_explorer(m);
+            let msg = format!("Rollback erfolgreich: {} Datei(en) wiederhergestellt ({}).", count, cs.title);
+            m.status_message = msg.clone();
+            m.chat_history.push(ChatMessage {
+                role: "System".into(),
+                text: msg,
+            });
+        }
+        Err(e) => {
+            let msg = format!("Rollback fehlgeschlagen: {}", e);
+            m.status_message = msg.clone();
+            m.chat_history.push(ChatMessage {
+                role: "Fehler".into(),
+                text: msg,
+            });
+        }
+    }
+}

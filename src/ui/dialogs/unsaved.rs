@@ -1,7 +1,6 @@
 use eframe::egui::{self, RichText};
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if let Some(close_i) = m.pending_close_tab {
@@ -18,8 +17,8 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 ui.add_space(4.0);
-                ui.label(RichText::new(format!("'{}' {}.", tab_title, m.strings.tr("has unsaved changes", "hat ungespeicherte Änderungen"))).size(13.0).color(TEXT_BRIGHT));
-                ui.label(RichText::new(m.strings.tr("Do you want to save the file before closing?", "Möchtest du die Datei vor dem Schließen speichern?")).size(12.0).color(TEXT_MUTED));
+                ui.label(RichText::new(format!("'{}' {}.", tab_title, m.strings.tr("has unsaved changes", "hat ungespeicherte Änderungen"))).size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
+                ui.label(RichText::new(m.strings.tr("Do you want to save the file before closing?", "Möchtest du die Datei vor dem Schließen speichern?")).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     if ui.button(m.strings.save_and_close()).clicked() {

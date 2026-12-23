@@ -6,6 +6,7 @@ mod editor_ops;
 mod navigation;
 mod terminal;
 mod help;
+mod manage;
 
 pub use commands::*;
 pub use agent::*;
@@ -15,3 +16,4 @@ pub use editor_ops::*;
 pub use navigation::*;
 pub use terminal::*;
 pub use help::*;
+pub use manage::*;

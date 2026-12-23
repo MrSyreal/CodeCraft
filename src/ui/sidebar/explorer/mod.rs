@@ -16,7 +16,7 @@ use tree::*;
 pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.set_max_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("Explorer").size(12.5).color(TEXT_BRIGHT).strong());
+                        ui.label(RichText::new("Explorer").size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright).strong());
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if m.workspace_root.is_some() {
                                 if ui.small_button("↻").on_hover_text("Aktualisieren").clicked() {
@@ -39,7 +39,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     .map(|n| n.to_string_lossy().to_uppercase())
                                     .unwrap_or_else(|| "ORDNER".into()),
                             };
-                            egui::CollapsingHeader::new(RichText::new(folder_title).size(11.5).strong().color(TEXT_BRIGHT))
+                            egui::CollapsingHeader::new(RichText::new(folder_title).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright))
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     match m.workspace_root.clone() {
@@ -49,7 +49,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 egui::Label::new(
                                                     RichText::new(m.strings.tr("You have not opened a folder yet.", "Sie haben noch keinen Ordner geöffnet."))
                                                         .size(11.5)
-                                                        .color(TEXT_BRIGHT),
+                                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                                 )
                                                 .wrap(),
                                             );
@@ -58,7 +58,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 .add_sized(
                                                     [ui.available_width(), 28.0],
                                                     egui::Button::new(RichText::new(m.strings.tr("Open Folder", "Ordner öffnen")).color(Color32::WHITE))
-                                                        .fill(BG_BUTTON_BLUE),
+                                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                                 )
                                                 .clicked()
                                             {
@@ -69,7 +69,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 egui::Label::new(
                                                     RichText::new(m.strings.tr("You can clone a repository locally.", "Sie können ein Repository lokal klonen."))
                                                         .size(11.5)
-                                                        .color(TEXT_MUTED),
+                                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                                 )
                                                 .wrap(),
                                             );
@@ -78,7 +78,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 .add_sized(
                                                     [ui.available_width(), 28.0],
                                                     egui::Button::new(RichText::new(m.strings.tr("Clone Repository", "Repository klonen")).color(Color32::WHITE))
-                                                        .fill(BG_BUTTON_BLUE),
+                                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                                 )
                                                 .clicked()
                                             {
@@ -103,7 +103,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             ui.separator();
 
                             // ── Sektion 2: Gliederung (Outline der aktiven Datei) ──
-                            egui::CollapsingHeader::new(RichText::new(m.strings.tr("Outline", "Gliederung")).size(11.5).strong().color(TEXT_BRIGHT))
+                            egui::CollapsingHeader::new(RichText::new(m.strings.tr("Outline", "Gliederung")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright))
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     let active_text = m
@@ -133,7 +133,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             egui::Label::new(
                                                 RichText::new(m.strings.tr("The active editor cannot provide outline information.", "Der aktive Editor kann keine Gliederungsinformationen angeben."))
                                                     .size(11.0)
-                                                    .color(TEXT_MUTED),
+                                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                             )
                                             .wrap(),
                                         );
@@ -143,7 +143,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 egui::Label::new(
                                                     RichText::new(format!("{:>3}: {}", line_no, sym))
                                                         .size(11.0)
-                                                        .color(TEXT_BRIGHT),
+                                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                                 )
                                                 .truncate(),
                                             );
@@ -155,7 +155,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             ui.separator();
 
                             // ── Sektion 3: Zeitachse (Git-Verlauf der aktiven Datei) ──
-                            egui::CollapsingHeader::new(RichText::new(m.strings.tr("Timeline", "Zeitachse")).size(11.5).strong().color(TEXT_BRIGHT))
+                            egui::CollapsingHeader::new(RichText::new(m.strings.tr("Timeline", "Zeitachse")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright))
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     let active_path = m.tabs.get(m.active_tab).and_then(|t| t.path.clone());
@@ -170,7 +170,7 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             egui::Label::new(
                                                 RichText::new(m.strings.tr("The active editor cannot provide timeline information.", "Der aktive Editor kann keine Zeitachseninformationen bereitstellen."))
                                                     .size(11.0)
-                                                    .color(TEXT_MUTED),
+                                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                             )
                                             .wrap(),
                                         );

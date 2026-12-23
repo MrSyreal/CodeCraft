@@ -1,14 +1,13 @@
-use eframe::egui::{self, Color32, Pos2, Rect, Rounding, Stroke, Vec2};
+use eframe::egui::{self, Pos2, Rect, Rounding, Stroke, Vec2};
 use crate::model::CodeCraftModel;
 
 
-use super::*;
 
 pub(in crate::ui::menus) fn layout_icon(ui: &mut egui::Ui, active: bool, kind: u8, tip: &str) -> bool {
     let size = Vec2::splat(22.0);
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     let resp = resp.on_hover_text(tip);
-    let col = if active || resp.hovered() { Color32::WHITE } else { TEXT_MUTED };
+    let col = if active || resp.hovered() { crate::ui::theme::current(ui.ctx()).text_bright } else { crate::ui::theme::current(ui.ctx()).text_muted };
     let r = rect.shrink(4.0);
     let p = ui.painter();
     p.rect_stroke(r, Rounding::same(1.5), Stroke::new(1.2_f32, col));
@@ -26,9 +25,9 @@ pub(in crate::ui::menus) fn layout_icon(ui: &mut egui::Ui, active: bool, kind: u
 pub(in crate::ui::menus) fn vs_nav_arrow(ui: &mut egui::Ui, left: bool, enabled: bool, tooltip: &str) -> bool {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
     if enabled && resp.hovered() {
-        ui.painter().rect_filled(rect, Rounding::same(4.0), Color32::from_rgb(56, 60, 68));
+        ui.painter().rect_filled(rect, Rounding::same(4.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
-    let col = if enabled { Color32::from_rgb(204, 208, 214) } else { Color32::from_rgb(86, 92, 102) };
+    let col = if enabled { crate::ui::theme::current(ui.ctx()).text_bright } else { let p = crate::ui::theme::current(ui.ctx()); crate::ui::theme::blend(p.text_muted, p.bg_chrome, 0.45) };
     let stroke = Stroke::new(1.4_f32, col);
     let c = rect.center();
     let p = ui.painter();
@@ -47,9 +46,10 @@ pub(in crate::ui::menus) fn vs_nav_arrow(ui: &mut egui::Ui, left: bool, enabled:
 pub(in crate::ui::menus) fn vs_agent_button(ui: &mut egui::Ui, active: bool, tooltip: &str) -> bool {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0, 20.0), egui::Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, Rounding::same(3.0), Color32::from_rgb(56, 60, 68));
+        ui.painter().rect_filled(rect, Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
-    let col = if active { Color32::from_rgb(125, 190, 255) } else { Color32::from_rgb(204, 208, 214) };
+    let pal = crate::ui::theme::current(ui.ctx());
+    let col = if active { pal.accent } else { pal.text_bright };
     let stroke = Stroke::new(1.25_f32, col);
     let p = ui.painter();
     let c = rect.center();
@@ -59,7 +59,7 @@ pub(in crate::ui::menus) fn vs_agent_button(ui: &mut egui::Ui, active: bool, too
     p.line_segment([egui::pos2(bubble.left() + 1.0, bubble.bottom() + 3.0), egui::pos2(bubble.left() + 5.5, bubble.bottom())], stroke);
     // Kleiner KI-Funke oben rechts
     let sp = egui::pos2(bubble.right() + 1.5, bubble.top() - 1.0);
-    let sp_stroke = Stroke::new(1.2_f32, if active { Color32::from_rgb(125, 190, 255) } else { Color32::from_rgb(170, 195, 225) });
+    let sp_stroke = Stroke::new(1.2_f32, if active { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).text_bright });
     p.line_segment([egui::pos2(sp.x - 2.3, sp.y), egui::pos2(sp.x + 2.3, sp.y)], sp_stroke);
     p.line_segment([egui::pos2(sp.x, sp.y - 2.3), egui::pos2(sp.x, sp.y + 2.3)], sp_stroke);
     resp.on_hover_text(tooltip).clicked()
@@ -68,10 +68,10 @@ pub(in crate::ui::menus) fn vs_agent_button(ui: &mut egui::Ui, active: bool, too
 pub(in crate::ui::menus) fn vs_chevron_button(ui: &mut egui::Ui, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(16.0, 20.0), egui::Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, Rounding::same(3.0), Color32::from_rgb(56, 60, 68));
+        ui.painter().rect_filled(rect, Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
     let c = rect.center();
-    let stroke = Stroke::new(1.3_f32, Color32::from_rgb(180, 185, 194));
+    let stroke = Stroke::new(1.3_f32, crate::ui::theme::current(ui.ctx()).text_bright);
     ui.painter().line_segment([egui::pos2(c.x - 3.5, c.y - 1.5), egui::pos2(c.x, c.y + 2.0)], stroke);
     ui.painter().line_segment([egui::pos2(c.x, c.y + 2.0), egui::pos2(c.x + 3.5, c.y - 1.5)], stroke);
     resp.on_hover_text(tooltip)
@@ -80,13 +80,13 @@ pub(in crate::ui::menus) fn vs_chevron_button(ui: &mut egui::Ui, tooltip: &str) 
 pub(in crate::ui::menus) fn vs_layout_customize_button(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, Rounding::same(4.0), Color32::from_rgb(56, 60, 68));
+        ui.painter().rect_filled(rect, Rounding::same(4.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
-    let col = Color32::from_rgb(190, 195, 204);
+    let col = crate::ui::theme::current(ui.ctx()).text_bright;
     let stroke = Stroke::new(1.2_f32, col);
     let c = rect.center();
     let p = ui.painter();
-    // 4-Felder-Icon (Customize Layout wie in VS Code)
+    // 4-Felder-Icon (Customize Layout wie gewohnt)
     let r1 = egui::Rect::from_min_size(egui::pos2(c.x - 6.0, c.y - 5.5), egui::vec2(5.0, 11.0));
     let r2 = egui::Rect::from_min_size(egui::pos2(c.x + 1.0, c.y - 5.5), egui::vec2(5.0, 5.0));
     let r3 = egui::Rect::from_min_size(egui::pos2(c.x + 1.0, c.y + 1.0), egui::vec2(5.0, 4.5));
@@ -118,14 +118,15 @@ pub(in crate::ui::menus) fn vs_agent_window_button(ui: &mut egui::Ui, active: bo
         ui.painter().rect_filled(
             rect,
             Rounding::same(5.0),
-            if active { Color32::from_rgb(52, 74, 104) } else { Color32::from_rgb(58, 63, 72) },
+            if active { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).hover_bg },
         );
     }
-    let col = if active { Color32::from_rgb(130, 190, 255) } else { Color32::from_rgb(196, 200, 208) };
+    let pal = crate::ui::theme::current(ui.ctx());
+    let col = if active { crate::ui::theme::contrast_on(pal.accent) } else { pal.text_bright };
     let stroke = Stroke::new(1.3_f32, col);
     let c = rect.center();
     let p = ui.painter();
-    // Sechseck-Rahmen mit Schrägstrich (VS-Code-Icon für Agenten-Fenster)
+    // Sechseck-Rahmen mit Schrägstrich (Icon für Agenten-Fenster)
     let pts = vec![
         egui::pos2(c.x - 4.0, c.y - 6.0),
         egui::pos2(c.x + 4.0, c.y - 6.0),

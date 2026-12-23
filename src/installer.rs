@@ -20,6 +20,26 @@ pub fn detect_missing_package(stderr_or_out: &str) -> Option<InstallSuggestion> 
         });
     }
 
+    if let Some(idx) = s.find("no module named ") {
+        let rest = s[idx + "no module named ".len()..].trim();
+        let pkg: String = rest
+            .trim_start_matches(['\'', '"'])
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
+            .collect();
+        if !pkg.is_empty() {
+            let cmd = if is_win {
+                format!("py -m venv .venv && .venv\\Scripts\\pip install {}", pkg)
+            } else {
+                format!("python3 -m venv .venv && .venv/bin/pip install {}", pkg)
+            };
+            return Some(InstallSuggestion {
+                label: format!("Python-Bibliothek '{}' fehlt", pkg),
+                command: cmd,
+            });
+        }
+    }
+
     if s.contains("python: not found") || s.contains("'python' is not recognized") {
         let cmd = if is_win {
             "winget install Python.Python.3.12"

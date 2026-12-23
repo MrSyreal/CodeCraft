@@ -2,7 +2,6 @@ use eframe::egui::{self, Color32, Margin, RichText, Rounding, Stroke};
 use crate::controller;
 use crate::model::{BottomTab, CodeCraftModel};
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
@@ -21,34 +20,34 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                         if let Some(pa) = &m.pending_action {
                             egui::Frame::none()
                                 .fill(Color32::from_rgb(38, 44, 54))
-                                .stroke(Stroke::new(1.2_f32, ACCENT_BLUE))
+                                .stroke(Stroke::new(1.2_f32, crate::ui::theme::current(ui.ctx()).accent))
                                 .rounding(Rounding::same(4.0))
                                 .inner_margin(Margin::same(8.0))
                                 .show(ui, |ui| {
                                     ui.label(RichText::new(format!("Tool-Anfrage: {}", pa.call.tool)).strong().color(Color32::WHITE));
-                                    ui.label(RichText::new(&pa.thought).size(11.0).color(TEXT_BRIGHT));
+                                    ui.label(RichText::new(&pa.thought).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                     if pa.call.tool == "write_file" {
                                         let rel = pa.call.args["path"].as_str().unwrap_or("");
                                         let new_content = pa.call.args["content"].as_str().unwrap_or("");
                                         let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
                                         let old_content = std::fs::read_to_string(ws.join(rel)).unwrap_or_default();
-                                        ui.label(RichText::new(format!("{}: {}", m.strings.tr("Diff for", "Diff für"), rel)).size(11.0).color(ACCENT_BLUE));
+                                        ui.label(RichText::new(format!("{}: {}", m.strings.tr("Diff for", "Diff für"), rel)).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
                                         egui::ScrollArea::vertical().id_salt("diff_card").max_height(130.0).show(ui, |ui| {
                                             for d in crate::diff::compute_diff(&old_content, new_content) {
                                                 let col = match d.sign {
                                                     '+' => Color32::from_rgb(137, 209, 133),
                                                     '-' => Color32::from_rgb(244, 135, 113),
-                                                    _ => TEXT_MUTED,
+                                                    _ => crate::ui::theme::current(ui.ctx()).text_muted,
                                                 };
                                                 ui.monospace(RichText::new(format!("{} {}", d.sign, d.text)).size(10.5).color(col));
                                             }
                                         });
                                     } else {
-                                        ui.monospace(RichText::new(pa.call.args.to_string()).size(10.5).color(TEXT_MUTED));
+                                        ui.monospace(RichText::new(pa.call.args.to_string()).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                     }
                                     ui.add_space(4.0);
                                     ui.horizontal(|ui| {
-                                        if ui.add(egui::Button::new(RichText::new(m.strings.tr("Run", "Ausführen")).color(Color32::WHITE)).fill(BG_BUTTON_BLUE)).clicked() {
+                                        if ui.add(egui::Button::new(RichText::new(m.strings.tr("Run", "Ausführen")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                                             do_approve = true;
                                         }
                                         if ui.button(m.strings.reject()).clicked() {
@@ -69,9 +68,9 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                 .inner_margin(Margin::same(8.0))
                                 .show(ui, |ui| {
                                     ui.label(RichText::new(&sug.label).strong().color(Color32::WHITE));
-                                    ui.monospace(RichText::new(&sug.command).size(10.5).color(TEXT_BRIGHT));
+                                    ui.monospace(RichText::new(&sug.command).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                     ui.horizontal(|ui| {
-                                        if ui.add(egui::Button::new(RichText::new("Jetzt installieren").color(Color32::WHITE)).fill(BG_BUTTON_BLUE)).clicked() {
+                                        if ui.add(egui::Button::new(RichText::new("Jetzt installieren").color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                                             run_install = Some(sug.command.clone());
                                         }
                                         if ui.button(m.strings.skip()).clicked() {
@@ -95,14 +94,79 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             controller::reject_pending_action(m);
                         }
 
+                        let mut do_verify_cs = false;
+                        let mut do_rollback_cs = false;
+                        let mut do_keep_cs = false;
+                        let mut do_explain_cs = false;
+                        if let Some(cs) = &m.last_agent_changeset {
+                            let (files, added, removed) = cs.stats();
+                            egui::Frame::none()
+                                .fill(Color32::from_rgb(32, 44, 38))
+                                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(100, 175, 110)))
+                                .rounding(Rounding::same(4.0))
+                                .inner_margin(Margin::same(6.0))
+                                .show(ui, |ui| {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{} ({} Datei(en), +{} / -{})",
+                                                cs.title, files, added, removed
+                                            ))
+                                            .size(11.0)
+                                            .color(Color32::WHITE),
+                                        );
+                                        if ui.small_button("Verify (Check)").clicked() {
+                                            do_verify_cs = true;
+                                        }
+                                        if ui.small_button("Rollback").clicked() {
+                                            do_rollback_cs = true;
+                                        }
+                                        if ui
+                                            .small_button("Warum?")
+                                            .on_hover_text("Kurz erklären lassen, warum diese Änderung gemacht wurde")
+                                            .clicked()
+                                        {
+                                            do_explain_cs = true;
+                                        }
+                                        if ui.small_button("Behalten").clicked() {
+                                            do_keep_cs = true;
+                                        }
+                                    });
+                                });
+                            ui.add_space(4.0);
+                        }
+                        if do_verify_cs {
+                            m.show_bottom_panel = true;
+                            m.bottom_tab = BottomTab::Problems;
+                            controller::terminal_run_task(m);
+                        } else if do_rollback_cs {
+                            controller::rollback_last_agent_changeset(m);
+                        } else if do_explain_cs {
+                            if let Some(cs) = &m.last_agent_changeset {
+                                let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
+                                let files_list = cs.display_paths(&ws).join(", ");
+                                let prompt = format!(
+                                    "Erkläre mir kurz und verständlich, was im ChangeSet '{}' (Dateien: {}) geändert wurde und warum dieser Schritt sinnvoll ist.",
+                                    cs.title, files_list
+                                );
+                                controller::send_agent_message(m, Some(prompt));
+                            }
+                        } else if do_keep_cs {
+                            m.last_agent_changeset = None;
+                        }
+
                         ui.separator();
 
                         // Aufgeräumte Aktionsleiste: Befehle-Dropdown + QA-Dropdown (nur privat) + Kontext-Chip
                         let mut trigger_cmd: Option<&'static str> = None;
+                        #[cfg(feature = "maintainer-qa")]
+                        let mut trigger_qa_focus: Option<crate::self_test::AiAuditFocus> = None;
+                        #[cfg(feature = "maintainer-qa")]
+                        let mut open_qa_win = false;
 
                         ui.horizontal(|ui| {
                             ui.menu_button(
-                                RichText::new(m.strings.tr("⚡ Commands", "⚡ Befehle")).size(11.0).color(TEXT_BRIGHT),
+                                RichText::new(m.strings.tr("⚡ Commands", "⚡ Befehle")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 |ui| {
                                     ui.set_min_width(240.0);
                                     for (cmd, desc) in [
@@ -137,27 +201,34 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                 "Kombiniert sich mit deinem Eingabetext oder der aktiven Datei",
                             ));
 
+                            #[cfg(feature = "maintainer-qa")]
                             ui.menu_button(
-                                RichText::new("🧪 QA & Audit").size(11.0).color(ACCENT_BLUE),
+                                RichText::new("🧪 QA & Audit").size(11.0).color(crate::ui::theme::current(ui.ctx()).accent),
                                 |ui| {
                                     ui.set_min_width(240.0);
                                     if ui.button("Self-Test Fenster öffnen (/qa)").clicked() {
+                                        open_qa_win = true;
                                         ui.close_menu();
                                     }
                                     ui.separator();
                                     if ui.button("✦ Vollständige KI-Analyse").clicked() {
+                                        trigger_qa_focus = Some(crate::self_test::AiAuditFocus::Full);
                                         ui.close_menu();
                                     }
                                     if ui.button("Layout- & FPS-Audit").clicked() {
+                                        trigger_qa_focus = Some(crate::self_test::AiAuditFocus::Layout);
                                         ui.close_menu();
                                     }
                                     if ui.button("Einstellungen & Parity-Audit").clicked() {
+                                        trigger_qa_focus = Some(crate::self_test::AiAuditFocus::SettingsAndGaps);
                                         ui.close_menu();
                                     }
                                     if ui.button("KI-Chat & Agenten-Audit").clicked() {
+                                        trigger_qa_focus = Some(crate::self_test::AiAuditFocus::AgentChat);
                                         ui.close_menu();
                                     }
                                     if ui.button("Public-Export-Check (Privat vs. Public)").clicked() {
+                                        trigger_qa_focus = Some(crate::self_test::AiAuditFocus::PublicReadiness);
                                         ui.close_menu();
                                     }
                                 },
@@ -172,20 +243,86 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                 } else {
                                     "Keine Datei"
                                 };
-                                let ctx_chip = format!("📄 {} · LSP {}", active_name, m.lsp.diagnostics.len());
+                                let chat_chars: usize = m
+                                    .chat_history
+                                    .iter()
+                                    .map(|msg| msg.role.len() + msg.text.len())
+                                    .sum();
+                                let file_chars: usize = if !m.welcome_active {
+                                    m.tabs
+                                        .get(m.active_tab)
+                                        .map(|t| t.content.len())
+                                        .unwrap_or(0)
+                                } else {
+                                    0
+                                };
+                                let diag_chars: usize = m
+                                    .build_diagnostics
+                                    .items
+                                    .iter()
+                                    .map(|d| d.message.len() + 32)
+                                    .sum::<usize>()
+                                    + m.lsp.diagnostics.iter().map(|d| d.len()).sum::<usize>();
+
+                                let chat_tok = chat_chars / 4;
+                                let file_tok = file_chars / 4;
+                                let diag_tok = diag_chars / 4;
+                                let total_tok = chat_tok + file_tok + diag_tok;
+                                let budget_tok: usize = 16_384;
+                                let pct = ((total_tok as f32 / budget_tok as f32) * 100.0).min(999.0);
+                                let total_diags = m.build_diagnostics.items.len() + m.lsp.diagnostics.len();
+
+                                let theme = crate::ui::theme::current(ui.ctx());
+                                let chip_col = if pct >= 85.0 {
+                                    Color32::from_rgb(244, 135, 113)
+                                } else if pct >= 60.0 {
+                                    Color32::from_rgb(229, 192, 123)
+                                } else {
+                                    theme.text_muted
+                                };
+
+                                let tok_label = if total_tok >= 1000 {
+                                    format!("{:.1}k", total_tok as f32 / 1000.0)
+                                } else {
+                                    format!("{}", total_tok)
+                                };
+                                let ctx_chip = format!(
+                                    "{} · Diag {} · ~{}/16k tok ({:.0}%)",
+                                    active_name, total_diags, tok_label, pct
+                                );
                                 ui.menu_button(
-                                    RichText::new(ctx_chip).size(10.5).color(TEXT_MUTED),
+                                    RichText::new(ctx_chip).size(10.5).color(chip_col),
                                     |ui| {
-                                        ui.set_min_width(230.0);
+                                        ui.set_min_width(250.0);
                                         ui.label(
                                             RichText::new(format!(
-                                                "Kontext: Datei / LSP ({}) / Terminal",
-                                                m.lsp.diagnostics.len()
+                                                "Kontext: ~{} / {} Tokens ({:.0}%)",
+                                                total_tok, budget_tok, pct
                                             ))
                                             .size(11.0)
                                             .strong()
-                                            .color(TEXT_BRIGHT),
+                                            .color(chip_col),
                                         );
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "Chat: ~{} · Datei: ~{} · Diagnostics: ~{} ({} Build, {} LSP)",
+                                                chat_tok,
+                                                file_tok,
+                                                diag_tok,
+                                                m.build_diagnostics.items.len(),
+                                                m.lsp.diagnostics.len()
+                                            ))
+                                            .size(10.5)
+                                            .color(theme.text_muted),
+                                        );
+                                        if ui
+                                            .small_button("Verlauf kürzen (/compact)")
+                                            .on_hover_text("Ältere Chat-Nachrichten komprimieren, um Kontext zu sparen")
+                                            .clicked()
+                                        {
+                                            trigger_cmd = Some("/compact");
+                                            ui.close_menu();
+                                        }
                                         ui.separator();
                                         let active_path = if !m.welcome_active {
                                             m.tabs
@@ -201,7 +338,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 active_path.as_deref().unwrap_or(active_name)
                                             ))
                                             .size(10.5)
-                                            .color(TEXT_MUTED),
+                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                         if let Some(path_str) = active_path {
                                             if ui.small_button("📎 Dateipfad in Eingabe einfügen").clicked() {
@@ -236,7 +373,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 "Bei /fix, /explain, /test usw. wird der Datei- & LSP-Kontext automatisch mitgesendet.",
                                             )
                                             .size(10.0)
-                                            .color(TEXT_MUTED),
+                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     },
                                 );
@@ -268,10 +405,21 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             }
                         }
 
+                        #[cfg(feature = "maintainer-qa")]
+                        {
+                            if open_qa_win {
+                                crate::model::open_self_test(m);
+                            } else if let Some(focus) = trigger_qa_focus {
+                                crate::self_test::trigger_ai_audit(m, focus);
+                            }
+                        }
+
                         ui.add_space(4.0);
-                        let r = ui.add_sized(
-                            [ui.available_width(), 54.0],
-                            egui::TextEdit::multiline(&mut m.chat_input).hint_text(m.strings.tr(
+                        let r = ui.add(
+                            egui::TextEdit::multiline(&mut m.chat_input)
+                                .desired_width(f32::INFINITY)
+                                .desired_rows(3)
+                                .hint_text(m.strings.tr(
                                 "Task, question, or /command (e.g. /fix, /explain)...",
                                 "Aufgabe, Frage oder /befehl (z. B. /fix, /explain)...",
                             )),
@@ -294,7 +442,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     "Enter = Senden · Shift+Enter = Umbruch",
                                 ))
                                 .size(10.0)
-                                .color(TEXT_MUTED),
+                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui
@@ -304,7 +452,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             RichText::new(m.strings.tr("Send", "Senden"))
                                                 .color(Color32::WHITE),
                                         )
-                                        .fill(BG_BUTTON_BLUE),
+                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                     )
                                     .clicked()
                                 {

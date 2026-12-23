@@ -149,6 +149,12 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     if menu_item_checked(ui, m.strings.tr("Toggle Developer Tools", "Entwicklungstools umschalten"), "", controller::is_devtools_enabled(ctx)) {
         controller::help_toggle_devtools(m, ctx);
     }
+    if menu_item(ui, m.strings.tr("System Diagnostics (Doctor)...", "System-Diagnose (Doctor)..."), "") {
+        m.show_doctor = true;
+    }
+    if menu_item(ui, m.strings.tr("Sync-Hub (LAN & Internet)...", "Sync-Hub (LAN & Internet)..."), "") {
+        m.show_sync_hub = true;
+    }
     if menu_item(ui, m.strings.tr("Open Process Explorer", "Prozess-Explorer öffnen"), "") {
         controller::help_open_process_explorer(m);
     }

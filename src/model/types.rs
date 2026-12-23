@@ -62,7 +62,9 @@ pub struct AgentsConfig {
 fn default_discovery_urls() -> Vec<String> {
     vec![
         "http://127.0.0.1:11434".into(),
+        #[cfg(feature = "maintainer-qa")]
         "http://192.168.178.88:11434".into(),
+        #[cfg(feature = "maintainer-qa")]
         "http://192.168.178.90:11434".into(),
         "http://127.0.0.1:8080".into(),
     ]
@@ -139,6 +141,11 @@ pub struct TerminalSession {
 
 #[derive(Debug, Clone)]
 pub enum AgentEvent {
+    TokenDelta {
+        role_label: String,
+        model_used: String,
+        chunk: String,
+    },
     StageReply {
         role_label: String,
         model_used: String,
@@ -149,3 +156,61 @@ pub enum AgentEvent {
     Error(String),
 }
 
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LogoColorMode {
+    Original,
+    Accent,
+    Custom,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemePreset {
+    Dark,
+    Midnight,
+    HighContrast,
+    Light,
+    Custom,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayoutDensity {
+    Default,
+    Compact,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProfilePreset {
+    Default,
+    Focus,
+    AiFirst,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CustomThemeColors {
+    pub bg_chrome: [u8; 3],
+    pub bg_editor: [u8; 3],
+    pub bg_input: [u8; 3],
+    pub border: [u8; 3],
+    pub hover_bg: [u8; 3],
+    pub text_bright: [u8; 3],
+    pub text_muted: [u8; 3],
+    pub accent: [u8; 3],
+    pub is_light: bool,
+}
+
+impl Default for CustomThemeColors {
+    fn default() -> Self {
+        Self {
+            bg_chrome: [24, 24, 24],
+            bg_editor: [31, 31, 31],
+            bg_input: [42, 42, 42],
+            border: [43, 43, 43],
+            hover_bg: [42, 42, 45],
+            text_bright: [204, 204, 204],
+            text_muted: [157, 157, 157],
+            accent: [0, 120, 212],
+            is_light: false,
+        }
+    }
+}

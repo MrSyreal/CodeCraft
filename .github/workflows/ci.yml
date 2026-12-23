@@ -1,0 +1,22 @@
+name: CodeCraft CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Unit Tests
+        run: cargo test
+      - name: Check All Targets (with maintainer-qa)
+        run: cargo check --all-targets
+      - name: Check Public Build (without maintainer-qa)
+        run: cargo check --no-default-features
+      - name: Full Headless Self-Test
+        run: cargo run -- --self-test

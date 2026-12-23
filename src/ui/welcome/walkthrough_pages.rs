@@ -12,7 +12,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -23,9 +23,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new("Erste Schritte mit CodeCraft").size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new("Erste Schritte mit CodeCraft").size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new(m.strings.tr("Set up your workspace cleanly and learn the key workflows right from the start.", "Richte deinen Workspace sauber ein und lerne die wichtigsten Abläufe von Anfang an kennen.")).size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new(m.strings.tr("Set up your workspace cleanly and learn the key workflows right from the start.", "Richte deinen Workspace sauber ein und lerne die wichtigsten Abläufe von Anfang an kennen.")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("1. Open Project Folder (Workspace)", "1. Projektordner (Workspace) öffnen"), m.strings.tr("Click 'Open Folder' in the Explorer on the left to mount a local project directory. You will then see the full folder tree and can open files with a single click.", "Klicke links im Explorer auf 'Ordner öffnen', um ein lokales Projektverzeichnis einzubinden. Danach siehst du die komplette Ordnerstruktur und kannst Dateien direkt mit einem Klick öffnen.")),
@@ -34,15 +34,15 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     (m.strings.tr("4. Configuration & data privacy", "4. Konfiguration & Datenhoheit"), m.strings.tr("All provider settings are stored locally in ~/.config/codecraft/providers.json. You work directly on your system with no cloud requirement.", "Alle Anbieter-Einstellungen werden lokal in ~/.config/codecraft/providers.json gespeichert. Du arbeitest ohne Zwang zur Cloud direkt auf deinem System.")),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(title).strong().size(14.0).color(Color32::WHITE));
+                                            ui.label(RichText::new(title).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }
@@ -53,7 +53,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -64,9 +64,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new("Grundlagen erlernen").size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new("Grundlagen erlernen").size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new(m.strings.tr("Get a detailed overview of navigation, tabs, and daily tools.", "Verschaffe dir einen detaillierten Überblick über Navigation, Registerkarten und tägliche Werkzeuge.")).size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new(m.strings.tr("Get a detailed overview of navigation, tabs, and daily tools.", "Verschaffe dir einen detaillierten Überblick über Navigation, Registerkarten und tägliche Werkzeuge.")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("Tabs & context menus", "Registerkarten & Kontextmenüs"), m.strings.tr("Right-click any tab for Close, Close Others, Close Right, Close Saved and Close All. Use the '…' menu on the right to control the editor group.", "Ein Rechtsklick auf jede Registerkarte öffnet das Kontextmenü mit 'Schließen', 'Andere schließen', 'Rechts schließen', 'Gespeicherte schließen' und 'Alle schließen'. Über das '…'-Menü ganz rechts steuerst du die gesamte Editorengruppe.")),
@@ -75,15 +75,15 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     (m.strings.tr("Extensibility & APIs", "Erweiterbarkeit & APIs"), m.strings.tr("Connect CodeCraft to local models or external cloud APIs to explain, refactor or generate code.", "Verbinde CodeCraft mit lokalen Modellen oder externen Cloud-APIs, um Code erklären, refaktorisieren oder generieren zu lassen.")),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(title).strong().size(14.0).color(Color32::WHITE));
+                                            ui.label(RichText::new(title).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }
@@ -102,7 +102,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -113,9 +113,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new(m.strings.tr("Local AI & APIs (Ollama)", "Lokale KI & APIs (Ollama)")).size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new(m.strings.tr("Local AI & APIs (Ollama)", "Lokale KI & APIs (Ollama)")).size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new("Verwalte lokale Ollama-Instanzen, lade beliebige Modelle nach und binde Cloud-Anbieter zentral ein.").size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new("Verwalte lokale Ollama-Instanzen, lade beliebige Modelle nach und binde Cloud-Anbieter zentral ein.").size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("Automatic Ollama Detection", "Automatische Ollama-Erkennung"), m.strings.tr("In the 'Local AI' tab, CodeCraft automatically checks whether Ollama is installed and running. If needed, you can start the service or pull models directly from the UI.", "Im Tab 'Lokale KI' prüft CodeCraft automatisch, ob Ollama installiert ist und ob der Server läuft. Bei Bedarf kannst du den Dienst starten oder Modelle direkt aus der Oberfläche heraus anstoßen.")),
@@ -124,21 +124,21 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     (m.strings.tr("Network & Remote Endpoints", "Netzwerk- & Remote-Endpoints"), m.strings.tr("In addition to localhost:11434, you can configure remote Ollama servers on your local network – ideal when a dedicated server handles the workload.", "Du kannst neben localhost:11434 auch eigene Ollama-Server im Heimnetz eintragen – ideal, wenn ein dedizierter Server die Rechenlast übernimmt.")),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(title).strong().size(14.0).color(Color32::WHITE));
+                                            ui.label(RichText::new(title).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }
                                 ui.add_space(6.0);
                                 if ui
-                                    .add(egui::Button::new(RichText::new(m.strings.tr("Open API Manager (Local AI)", "API-Manager (Lokale KI) öffnen")).color(Color32::WHITE)).fill(BG_BUTTON_BLUE))
+                                    .add(egui::Button::new(RichText::new(m.strings.tr("Open API Manager (Local AI)", "API-Manager (Lokale KI) öffnen")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent))
                                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                                     .clicked()
                                 {
@@ -152,7 +152,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -163,9 +163,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new(m.strings.tr("AI Agents & Autopilot", "KI-Agenten & Autopilot")).size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new(m.strings.tr("AI Agents & Autopilot", "KI-Agenten & Autopilot")).size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new(m.strings.tr("Control precisely how autonomously AI agents may work in your project.", "Steuere präzise, wie selbstständig die KI-Agenten in deinem Projekt arbeiten dürfen.")).size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new(m.strings.tr("Control precisely how autonomously AI agents may work in your project.", "Steuere präzise, wie selbstständig die KI-Agenten in deinem Projekt arbeiten dürfen.")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("Mode: Ask (Safe)", "Modus: Fragen (Sicher)"), m.strings.tr("Ideal for understanding and reviewing: the agent analyzes code, answers questions, and suggests changes without modifying files or running commands on its own.", "Ideal zum Verstehen und Prüfen: Der Agent analysiert Code, beantwortet Fragen und schlägt konkrete Änderungen vor, ohne Dateien oder Befehle selbstständig auszuführen.")),
@@ -174,15 +174,15 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     (m.strings.tr("Role Breakdown", "Rollenverteilung"), m.strings.tr("The Planner breaks the task into clear steps, the Coder implements the changes, and the Reviewer checks the result for errors or inconsistencies.", "Der Planner zerlegt die Aufgabe in klare Schritte, der Coder setzt die Änderungen um und der Reviewer kontrolliert das Ergebnis auf Fehler oder Unstimmigkeiten.")),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(title).strong().size(14.0).color(Color32::WHITE));
+                                            ui.label(RichText::new(title).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }
@@ -193,7 +193,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -204,9 +204,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new(m.strings.tr("Terminal & Build Workflows", "Terminal & Build-Workflows")).size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new(m.strings.tr("Terminal & Build Workflows", "Terminal & Build-Workflows")).size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new(m.strings.tr("Use full shell power directly inside the editor without constantly switching windows.", "Nutze die volle Shell-Power direkt im Editor, ohne ständig das Fenster wechseln zu müssen.")).size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new(m.strings.tr("Use full shell power directly inside the editor without constantly switching windows.", "Nutze die volle Shell-Power direkt im Editor, ohne ständig das Fenster wechseln zu müssen.")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("Integrated PTY terminal", "Integriertes PTY-Terminal"), m.strings.tr("A real shell session is available at the bottom to run cargo run, git status, Python scripts or system commands in your project context.", "Im unteren Bereich steht eine echte Shell-Sitzung bereit. Damit führst du cargo run, git status, Python-Skripte oder Systembefehle direkt im aktuellen Projektkontext aus.")),
@@ -214,15 +214,15 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     ("Direkte Fehlerkontrolle", "Compiler-Meldungen und Warnungen erscheinen unmittelbar im Terminal, sodass du Zeilennummern und Dateinamen sofort wiederfindest."),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(title).strong().size(14.0).color(Color32::WHITE));
+                                            ui.label(RichText::new(title).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }
@@ -233,7 +233,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         ui.horizontal(|ui| {
                             ui.add_space(24.0);
                             if ui
-                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(ACCENT_BLUE))
+                                .button(RichText::new(m.strings.tr("← Back to Overview", "← Zurück zur Übersicht")).color(crate::ui::theme::current(ui.ctx()).accent))
                                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                                 .clicked()
                             {
@@ -244,9 +244,9 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                         egui::Frame::none()
                             .inner_margin(Margin::symmetric(36.0, 8.0))
                             .show(ui, |ui| {
-                                ui.label(RichText::new("Debuggen & Tests").size(26.0).strong().color(Color32::WHITE));
+                                ui.label(RichText::new("Debuggen & Tests").size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new(m.strings.tr("Isolate bugs systematically and trace execution flow line by line.", "Grenze Fehler systematisch ein und verfolge den Programmfluss Zeile für Zeile.")).size(13.5).color(TEXT_MUTED));
+                                ui.label(RichText::new(m.strings.tr("Isolate bugs systematically and trace execution flow line by line.", "Grenze Fehler systematisch ein und verfolge den Programmfluss Zeile für Zeile.")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (keys, desc) in [
                                     (m.strings.tr("F5 – Start / Continue", "F5 – Starten / Fortsetzen"), m.strings.tr("Starts the debugger or continues execution to the next breakpoint.", "Startet den Debugger oder setzt die Ausführung bis zum nächsten Breakpoint fort.")),
@@ -254,15 +254,15 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                                     (m.strings.tr("F11 – Step Into", "F11 – Step Into"), m.strings.tr("Steps directly into the called function to inspect its logic.", "Springt direkt in die aufgerufene Funktion hinein, um deren Logik im Detail zu prüfen.")),
                                 ] {
                                     egui::Frame::none()
-                                        .fill(Color32::from_rgb(34, 36, 42))
+                                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                         .rounding(Rounding::same(6.0))
                                         .stroke(Stroke::new(1.0_f32, BORDER))
                                         .inner_margin(Margin::same(14.0))
                                         .show(ui, |ui| {
                                             ui.set_max_width(600.0);
-                                            ui.label(RichText::new(keys).strong().size(14.0).color(ACCENT_BLUE));
+                                            ui.label(RichText::new(keys).strong().size(14.0).color(crate::ui::theme::current(ui.ctx()).accent));
                                             ui.add_space(5.0);
-                                            ui.label(RichText::new(desc).size(12.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(desc).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     ui.add_space(10.0);
                                 }

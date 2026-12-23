@@ -10,12 +10,6 @@ mod debug;
 mod extensions;
 mod testing;
 
-pub(super) const BG_CHROME: Color32 = Color32::from_rgb(24, 24, 24);
-pub(super) const BG_BUTTON_BLUE: Color32 = Color32::from_rgb(0, 120, 212);
-pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
-pub(super) const ACCENT_BLUE: Color32 = Color32::from_rgb(55, 148, 255);
-pub(super) const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
-pub(super) const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
@@ -34,10 +28,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         };
         egui::SidePanel::left("left_sidebar")
             .default_width(def_w)
-            .min_width(min_w)
-            .max_width(max_w)
+            .width_range(min_w..=max_w)
             .resizable(true)
-            .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(10.0, 8.0)).stroke(Stroke::new(1.0_f32, BORDER)))
+            .frame(egui::Frame::none().fill(crate::ui::theme::current(ctx).bg_chrome).inner_margin(Margin::symmetric(10.0, 8.0)).stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border)))
             .show(ctx, |ui| match m.sidebar_mode {
                 SidebarMode::Explorer => { explorer::render_explorer(ui, ctx, m); }
                 SidebarMode::Search => { search::render_search(ui, ctx, m); }
@@ -74,7 +67,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if ui.button(m.strings.cancel()).clicked() {
                         close = true;
                     }
-                    if ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(BG_BUTTON_BLUE)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new("OK").color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                         confirm = true;
                     }
                 });

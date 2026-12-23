@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32};
+use eframe::egui;
 use crate::model::CodeCraftModel;
 
 
@@ -6,17 +6,15 @@ mod about;
 mod api_providers;
 mod clone;
 mod docs;
+mod doctor;
+mod sync_hub;
 mod extensions;
 mod goto_line;
 mod palette;
 mod ports;
+mod settings_sync;
 mod unsaved;
 
-pub(super) const BG_BUTTON_BLUE: Color32 = Color32::from_rgb(0, 120, 212);
-pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
-pub(super) const ACCENT_BLUE: Color32 = Color32::from_rgb(55, 148, 255);
-pub(super) const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
-pub(super) const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
@@ -28,6 +26,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     clone::render(ctx, m);
     palette::render(ctx, m);
     about::render(ctx, m);
+    doctor::render(ctx, m);
+    sync_hub::render(ctx, m);
+    settings_sync::render(ctx, m);
     unsaved::render(ctx, m);
     goto_line::render(ctx, m);
 }

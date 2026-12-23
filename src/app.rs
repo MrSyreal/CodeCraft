@@ -58,22 +58,20 @@ fn setup_vs_fonts(ctx: &egui::Context) {
 
 fn apply_vs_global_menu_style(ctx: &egui::Context) {
     ctx.style_mut(|style| {
-        // VS-Code-Schriftgrößen global
+        // IDE-Schriftgrößen global
         style.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(11.5));
         style.text_styles.insert(egui::TextStyle::Body, egui::FontId::proportional(13.0));
         style.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(13.0));
         style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(13.5));
         style.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(18.0));
 
-        // Einheitliches VS-Code-Design für alle Popups, Menüs & Kontextmenüs
+        // Einheitliches Design für alle Popups, Menüs & Kontextmenüs
         style.spacing.menu_margin = egui::Margin::symmetric(5.0, 5.0);
         style.spacing.menu_spacing = 2.0;
         style.spacing.item_spacing.y = 3.0;
 
         style.visuals.menu_rounding = egui::Rounding::same(6.0);
         style.visuals.window_rounding = egui::Rounding::same(6.0);
-        style.visuals.window_fill = egui::Color32::from_rgb(31, 31, 31);
-        style.visuals.window_stroke = egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(69, 69, 69));
         style.visuals.popup_shadow = egui::epaint::Shadow {
             offset: egui::vec2(0.0, 6.0),
             blur: 18.0,
@@ -81,13 +79,9 @@ fn apply_vs_global_menu_style(ctx: &egui::Context) {
             color: egui::Color32::from_black_alpha(140),
         };
 
-        style.visuals.widgets.hovered.weak_bg_fill = egui::Color32::from_rgb(50, 52, 56);
-        style.visuals.widgets.hovered.bg_fill = egui::Color32::from_rgb(50, 52, 56);
         style.visuals.widgets.hovered.rounding = egui::Rounding::same(4.0);
         style.visuals.widgets.hovered.bg_stroke = egui::Stroke::NONE;
 
-        style.visuals.widgets.active.weak_bg_fill = egui::Color32::from_rgb(58, 61, 66);
-        style.visuals.widgets.active.bg_fill = egui::Color32::from_rgb(58, 61, 66);
         style.visuals.widgets.active.rounding = egui::Rounding::same(4.0);
     });
 }
@@ -131,8 +125,18 @@ impl eframe::App for CodeCraftApp {
             setup_vs_fonts(ctx);
             self.fonts_loaded = true;
         }
-        view::apply_theme(ctx);
+        controller::apply_theme_visuals(ctx, self.model.theme_preset, &self.model.custom_theme);
         apply_vs_global_menu_style(ctx);
+        let cc_settings_loaded = ctx.data_mut(|d| {
+            let loaded = d.get_temp::<bool>(egui::Id::new("cc_settings_loaded")).unwrap_or(false);
+            if !loaded {
+                d.insert_temp(egui::Id::new("cc_settings_loaded"), true);
+            }
+            loaded
+        });
+        if !cc_settings_loaded {
+            crate::ui::settings::load_settings_json(ctx, &mut self.model);
+        }
         controller::ensure_textures(&mut self.model, ctx);
         controller::handle_shortcuts(&mut self.model, ctx);
         controller::poll_agent(&mut self.model, ctx);
@@ -147,5 +151,7 @@ impl eframe::App for CodeCraftApp {
         crate::editor_actions::capture_line_shortcuts(ctx);
         view::render(&mut self.model, ctx);
         crate::workspace_tools::render_overlays(&mut self.model, ctx);
+        #[cfg(feature = "maintainer-qa")]
+        crate::self_test::render_self_test_window(&mut self.model, ctx);
     }
 }

@@ -13,10 +13,11 @@ pub fn ensure_textures(m: &mut CodeCraftModel, ctx: &egui::Context) {
     m.textures_loaded = true;
 
     if let Ok(img) = image::load_from_memory(include_bytes!("../../assets/icon.png")) {
-        let rgba = img.to_rgba8();
-        let size = [rgba.width() as usize, rgba.height() as usize];
-        let color_image = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
-        m.icon_tex = Some(ctx.load_texture("codecraft_icon", color_image, egui::TextureOptions::LINEAR));
+        let resized = img.resize(128, 128, image::imageops::FilterType::Triangle);
+        let rgba = resized.to_rgba8();
+        let (w, h) = (rgba.width() as usize, rgba.height() as usize);
+        m.icon_raw_rgba = Some((w, h, rgba.into_raw()));
+        crate::controller::rebuild_icon_texture(m, ctx);
     }
 
     if let Ok(bytes) = std::fs::read("assets/logo.png") {
@@ -24,7 +25,31 @@ pub fn ensure_textures(m: &mut CodeCraftModel, ctx: &egui::Context) {
             let rgba = img.to_rgba8();
             let size = [rgba.width() as usize, rgba.height() as usize];
             let color_image = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
+            let raw_rgba: Vec<u8> = color_image
+                .pixels
+                .iter()
+                .flat_map(|px| px.to_srgba_unmultiplied())
+                .collect();
+            m.logo_raw_rgba = Some((color_image.size[0], color_image.size[1], raw_rgba));
+            crate::controller::rebuild_logo_textures(m, ctx);
+            if false {
+            let mut light_img = color_image.clone();
+            for px in &mut light_img.pixels {
+                if px.a() == 0 {
+                    continue;
+                }
+                let (r, g, b, a) = (px.r(), px.g(), px.b(), px.a());
+                let max_c = r.max(g).max(b);
+                let min_c = r.min(g).min(b);
+                // Neutrale helle Pixel ("Code", Untertitel) abdunkeln; farbiges Blau ("Craft") behalten
+                if max_c.saturating_sub(min_c) < 45 && max_c > 110 {
+                    let inv = 255u8.saturating_sub(max_c).saturating_add(18).min(235);
+                    *px = egui::Color32::from_rgba_unmultiplied(inv, inv, inv, a);
+                }
+            }
             m.logo_tex = Some(ctx.load_texture("codecraft_logo", color_image, egui::TextureOptions::LINEAR));
+            m.logo_tex_light = Some(ctx.load_texture("codecraft_logo_light", light_img, egui::TextureOptions::LINEAR));
+            }
         }
     }
 }

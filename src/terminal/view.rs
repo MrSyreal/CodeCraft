@@ -248,7 +248,7 @@ impl PtyTerminal {
         None
     }
 
-    pub fn build_layout_job(&self, font_size: f32, focused: bool) -> egui::text::LayoutJob {
+    pub fn build_layout_job(&self, font_size: f32, focused: bool, default_fg: Color32, default_bg: Color32) -> egui::text::LayoutJob {
         let mut job = egui::text::LayoutJob::default();
         let font = FontId::monospace(font_size);
         let sel = self.normalized_selection();
@@ -288,17 +288,17 @@ impl PtyTerminal {
             for (c_idx, cell) in line.iter().enumerate() {
                 let is_cursor = is_cur_row && focused && c_idx == self.cur_col;
                 let (fg, bg, ul) = if is_cursor {
-                    (Color32::from_rgb(24, 24, 24), Color32::from_rgb(220, 220, 220), cell.underline)
+                    (default_bg, default_fg, cell.underline)
                 } else if Self::is_cell_selected(sel, r_idx, c_idx) {
-                    (cell.fg, sel_bg, cell.underline)
+                    (if cell.fg == super::DEFAULT_FG { default_fg } else { cell.fg }, sel_bg, cell.underline)
                 } else if let Some(is_active_match) = self.search_highlight_at(r_idx, c_idx) {
                     if is_active_match {
                         (Color32::WHITE, active_match_bg, cell.underline)
                     } else {
-                        (cell.fg, match_bg, cell.underline)
+                        (if cell.fg == super::DEFAULT_FG { default_fg } else { cell.fg }, match_bg, cell.underline)
                     }
                 } else {
-                    (cell.fg, cell.bg, cell.underline)
+                    (if cell.fg == super::DEFAULT_FG { default_fg } else { cell.fg }, cell.bg, cell.underline)
                 };
 
                 if !run.is_empty() && (fg != run_fg || bg != run_bg || ul != run_ul) {
@@ -329,8 +329,8 @@ impl PtyTerminal {
                     0.0,
                     TextFormat {
                         font_id: font.clone(),
-                        color: Color32::from_rgb(24, 24, 24),
-                        background: Color32::from_rgb(220, 220, 220),
+                        color: default_bg,
+                        background: default_fg,
                         ..Default::default()
                     },
                 );

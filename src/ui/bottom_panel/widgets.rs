@@ -33,12 +33,12 @@ pub(super) fn paint_chevron_down(ui: &mut egui::Ui, size: f32) -> egui::Response
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(16.0, size), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         let col = if resp.hovered() {
-            Color32::WHITE
+            crate::ui::theme::current(ui.ctx()).text_bright
         } else {
-            Color32::from_rgb(204, 204, 204)
+            crate::ui::theme::current(ui.ctx()).text_muted
         };
         if resp.hovered() {
-            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), Color32::from_rgb(55, 55, 61));
+            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let c = rect.center();
         let stroke = egui::Stroke::new(1.35_f32, col);
@@ -52,12 +52,12 @@ pub(super) fn paint_split_icon(ui: &mut egui::Ui, size: f32, active: bool) -> eg
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(20.0, size), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         let col = if active || resp.hovered() {
-            Color32::WHITE
+            crate::ui::theme::current(ui.ctx()).text_bright
         } else {
-            Color32::from_rgb(204, 204, 204)
+            crate::ui::theme::current(ui.ctx()).text_muted
         };
         if resp.hovered() || active {
-            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), Color32::from_rgb(55, 55, 61));
+            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let r = rect.shrink2(egui::vec2(4.0, 5.0));
         let stroke = egui::Stroke::new(1.25_f32, col);
@@ -71,12 +71,12 @@ pub(super) fn paint_trash_icon(ui: &mut egui::Ui, size: f32) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(20.0, size), egui::Sense::click());
     if ui.is_rect_visible(rect) {
         let col = if resp.hovered() {
-            Color32::WHITE
+            crate::ui::theme::current(ui.ctx()).text_bright
         } else {
-            Color32::from_rgb(204, 204, 204)
+            crate::ui::theme::current(ui.ctx()).text_muted
         };
         if resp.hovered() {
-            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), Color32::from_rgb(55, 55, 61));
+            ui.painter().rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), crate::ui::theme::current(ui.ctx()).hover_bg);
         }
         let c = rect.center();
         let stroke = egui::Stroke::new(1.2_f32, col);

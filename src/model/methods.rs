@@ -200,3 +200,11 @@ impl CodeCraftModel {
     }
 }
 
+#[cfg(feature = "maintainer-qa")]
+pub fn open_self_test(m: &mut CodeCraftModel) {
+    m.self_test_visible = true;
+    m.self_test_report = Some(crate::self_test::run_full_self_test());
+}
+
+#[cfg(not(feature = "maintainer-qa"))]
+pub fn open_self_test(_m: &mut CodeCraftModel) {}

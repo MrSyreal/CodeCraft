@@ -30,6 +30,30 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                 m.status_message = "Chat-Kontext komprimiert.".into();
                 return;
             }
+            "/qa" => {
+                m.chat_input.clear();
+                crate::model::open_self_test(m);
+                return;
+            }
+            "/qa-full" | "/qa-layout" | "/qa-parity" | "/qa-chat" | "/qa-public" => {
+                m.chat_input.clear();
+                #[cfg(feature = "maintainer-qa")]
+                {
+                    let focus = match cmd {
+                        "/qa-layout" => crate::self_test::AiAuditFocus::Layout,
+                        "/qa-parity" => crate::self_test::AiAuditFocus::SettingsAndGaps,
+                        "/qa-chat" => crate::self_test::AiAuditFocus::AgentChat,
+                        "/qa-public" => crate::self_test::AiAuditFocus::PublicReadiness,
+                        _ => crate::self_test::AiAuditFocus::Full,
+                    };
+                    crate::self_test::trigger_ai_audit(m, focus);
+                }
+                #[cfg(not(feature = "maintainer-qa"))]
+                {
+                    m.status_message = "QA-Audits sind nur im privaten Maintainer-Build aktiv.".into();
+                }
+                return;
+            }
             "/fix" | "/explain" | "/debug" | "/test" | "/refactor" | "/optimize" | "/review" | "/doc" | "/commit" => {
                 match build_slash_prompt(m, cmd, rest) {
                     Ok(expanded) => msg = expanded,
@@ -65,9 +89,15 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     let cfg = m.agents_config.for_role(&m.active_role).clone();
     let discovery_urls = m.agents_config.discovery_urls.clone();
     let active_profile = m.llm_profiles.get(m.active_llm_profile).cloned();
+    let learning_addon = if m.learning_mode {
+        "\n\n[LERN-MODUS AKTIV]\nErkläre Fehlerursachen und Zusammenhänge klar und verständlich. Gib bei Verständnisfragen zuerst einen kurzen Denkanstoß (Socratic Hint) statt nur fertigen Code auszugeben, und begründe jede Code-Änderung in 1-2 Sätzen ('Warum dieser Schritt?')."
+    } else {
+        ""
+    };
     let sys_prompt = format!(
-        "{}\nVerfügbare Tools: {}",
+        "{}{}\nVerfügbare Tools: {}",
         crate::agent::combined_system_prompt(&m.active_roles),
+        learning_addon,
         tool_schema_prompt()
     );
 
@@ -141,7 +171,16 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
             }
             let model_used = profile.model.clone();
             let role_label = crate::agent::combined_label(&roles_snapshot);
-            match crate::llm::send_chat_request(&profile, &llm_messages) {
+            let tx_stream = tx.clone();
+            let rl_stream = role_label.clone();
+            let mu_stream = model_used.clone();
+            match crate::llm::send_chat_request_streaming(&profile, &llm_messages, |chunk| {
+                let _ = tx_stream.send(crate::model::AgentEvent::TokenDelta {
+                    role_label: rl_stream.clone(),
+                    model_used: mu_stream.clone(),
+                    chunk: chunk.to_string(),
+                });
+            }) {
                 Ok(raw) => {
                     let _ = tx.send(crate::model::AgentEvent::StageReply {
                         role_label,
@@ -237,7 +276,17 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
             }
 
             let model_used = profile.model.clone();
-            match crate::llm::send_chat_request(&profile, &stage_msgs) {
+            let stage_badge = format!("{}/{} {}", idx + 1, total, role.label());
+            let tx_stream = tx.clone();
+            let rl_stream = stage_badge.clone();
+            let mu_stream = model_used.clone();
+            match crate::llm::send_chat_request_streaming(&profile, &stage_msgs, |chunk| {
+                let _ = tx_stream.send(crate::model::AgentEvent::TokenDelta {
+                    role_label: rl_stream.clone(),
+                    model_used: mu_stream.clone(),
+                    chunk: chunk.to_string(),
+                });
+            }) {
                 Ok(raw) => {
                     stage_outputs.push((role.label().to_string(), raw.clone()));
                     if tx

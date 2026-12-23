@@ -1,7 +1,6 @@
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_port_dialog {
@@ -23,7 +22,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     if ui
-                        .add(egui::Button::new(RichText::new(m.strings.tr("Add", "Hinzufügen")).color(Color32::WHITE)).fill(BG_BUTTON_BLUE))
+                        .add(egui::Button::new(RichText::new(m.strings.tr("Add", "Hinzufügen")).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
                         .clicked()
                     {
                         add_port = true;

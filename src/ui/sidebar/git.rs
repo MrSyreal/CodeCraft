@@ -3,12 +3,11 @@ use crate::commands::Command;
 use crate::controller;
 use crate::model::{BottomTab, CodeCraftModel};
 
-use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("Quellcodeverwaltung").size(12.5).color(TEXT_BRIGHT).strong());
+                        ui.label(RichText::new("Quellcodeverwaltung").size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright).strong());
                         if m.git.is_repo {
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui.small_button("↻").on_hover_text("Aktualisieren").clicked() {
@@ -20,7 +19,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                     ui.separator();
 
                     match m.workspace_root.clone() {
-                        // Zustand 1: Kein Ordner geöffnet (wie im VS-Code-Screenshot)
+                        // Zustand 1: Kein Ordner geöffnet (wie in der Referenzansicht)
                         None => {
                             ui.add_space(6.0);
                             ui.add(
@@ -29,7 +28,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                         m.strings.tr("To use Git features, you can open a folder with a Git repository or clone a repository from a URL.", "Um Git-Features zu verwenden, können Sie einen Ordner mit einem Git-Repository öffnen oder ein Repository aus einer URL klonen."),
                                     )
                                     .size(12.0)
-                                    .color(TEXT_BRIGHT),
+                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .wrap(),
                             );
@@ -38,7 +37,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 .add_sized(
                                     [ui.available_width(), 30.0],
                                     egui::Button::new(RichText::new(m.strings.tr("Open Folder", "Ordner öffnen")).color(Color32::WHITE))
-                                        .fill(BG_BUTTON_BLUE),
+                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
                             {
@@ -49,7 +48,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 .add_sized(
                                     [ui.available_width(), 30.0],
                                     egui::Button::new(RichText::new(m.strings.tr("Clone Repository", "Repository klonen")).color(Color32::WHITE))
-                                        .fill(BG_BUTTON_BLUE),
+                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
                             {
@@ -63,7 +62,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 egui::Label::new(
                                     RichText::new(m.strings.tr("This folder is not a Git repository yet.", "Dieser Ordner ist noch kein Git-Repository."))
                                         .size(12.0)
-                                        .color(TEXT_BRIGHT),
+                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .wrap(),
                             );
@@ -72,7 +71,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 .add_sized(
                                     [ui.available_width(), 30.0],
                                     egui::Button::new(RichText::new("Repository initialisieren").color(Color32::WHITE))
-                                        .fill(BG_BUTTON_BLUE),
+                                        .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
                             {
@@ -93,7 +92,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                         // Zustand 3: Aktives Git-Repository (Staged / Unstaged / Commit / Sync)
                         Some(ws) => {
                             if !m.git.branch.is_empty() {
-                                ui.label(RichText::new(format!("⎇ {}", m.git.branch)).size(11.5).color(ACCENT_BLUE));
+                                ui.label(RichText::new(format!("⎇ {}", m.git.branch)).size(11.5).color(crate::ui::theme::current(ui.ctx()).accent));
                             }
                             ui.add_sized(
                                 [ui.available_width(), 44.0],
@@ -103,7 +102,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 if ui
                                     .add(
                                         egui::Button::new(RichText::new("Commit").color(Color32::WHITE))
-                                            .fill(BG_BUTTON_BLUE),
+                                            .fill(crate::ui::theme::current(ui.ctx()).accent),
                                     )
                                     .clicked()
                                 {
@@ -121,7 +120,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                             });
                             if !m.git.last_output.is_empty() {
                                 ui.add(
-                                    egui::Label::new(RichText::new(&m.git.last_output).size(11.0).color(TEXT_MUTED))
+                                    egui::Label::new(RichText::new(&m.git.last_output).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted))
                                         .wrap(),
                                 );
                             }
@@ -132,7 +131,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 ui.label(
                                     RichText::new(format!("Bereitgestellt ({})", m.git.staged_changes.len()))
                                         .size(11.5)
-                                        .color(TEXT_BRIGHT)
+                                        .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                         .strong(),
                                 );
                                 let staged = m.git.staged_changes.clone();
@@ -141,7 +140,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                         let st_tip = if ch.staged { "Bereitgestellt (Staged)" } else { "Nicht bereitgestellt (Unstaged)" };
                                         ui.label(RichText::new(&ch.status).color(Color32::from_rgb(115, 201, 145)).strong()).on_hover_text(st_tip);
                                         if ui
-                                            .add(egui::Label::new(RichText::new(&ch.path).color(TEXT_BRIGHT)).truncate().sense(egui::Sense::click()))
+                                            .add(egui::Label::new(RichText::new(&ch.path).color(crate::ui::theme::current(ui.ctx()).text_bright)).truncate().sense(egui::Sense::click()))
                                             .clicked()
                                         {
                                             m.show_bottom_panel = true;
@@ -161,7 +160,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                     ui.label(
                                         RichText::new(format!("{} ({})", m.strings.tr("Changes", "Änderungen"), m.git.unstaged_changes.len()))
                                             .size(11.5)
-                                            .color(TEXT_BRIGHT)
+                                            .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                             .strong(),
                                     );
                                     if !m.git.unstaged_changes.is_empty() && ui.small_button("+ Alle").clicked() {
@@ -172,9 +171,9 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 for ch in unstaged {
                                     ui.horizontal(|ui| {
                                         let st_tip = if ch.staged { "Bereitgestellt (Staged)" } else { "Nicht bereitgestellt (Unstaged)" };
-                                        ui.label(RichText::new(&ch.status).color(ACCENT_BLUE).strong()).on_hover_text(st_tip);
+                                        ui.label(RichText::new(&ch.status).color(crate::ui::theme::current(ui.ctx()).accent).strong()).on_hover_text(st_tip);
                                         if ui
-                                            .add(egui::Label::new(RichText::new(&ch.path).color(TEXT_BRIGHT)).truncate().sense(egui::Sense::click()))
+                                            .add(egui::Label::new(RichText::new(&ch.path).color(crate::ui::theme::current(ui.ctx()).text_bright)).truncate().sense(egui::Sense::click()))
                                             .clicked()
                                         {
                                             m.show_bottom_panel = true;

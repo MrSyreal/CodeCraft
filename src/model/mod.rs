@@ -9,6 +9,7 @@ mod defaults;
 mod methods;
 mod types;
 
+pub use methods::open_self_test;
 pub use types::*;
 
 pub struct CodeCraftModel {
@@ -41,7 +42,16 @@ pub struct CodeCraftModel {
     pub explorer_files: Vec<PathBuf>,
 
     pub icon_tex: Option<TextureHandle>,
+    pub icon_raw_rgba: Option<(usize, usize, Vec<u8>)>,
+    pub icon_color_mode: LogoColorMode,
+    pub icon_custom_color: [u8; 3],
+    pub icon_secondary_color: [u8; 3],
     pub logo_tex: Option<TextureHandle>,
+    pub logo_tex_light: Option<TextureHandle>,
+    pub logo_raw_rgba: Option<(usize, usize, Vec<u8>)>,
+    pub logo_color_mode: LogoColorMode,
+    pub logo_custom_color: [u8; 3],
+    pub logo_secondary_color: [u8; 3],
     pub textures_loaded: bool,
 
     pub show_left_sidebar: bool,
@@ -56,6 +66,8 @@ pub struct CodeCraftModel {
     pub html_preview_mode: u8, // 0=Code, 1=Split, 2=Vorschau
     pub show_find_bar: bool,
     pub show_about: bool,
+    pub show_doctor: bool,
+    pub show_sync_hub: bool,
     pub pending_close_tab: Option<usize>,
     pub find_query: String,
     pub replace_query: String,
@@ -126,6 +138,10 @@ pub struct CodeCraftModel {
     pub project_search_last_query: String,
     pub project_search_results: Vec<(std::path::PathBuf, usize, String)>,
     pub pending_jump: Option<(std::path::PathBuf, usize, usize)>,
+    #[cfg(feature = "maintainer-qa")]
+    pub self_test_visible: bool,
+    #[cfg(feature = "maintainer-qa")]
+    pub self_test_report: Option<crate::self_test::SelfTestReport>,
     pub ui_zoom_level: i32,
     pub quick_pick_mode: Option<StatusQuickPickMode>,
     pub quick_pick_query: String,
@@ -135,6 +151,9 @@ pub struct CodeCraftModel {
     pub notifications_open: bool,
     pub last_logged_status: String,
     pub lsp: crate::lsp::LspClient,
+    pub build_diagnostics: crate::diagnostics::BuildDiagnosticsState,
+    pub last_agent_changeset: Option<crate::diff::ChangeSet>,
+    pub learning_mode: bool,
     pub git: crate::git::GitState,
     pub search: crate::search::SearchState,
     pub debug: crate::debug::DebugState,
@@ -165,6 +184,15 @@ pub struct CodeCraftModel {
     pub pull_model_input: String,
     pub term_rx: Option<std::sync::mpsc::Receiver<String>>,
     pub install_suggestion: Option<crate::installer::InstallSuggestion>,
+
+    pub theme_preset: ThemePreset,
+    pub custom_theme: CustomThemeColors,
+    pub layout_density: LayoutDensity,
+    pub active_profile: ProfilePreset,
+    pub show_settings_sync: bool,
+    pub settings_sync_enabled: bool,
+    pub settings_sync_account: String,
+    pub settings_sync_last: String,
 
     pub status_message: String,
 }

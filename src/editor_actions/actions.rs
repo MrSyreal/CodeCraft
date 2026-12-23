@@ -61,7 +61,7 @@ fn shortcut_storage_id() -> egui::Id {
     egui::Id::new("codecraft_pending_line_shortcut")
 }
 
-/// Fängt die 5 VS-Code-Zeilen-Shortcuts VOR TextEdit::show ab, damit egui sie nicht wegkonsumiert.
+/// Fängt die 5 Zeilen-Shortcuts VOR TextEdit::show ab, damit egui sie nicht wegkonsumiert.
 pub fn capture_line_shortcuts(ctx: &egui::Context) {
     let mut found: Option<PendingLineShortcut> = None;
     ctx.input_mut(|i| {
@@ -83,7 +83,7 @@ pub fn capture_line_shortcuts(ctx: &egui::Context) {
     }
 }
 
-/// Führt Auto-Pairs, Smart-Indent und VS-Code-Zeilen-Shortcuts aus.
+/// Führt Auto-Pairs, Smart-Indent und Zeilen-Shortcuts aus.
 /// Gibt `true` zurück, wenn `content` verändert wurde.
 pub fn handle_editor_enhancements(
     ctx: &egui::Context,
@@ -100,7 +100,7 @@ pub fn handle_editor_enhancements(
     let cursor_char = cr.primary.ccursor.index;
     let cursor_byte = char_to_byte(content, cursor_char);
 
-    // --- 1. VS-Code-Zeilen-Shortcuts (aus Pre-Capture oder direktem Input) ---
+    // --- 1. Zeilen-Shortcuts (aus Pre-Capture oder direktem Input) ---
     let pending: Option<PendingLineShortcut> =
         ctx.data_mut(|d| d.remove_temp(shortcut_storage_id()));
     let (mut ctrl_slash, mut alt_up, mut alt_down, mut shift_alt_down, mut ctrl_shift_k) =
@@ -206,25 +206,46 @@ pub fn handle_editor_enhancements(
         }
     }
 
-    // --- 2. Smart-Indent bei Enter ---
+    // --- 2a. Tab -> Leerzeichen (editor.insertSpaces + editor.tabSize) ---
+    let tab_pressed = ctx.input(|i| i.key_pressed(egui::Key::Tab) && !i.modifiers.any());
+    if tab_pressed
+        && crate::ui::settings::live_editor_insert_spaces()
+        && cursor_byte > 0
+        && content.as_bytes()[cursor_byte - 1] == b'\t'
+    {
+        let spaces = " ".repeat(crate::ui::settings::live_editor_tab_size());
+        let tab_start = cursor_byte - 1;
+        content.replace_range(tab_start..cursor_byte, &spaces);
+        let new_cursor_char = cursor_char.saturating_sub(1) + spaces.chars().count();
+        set_cursor(ctx, output, new_cursor_char);
+        return true;
+    }
+
+    // --- 2b. Smart-Indent bei Enter ---
+    let smart_indent_enabled = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_smart_indent")).unwrap_or(true));
     let enter_pressed = ctx.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.any());
-    if enter_pressed && cursor_byte > 0 && content.as_bytes()[cursor_byte - 1] == b'\n' {
+    if smart_indent_enabled && enter_pressed && cursor_byte > 0 && content.as_bytes()[cursor_byte - 1] == b'\n' {
         let prev_line_end = cursor_byte - 1;
         let prev_line_start = content[..prev_line_end].rfind('\n').map(|i| i + 1).unwrap_or(0);
         let prev_line = &content[prev_line_start..prev_line_end];
         let indent: String = prev_line.chars().take_while(|c| *c == ' ' || *c == '\t').collect();
         let prev_trim = prev_line.trim_end();
         let next_ch = content[cursor_byte..].chars().next();
+        let indent_unit: String = if crate::ui::settings::live_editor_insert_spaces() {
+            " ".repeat(crate::ui::settings::live_editor_tab_size())
+        } else {
+            "\t".to_string()
+        };
 
         let opens_block = prev_trim.ends_with('{') || prev_trim.ends_with(':') || prev_trim.ends_with('(') || prev_trim.ends_with('[');
         if prev_trim.ends_with('{') && next_ch == Some('}') {
-            let insert = format!("{}    \n{}", indent, indent);
-            let new_cursor_char = cursor_char + indent.chars().count() + 4;
+            let insert = format!("{}{}\n{}", indent, indent_unit, indent);
+            let new_cursor_char = cursor_char + indent.chars().count() + indent_unit.chars().count();
             content.insert_str(cursor_byte, &insert);
             set_cursor(ctx, output, new_cursor_char);
             return true;
         } else if opens_block {
-            let insert = format!("{}    ", indent);
+            let insert = format!("{}{}", indent, indent_unit);
             let new_cursor_char = cursor_char + insert.chars().count();
             content.insert_str(cursor_byte, &insert);
             set_cursor(ctx, output, new_cursor_char);

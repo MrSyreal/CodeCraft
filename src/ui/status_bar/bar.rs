@@ -34,9 +34,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         .exact_height(22.0)
         .frame(
             egui::Frame::none()
-                .fill(BG_STATUS)
+                .fill(crate::ui::theme::current(ctx).bg_chrome)
                 .inner_margin(Margin::symmetric(0.0, 0.0))
-                .stroke(Stroke::new(1.0_f32, BORDER)),
+                .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border)),
         )
         .show(ctx, |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
@@ -71,7 +71,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &branch_txt,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Git Branch · Open Git Overview", "Git-Branch · Git-Übersicht öffnen"),
                     )
                     .clicked()
@@ -137,6 +137,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     .on_hover_text("CodeCraft komplett durchtesten & KI-Optimierungsvorschläge anfordern (Strg+Alt+T)")
                     .clicked()
                 {
+                    crate::model::open_self_test(m);
                 } else {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Problems;
@@ -166,7 +167,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &agent_label,
-                        if m.status_autocomplete { ACCENT_BLUE } else { TEXT_MUTED },
+                        if m.status_autocomplete { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).text_muted },
                         m.strings.tr("CodeCraft AI Actions", "CodeCraft KI-Aktionen"),
                     )
                     .clicked()
@@ -182,7 +183,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &format!(">_ {}", term_title),
-                        if term_running { GREEN_OK } else { TEXT_MUTED },
+                        if term_running { GREEN_OK } else { crate::ui::theme::current(ui.ctx()).text_muted },
                         m.strings.tr("Toggle Integrated Terminal", "Integriertes Terminal umschalten"),
                     )
                     .clicked()
@@ -200,7 +201,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &lang,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Select Language Mode", "Sprachmodus auswählen"),
                     )
                     .clicked()
@@ -212,7 +213,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     let ls_resp = status_item(
                         ui,
                         "{ }",
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Language Server Status", "Sprachserver-Status"),
                     );
                     if ls_resp.clicked() {
@@ -269,7 +270,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         eol_txt,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Select End of Line Sequence", "Zeilenendesequenz auswählen"),
                     )
                     .clicked()
@@ -282,7 +283,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &enc,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Select Encoding", "Kodierung auswählen"),
                     )
                     .clicked()
@@ -299,7 +300,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &indent_txt,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Select Indentation", "Einzug auswählen"),
                     )
                     .clicked()
@@ -325,7 +326,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if status_item(
                         ui,
                         &pos_txt,
-                        TEXT_BRIGHT,
+                        crate::ui::theme::current(ui.ctx()).text_bright,
                         m.strings.tr("Go to Line/Column", "Gehe zu Zeile/Spalte"),
                     )
                     .clicked()
@@ -333,7 +334,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         open_quick_pick(m, StatusQuickPickMode::GoToLine, ":");
                     }
 
-                    // 9. Zoom-Lupe (mit − / + / Zurücksetzen / ⚙ Popup wie in VS Code)
+                    // 9. Zoom-Lupe (mit − / + / Zurücksetzen / ⚙ Popup wie gewohnt)
                     let zoom_id = ui.make_persistent_id("status_zoom_popup");
                     let zoom_tip = format!("Zoom: {}%", (100 + m.ui_zoom_level * 10).clamp(60, 200));
                     let zoom_resp = paint_zoom_badge(ui, m.ui_zoom_level, &zoom_tip);

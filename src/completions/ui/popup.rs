@@ -13,7 +13,7 @@ const TEXT_MUTED: Color32 = Color32::from_rgb(145, 145, 145);
 
 
 
-/// Rendert das VS-Code-Autocomplete-Popup direkt unter dem Cursor im Code-Editor.
+/// Rendert das Autocomplete-Popup direkt unter dem Cursor im Code-Editor.
 /// Gibt `true` zurück, wenn ein Vorschlag oder ein Auto-Close-Tag in `content` eingefügt wurde.
 pub fn render_autocomplete(
     ctx: &egui::Context,

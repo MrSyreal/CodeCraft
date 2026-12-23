@@ -1,7 +1,7 @@
 use eframe::egui::Color32;
 
 
-/// Vollständige VS-Code-ähnliche Sprachliste: (Anzeigename, Haupt-Dateiendung)
+/// Vollständige umfassende Sprachliste: (Anzeigename, Haupt-Dateiendung)
 pub const ALL_LANGUAGES: &[(&str, &str)] = &[
     ("Automatisch erkennen", "auto"),
     // System & Native

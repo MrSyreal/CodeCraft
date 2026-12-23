@@ -9,9 +9,9 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
 // 2. Suchen & Ersetzen-Leiste (Strg+F / Strg+H)
                 if m.show_find_bar {
                     egui::Frame::none()
-                        .fill(BG_CHROME)
+                        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                         .inner_margin(Margin::symmetric(10.0, 4.0))
-                        .stroke(Stroke::new(1.0_f32, BORDER))
+                        .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ui.ctx()).border))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
                                 ui.label(RichText::new(m.strings.tr("Find:", "Suchen:")).size(11.5).color(TEXT_BRIGHT));

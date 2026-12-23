@@ -1,9 +1,8 @@
-use eframe::egui::{self, Color32, Margin, RichText, Rounding, Stroke};
+use eframe::egui::{self, Margin, RichText, Rounding, Stroke};
 use crate::commands::Command;
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     // Befehlspalette (Strg+Umschalt+P)
@@ -20,9 +19,9 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .fixed_size(egui::vec2(480.0, 300.0))
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(37, 37, 38))
+                    .fill(crate::ui::theme::current(ctx).bg_chrome)
                     .rounding(Rounding::same(6.0))
-                    .stroke(Stroke::new(1.0_f32, BORDER))
+                    .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border))
                     .inner_margin(Margin::same(10.0)),
             )
             .show(ctx, |ui| {
@@ -49,14 +48,14 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.separator();
                 egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
                     if entries.is_empty() {
-                        ui.label(RichText::new("Keine passenden Befehle gefunden.").color(TEXT_MUTED).size(12.0));
+                        ui.label(RichText::new("Keine passenden Befehle gefunden.").color(crate::ui::theme::current(ui.ctx()).text_muted).size(12.0));
                     }
                     for (label, shortcut, cmd) in entries {
                         let resp = ui
                             .horizontal(|ui| {
-                                ui.label(RichText::new(label).color(TEXT_BRIGHT).size(12.5));
+                                ui.label(RichText::new(label).color(crate::ui::theme::current(ui.ctx()).text_bright).size(12.5));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    ui.monospace(RichText::new(shortcut).color(TEXT_MUTED).size(11.0));
+                                    ui.monospace(RichText::new(shortcut).color(crate::ui::theme::current(ui.ctx()).text_muted).size(11.0));
                                 });
                             })
                             .response

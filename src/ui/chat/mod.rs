@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32, Margin, Stroke};
+use eframe::egui::{self, Margin, Stroke};
 use crate::model::CodeCraftModel;
 
 
@@ -6,12 +6,6 @@ mod composer;
 mod header;
 mod messages;
 
-pub(super) const BG_CHROME: Color32 = Color32::from_rgb(24, 24, 24);
-pub(super) const BG_BUTTON_BLUE: Color32 = Color32::from_rgb(0, 120, 212);
-pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);
-pub(super) const ACCENT_BLUE: Color32 = Color32::from_rgb(55, 148, 255);
-pub(super) const TEXT_MUTED: Color32 = Color32::from_rgb(157, 157, 157);
-pub(super) const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 pub(super) fn provider_kind_str(kind: &crate::llm::LlmProviderKind) -> String {
     match format!("{kind:?}").to_lowercase().as_str() {
@@ -37,10 +31,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         };
         egui::SidePanel::right("chat_panel")
             .default_width(def_w)
-            .min_width(min_w)
-            .max_width(max_w)
+            .width_range(min_w..=max_w)
             .resizable(true)
-            .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(10.0, 8.0)).stroke(Stroke::new(1.0_f32, BORDER)))
+            .frame(egui::Frame::none().fill(crate::ui::theme::current(ctx).bg_chrome).inner_margin(Margin::symmetric(10.0, 8.0)).stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border)))
             .show(ctx, |ui| {
                 header::render_header(ui, ctx, m, compact, screen_w);
                 composer::render_composer(ui, ctx, m, compact, screen_w);

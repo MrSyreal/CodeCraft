@@ -54,10 +54,10 @@ pub(super) fn render_dir_tree(
                 .show_header(ui, |ui| {
                     let r = ui.horizontal(|ui| {
                         let (icon_rect, _) = ui.allocate_exact_size(egui::vec2(13.0, 12.0), egui::Sense::hover());
-                        let folder_color = if name.starts_with('.') { TEXT_MUTED } else { Color32::from_rgb(220, 182, 122) };
+                        let folder_color = if name.starts_with('.') { crate::ui::theme::current(ui.ctx()).text_muted } else { Color32::from_rgb(220, 182, 122) };
                         draw_folder_icon(ui, icon_rect, folder_color);
                         ui.add(
-                            egui::Label::new(RichText::new(&name).color(TEXT_BRIGHT).strong())
+                            egui::Label::new(RichText::new(&name).color(crate::ui::theme::current(ui.ctx()).text_bright).strong())
                                 .sense(egui::Sense::click_and_drag()),
                         )
                     }).inner.on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -65,7 +65,7 @@ pub(super) fn render_dir_tree(
                         .map(|p| *p != entry && !entry.starts_with(p.as_path()))
                         .unwrap_or(false)
                     {
-                        ui.painter().rect_stroke(r.rect, 2.0, Stroke::new(1.0_f32, ACCENT_BLUE));
+                        ui.painter().rect_stroke(r.rect, 2.0, Stroke::new(1.0_f32, crate::ui::theme::current(ui.ctx()).accent));
                     }
 
                     // Drag & Drop Quelle (Ordner selbst verschieben)
@@ -152,7 +152,7 @@ pub(super) fn render_dir_tree(
                 .map(|p| p == &entry)
                 .unwrap_or(false)
                 && !m.welcome_active;
-            let file_color = if is_active { ACCENT_BLUE } else { TEXT_BRIGHT };
+            let file_color = if is_active { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).text_bright };
             let (badge, badge_color) = file_badge(&name);
             let resp = ui.horizontal(|ui| {
                 ui.add_space(4.0);

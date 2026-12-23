@@ -1,7 +1,6 @@
-use eframe::egui::{self, Color32, Rounding, Stroke};
+use eframe::egui::{self, Rounding, Stroke};
 
 
-use super::*;
 
 pub(in crate::ui::menus) fn vs_top_menu_button(
     ui: &mut egui::Ui,
@@ -13,7 +12,7 @@ pub(in crate::ui::menus) fn vs_top_menu_button(
     let galley = ui.painter().layout_no_wrap(
         label.to_string(),
         egui::FontId::proportional(13.0),
-        TEXT_BRIGHT,
+        crate::ui::theme::current(ui.ctx()).text_bright,
     );
     let pad = egui::vec2(8.0, 3.0);
     let size = egui::vec2(galley.size().x + pad.x * 2.0, 22.0);
@@ -23,9 +22,9 @@ pub(in crate::ui::menus) fn vs_top_menu_button(
 
     if resp.hovered() || is_open {
         let bg = if is_open {
-            Color32::from_rgb(66, 72, 82)
+            crate::ui::theme::current(ui.ctx()).hover_bg
         } else {
-            Color32::from_rgb(58, 63, 72)
+            crate::ui::theme::current(ui.ctx()).hover_bg
         };
         ui.painter().rect_filled(rect, Rounding::same(5.0), bg);
     }
@@ -34,7 +33,7 @@ pub(in crate::ui::menus) fn vs_top_menu_button(
         rect.left() + pad.x,
         rect.center().y - galley.size().y * 0.5,
     );
-    ui.painter().galley(text_pos, galley, TEXT_BRIGHT);
+    ui.painter().galley(text_pos, galley, crate::ui::theme::current(ui.ctx()).text_bright);
 
     if resp.clicked() {
         ui.memory_mut(|mem| mem.toggle_popup(popup_id));
@@ -58,16 +57,16 @@ pub(in crate::ui::menus) fn vs_top_menu_button(
     );
 }
 
-pub(in crate::ui::menus) fn vs_overflow_icon(ui: &mut egui::Ui, hamburger: bool, tooltip: &str) -> egui::Response {
+pub fn vs_overflow_icon(ui: &mut egui::Ui, hamburger: bool, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(24.0, 22.0), egui::Sense::click());
     if resp.hovered() {
-        ui.painter().rect_filled(rect, Rounding::same(5.0), Color32::from_rgb(58, 63, 72));
+        ui.painter().rect_filled(rect, Rounding::same(5.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
-    let col = Color32::from_rgb(204, 208, 214);
+    let col = crate::ui::theme::current(ui.ctx()).text_bright;
     let c = rect.center();
     let p = ui.painter();
     if hamburger {
-        // Drei horizontale Linien (≡) wie in VS Code bei sehr schmalem Fenster
+        // Drei horizontale Linien (≡) wie gewohnt bei sehr schmalem Fenster
         let stroke = Stroke::new(1.4_f32, col);
         for dy in [-4.5_f32, 0.0_f32, 4.5_f32] {
             p.line_segment([egui::pos2(c.x - 6.0, c.y + dy), egui::pos2(c.x + 6.0, c.y + dy)], stroke);

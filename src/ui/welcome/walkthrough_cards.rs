@@ -8,7 +8,7 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         ui.add_space(24.0);
                         ui.separator();
                         ui.add_space(16.0);
-                        ui.label(RichText::new(m.strings.tr("Walkthroughs", "Exemplarische Vorgehensweisen")).size(18.0).strong().color(Color32::WHITE));
+                        ui.label(RichText::new(m.strings.tr("Walkthroughs", "Exemplarische Vorgehensweisen")).size(18.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                         ui.add_space(10.0);
                         ui.vertical(|ui| {
                             for (page_id, icon, title, sub, badge) in [
@@ -20,7 +20,7 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                 (6u8, "06", m.strings.tr("Debug & Tests", "Debuggen & Tests"), m.strings.tr("Set breakpoints, step with F5/F10/F11 and locate bugs", "Breakpoints setzen, Schritt-für-Schritt-Steuerung mit F5/F10/F11 und Fehler finden"), None),
                             ] {
                                 let resp = egui::Frame::none()
-                                    .fill(Color32::from_rgb(34, 36, 42))
+                                    .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
                                     .rounding(Rounding::same(6.0))
                                     .stroke(Stroke::new(1.0_f32, BORDER))
                                     .inner_margin(Margin::symmetric(14.0, 10.0))
@@ -32,14 +32,14 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                             let p = ui.painter();
                                             p.rect_filled(icon_rect, Rounding::same(5.0), Color32::from_rgb(24, 48, 72));
                                             let c = icon_rect.center();
-                                            let stroke = Stroke::new(1.5_f32, ACCENT_BLUE);
+                                            let stroke = Stroke::new(1.5_f32, crate::ui::theme::current(ui.ctx()).accent);
                                             match page_id {
                                                 1 => {
                                                     // Stern / Plus-Diamond (Erste Schritte)
                                                     p.line_segment([c + egui::vec2(0.0, -6.5), c + egui::vec2(0.0, 6.5)], stroke);
                                                     p.line_segment([c + egui::vec2(-6.5, 0.0), c + egui::vec2(6.5, 0.0)], stroke);
-                                                    p.line_segment([c + egui::vec2(-4.5, -4.5), c + egui::vec2(4.5, 4.5)], Stroke::new(1.2_f32, ACCENT_BLUE));
-                                                    p.line_segment([c + egui::vec2(-4.5, 4.5), c + egui::vec2(4.5, -4.5)], Stroke::new(1.2_f32, ACCENT_BLUE));
+                                                    p.line_segment([c + egui::vec2(-4.5, -4.5), c + egui::vec2(4.5, 4.5)], Stroke::new(1.2_f32, crate::ui::theme::current(ui.ctx()).accent));
+                                                    p.line_segment([c + egui::vec2(-4.5, 4.5), c + egui::vec2(4.5, -4.5)], Stroke::new(1.2_f32, crate::ui::theme::current(ui.ctx()).accent));
                                                 }
                                                 2 => {
                                                     // Buch / Doppelseite (Grundlagen)
@@ -50,9 +50,9 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                                 3 => {
                                                     // KI-Knoten / Ollama (Lokale KI & APIs)
                                                     p.circle_stroke(c, 5.5, stroke);
-                                                    p.circle_filled(c, 2.0, ACCENT_BLUE);
-                                                    p.circle_filled(c + egui::vec2(0.0, -7.5), 1.3, ACCENT_BLUE);
-                                                    p.circle_filled(c + egui::vec2(0.0, 7.5), 1.3, ACCENT_BLUE);
+                                                    p.circle_filled(c, 2.0, crate::ui::theme::current(ui.ctx()).accent);
+                                                    p.circle_filled(c + egui::vec2(0.0, -7.5), 1.3, crate::ui::theme::current(ui.ctx()).accent);
+                                                    p.circle_filled(c + egui::vec2(0.0, 7.5), 1.3, crate::ui::theme::current(ui.ctx()).accent);
                                                 }
                                                 4 => {
                                                     // Blitz (KI-Agenten & Autopilot)
@@ -82,11 +82,11 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                             ui.add_space(4.0);
                                             ui.vertical(|ui| {
                                                 ui.horizontal(|ui| {
-                                                    ui.label(RichText::new(title).strong().size(13.5).color(Color32::WHITE));
+                                                    ui.label(RichText::new(title).strong().size(13.5).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                                     if let Some(tag) = badge {
                                                         ui.add_space(6.0);
                                                         egui::Frame::none()
-                                                            .fill(ACCENT_BLUE)
+                                                            .fill(crate::ui::theme::current(ui.ctx()).accent)
                                                             .rounding(Rounding::same(3.0))
                                                             .inner_margin(Margin::symmetric(5.0, 1.0))
                                                             .show(ui, |ui| {
@@ -94,7 +94,7 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                                             });
                                                     }
                                                 });
-                                                ui.label(RichText::new(sub).size(11.5).color(TEXT_MUTED));
+                                                ui.label(RichText::new(sub).size(11.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                             });
                                         });
                                     })

@@ -44,6 +44,28 @@ impl EditorTab {
 
     pub fn save(&mut self) -> std::io::Result<()> {
         if let Some(ref path) = self.path {
+            let eol_crlf = crate::ui::settings::live_files_default_eol() == 1;
+            let trim_ws = crate::ui::settings::live_files_trim_trailing_ws();
+            let final_nl = crate::ui::settings::live_files_insert_final_newline();
+
+            let mut out = self.content.replace("\r\n", "\n");
+            if trim_ws {
+                out = out
+                    .split('\n')
+                    .map(|line| line.trim_end_matches([' ', '\t']))
+                    .collect::<Vec<_>>()
+                    .join("\n");
+            }
+            if final_nl && !out.is_empty() && !out.ends_with('\n') {
+                out.push('\n');
+            }
+            if eol_crlf {
+                out = out.replace('\n', "\r\n");
+            }
+            if out != self.content {
+                self.content = out;
+                self.rope = Rope::from_str(&self.content);
+            }
             fs::write(path, &self.content)?;
             self.dirty = false;
         }

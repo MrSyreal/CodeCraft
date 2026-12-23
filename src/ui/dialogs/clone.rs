@@ -1,7 +1,6 @@
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.git.show_clone_dialog {
@@ -18,7 +17,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.add_sized([340.0, 22.0], egui::TextEdit::singleline(&mut m.git.clone_target).hint_text("/home/rene/projekte/mein-repo"));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new("Klonen").color(Color32::WHITE)).fill(BG_BUTTON_BLUE)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new("Klonen").color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                         let url = m.git.clone_url.clone();
                         let target = m.git.clone_target.clone();
                         match m.git.clone_repo(&url, &target) {

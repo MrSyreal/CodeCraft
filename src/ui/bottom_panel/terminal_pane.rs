@@ -171,11 +171,11 @@ pub(super) fn render_terminal_pane(
     let border_col = if has_focus {
         Color32::from_rgb(0, 122, 204)
     } else {
-        Color32::from_rgb(45, 45, 48)
+        crate::ui::theme::current(ui.ctx()).border
     };
 
     egui::Frame::none()
-        .fill(Color32::from_rgb(24, 24, 24))
+        .fill(crate::ui::theme::current(ui.ctx()).bg_editor)
         .stroke(egui::Stroke::new(if has_focus { 1.0_f32 } else { 0.5_f32 }, border_col))
         .rounding(egui::Rounding::ZERO)
         .inner_margin(egui::Margin::symmetric(10.0, 6.0))
@@ -219,7 +219,7 @@ pub(super) fn render_terminal_pane(
                             session.pty.search_matches.len()
                         )
                     };
-                    ui.label(RichText::new(count_txt).size(11.0).color(TEXT_MUTED));
+                    ui.label(RichText::new(count_txt).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                     if ui.small_button("↑").clicked() {
                         session.pty.search_prev();
                     }
@@ -235,7 +235,7 @@ pub(super) fn render_terminal_pane(
             }
 
             let avail = ui.available_size();
-            let font_size = 12.5_f32;
+            let font_size = crate::ui::settings::terminal_font_size(ui.ctx());
             let font_id = egui::FontId::monospace(font_size);
             let char_w = ui.fonts(|f| f.glyph_width(&font_id, 'M')).max(1.0);
             let row_h = ui.fonts(|f| f.row_height(&font_id)).max(1.0);
@@ -249,14 +249,15 @@ pub(super) fn render_terminal_pane(
                 .stick_to_bottom(!session.pty.search_open)
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    let job = session.pty.build_layout_job(font_size, has_focus);
+                    let pal = crate::ui::theme::current(ui.ctx());
+                    let job = session.pty.build_layout_job(font_size, has_focus, pal.text_bright, pal.bg_editor);
                     let galley = ui.fonts(|f| f.layout_job(job));
                     let min_w = ui.available_width().max(galley.size().x).max(80.0);
                     let min_h = (avail.y - 4.0).max(galley.size().y).max(row_h);
 
                     let (_, rect) = ui.allocate_space(egui::vec2(min_w, min_h));
                     let resp = ui.interact(rect, term_id, egui::Sense::click_and_drag());
-                    ui.painter().galley(rect.min, galley, TEXT_BRIGHT);
+                    ui.painter().galley(rect.min, galley, crate::ui::theme::current(ui.ctx()).text_bright);
 
                     if let Some(target_row) = session.pty.pending_scroll_row.take() {
                         let y = rect.min.y + (target_row as f32) * row_h;

@@ -8,7 +8,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         egui::TopBottomPanel::bottom("bottom_panel")
             .resizable(false)
             .exact_height(m.bottom_panel_height)
-            .frame(egui::Frame::none().fill(BG_CHROME).inner_margin(Margin::symmetric(10.0, 6.0)).stroke(Stroke::new(1.0_f32, BORDER)))
+            .frame(egui::Frame::none().fill(crate::ui::theme::current(ctx).bg_chrome).inner_margin(Margin::symmetric(10.0, 6.0)).stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ctx).border)))
             .show(ctx, |ui| {
                 super::header::render_header(ui, ctx, m);
                 ui.separator();
@@ -23,7 +23,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
         egui::TopBottomPanel::bottom("bottom_panel_resize_handle")
             .exact_height(6.0)
-            .frame(egui::Frame::none().fill(BG_CHROME))
+            .frame(egui::Frame::none().fill(crate::ui::theme::current(ctx).bg_chrome))
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
                 let resp = ui.interact(rect, ui.id().with("bp_drag"), egui::Sense::drag());

@@ -213,6 +213,64 @@ pub fn go_to_references(m: &mut CodeCraftModel, ctx: &egui::Context) {
 pub fn go_to_problem(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool) {
     m.show_bottom_panel = true;
     m.bottom_tab = crate::model::BottomTab::Problems;
+
+    // 1. Primär: Strukturierte Compiler-/Build-Diagnostics (dateiübergreifend)
+    if !m.build_diagnostics.items.is_empty() {
+        let active_info = active_editor_id(m).map(|(t_idx, id)| {
+            let text = m.tabs[t_idx].content.clone();
+            let (sc, _) = get_editor_char_range(ctx, id, &text);
+            let sb = char_to_byte_idx(&text, sc);
+            let cur_line = text[..sb].matches('\n').count() + 1;
+            (m.tabs[t_idx].path.clone(), cur_line)
+        });
+
+        let items = &m.build_diagnostics.items;
+        let chosen = if let Some((Some(cur_path), cur_line)) = active_info {
+            if forward {
+                items
+                    .iter()
+                    .find(|d| d.file == cur_path && d.line > cur_line)
+                    .or_else(|| {
+                        let last_same = items.iter().rposition(|d| d.file == cur_path);
+                        last_same
+                            .and_then(|idx| items.get(idx + 1))
+                            .or_else(|| items.first())
+                    })
+            } else {
+                items
+                    .iter()
+                    .rev()
+                    .find(|d| d.file == cur_path && d.line < cur_line)
+                    .or_else(|| {
+                        let first_same = items.iter().position(|d| d.file == cur_path);
+                        first_same
+                            .and_then(|idx| idx.checked_sub(1).and_then(|p| items.get(p)))
+                            .or_else(|| items.last())
+                    })
+            }
+        } else if forward {
+            items.first()
+        } else {
+            items.last()
+        };
+
+        if let Some(target) = chosen.cloned() {
+            open_file_at_line(m, ctx, &target.file, Some(target.line));
+            m.status_message = format!(
+                "{}:{} — {}",
+                target
+                    .file
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_default(),
+                target.line,
+                target.message
+            );
+            return;
+        }
+    }
+
+    // 2. Fallback: Marker-Suche (TODO/FIXME/ERROR) im aktiven Tab
     let Some((t_idx, id)) = active_editor_id(m) else { return };
     let text = m.tabs[t_idx].content.clone();
     let (sc, _) = get_editor_char_range(ctx, id, &text);

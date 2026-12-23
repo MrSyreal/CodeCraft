@@ -2,7 +2,6 @@ use eframe::egui::{self, Color32, Margin, RichText, Rounding};
 use crate::controller;
 use crate::model::CodeCraftModel;
 
-use super::*;
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_api_dialog {
@@ -29,7 +28,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 match m.api_dialog_tab {
                     0 => {
                         // Kompakte Provider-Liste oben
-                        ui.label(RichText::new(m.strings.tr("Select a profile to edit:", "Wähle ein Profil zum Bearbeiten:")).size(11.0).color(TEXT_MUTED));
+                        ui.label(RichText::new(m.strings.tr("Select a profile to edit:", "Wähle ein Profil zum Bearbeiten:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         ui.add_space(4.0);
                         ui.horizontal_wrapped(|ui| {
                             for (idx, p) in m.llm_profiles.iter().enumerate() {
@@ -41,14 +40,14 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     RichText::new(label)
                                         .size(11.5)
                                         .color(if is_sel {
-                                            Color32::WHITE
+                                            crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent)
                                         } else if ready {
                                             Color32::from_rgb(137, 209, 133)
                                         } else {
-                                            TEXT_MUTED
+                                            crate::ui::theme::current(ui.ctx()).text_muted
                                         }),
                                 )
-                                .fill(if is_sel { ACCENT_BLUE } else { Color32::from_rgb(40, 42, 48) });
+                                .fill(if is_sel { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).bg_input });
                                 if ui.add(btn).clicked() {
                                     m.selected_api_idx = idx;
                                 }
@@ -64,7 +63,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                             let is_sel_idx = m.selected_api_idx;
                             egui::Frame::none()
-                                .fill(Color32::from_rgb(34, 36, 42))
+                                .fill(crate::ui::theme::current(ui.ctx()).bg_input)
                                 .rounding(Rounding::same(6.0))
                                 .inner_margin(Margin::same(10.0))
                                 .show(ui, |ui| {
@@ -74,7 +73,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         } else {
                                             RichText::new("○ API-Key fehlt").size(11.0).color(Color32::from_rgb(230, 170, 80))
                                         };
-                                        ui.label(RichText::new(&p.name).strong().size(13.0).color(TEXT_BRIGHT));
+                                        ui.label(RichText::new(&p.name).strong().size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                                         ui.add_space(8.0);
                                         ui.label(status_txt);
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -136,22 +135,22 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     }
 
                     1 => {
-                        ui.label(RichText::new(m.strings.tr("Click a provider to add it to your list:", "Klicke auf einen Anbieter, um ihn zu deiner Liste hinzuzufügen:")).size(11.5).color(TEXT_BRIGHT));
+                        ui.label(RichText::new(m.strings.tr("Click a provider to add it to your list:", "Klicke auf einen Anbieter, um ihn zu deiner Liste hinzuzufügen:")).size(11.5).color(crate::ui::theme::current(ui.ctx()).text_bright));
                         ui.add_space(8.0);
                         for preset in crate::llm::preset_profiles() {
                             egui::Frame::none()
-                                .fill(Color32::from_rgb(34, 36, 42))
+                                .fill(crate::ui::theme::current(ui.ctx()).bg_input)
                                 .rounding(Rounding::same(5.0))
                                 .inner_margin(Margin::symmetric(10.0, 6.0))
                                 .show(ui, |ui| {
                                     ui.horizontal(|ui| {
                                         ui.vertical(|ui| {
-                                            ui.label(RichText::new(&preset.name).strong().color(TEXT_BRIGHT));
-                                            ui.label(RichText::new(format!("{} · {}", preset.kind_badge(), preset.model)).size(10.5).color(TEXT_MUTED));
+                                            ui.label(RichText::new(&preset.name).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
+                                            ui.label(RichText::new(format!("{} · {}", preset.kind_badge(), preset.model)).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                             if ui
-                                                .add(egui::Button::new(RichText::new(m.strings.tr("+ Add", "+ Hinzufügen")).color(Color32::WHITE)).fill(BG_BUTTON_BLUE))
+                                                .add(egui::Button::new(RichText::new(m.strings.tr("+ Add", "+ Hinzufügen")).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
                                                 .clicked()
                                             {
                                                 m.llm_profiles.push(preset);
@@ -187,10 +186,10 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             .unwrap_or(false);
 
                         if !ollama_installed {
-                            ui.label(RichText::new("Ollama ist auf diesem System noch nicht installiert.").color(TEXT_BRIGHT));
+                            ui.label(RichText::new("Ollama ist auf diesem System noch nicht installiert.").color(crate::ui::theme::current(ui.ctx()).text_bright));
                             ui.add_space(6.0);
                             if ui
-                                .add(egui::Button::new(RichText::new("⬇ Ollama jetzt installieren").color(Color32::WHITE)).fill(BG_BUTTON_BLUE))
+                                .add(egui::Button::new(RichText::new("⬇ Ollama jetzt installieren").color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
                                 .clicked()
                             {
                                 controller::start_terminal_command_async(m, "curl -fsSL https://ollama.com/install.sh | sh");
@@ -206,7 +205,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 }
                             });
                             ui.add_space(8.0);
-                            ui.label(RichText::new("Schnell-Download beliebter Modelle:").size(11.5).color(TEXT_BRIGHT));
+                            ui.label(RichText::new("Schnell-Download beliebter Modelle:").size(11.5).color(crate::ui::theme::current(ui.ctx()).text_bright));
                             ui.horizontal_wrapped(|ui| {
                                 for model in ["qwen2.5-coder:7b", "gemma2:9b", "llama3", "deepseek-r1:14b"] {
                                     if ui.button(format!("⬇ {}", model)).clicked() {
@@ -249,12 +248,12 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.add_space(8.0);
                 ui.separator();
                 if !m.api_test_status.is_empty() {
-                    ui.label(RichText::new(&m.api_test_status).size(11.0).color(ACCENT_BLUE));
+                    ui.label(RichText::new(&m.api_test_status).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
                     ui.add_space(4.0);
                 }
                 ui.horizontal(|ui| {
                     if ui
-                        .add(egui::Button::new(RichText::new(m.strings.tr("Save", "Speichern")).color(Color32::WHITE)).fill(BG_BUTTON_BLUE))
+                        .add(egui::Button::new(RichText::new(m.strings.tr("Save", "Speichern")).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
                         .clicked()
                     {
                         match crate::llm::save_profiles(&m.llm_profiles) {
