@@ -170,7 +170,7 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     ui.separator();
     if menu_item(ui, m.strings.tr("About", "Info"), "") {
         m.show_about = true;
-        m.status_message = "CodeCraft v0.1.0 (MVC / Agent-First)".into();
+        m.status_message = concat!("CodeCraft v", env!("CARGO_PKG_VERSION"), " (MVC / Agent-First)").into();
     }
 }
 
