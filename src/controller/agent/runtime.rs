@@ -7,17 +7,16 @@ use crate::controller::*;
 
 use super::*;
 
-pub(super) fn parse_agent_step(raw: &str) -> Option<AgentStep> {
+pub fn parse_agent_step(raw: &str) -> Option<AgentStep> {
     let trimmed = raw.trim();
     if let Ok(step) = serde_json::from_str::<AgentStep>(trimmed) {
         return Some(step);
     }
-    if let Some(rest) = trimmed.strip_prefix("```") {
-        let after_lang = rest.find('\n').map(|i| &rest[i + 1..]).unwrap_or(rest);
-        if let Some(inner) = after_lang.trim().strip_suffix("```") {
-            if let Ok(step) = serde_json::from_str::<AgentStep>(inner.trim()) {
-                return Some(step);
-            }
+    for (idx, _) in trimmed.match_indices('{') {
+        let mut stream =
+            serde_json::Deserializer::from_str(&trimmed[idx..]).into_iter::<AgentStep>();
+        if let Some(Ok(step)) = stream.next() {
+            return Some(step);
         }
     }
     None
@@ -142,12 +141,16 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
                         let readonly = matches!(
                             action.tool.as_str(),
                             "list_dir" | "read_file" | "search_workspace"
-                        );
-                        let auto_ok = m.auto_pilot
-                            || (readonly
-                                && m.agents_config
-                                    .for_role(&m.active_role)
-                                    .auto_approve_readonly);
+                        ) || (action.tool == "fetch_docs" && m.web_docs_enabled);
+                        let auto_ok = if !readonly && m.web_tainted_session {
+                            false
+                        } else {
+                            m.auto_pilot
+                                || (readonly
+                                    && m.agents_config
+                                        .for_role(&m.active_role)
+                                        .auto_approve_readonly)
+                        };
 
                         if auto_ok {
                             m.chat_history.push(ChatMessage {
@@ -167,12 +170,24 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
                             role: role_label,
                             text: step.thought,
                         });
+                        crate::chat_sessions::persist_active_session(m);
                     }
                 } else {
+                    let looks_like_broken_tool =
+                        raw.contains("\"action\"") && raw.contains("\"tool\"");
                     m.chat_history.push(ChatMessage {
                         role: role_label,
                         text: raw,
                     });
+                    crate::chat_sessions::persist_active_session(m);
+                    if looks_like_broken_tool {
+                        let warn = "⚠ Ungültiges Tool-JSON in der Modellantwort erkannt (z. B. fehlendes Escape-Zeichen). Es wurde nichts ausgeführt und kein Bestätigen-Button erzeugt — bitte erneut versuchen oder `edit_file` für kleinere Ausschnitte nutzen.";
+                        m.chat_history.push(ChatMessage {
+                            role: "System".into(),
+                            text: warn.into(),
+                        });
+                        m.status_message = warn.into();
+                    }
                 }
             }
             Err(err) => {
@@ -220,6 +235,48 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
                 }
             }
         }
+        "edit_file" => {
+            let rel = call.args["path"].as_str().unwrap_or("");
+            let old_text = call.args["old_text"].as_str().unwrap_or("");
+            let new_text = call.args["new_text"].as_str().unwrap_or("");
+            if rel.is_empty() || old_text.is_empty() {
+                "FEHLER: Parameter 'path' und 'old_text' sind erforderlich.".to_string()
+            } else {
+                match crate::agent::resolve_workspace_path(&ws, rel) {
+                    Err(e) => format!("FEHLER: {}", e),
+                    Ok(target) => match std::fs::read_to_string(&target) {
+                        Err(e) => format!("FEHLER beim Lesen von {}: {}", rel, e),
+                        Ok(orig) => match crate::agent::apply_unique_edit(&orig, old_text, new_text, rel) {
+                            Err(e) => format!("FEHLER: {}", e),
+                            Ok((updated, fuzzy_ws)) => {
+                                let mut cs =
+                                    crate::diff::ChangeSet::new(format!("Agent edit: {}", rel));
+                                cs.add_file_change(target.clone(), updated.clone(), None);
+                                let (_, added, removed) = cs.stats();
+                                match cs.apply_all() {
+                                    Ok(_) => {
+                                        for tab in &mut m.tabs {
+                                            if tab.path.as_deref() == Some(target.as_path()) {
+                                                tab.content = updated.clone();
+                                                tab.dirty = false;
+                                            }
+                                        }
+                                        m.last_agent_changeset = Some(cs);
+                                        refresh_explorer(m);
+                                        let note = if fuzzy_ws { " [Whitespace-Fallback]" } else { "" };
+                                        format!(
+                                            "Datei via ChangeSet gezielt bearbeitet{}: {} (+{} / -{} Zeilen; Rollback verfügbar)",
+                                            note, rel, added, removed
+                                        )
+                                    }
+                                    Err(e) => format!("FEHLER beim Schreiben von {}: {}", rel, e),
+                                }
+                            }
+                        },
+                    },
+                }
+            }
+        }
         "suggest_extension" => {
             let query = call.args["query"]
                 .as_str()
@@ -256,6 +313,19 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
                 Err(e) => format!("FEHLER: {}", e),
             }
         }
+        "fetch_docs" => {
+            if !m.web_docs_enabled {
+                "FEHLER: Web-Doku-Zugriff ('🌐 Docs') ist deaktiviert. Bitte zuerst im Chat-Header aktivieren.".to_string()
+            } else if let Some(url) = call.args["url"].as_str() {
+                m.web_tainted_session = true;
+                match crate::agent::fetch_docs_url(url) {
+                    Ok(s) => s,
+                    Err(e) => format!("FEHLER: {}", e),
+                }
+            } else {
+                "FEHLER: Parameter 'url' fehlt für fetch_docs.".to_string()
+            }
+        }
         _ => match execute_tool(&ws, &call) {
             Ok(s) => s,
             Err(e) => format!("FEHLER: {}", e),
@@ -265,12 +335,8 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
         m.install_suggestion = Some(sug);
     }
     m.terminal_lines.push(format!("[Agent-Tool {}] -> {}", call.tool, out.lines().next().unwrap_or("ok")));
-    m.chat_history.push(ChatMessage {
-        role: "Tool-Ergebnis".into(),
-        text: out.clone(),
-    });
-    // Loop automatisch fortsetzen, damit der Agent auf das Ergebnis reagieren kann
-    send_agent_message(m, Some(format!("Tool-Ergebnis für {}: {}", call.tool, out)));
+    // Loop automatisch fortsetzen (send_agent_message legt genau einen 'Tool-Ergebnis'-Eintrag an)
+    send_agent_message(m, Some(format!("Tool-Ergebnis für {}:\n{}", call.tool, out)));
 }
 
 pub fn approve_pending_action(m: &mut CodeCraftModel) {

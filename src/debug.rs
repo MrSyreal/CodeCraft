@@ -60,7 +60,7 @@ impl DebugState {
             for line in lines {
                 match engine {
                     "gdb" | "pdb" => cmds.push(format!("break {}:{}", file.display(), line)),
-                    "node" => cmds.push(format!("sb({}, {})", line, format!("\"{}\"", file.display()))),
+                    "node" => cmds.push(format!("sb({}, \"{}\")", line, file.display())),
                     _ => {}
                 }
             }
@@ -122,15 +122,4 @@ impl DebugState {
         }
     }
 
-    pub fn run_command_for_file(file: &Path) -> Option<String> {
-        let ext = file.extension()?.to_str()?.to_lowercase();
-        let py = if cfg!(target_os = "windows") { "py" } else { "python3" };
-        match ext.as_str() {
-            "rs" => Some("cargo run".into()),
-            "py" => Some(format!("{} \"{}\"", py, file.display())),
-            "js" => Some(format!("node \"{}\"", file.display())),
-            "sh" => Some(format!("bash \"{}\"", file.display())),
-            _ => None,
-        }
-    }
 }

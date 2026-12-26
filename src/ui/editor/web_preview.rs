@@ -27,6 +27,14 @@ pub(super) fn render_split_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, ac
                                             let (ln, col) = crate::completions::cursor_line_col(&tab.content, cr.primary.ccursor.index);
                                             m.editor_cursor_line = ln;
                                             m.editor_cursor_col = col;
+                                            let c1 = cr.primary.ccursor.index;
+                                            let c2 = cr.secondary.ccursor.index;
+                                            if c1 != c2 {
+                                                let (s, e) = if c1 < c2 { (c1, c2) } else { (c2, c1) };
+                                                m.editor_selected_text = tab.content.chars().skip(s).take(e - s).collect();
+                                            } else if te_output.response.has_focus() {
+                                                m.editor_selected_text.clear();
+                                            }
                                         }
                                         let ac_lang = crate::completions::detect_language(
                                             m.status_language_override.as_deref(),

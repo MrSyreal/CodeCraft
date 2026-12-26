@@ -76,12 +76,15 @@ pub fn line_col_to_char_idx(content: &str, target_line: usize, target_col: usize
     let mut char_idx = 0usize;
     for ch in content.chars() {
         if cur_line == target_line {
-            let mut col = 1usize;
-            for c2 in content[content.char_indices().nth(char_idx).map(|(b, _)| b).unwrap_or(content.len())..].chars() {
+            let byte_start = content
+                .char_indices()
+                .nth(char_idx)
+                .map(|(b, _)| b)
+                .unwrap_or(content.len());
+            for (col, c2) in (1usize..).zip(content[byte_start..].chars()) {
                 if col >= target_col || c2 == '\n' {
                     break;
                 }
-                col += 1;
                 char_idx += 1;
             }
             return char_idx;

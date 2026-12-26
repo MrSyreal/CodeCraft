@@ -7,6 +7,7 @@ use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
+                crate::chat_sessions::sync_workspace_sessions(m);
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(m.strings.tr("Chat", "Chat")).strong().size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                     let learn_label = if m.learning_mode {
@@ -33,6 +34,30 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             "Profi-Modus aktiv (Lern-Modus aus).".into()
                         };
                     }
+                    let docs_label = if m.web_docs_enabled {
+                        RichText::new(m.strings.tr("🌐 Docs: ON", "🌐 Docs: AN")).size(10.5).color(Color32::WHITE)
+                    } else {
+                        RichText::new(m.strings.tr("🌐 Docs", "🌐 Docs")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
+                    };
+                    let mut docs_btn = egui::Button::new(docs_label).rounding(Rounding::same(3.0));
+                    if m.web_docs_enabled {
+                        docs_btn = docs_btn.fill(Color32::from_rgb(46, 125, 92));
+                    }
+                    if ui
+                        .add(docs_btn)
+                        .on_hover_text(m.strings.tr(
+                            "Opt-in: allow read-only fetch_docs from trusted dev docs (docs.rs, MDN, crates.io, Python docs). Disables Auto-Pilot for edits after web access.",
+                            "Opt-in: erlaubt schreibgeschütztes fetch_docs für vertrauenswürdige Doku-Domains (docs.rs, MDN, crates.io, Python-Docs). Erzwingt danach Bestätigung für Edits.",
+                        ))
+                        .clicked()
+                    {
+                        m.web_docs_enabled = !m.web_docs_enabled;
+                        m.status_message = if m.web_docs_enabled {
+                            "Web-Doku-Zugriff (fetch_docs, Allowlist) aktiviert.".into()
+                        } else {
+                            "Web-Doku-Zugriff deaktiviert (100 % offline).".into()
+                        };
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button("↻").on_hover_text(m.strings.tr("Reload agents.json", "agents.json neu laden")).clicked() {
                             controller::reload_agents_config(m);
@@ -47,10 +72,49 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             m.show_api_dialog = !m.show_api_dialog;
                         }
                         if ui.small_button("+").on_hover_text(m.strings.tr("Start new chat session", "Neue Chat-Sitzung starten")).clicked() {
-                            m.chat_history.clear();
-                            m.pending_action = None;
-                            m.workflow_stage = 1;
+                            crate::chat_sessions::start_new_session(m);
                             m.status_message = m.strings.tr("New chat session started.", "Neue Chat-Sitzung gestartet.").into();
+                        }
+                        let mut switch_to: Option<String> = None;
+                        let mut delete_id: Option<String> = None;
+                        ui.menu_button("🕒", |ui| {
+                            ui.label(
+                                RichText::new(m.strings.tr("Workspace Chat History", "Workspace-Chat-Verlauf"))
+                                    .strong()
+                                    .size(11.5),
+                            );
+                            ui.separator();
+                            if m.chat_sessions.is_empty() {
+                                ui.label(
+                                    RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
+                                        .size(11.0)
+                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                );
+                            } else {
+                                for sess in &m.chat_sessions {
+                                    let active = sess.id == m.active_chat_session_id;
+                                    ui.horizontal(|ui| {
+                                        let lbl = format!("{} ({})", sess.title, sess.messages.len());
+                                        if ui.selectable_label(active, lbl).clicked() {
+                                            switch_to = Some(sess.id.clone());
+                                            ui.close_menu();
+                                        }
+                                        if ui.small_button("×").on_hover_text("Sitzung löschen").clicked() {
+                                            delete_id = Some(sess.id.clone());
+                                        }
+                                    });
+                                }
+                            }
+                        })
+                        .response
+                        .on_hover_text(m.strings.tr("Saved chat sessions for this workspace", "Gespeicherte Chat-Sitzungen für diesen Workspace"));
+                        if let Some(id) = switch_to {
+                            crate::chat_sessions::switch_session(m, &id);
+                            m.status_message = m.strings.tr("Chat session loaded.", "Chat-Sitzung geladen.").into();
+                        }
+                        if let Some(id) = delete_id {
+                            crate::chat_sessions::delete_session(m, &id);
+                            m.status_message = m.strings.tr("Chat session deleted.", "Chat-Sitzung gelöscht.").into();
                         }
                     });
                 });

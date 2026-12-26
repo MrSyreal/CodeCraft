@@ -261,10 +261,8 @@ fn parse_rust_header(line: &str) -> Option<(DiagnosticSeverity, Option<String>, 
     let trimmed = line.trim_start();
     let (sev, rest) = if let Some(r) = trimmed.strip_prefix("error") {
         (DiagnosticSeverity::Error, r)
-    } else if let Some(r) = trimmed.strip_prefix("warning") {
-        (DiagnosticSeverity::Warning, r)
     } else {
-        return None;
+        (DiagnosticSeverity::Warning, trimmed.strip_prefix("warning")?)
     };
 
     if let Some(after_bracket) = rest.strip_prefix('[') {

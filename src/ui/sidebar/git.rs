@@ -1,7 +1,7 @@
 use eframe::egui::{self, Color32, RichText};
 use crate::commands::Command;
 use crate::controller;
-use crate::model::{BottomTab, CodeCraftModel};
+use crate::model::CodeCraftModel;
 
 
 #[allow(unused_variables)]
@@ -92,7 +92,43 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                         // Zustand 3: Aktives Git-Repository (Staged / Unstaged / Commit / Sync)
                         Some(ws) => {
                             if !m.git.branch.is_empty() {
-                                ui.label(RichText::new(format!("⎇ {}", m.git.branch)).size(11.5).color(crate::ui::theme::current(ui.ctx()).accent));
+                                let mut switch_branch: Option<String> = None;
+                                let mut create_branch: Option<String> = None;
+                                ui.horizontal(|ui| {
+                                    egui::ComboBox::from_id_salt("git_branch_switcher")
+                                        .selected_text(
+                                            RichText::new(format!("⎇ {}", m.git.branch))
+                                                .size(11.5)
+                                                .color(crate::ui::theme::current(ui.ctx()).accent),
+                                        )
+                                        .width((ui.available_width() - 36.0).max(90.0))
+                                        .show_ui(ui, |ui| {
+                                            for br in &m.git.branches {
+                                                let active = br == &m.git.branch;
+                                                if ui.selectable_label(active, br).clicked() && !active {
+                                                    switch_branch = Some(br.clone());
+                                                }
+                                            }
+                                        });
+                                    ui.menu_button("+", |ui| {
+                                        ui.label(RichText::new("Neuer Branch:").size(11.0));
+                                        let r = ui.text_edit_singleline(&mut m.git.new_branch_name);
+                                        let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                                        if ui.button("Erstellen").clicked() || enter {
+                                            create_branch = Some(m.git.new_branch_name.clone());
+                                            ui.close_menu();
+                                        }
+                                    })
+                                    .response
+                                    .on_hover_text("Neuen Branch erstellen (git checkout -b)");
+                                });
+                                if let Some(b) = switch_branch {
+                                    m.git.checkout_branch(&ws, &b);
+                                }
+                                if let Some(nb) = create_branch {
+                                    m.git.create_branch(&ws, &nb);
+                                    m.git.new_branch_name.clear();
+                                }
                             }
                             ui.add_sized(
                                 [ui.available_width(), 44.0],
@@ -116,6 +152,23 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 }
                                 if ui.small_button("Sync").on_hover_text("Pull & Push").clicked() {
                                     m.git.sync(&ws);
+                                }
+                            });
+                            ui.horizontal(|ui| {
+                                if ui.small_button("Stash").on_hover_text("Arbeitsverzeichnis im Stash sichern").clicked() {
+                                    m.git.stash_push(&ws);
+                                }
+                                let pop_lbl = if m.git.stash_count > 0 {
+                                    format!("Pop ({})", m.git.stash_count)
+                                } else {
+                                    "Pop".to_string()
+                                };
+                                if ui
+                                    .add_enabled(m.git.stash_count > 0, egui::Button::new(pop_lbl).small())
+                                    .on_hover_text("Letzten Stash wiederherstellen (git stash pop)")
+                                    .clicked()
+                                {
+                                    m.git.stash_pop(&ws);
                                 }
                             });
                             if !m.git.last_output.is_empty() {
@@ -143,9 +196,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                             .add(egui::Label::new(RichText::new(&ch.path).color(crate::ui::theme::current(ui.ctx()).text_bright)).truncate().sense(egui::Sense::click()))
                                             .clicked()
                                         {
-                                            m.show_bottom_panel = true;
-                                            m.bottom_tab = BottomTab::Terminal;
-                                            m.active_pty_mut().send_line(&format!("git diff --cached -- \"{}\"", ch.path));
+                                            m.git.open_diff(&ws, &ch.path, true);
                                         }
                                         if ui.small_button("−").on_hover_text("Aus Staging entfernen").clicked() {
                                             m.git.unstage_file(&ws, &ch.path);
@@ -176,9 +227,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                             .add(egui::Label::new(RichText::new(&ch.path).color(crate::ui::theme::current(ui.ctx()).text_bright)).truncate().sense(egui::Sense::click()))
                                             .clicked()
                                         {
-                                            m.show_bottom_panel = true;
-                                            m.bottom_tab = BottomTab::Terminal;
-                                            m.active_pty_mut().send_line(&format!("git diff -- \"{}\"", ch.path));
+                                            m.git.open_diff(&ws, &ch.path, false);
                                         }
                                         if ui.small_button("+").on_hover_text("Stagen").clicked() {
                                             m.git.stage_file(&ws, &ch.path);
@@ -189,7 +238,137 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                     });
                                 }
                             });
+                            render_git_diff_window(ctx, m, &ws);
                         }
                     }
                 
+}
+
+fn render_git_diff_window(ctx: &egui::Context, m: &mut CodeCraftModel, ws: &std::path::Path) {
+    let Some(diff_view) = m.git.active_diff.clone() else {
+        return;
+    };
+    let mut open = true;
+    let mut apply_req: Option<(usize, bool)> = None;
+    let mut refresh_req = false;
+
+    let badge = if diff_view.staged { "Staged" } else { "Unstaged" };
+    egui::Window::new(format!("Git Diff — {} [{}]", diff_view.file_path, badge))
+        .collapsible(false)
+        .default_size([820.0, 520.0])
+        .open(&mut open)
+        .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                let mode_lbl = if m.git.unified_diff_mode {
+                    "Ansicht: Unified (zu Side-by-Side wechseln)"
+                } else {
+                    "Ansicht: Side-by-Side (zu Unified wechseln)"
+                };
+                if ui.small_button(mode_lbl).clicked() {
+                    m.git.unified_diff_mode = !m.git.unified_diff_mode;
+                }
+                if ui.small_button("↻ Aktualisieren").clicked() {
+                    refresh_req = true;
+                }
+                ui.label(
+                    RichText::new(format!("{} Hunk(s)", diff_view.hunks.len()))
+                        .size(11.0)
+                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                );
+            });
+            ui.separator();
+
+            if diff_view.hunks.is_empty() {
+                ui.label("Keine Text-Änderungen für diese Datei vorhanden.");
+            } else {
+                egui::ScrollArea::both()
+                    .id_salt("git_diff_window_scroll")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        for (h_idx, hunk) in diff_view.hunks.iter().enumerate() {
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new(&hunk.header)
+                                        .monospace()
+                                        .size(11.0)
+                                        .color(Color32::from_rgb(125, 180, 240)),
+                                );
+                                let btn_lbl = if diff_view.staged {
+                                    "− Hunk entstagen"
+                                } else {
+                                    "+ Hunk stagen"
+                                };
+                                if ui.small_button(btn_lbl).clicked() {
+                                    apply_req = Some((h_idx, diff_view.staged));
+                                }
+                            });
+
+                            if m.git.unified_diff_mode {
+                                for line in &hunk.lines {
+                                    let (bg, fg) = if line.starts_with('+') {
+                                        (Color32::from_rgba_unmultiplied(46, 125, 92, 65), Color32::from_rgb(165, 235, 180))
+                                    } else if line.starts_with('-') {
+                                        (Color32::from_rgba_unmultiplied(165, 55, 55, 65), Color32::from_rgb(245, 165, 165))
+                                    } else {
+                                        (Color32::TRANSPARENT, crate::ui::theme::current(ui.ctx()).text_bright)
+                                    };
+                                    egui::Frame::none().fill(bg).show(ui, |ui| {
+                                        ui.set_min_width(ui.available_width());
+                                        ui.label(RichText::new(line).monospace().size(11.5).color(fg));
+                                    });
+                                }
+                            } else {
+                                let rows = crate::git::build_side_by_side_rows(hunk);
+                                let col_w = ((ui.available_width() - 16.0) * 0.5).max(160.0);
+                                for (left, right) in rows {
+                                    ui.horizontal(|ui| {
+                                        let (l_bg, l_fg) = match left.as_deref() {
+                                            Some(s) if s.starts_with('-') => (
+                                                Color32::from_rgba_unmultiplied(165, 55, 55, 65),
+                                                Color32::from_rgb(245, 165, 165),
+                                            ),
+                                            _ => (Color32::TRANSPARENT, crate::ui::theme::current(ui.ctx()).text_bright),
+                                        };
+                                        egui::Frame::none().fill(l_bg).show(ui, |ui| {
+                                            ui.set_width(col_w);
+                                            ui.label(
+                                                RichText::new(left.as_deref().unwrap_or(""))
+                                                    .monospace()
+                                                    .size(11.5)
+                                                    .color(l_fg),
+                                            );
+                                        });
+                                        let (r_bg, r_fg) = match right.as_deref() {
+                                            Some(s) if s.starts_with('+') => (
+                                                Color32::from_rgba_unmultiplied(46, 125, 92, 65),
+                                                Color32::from_rgb(165, 235, 180),
+                                            ),
+                                            _ => (Color32::TRANSPARENT, crate::ui::theme::current(ui.ctx()).text_bright),
+                                        };
+                                        egui::Frame::none().fill(r_bg).show(ui, |ui| {
+                                            ui.set_width(col_w);
+                                            ui.label(
+                                                RichText::new(right.as_deref().unwrap_or(""))
+                                                    .monospace()
+                                                    .size(11.5)
+                                                    .color(r_fg),
+                                            );
+                                        });
+                                    });
+                                }
+                            }
+                            ui.add_space(6.0);
+                            ui.separator();
+                        }
+                    });
+            }
+        });
+
+    if !open {
+        m.git.active_diff = None;
+    } else if let Some((h_idx, unstage)) = apply_req {
+        m.git.apply_hunk(ws, h_idx, unstage);
+    } else if refresh_req {
+        m.git.open_diff(ws, &diff_view.file_path, diff_view.staged);
+    }
 }

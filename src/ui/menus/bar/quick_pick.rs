@@ -66,10 +66,13 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel, search_rect: e
                                             ];
 
                                             for (label, shortcut, action) in items {
-                                                if !q.is_empty() && !q.starts_with('>') && !q.starts_with('%') {
-                                                    if !label.to_lowercase().contains(&q.to_lowercase()) && action != "close" {
-                                                        continue;
-                                                    }
+                                                if !q.is_empty()
+                                                    && !q.starts_with('>')
+                                                    && !q.starts_with('%')
+                                                    && !label.to_lowercase().contains(&q.to_lowercase())
+                                                    && action != "close"
+                                                {
+                                                    continue;
                                                 }
                                                 ui.horizontal(|ui| {
                                                     if ui.selectable_label(false, label).clicked() {

@@ -41,9 +41,9 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                 }
                                 if ui.small_button(m.strings.tr("↻ Check Status", "↻ Status prüfen")).clicked() {
                                     for p in &mut m.forwarded_ports {
-                                        let addr = format!("127.0.0.1:{}", p.port);
+                                        let addr = std::net::SocketAddr::from(([127, 0, 0, 1], p.port));
                                         p.active = std::net::TcpStream::connect_timeout(
-                                            &addr.parse().unwrap(),
+                                            &addr,
                                             std::time::Duration::from_millis(120),
                                         )
                                         .is_ok();

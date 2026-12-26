@@ -110,7 +110,7 @@ pub fn load_local_extensions(m: &mut CodeCraftModel) {
 /// Deinstalliert eine lokale Erweiterung (entfernt Ordner aus ~/.codecraft/extensions/)
 pub fn uninstall_extension(m: &mut CodeCraftModel, ext_id: &str) {
     let dir = extensions_dir();
-    let short_name = ext_id.split('.').last().unwrap_or(ext_id);
+    let short_name = ext_id.split('.').next_back().unwrap_or(ext_id);
     for candidate in [dir.join(ext_id), dir.join(short_name)] {
         if candidate.is_dir() {
             let _ = std::fs::remove_dir_all(&candidate);

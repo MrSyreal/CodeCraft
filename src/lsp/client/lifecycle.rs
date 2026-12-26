@@ -142,6 +142,22 @@ impl LspClient {
                                     st.hover_text = parse_hover_result(result);
                                 } else if id == st.pending_def_id {
                                     st.definition_target = parse_definition_result(result);
+                                } else if id == st.pending_format_id {
+                                    let edits = parse_text_edits(result);
+                                    if !edits.is_empty() {
+                                        if let Some(p) = st.pending_format_path.clone() {
+                                            st.format_edits = Some((p, edits));
+                                        }
+                                    }
+                                } else if id == st.pending_rename_id {
+                                    let map = parse_workspace_edit(result);
+                                    if !map.is_empty() {
+                                        st.rename_edits = Some(map);
+                                    }
+                                } else if id == st.pending_refs_id {
+                                    st.references_result = Some(parse_references_result(result));
+                                } else if id == st.pending_actions_id {
+                                    st.code_actions_result = Some(parse_code_actions_result(result));
                                 }
                             }
                             if let Some(c) = &ctx_opt {

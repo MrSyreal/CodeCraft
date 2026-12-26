@@ -49,7 +49,31 @@ pub fn run_open_or_create_launch_json(m: &mut CodeCraftModel, ctx: &egui::Contex
 pub fn run_start_debugging(m: &mut CodeCraftModel) {
     m.show_left_sidebar = true;
     m.sidebar_mode = SidebarMode::Debug;
+    if m.dap.is_running() {
+        m.dap.continue_exec();
+        m.status_message = "DAP: Fortsetzen (F5)".into();
+        return;
+    }
     let bp_count: usize = m.debug.breakpoints.values().map(|s| s.len()).sum();
+    if let Some(active_file) = m.tabs.get(m.active_tab).and_then(|t| t.path.clone()) {
+        match m
+            .dap
+            .start(m.workspace_root.as_deref(), &active_file, &m.debug.breakpoints)
+        {
+            Ok(msg) => {
+                m.debug.active = true;
+                m.debug.engine = m.dap.adapter_name.clone();
+                m.show_bottom_panel = true;
+                m.bottom_tab = crate::model::BottomTab::DebugConsole;
+                m.terminal_lines.push(format!("[DAP] {} ({} Haltepunkte)", msg, bp_count));
+                m.status_message = msg;
+                return;
+            }
+            Err(reason) => {
+                m.terminal_lines.push(format!("[DAP Fallback] {}", reason));
+            }
+        }
+    }
     terminal_run_active_file(m);
     m.status_message = format!(
         "{} ({} {})",
@@ -57,6 +81,62 @@ pub fn run_start_debugging(m: &mut CodeCraftModel) {
         bp_count,
         m.strings.tr("breakpoints", "Haltepunkte")
     );
+}
+
+pub fn debug_step_over(m: &mut CodeCraftModel) {
+    if m.dap.is_running() {
+        m.dap.step_over();
+    } else {
+        let c = m.debug.cmd_step_over().to_string();
+        m.active_pty_mut().send_line(&c);
+    }
+}
+
+pub fn debug_step_into(m: &mut CodeCraftModel) {
+    if m.dap.is_running() {
+        m.dap.step_into();
+    } else {
+        let c = m.debug.cmd_step_into().to_string();
+        m.active_pty_mut().send_line(&c);
+    }
+}
+
+pub fn debug_step_out(m: &mut CodeCraftModel) {
+    if m.dap.is_running() {
+        m.dap.step_out();
+    } else {
+        let c = m.debug.cmd_step_out().to_string();
+        m.active_pty_mut().send_line(&c);
+    }
+}
+
+pub fn debug_stop(m: &mut CodeCraftModel) {
+    if m.dap.is_running() {
+        m.dap.stop();
+    } else {
+        let c = m.debug.cmd_stop().to_string();
+        m.active_pty_mut().send_line(&c);
+    }
+    m.debug.active = false;
+    m.debug.current_line = None;
+    m.status_message = "Debug-Sitzung gestoppt.".into();
+}
+
+pub fn debug_evaluate_watch(m: &mut CodeCraftModel, expr: &str) {
+    let trimmed = expr.trim();
+    if trimmed.is_empty() {
+        return;
+    }
+    if !m.debug.watch_results.iter().any(|(k, _)| k == trimmed) {
+        m.debug
+            .watch_results
+            .push((trimmed.to_string(), "(ausstehend)".into()));
+    }
+    if m.dap.is_running() {
+        m.dap.evaluate_watch(trimmed);
+    } else {
+        m.active_pty_mut().send_line(&format!("p {}", trimmed));
+    }
 }
 
 pub fn debug_toggle_breakpoint_at_cursor(m: &mut CodeCraftModel, ctx: &egui::Context) {

@@ -94,6 +94,40 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                     );
                                 }
+                                if !m.chat_history.is_empty() {
+                                    ui.separator();
+                                    ui.horizontal(|ui| {
+                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                            if ui
+                                                .small_button(m.strings.tr(
+                                                    "📋 Copy full chat",
+                                                    "📋 Kompletten Chat kopieren",
+                                                ))
+                                                .on_hover_text(m.strings.tr(
+                                                    "Copy the entire chat history to clipboard",
+                                                    "Den gesamten Chat-Verlauf in die Zwischenablage kopieren",
+                                                ))
+                                                .clicked()
+                                            {
+                                                let full_chat = m
+                                                    .chat_history
+                                                    .iter()
+                                                    .map(|entry| format!("{}:\n{}", entry.role, entry.text))
+                                                    .collect::<Vec<_>>()
+                                                    .join("\n\n---\n\n");
+                                                ui.ctx().copy_text(full_chat);
+                                                copied_msg = Some(
+                                                    m.strings
+                                                        .tr(
+                                                            "Full chat copied to clipboard.",
+                                                            "Kompletter Chat in Zwischenablage kopiert.",
+                                                        )
+                                                        .to_string(),
+                                                );
+                                            }
+                                        });
+                                    });
+                                }
                             });
                         if let Some(note) = copied_msg {
                             m.status_message = note;

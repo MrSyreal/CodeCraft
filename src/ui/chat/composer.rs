@@ -42,6 +42,52 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 ui.monospace(RichText::new(format!("{} {}", d.sign, d.text)).size(10.5).color(col));
                                             }
                                         });
+                                    } else if pa.call.tool == "edit_file" {
+                                        let rel = pa.call.args["path"].as_str().unwrap_or("");
+                                        let old_text = pa.call.args["old_text"].as_str().unwrap_or("");
+                                        let new_text = pa.call.args["new_text"].as_str().unwrap_or("");
+                                        let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
+                                        let file_txt = std::fs::read_to_string(ws.join(rel)).unwrap_or_default();
+                                        let edit_match = crate::agent::find_unique_edit_span(&file_txt, old_text);
+                                        let (status_suffix, is_ok, diff_old) = match edit_match {
+                                            crate::agent::EditMatch::Unique { start, end, fuzzy_ws: false } => {
+                                                (" (1 exakter Treffer)".to_string(), true, &file_txt[start..end])
+                                            }
+                                            crate::agent::EditMatch::Unique { start, end, fuzzy_ws: true } => {
+                                                (" (1 Treffer via Whitespace-Fallback)".to_string(), true, &file_txt[start..end])
+                                            }
+                                            crate::agent::EditMatch::None => {
+                                                (" (⚠ old_text nicht gefunden)".to_string(), false, old_text)
+                                            }
+                                            crate::agent::EditMatch::Ambiguous(n) => {
+                                                (format!(" (⚠ mehrdeutig: {} Treffer)", n), false, old_text)
+                                            }
+                                        };
+                                        let hdr_col = if is_ok {
+                                            crate::ui::theme::current(ui.ctx()).accent
+                                        } else {
+                                            Color32::from_rgb(244, 135, 113)
+                                        };
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{}: {}{}",
+                                                m.strings.tr("Patch for", "Patch für"),
+                                                rel,
+                                                status_suffix
+                                            ))
+                                            .size(11.0)
+                                            .color(hdr_col),
+                                        );
+                                        egui::ScrollArea::vertical().id_salt("diff_card").max_height(130.0).show(ui, |ui| {
+                                            for d in crate::diff::compute_diff(diff_old, new_text) {
+                                                let col = match d.sign {
+                                                    '+' => Color32::from_rgb(137, 209, 133),
+                                                    '-' => Color32::from_rgb(244, 135, 113),
+                                                    _ => crate::ui::theme::current(ui.ctx()).text_muted,
+                                                };
+                                                ui.monospace(RichText::new(format!("{} {}", d.sign, d.text)).size(10.5).color(col));
+                                            }
+                                        });
                                     } else {
                                         ui.monospace(RichText::new(pa.call.args.to_string()).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                     }
@@ -286,9 +332,20 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                 } else {
                                     format!("{}", total_tok)
                                 };
+                                let sel_chars = m.editor_selected_text.trim().chars().count();
+                                let sel_tag = if sel_chars > 0 {
+                                    format!(" · ✂ {}z", sel_chars)
+                                } else {
+                                    String::new()
+                                };
+                                let term_tag = if m.chat_include_terminal {
+                                    " · 💻 Term"
+                                } else {
+                                    ""
+                                };
                                 let ctx_chip = format!(
-                                    "{} · Diag {} · ~{}/16k tok ({:.0}%)",
-                                    active_name, total_diags, tok_label, pct
+                                    "{}{}{} · Diag {} · ~{}/16k ({:.0}%)",
+                                    active_name, sel_tag, term_tag, total_diags, tok_label, pct
                                 );
                                 ui.menu_button(
                                     RichText::new(ctx_chip).size(10.5).color(chip_col),
@@ -315,6 +372,27 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             .size(10.5)
                                             .color(theme.text_muted),
                                         );
+                                        ui.separator();
+                                        ui.checkbox(
+                                            &mut m.chat_include_terminal,
+                                            "💻 Terminal-Ausgabe anhängen (letzte 40 Zeilen)",
+                                        );
+                                        if !m.editor_selected_text.trim().is_empty() {
+                                            ui.horizontal(|ui| {
+                                                ui.label(
+                                                    RichText::new(format!(
+                                                        "✂ Editor-Auswahl aktiv ({} Zeichen)",
+                                                        m.editor_selected_text.trim().chars().count()
+                                                    ))
+                                                    .size(10.5)
+                                                    .color(theme.accent),
+                                                );
+                                                if ui.small_button("×").on_hover_text("Auswahl-Chip leeren").clicked() {
+                                                    m.editor_selected_text.clear();
+                                                }
+                                            });
+                                        }
+                                        ui.separator();
                                         if ui
                                             .small_button("Verlauf kürzen (/compact)")
                                             .on_hover_text("Ältere Chat-Nachrichten komprimieren, um Kontext zu sparen")
@@ -350,23 +428,22 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 ui.close_menu();
                                             }
                                         }
-                                        if !m.lsp.diagnostics.is_empty() {
-                                            if ui.small_button("⚠ LSP-Fehler in Eingabe einfügen").clicked() {
-                                                let errs = m
-                                                    .lsp
-                                                    .diagnostics
-                                                    .iter()
-                                                    .take(8)
-                                                    .cloned()
-                                                    .collect::<Vec<_>>()
-                                                    .join("\n");
-                                                if !m.chat_input.is_empty() && !m.chat_input.ends_with('\n') {
-                                                    m.chat_input.push('\n');
-                                                }
-                                                m.chat_input.push_str(&format!("LSP-Fehler:\n{}\n", errs));
-                                                m.focus_chat_input = true;
-                                                ui.close_menu();
+                                        if !m.lsp.diagnostics.is_empty()
+                                            && ui.small_button("⚠ LSP-Fehler in Eingabe einfügen").clicked() {
+                                            let errs = m
+                                                .lsp
+                                                .diagnostics
+                                                .iter()
+                                                .take(8)
+                                                .cloned()
+                                                .collect::<Vec<_>>()
+                                                .join("\n");
+                                            if !m.chat_input.is_empty() && !m.chat_input.ends_with('\n') {
+                                                m.chat_input.push('\n');
                                             }
+                                            m.chat_input.push_str(&format!("LSP-Fehler:\n{}\n", errs));
+                                            m.focus_chat_input = true;
+                                            ui.close_menu();
                                         }
                                         ui.label(
                                             RichText::new(
@@ -458,28 +535,27 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                 {
                                     controller::send_agent_message(m, None);
                                 }
-                                if m.agent_busy {
-                                    if ui
-                                        .add(
-                                            egui::Button::new(
-                                                RichText::new(m.strings.tr("Stop", "Abbrechen"))
-                                                    .color(Color32::WHITE),
-                                            )
-                                            .fill(Color32::from_rgb(180, 60, 60)),
+                                if m.agent_busy
+                                    && ui
+                                    .add(
+                                        egui::Button::new(
+                                            RichText::new(m.strings.tr("Stop", "Abbrechen"))
+                                                .color(Color32::WHITE),
                                         )
-                                        .on_hover_text(m.strings.tr(
-                                            "Cancel running request",
-                                            "Laufende Anfrage abbrechen",
-                                        ))
-                                        .clicked()
-                                    {
-                                        m.agent_rx = None;
-                                        m.agent_busy = false;
-                                        m.status_message = m
-                                            .strings
-                                            .tr("Agent request cancelled.", "Agent-Anfrage abgebrochen.")
-                                            .into();
-                                    }
+                                        .fill(Color32::from_rgb(180, 60, 60)),
+                                    )
+                                    .on_hover_text(m.strings.tr(
+                                        "Cancel running request",
+                                        "Laufende Anfrage abbrechen",
+                                    ))
+                                    .clicked()
+                                {
+                                    m.agent_rx = None;
+                                    m.agent_busy = false;
+                                    m.status_message = m
+                                        .strings
+                                        .tr("Agent request cancelled.", "Agent-Anfrage abgebrochen.")
+                                        .into();
                                 }
                             });
                         });

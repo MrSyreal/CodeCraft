@@ -18,10 +18,10 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Explorer").size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright).strong());
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if m.workspace_root.is_some() {
-                                if ui.small_button("↻").on_hover_text("Aktualisieren").clicked() {
-                                    m.git.refresh(m.workspace_root.as_deref());
-                                }
+                            if m.workspace_root.is_some()
+                                && ui.small_button("↻").on_hover_text("Aktualisieren").clicked()
+                            {
+                                m.git.refresh(m.workspace_root.as_deref());
                             }
                         });
                     });

@@ -74,11 +74,18 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     }
     m.active_role = m.active_roles[0];
 
+    let is_tool_result = msg.starts_with("Tool-Ergebnis für ");
     m.chat_history.push(ChatMessage {
-        role: "Du".into(),
+        role: if is_tool_result {
+            "Tool-Ergebnis".into()
+        } else {
+            "Du".into()
+        },
         text: msg,
     });
-    m.chat_input.clear();
+    if !is_tool_result {
+        m.chat_input.clear();
+    }
     m.agent_busy = true;
     m.workflow_stage = match m.active_role {
         crate::agent::AgentRole::Planner | crate::agent::AgentRole::Architect => 1,
@@ -98,7 +105,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         "{}{}\nVerfügbare Tools: {}",
         crate::agent::combined_system_prompt(&m.active_roles),
         learning_addon,
-        tool_schema_prompt()
+        crate::agent::tool_schema_prompt_with_web(m.web_docs_enabled)
     );
 
     let mut llm_messages = vec![crate::llm::ChatMessage {

@@ -16,28 +16,32 @@ fn collect_document_words(
         if ch.is_alphanumeric() || ch == '_' {
             word.push(ch);
         } else {
-            if word.len() >= 2 && word != current_prefix && !word.chars().all(|c| c.is_ascii_digit()) {
-                if seen.insert(word.clone()) {
-                    out.push(CompletionItem {
-                        label: word.clone(),
-                        insert_text: word.clone(),
-                        detail: "Dokument".to_string(),
-                        kind: CompletionKind::Variable,
-                    });
-                }
+            if word.len() >= 2
+                && word != current_prefix
+                && !word.chars().all(|c| c.is_ascii_digit())
+                && seen.insert(word.clone())
+            {
+                out.push(CompletionItem {
+                    label: word.clone(),
+                    insert_text: word.clone(),
+                    detail: "Dokument".to_string(),
+                    kind: CompletionKind::Variable,
+                });
             }
             word.clear();
         }
     }
-    if word.len() >= 2 && word != current_prefix && !word.chars().all(|c| c.is_ascii_digit()) {
-        if seen.insert(word.clone()) {
-            out.push(CompletionItem {
-                label: word.clone(),
-                insert_text: word,
-                detail: "Dokument".to_string(),
-                kind: CompletionKind::Variable,
-            });
-        }
+    if word.len() >= 2
+        && word != current_prefix
+        && !word.chars().all(|c| c.is_ascii_digit())
+        && seen.insert(word.clone())
+    {
+        out.push(CompletionItem {
+            label: word.clone(),
+            insert_text: word,
+            detail: "Dokument".to_string(),
+            kind: CompletionKind::Variable,
+        });
     }
 }
 

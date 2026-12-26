@@ -52,7 +52,6 @@ fn group_accent_color(key: &str) -> Color32 {
     palette[hash % palette.len()]
 }
 
-#[allow(unused_variables)]
 #[allow(unused_variables, clippy::too_many_arguments)]
 pub(super) fn render_group_tab_bar(
     ui: &mut egui::Ui,
@@ -72,9 +71,10 @@ pub(super) fn render_group_tab_bar(
     let group_mode_id = egui::Id::new("cc_tab_group_mode");
     let mut group_mode: u8 = ui.ctx().data_mut(|d| *d.get_persisted_mut_or(group_mode_id, 0u8));
 
+    let pal = crate::ui::theme::current(ui.ctx());
     let header = egui::Frame::none()
-        .fill(crate::ui::theme::current(ui.ctx()).bg_chrome)
-        .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ui.ctx()).border))
+        .fill(pal.bg_chrome)
+        .stroke(Stroke::new(1.0_f32, pal.border))
         .show(ui, |ui| {
             let total_bar_w = ui.available_width();
             let compact_right = total_bar_w < 320.0;
@@ -149,7 +149,6 @@ pub(super) fn render_group_tab_bar(
                 // Willkommen-Tab (falls inline)
                 if show_welcome_inline {
                     let is_cur_w = m.welcome_active || m.tabs.is_empty();
-                    let pal = crate::ui::theme::current(ui.ctx());
                     let bg = if is_cur_w { pal.bg_editor } else { pal.bg_chrome };
                     let fg = if is_cur_w { pal.text_bright } else { pal.text_muted };
                     let w_lbl = truncate_tab_title(m.strings.tr("Welcome", "Willkommen"), max_chars);
@@ -197,7 +196,6 @@ pub(super) fn render_group_tab_bar(
                         .unwrap_or_else(|| "Tab".into());
                     let shown_title = truncate_tab_title(&full_title, max_chars);
                     let is_cur = pos == g_active_pos && !(g_idx == 0 && m.welcome_active);
-                    let pal = crate::ui::theme::current(ui.ctx());
                     let bg = if is_cur { pal.bg_editor } else { pal.bg_chrome };
                     let fg = if is_cur { pal.text_bright } else { pal.text_muted };
                     let g_key = if group_mode != 0 {

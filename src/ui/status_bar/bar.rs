@@ -93,21 +93,20 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if m.show_bottom_panel && matches!(m.bottom_tab, BottomTab::Problems) {
                         m.show_bottom_panel = false;
                     }
-                if lsp_errs > 0 || lsp_warns > 0 {
-                    if ui
-                        .add(
-                            egui::Button::new(
-                                egui::RichText::new("✦ Fix")
-                                    .size(11.0)
-                                    .color(egui::Color32::from_rgb(255, 214, 102)),
-                            )
-                            .frame(false),
+                if (lsp_errs > 0 || lsp_warns > 0)
+                    && ui
+                    .add(
+                        egui::Button::new(
+                            egui::RichText::new("✦ Fix")
+                                .size(11.0)
+                                .color(egui::Color32::from_rgb(255, 214, 102)),
                         )
-                        .on_hover_text("Aktuelle LSP-Fehler direkt an den KI-Agenten zum Fixen senden")
-                        .clicked()
-                    {
-                        crate::workspace_tools::send_errors_to_agent(m);
-                    }
+                        .frame(false),
+                    )
+                    .on_hover_text("Aktuelle LSP-Fehler direkt an den KI-Agenten zum Fixen senden")
+                    .clicked()
+                {
+                    crate::workspace_tools::send_errors_to_agent(m);
                 }
                 if let Some((run_label, run_cmd)) = crate::workspace_tools::detect_run_command(m) {
                     if ui

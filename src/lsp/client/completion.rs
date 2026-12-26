@@ -10,6 +10,7 @@ use crate::lsp::protocol::*;
 
 
 impl LspClient {
+    #[allow(clippy::too_many_arguments)]
     pub fn sync_and_complete(
         &mut self,
         ctx: &egui::Context,

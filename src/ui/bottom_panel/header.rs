@@ -106,14 +106,13 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
 
         // --- RECHTS: Terminal-Aktionen & Schließen (Voll -> ••• -> ☰) ---
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if term_stage > 0 {
-                if ui
+            if term_stage > 0
+                && ui
                     .small_button("×")
                     .on_hover_text(m.strings.tr("Close Panel", "Panel schließen"))
                     .clicked()
-                {
-                    m.show_bottom_panel = false;
-                }
+            {
+                m.show_bottom_panel = false;
             }
 
             if !is_term && term_stage == 0 {
@@ -252,11 +251,11 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                     ui.memory_mut(|mem| mem.close_popup());
                                 }
                             }
-                            if term_stage == 0 {
-                                if vs_menu_item(ui, m.strings.tr("Close Panel", "Panel schließen"), "STRG+J", true) {
-                                    m.show_bottom_panel = false;
-                                    ui.memory_mut(|mem| mem.close_popup());
-                                }
+                            if term_stage == 0
+                                && vs_menu_item(ui, m.strings.tr("Close Panel", "Panel schließen"), "STRG+J", true)
+                            {
+                                m.show_bottom_panel = false;
+                                ui.memory_mut(|mem| mem.close_popup());
                             }
                             ui.separator();
                         }

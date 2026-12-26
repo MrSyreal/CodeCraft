@@ -21,11 +21,7 @@ pub(in crate::ui::menus) fn vs_top_menu_button(
     let is_open = ui.memory(|mem| mem.is_popup_open(popup_id));
 
     if resp.hovered() || is_open {
-        let bg = if is_open {
-            crate::ui::theme::current(ui.ctx()).hover_bg
-        } else {
-            crate::ui::theme::current(ui.ctx()).hover_bg
-        };
+        let bg = crate::ui::theme::current(ui.ctx()).hover_bg;
         ui.painter().rect_filled(rect, Rounding::same(5.0), bg);
     }
 

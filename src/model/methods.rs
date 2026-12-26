@@ -121,6 +121,13 @@ impl CodeCraftModel {
         }
     }
 
+    pub fn active_terminal_tail(&self, max_lines: usize) -> String {
+        self.terminals
+            .get(self.active_terminal)
+            .map(|s| s.pty.recent_output(max_lines))
+            .unwrap_or_default()
+    }
+
     pub fn active_pty_mut(&mut self) -> &mut crate::terminal::PtyTerminal {
         self.ensure_terminal_session();
         let idx = self.active_terminal;

@@ -116,6 +116,7 @@ pub struct ExtensionEntry {
     pub installed: bool,
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ChatMessage {
     pub role: String,
     pub text: String,

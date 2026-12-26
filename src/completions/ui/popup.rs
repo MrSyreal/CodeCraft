@@ -15,6 +15,7 @@ const TEXT_MUTED: Color32 = Color32::from_rgb(145, 145, 145);
 
 /// Rendert das Autocomplete-Popup direkt unter dem Cursor im Code-Editor.
 /// Gibt `true` zurück, wenn ein Vorschlag oder ein Auto-Close-Tag in `content` eingefügt wurde.
+#[allow(clippy::too_many_arguments)]
 pub fn render_autocomplete(
     ctx: &egui::Context,
     output: &egui::text_edit::TextEditOutput,
@@ -105,15 +106,11 @@ pub fn render_autocomplete(
                                         final_insert.push('(');
                                     }
                                 }
-                                '.' => {
-                                    if !final_insert.ends_with('.') {
-                                        final_insert.push('.');
-                                    }
+                                '.' if !final_insert.ends_with('.') => {
+                                    final_insert.push('.');
                                 }
-                                ',' => {
-                                    if !final_insert.ends_with(',') {
-                                        final_insert.push(',');
-                                    }
+                                ',' if !final_insert.ends_with(',') => {
+                                    final_insert.push(',');
                                 }
                                 _ => {}
                             }

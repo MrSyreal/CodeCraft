@@ -14,7 +14,8 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                         ui.add_space(6.0);
                     }
                     // DATEI
-                    let menu_defs: [(&str, fn(&mut egui::Ui, &egui::Context, &mut CodeCraftModel)); 5] = [
+                    type MenuRenderer = fn(&mut egui::Ui, &egui::Context, &mut CodeCraftModel);
+                    let menu_defs: [(&str, MenuRenderer); 5] = [
                         (m.strings.tr("File", "Datei"), render_menu_file),
                         (m.strings.tr("Edit", "Bearbeiten"), render_menu_edit),
                         (m.strings.tr("Selection", "Auswahl"), render_menu_selection),

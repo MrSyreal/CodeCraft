@@ -143,6 +143,12 @@ impl eframe::App for CodeCraftApp {
         if self.model.terminals.iter_mut().any(|s| s.pty.poll()) { ctx.request_repaint(); }
         controller::poll_terminal(&mut self.model, ctx);
         self.model.lsp.poll();
+        crate::updater::poll_and_render(ctx, &mut self.model);
+        if let Some((bp_path, bp_line)) = self.model.dap.poll(&mut self.model.debug, &mut self.model.terminal_lines) {
+            controller::open_file_at_line(&mut self.model, ctx, &bp_path, Some(bp_line));
+            self.model.pending_jump = Some((bp_path, bp_line, 1));
+            ctx.request_repaint();
+        }
         if !self.model.ext_initial_loaded {
             controller::load_local_extensions(&mut self.model);
             controller::load_local_themes_and_snippets(&mut self.model);
@@ -151,7 +157,6 @@ impl eframe::App for CodeCraftApp {
         crate::editor_actions::capture_line_shortcuts(ctx);
         view::render(&mut self.model, ctx);
         crate::workspace_tools::render_overlays(&mut self.model, ctx);
-        #[cfg(feature = "maintainer-qa")]
         crate::self_test::render_self_test_window(&mut self.model, ctx);
     }
 }

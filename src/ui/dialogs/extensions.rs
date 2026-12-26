@@ -60,11 +60,12 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             let name = m.new_ext_name.trim().to_string();
             let kind = m.new_ext_kind.clone();
             let desc = m.new_ext_desc.trim().to_string();
-            if !id.is_empty() && !name.is_empty() {
-                if controller::create_extension_scaffold(m, &id, &name, &kind, &desc).is_ok() {
-                    m.ext_search_query = "@installed".to_string();
-                    close_dialog = true;
-                }
+            if !id.is_empty()
+                && !name.is_empty()
+                && controller::create_extension_scaffold(m, &id, &name, &kind, &desc).is_ok()
+            {
+                m.ext_search_query = "@installed".to_string();
+                close_dialog = true;
             }
         }
         if close_dialog {

@@ -86,29 +86,27 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                         }
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
+                            let start_lbl = if m.dap.is_running() { "▶ Weiter (F5)" } else { "▶ Start (F5)" };
                             if ui
                                 .add(
-                                    egui::Button::new(RichText::new("▶ Start (F5)").color(Color32::WHITE))
+                                    egui::Button::new(RichText::new(start_lbl).color(Color32::WHITE))
                                         .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
                             {
-                                m.show_bottom_panel = true;
-                                m.bottom_tab = BottomTab::Terminal;
-                                let cmd = active_file
-                                    .as_deref()
-                                    .and_then(crate::debug::DebugState::run_command_for_file)
-                                    .unwrap_or_else(|| "cargo run".to_string());
-                                m.active_pty_mut().send_line(&cmd);
+                                controller::run_start_debugging(m);
                             }
                             if ui.small_button("⏭ F10").on_hover_text("Step Over").clicked() {
-                                m.active_pty_mut().send_line("n");
+                                controller::debug_step_over(m);
                             }
                             if ui.small_button("⤵ F11").on_hover_text("Step Into").clicked() {
-                                m.active_pty_mut().send_line("s");
+                                controller::debug_step_into(m);
+                            }
+                            if ui.small_button("⤴").on_hover_text("Step Out (Shift+F11)").clicked() {
+                                controller::debug_step_out(m);
                             }
                             if ui.small_button("■").on_hover_text("Stoppen").clicked() {
-                                m.debug.active = false;
+                                controller::debug_stop(m);
                             }
                         });
                         ui.add_space(4.0);
@@ -165,8 +163,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                             && !m.debug.watch_expr.trim().is_empty()
                                         {
                                             let expr = m.debug.watch_expr.trim().to_string();
-                                            m.debug.watch_results.push((expr.clone(), "(ausstehend)".into()));
-                                            m.active_pty_mut().send_line(&format!("p {}", expr));
+                                            controller::debug_evaluate_watch(m, &expr);
                                             m.debug.watch_expr.clear();
                                         }
                                     });
@@ -244,18 +241,28 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
+                                        let mut jump_bp: Option<(std::path::PathBuf, usize)> = None;
                                         for (bp_file, lines) in &m.debug.breakpoints {
                                             let bp_name = bp_file
                                                 .file_name()
                                                 .map(|n| n.to_string_lossy().to_string())
                                                 .unwrap_or_else(|| "Datei".into());
                                             for ln in lines {
-                                                ui.label(
-                                                    RichText::new(format!("● {}:{}", bp_name, ln))
-                                                        .size(11.0)
-                                                        .color(Color32::from_rgb(229, 83, 75)),
-                                                );
+                                                if ui
+                                                    .selectable_label(
+                                                        false,
+                                                        RichText::new(format!("● {}:{}", bp_name, ln))
+                                                            .size(11.0)
+                                                            .color(Color32::from_rgb(229, 83, 75)),
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    jump_bp = Some((bp_file.clone(), *ln));
+                                                }
                                             }
+                                        }
+                                        if let Some((jp, jln)) = jump_bp {
+                                            controller::open_file_at_line(m, ctx, &jp, Some(jln));
                                         }
                                     }
                                 });

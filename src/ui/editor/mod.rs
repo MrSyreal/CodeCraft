@@ -1,3 +1,5 @@
+pub mod inline_edit;
+mod lsp_popups;
 use eframe::egui::{self, Color32, Margin};
 use crate::model::CodeCraftModel;
 

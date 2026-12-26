@@ -54,8 +54,6 @@ fn menu_item_core(ui: &mut egui::Ui, label: &str, shortcut: &str, enabled: bool,
 
     let fg = if !enabled {
         { let p = crate::ui::theme::current(ui.ctx()); crate::ui::theme::blend(p.text_muted, p.bg_chrome, 0.35) }
-    } else if hovered {
-        crate::ui::theme::current(ui.ctx()).text_bright
     } else {
         crate::ui::theme::current(ui.ctx()).text_bright
     };
@@ -126,11 +124,7 @@ pub(in crate::ui::menus) fn vs_submenu_item(
         ui.painter().rect_filled(rect, Rounding::same(4.0), crate::ui::theme::current(ui.ctx()).hover_bg);
     }
 
-    let fg = if resp.hovered() || is_open {
-        crate::ui::theme::current(ui.ctx()).text_bright
-    } else {
-        crate::ui::theme::current(ui.ctx()).text_bright
-    };
+    let fg = crate::ui::theme::current(ui.ctx()).text_bright;
     let label_g = ui.painter().layout_no_wrap(label.to_string(), label_font, fg);
     let label_pos = Pos2::new(rect.left() + pad_x, rect.center().y - label_g.size().y * 0.5);
     ui.painter().galley(label_pos, label_g, fg);

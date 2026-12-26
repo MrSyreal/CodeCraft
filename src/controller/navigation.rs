@@ -286,10 +286,12 @@ pub fn go_to_problem(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool)
     if marker_lines.is_empty() {
         return;
     }
+    let first_marker = marker_lines[0];
+    let last_marker = marker_lines.last().copied().unwrap_or(first_marker);
     let next_line = if forward {
-        marker_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(marker_lines[0])
+        marker_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(first_marker)
     } else {
-        marker_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(*marker_lines.last().unwrap())
+        marker_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(last_marker)
     };
     jump_to_line_1based(m, ctx, next_line);
 }
@@ -333,10 +335,12 @@ pub fn go_to_git_change(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bo
     let sb = char_to_byte_idx(&text, sc);
     let cur_line = text[..sb].matches('\n').count() + 1;
 
+    let first_hunk = hunk_lines[0];
+    let last_hunk = hunk_lines.last().copied().unwrap_or(first_hunk);
     let target = if forward {
-        hunk_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(hunk_lines[0])
+        hunk_lines.iter().copied().find(|&l| l > cur_line).unwrap_or(first_hunk)
     } else {
-        hunk_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(*hunk_lines.last().unwrap())
+        hunk_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(last_hunk)
     };
     jump_to_line_1based(m, ctx, target);
     m.status_message = format!("{} {}", m.strings.tr("Git change at line", "Git-Änderung in Zeile"), target);

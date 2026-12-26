@@ -127,7 +127,7 @@ pub(in crate::ui::menus) fn vs_agent_window_button(ui: &mut egui::Ui, active: bo
     let c = rect.center();
     let p = ui.painter();
     // Sechseck-Rahmen mit Schrägstrich (Icon für Agenten-Fenster)
-    let pts = vec![
+    let pts = [
         egui::pos2(c.x - 4.0, c.y - 6.0),
         egui::pos2(c.x + 4.0, c.y - 6.0),
         egui::pos2(c.x + 7.0, c.y),

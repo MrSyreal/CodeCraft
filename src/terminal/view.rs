@@ -7,6 +7,24 @@ impl PtyTerminal {
         (self.cur_row + 1, self.cur_col + 1)
     }
 
+
+    /// Liefert die letzten `max_lines` nicht-leeren Zeilen aus dem Terminal-Buffer (für KI-Kontext-Chips).
+    pub fn recent_output(&self, max_lines: usize) -> String {
+        let mut out: Vec<String> = Vec::new();
+        for row in self.lines.iter().rev() {
+            let line: String = row.iter().map(|c| c.ch).collect();
+            let trimmed = line.trim_end();
+            if !trimmed.is_empty() {
+                out.push(trimmed.to_string());
+                if out.len() >= max_lines {
+                    break;
+                }
+            }
+        }
+        out.reverse();
+        out.join("\n")
+    }
+
     pub fn line_count(&self) -> usize {
         self.lines.len().max(1)
     }
@@ -64,8 +82,7 @@ impl PtyTerminal {
         let ((r0, c0), (r1, c1)) = self.normalized_selection()?;
         let mut out = String::new();
         let max_r = r1.min(self.lines.len().saturating_sub(1));
-        for r in r0..=max_r {
-            let line = &self.lines[r];
+        for (r, line) in self.lines.iter().enumerate().take(max_r + 1).skip(r0) {
             let start_c = if r == r0 { c0.min(line.len()) } else { 0 };
             let end_c = if r == r1 { c1.min(line.len()) } else { line.len() };
             if start_c < end_c {

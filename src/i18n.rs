@@ -1,25 +1,13 @@
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Language {
+    #[default]
     En,
     De,
 }
 
-impl Default for Language {
-    fn default() -> Self {
-        Self::En
-    }
-}
-
+#[derive(Default)]
 pub struct Strings {
     pub lang: Language,
-}
-
-impl Default for Strings {
-    fn default() -> Self {
-        Self {
-            lang: Language::default(),
-        }
-    }
 }
 
 impl Strings {

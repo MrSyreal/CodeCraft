@@ -39,9 +39,9 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 } else {
                     m.new_port_label.trim().to_string()
                 };
-                let addr = format!("127.0.0.1:{}", port_num);
+                let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port_num));
                 let active = std::net::TcpStream::connect_timeout(
-                    &addr.parse().unwrap(),
+                    &addr,
                     std::time::Duration::from_millis(120),
                 )
                 .is_ok();

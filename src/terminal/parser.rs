@@ -23,10 +23,10 @@ impl PtyTerminal {
                         if let Some(line) = self.lines.get(self.cur_row) {
                             let txt: String = line.iter().map(|c| c.ch).collect();
                             let trimmed = txt.trim_end();
-                            if trimmed.ends_with('$') || trimmed.ends_with('#') || trimmed.ends_with('❯') {
-                                if self.prompt_rows.last().copied() != Some(self.cur_row) {
-                                    self.prompt_rows.push(self.cur_row);
-                                }
+                            if (trimmed.ends_with('$') || trimmed.ends_with('#') || trimmed.ends_with('❯'))
+                                && self.prompt_rows.last().copied() != Some(self.cur_row)
+                            {
+                                self.prompt_rows.push(self.cur_row);
                             }
                         }
                         self.cur_row += 1;

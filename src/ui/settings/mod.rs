@@ -182,7 +182,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 json_view::render(ui, ctx, m, workspace_scope, &mut json_buf, &mut json_err);
             } else {
                 // Kategoriebaum (Hauptkategorien + Unterpunkte)
-                let categories: [(usize, &str, &[(&str, &str)]); 12] = [
+                type SettingsCategory<'a> = (usize, &'a str, &'a [(&'a str, &'a str)]);
+                let categories: [SettingsCategory<'_>; 12] = [
                     (0, m.strings.tr("Commonly Used", "Am häufigsten verwendet"), &[]),
                     (
                         1,
@@ -326,10 +327,10 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 if !q.is_empty() || cat == 2 {
                                     shown += theme_tab::render_custom_palette(ui, ctx, m, cat, &q);
                                 }
-                                if !q.is_empty() || matches!(cat, 3 | 4 | 5) {
+                                if !q.is_empty() || matches!(cat, 3..=5) {
                                     shown += workbench_tab::render(ui, ctx, m, cat, &q);
                                 }
-                                if !q.is_empty() || matches!(cat, 6 | 7 | 8 | 9) {
+                                if !q.is_empty() || matches!(cat, 6..=9) {
                                     shown += system_tab::render(ui, ctx, m, cat, &q);
                                 }
                                 if cat == 11 && q.is_empty() {

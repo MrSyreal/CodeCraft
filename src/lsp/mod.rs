@@ -11,6 +11,23 @@ mod client;
 mod protocol;
 mod servers;
 
+pub use protocol::apply_text_edits;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LspTextEdit {
+    pub start_line: usize,
+    pub start_col: usize,
+    pub end_line: usize,
+    pub end_col: usize,
+    pub new_text: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct LspCodeAction {
+    pub title: String,
+    pub edits: HashMap<PathBuf, Vec<LspTextEdit>>,
+}
+
 #[derive(Default)]
 struct LspSharedState {
     initialized: bool,
@@ -25,6 +42,15 @@ struct LspSharedState {
     hover_text: Option<String>,
     pending_def_id: u64,
     definition_target: Option<(PathBuf, usize, usize)>,
+    pending_format_id: u64,
+    pending_format_path: Option<PathBuf>,
+    format_edits: Option<(PathBuf, Vec<LspTextEdit>)>,
+    pending_rename_id: u64,
+    rename_edits: Option<HashMap<PathBuf, Vec<LspTextEdit>>>,
+    pending_refs_id: u64,
+    references_result: Option<Vec<(PathBuf, usize, usize)>>,
+    pending_actions_id: u64,
+    code_actions_result: Option<Vec<LspCodeAction>>,
 }
 
 struct LspServerHandle {

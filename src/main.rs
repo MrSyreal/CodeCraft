@@ -1,4 +1,3 @@
-#[cfg(feature = "maintainer-qa")]
 mod self_test;
 mod workspace_tools;
 mod editor_actions;
@@ -7,11 +6,14 @@ mod ui;
 mod llm;
 mod search;
 mod testing;
+mod updater;
+mod dap;
 mod debug;
 mod git;
 mod terminal;
 mod diff;
 mod diagnostics;
+#[cfg(feature = "maintainer-qa")]
 mod sync;
 mod installer;
 mod lsp;
@@ -22,6 +24,7 @@ mod controller;
 mod view;
 mod agent;
 mod app;
+mod chat_sessions;
 mod commands;
 mod editor;
 mod i18n;
@@ -43,6 +46,7 @@ fn load_icon() -> IconData {
 }
 
 fn main() -> eframe::Result<()> {
+    #[cfg(feature = "maintainer-qa")]
     if let Some(pos) = std::env::args().position(|a| a == "--sign-manifest") {
         let path = std::env::args()
             .nth(pos + 1)
@@ -66,22 +70,13 @@ fn main() -> eframe::Result<()> {
         }
     }
     if std::env::args().any(|a| a == "--self-test") {
-        #[cfg(feature = "maintainer-qa")]
-        {
-            let as_json = std::env::args().any(|a| a == "--json");
-            let ok = if as_json {
-                self_test::run_cli_self_test_json()
-            } else {
-                self_test::run_cli_self_test()
-            };
-            std::process::exit(if ok { 0 } else { 1 });
-        }
-
-        #[cfg(not(feature = "maintainer-qa"))]
-        {
-            eprintln!("--self-test requires building with `--features maintainer-qa`.");
-            std::process::exit(2);
-        }
+        let as_json = std::env::args().any(|a| a == "--json");
+        let ok = if as_json {
+            self_test::run_cli_self_test_json()
+        } else {
+            self_test::run_cli_self_test()
+        };
+        std::process::exit(if ok { 0 } else { 1 });
     }
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()

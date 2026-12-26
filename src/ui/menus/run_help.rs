@@ -152,6 +152,10 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     if menu_item(ui, m.strings.tr("System Diagnostics (Doctor)...", "System-Diagnose (Doctor)..."), "") {
         m.show_doctor = true;
     }
+    if menu_item(ui, m.strings.tr("System Self-Test (Check)...", "System-Self-Test (Prüfung)..."), "Strg+Alt+T") {
+        crate::model::open_self_test(m);
+    }
+    #[cfg(feature = "maintainer-qa")]
     if menu_item(ui, m.strings.tr("Sync-Hub (LAN & Internet)...", "Sync-Hub (LAN & Internet)..."), "") {
         m.show_sync_hub = true;
     }
@@ -160,8 +164,8 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     }
     ui.separator();
     if menu_item(ui, m.strings.tr("Check for Updates...", "Nach Updates suchen..."), "") {
-        controller::open_url_in_browser(m, "https://github.com/MrSyreal/CodeCraft/releases");
-        m.status_message = m.strings.tr("Current version: CodeCraft v0.1.0", "Aktuelle Version: CodeCraft v0.1.0").to_string();
+        crate::updater::start_update_check(&mut m.updater);
+        m.status_message = m.strings.tr("Checking for updates...", "Suche nach Updates...").to_string();
     }
     ui.separator();
     if menu_item(ui, m.strings.tr("About", "Info"), "") {

@@ -5,6 +5,8 @@ use super::*;
 
 #[allow(unused_variables)]
 pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, active_idx: usize, fname: &str) {
+    super::lsp_popups::render_lsp_overlays(ctx, m);
+    super::inline_edit::render_inline_edit_overlay(ctx, m);
     #[allow(unused_mut, unused_variables)]
     let mut layouter = |ui: &egui::Ui, string: &str, wrap_width: f32| {
         let mut job = crate::highlight::highlight_to_layout_job(string, fname, 13.5);
@@ -233,6 +235,14 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                         let (ln, col) = crate::completions::cursor_line_col(&tab.content, cr.primary.ccursor.index);
                                                                         m.editor_cursor_line = ln;
                                                                         m.editor_cursor_col = col;
+                                                                        let c1 = cr.primary.ccursor.index;
+                                                                        let c2 = cr.secondary.ccursor.index;
+                                                                        if c1 != c2 {
+                                                                            let (s, e) = if c1 < c2 { (c1, c2) } else { (c2, c1) };
+                                                                            m.editor_selected_text = tab.content.chars().skip(s).take(e - s).collect();
+                                                                        } else if te_output.response.has_focus() {
+                                                                            m.editor_selected_text.clear();
+                                                                        }
                                                                     }
                                                                     let ac_lang = crate::completions::detect_language(
                                                                         m.status_language_override.as_deref(),
@@ -289,7 +299,7 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                         } else if ui.ctx().input(|i| i.key_pressed(egui::Key::Escape)) {
                                                                             m.lsp.clear_hover(&ac_lang);
                                                                         }
-                                                                        if ui.ctx().input(|i| i.key_pressed(egui::Key::F12)) {
+                                                                        if ui.ctx().input(|i| !i.modifiers.shift && i.key_pressed(egui::Key::F12)) {
                                                                             m.lsp.request_definition(
                                                                                 ui.ctx(),
                                                                                 &ac_lang,
@@ -299,11 +309,92 @@ let _split_tab_titles: Vec<(usize, String)> = m
                                                                                 m.editor_cursor_col,
                                                                             );
                                                                         }
+                                                                        if ui.ctx().input(|i| i.modifiers.shift && i.key_pressed(egui::Key::F12)) {
+                                                                            m.lsp.request_references(
+                                                                                ui.ctx(),
+                                                                                &ac_lang,
+                                                                                m.workspace_root.as_deref(),
+                                                                                tab.path.as_deref(),
+                                                                                &tab.content,
+                                                                                m.editor_cursor_line,
+                                                                                m.editor_cursor_col,
+                                                                            );
+                                                                        }
+                                                                        if ui.ctx().input(|i| i.modifiers.command && !i.modifiers.shift && !i.modifiers.alt && i.key_pressed(egui::Key::K)) {
+                                                                            let sel_range = te_output.cursor_range.map(|cr| cr.as_sorted_char_range());
+                                                                            super::inline_edit::open_inline_edit(
+                                                                                &mut m.inline_edit,
+                                                                                t_idx,
+                                                                                &ac_lang,
+                                                                                &tab.content,
+                                                                                sel_range,
+                                                                                m.editor_cursor_line,
+                                                                            );
+                                                                        }
+                                                                        if ui.ctx().input(|i| i.key_pressed(egui::Key::F2)) {
+                                                                            if let Some(p) = tab.path.clone() {
+                                                                                m.lsp_rename_input = super::lsp_popups::word_at_line_col(
+                                                                                    &tab.content,
+                                                                                    m.editor_cursor_line,
+                                                                                    m.editor_cursor_col,
+                                                                                );
+                                                                                m.lsp_rename_target = Some((
+                                                                                    ac_lang.clone(),
+                                                                                    p,
+                                                                                    m.editor_cursor_line,
+                                                                                    m.editor_cursor_col,
+                                                                                ));
+                                                                                m.show_lsp_rename = true;
+                                                                            }
+                                                                        }
+                                                                        if ui.ctx().input(|i| i.modifiers.command && i.key_pressed(egui::Key::Period)) {
+                                                                            m.lsp.request_code_actions(
+                                                                                ui.ctx(),
+                                                                                &ac_lang,
+                                                                                m.workspace_root.as_deref(),
+                                                                                tab.path.as_deref(),
+                                                                                &tab.content,
+                                                                                m.editor_cursor_line,
+                                                                                m.editor_cursor_col,
+                                                                            );
+                                                                        }
+                                                                        if ui.ctx().input(|i| i.modifiers.shift && i.modifiers.alt && i.key_pressed(egui::Key::F)) {
+                                                                            m.lsp.request_formatting(
+                                                                                ui.ctx(),
+                                                                                &ac_lang,
+                                                                                m.workspace_root.as_deref(),
+                                                                                tab.path.as_deref(),
+                                                                                &tab.content,
+                                                                            );
+                                                                        }
                                                                         let htxt = m.lsp.current_hover(&ac_lang);
                                                                         crate::editor_actions::render_hover_popup(ui.ctx(), &te_output, htxt.as_deref());
                                                                     }
                                                                     if let Some((def_path, def_ln, def_col)) = m.lsp.take_definition(&ac_lang) {
                                                                         m.pending_jump = Some((def_path, def_ln, def_col));
+                                                                    }
+                                                                    if let Some((fmt_path, fmt_edits)) = m.lsp.take_formatting(&ac_lang) {
+                                                                        if tab.path.as_ref() == Some(&fmt_path) {
+                                                                            let formatted = crate::lsp::apply_text_edits(&tab.content, &fmt_edits);
+                                                                            if formatted != tab.content {
+                                                                                tab.content = formatted;
+                                                                                tab.sync_rope();
+                                                                                let _ = tab.save();
+                                                                                m.status_message = format!("Formatiert: {}", tab.title);
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                    if let Some(rename_map) = m.lsp.take_rename(&ac_lang) {
+                                                                        m.pending_lsp_workspace_edit = Some(("LSP Rename".into(), rename_map));
+                                                                        ui.ctx().request_repaint();
+                                                                    }
+                                                                    if let Some(refs) = m.lsp.take_references(&ac_lang) {
+                                                                        m.lsp_references = refs;
+                                                                        m.show_lsp_references = true;
+                                                                    }
+                                                                    if let Some(actions) = m.lsp.take_code_actions(&ac_lang) {
+                                                                        m.lsp_code_actions = actions;
+                                                                        m.show_lsp_code_actions = true;
                                                                     }
                                                                     if let Some((ref jp, jln, jcol)) = m.pending_jump.clone() {
                                                                         if tab.path.as_ref() == Some(jp) {
@@ -419,11 +510,7 @@ fn render_editor_minimap(ui: &mut egui::Ui, content: &str, active_line: usize) {
     let total_lines = content.lines().count().max(1);
     let step = (total_lines / 220).max(1);
     let bar_h = (rect.height() / (total_lines.min(220) as f32)).clamp(1.2, 3.0);
-    let mut drawn = 0usize;
-    for (idx, line) in content.lines().enumerate().step_by(step) {
-        if drawn >= 220 {
-            break;
-        }
+    for (idx, line) in content.lines().enumerate().step_by(step).take(220) {
         let y = rect.top() + (idx as f32 / total_lines as f32) * (rect.height() - bar_h);
         let len_ratio = (line.trim().len() as f32 / 90.0).clamp(0.08, 0.88);
         if !line.trim().is_empty() {
@@ -433,7 +520,6 @@ fn render_editor_minimap(ui: &mut egui::Ui, content: &str, active_line: usize) {
             );
             p.rect_filled(r, egui::Rounding::same(0.5), pal.text_muted.linear_multiply(0.35));
         }
-        drawn += 1;
     }
     let cur_y = rect.top() + (active_line.min(total_lines) as f32 / total_lines as f32) * rect.height();
     let thumb_h = (rect.height() * 0.14).clamp(24.0, rect.height() * 0.5);

@@ -39,7 +39,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
 
                 // 3. Web-Dateien Kontext-Leiste (Code | Split | Vorschau | Browser)
                 // 4. Autovervollständigung mit Pfeiltasten & Tab-Übernahme
-                let (ac_prefix, ac_items) = crate::autocomplete::suggest(&tab.content, &fname);
+                let (ac_prefix, ac_items) = crate::autocomplete::suggest(&tab.content, fname);
                 let mut ac_accept: Option<String> = None;
                 if !ac_items.is_empty() && (!is_web || m.html_preview_mode != 2) {
                     if m.ac_selected >= ac_items.len() {

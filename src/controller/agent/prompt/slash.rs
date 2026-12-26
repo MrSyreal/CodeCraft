@@ -17,7 +17,29 @@ pub fn build_slash_prompt(
 
     let mut ctx_block = String::new();
     let mut has_file_ctx = false;
-    if let Some(tab) = active_tab {
+    let selected = m.editor_selected_text.trim();
+    if !selected.is_empty() {
+        has_file_ctx = true;
+        let max_sel = 4000usize;
+        let sel_snippet: String = selected.chars().take(max_sel).collect();
+        let sel_trunc = if selected.chars().count() > max_sel {
+            "\n... (Auswahl gekürzt)"
+        } else {
+            ""
+        };
+        let fname = active_tab
+            .map(|t| {
+                t.path
+                    .as_ref()
+                    .map(|p| p.display().to_string())
+                    .unwrap_or_else(|| t.title.clone())
+            })
+            .unwrap_or_else(|| "Editor".into());
+        ctx_block.push_str(&format!(
+            "\n\nMarkierte Code-Auswahl (aus `{}`):\n```\n{}{}\n```",
+            fname, sel_snippet, sel_trunc
+        ));
+    } else if let Some(tab) = active_tab {
         let fname = tab
             .path
             .as_ref()
@@ -36,6 +58,17 @@ pub fn build_slash_prompt(
             ctx_block.push_str(&format!(
                 "\n\nAktive Datei: `{}`\n```\n{}{}\n```",
                 fname, snippet, trunc
+            ));
+        }
+    }
+    if m.chat_include_terminal {
+        let tail = m.active_terminal_tail(40);
+        if !tail.trim().is_empty() {
+            has_file_ctx = true;
+            let term_snippet: String = tail.chars().take(2500).collect();
+            ctx_block.push_str(&format!(
+                "\n\nLetzte Terminal-Ausgabe:\n```\n{}\n```",
+                term_snippet
             ));
         }
     }
@@ -111,3 +144,27 @@ pub fn build_slash_prompt(
     Ok(format!("{}{}{}", instruction, focus_line, ctx_block))
 }
 
+
+
+#[cfg(test)]
+mod tests {
+    use super::build_slash_prompt;
+    use crate::model::CodeCraftModel;
+
+    #[test]
+    fn slash_prompt_prioritizes_editor_selection() {
+        let m = CodeCraftModel {
+            editor_selected_text: "fn add(a: i32, b: i32) -> i32 { a + b }".into(),
+            ..Default::default()
+        };
+        let prompt = build_slash_prompt(&m, "/explain", "").expect("Prompt erwartet");
+        assert!(prompt.contains("Markierte Code-Auswahl"));
+        assert!(prompt.contains("fn add(a: i32, b: i32)"));
+    }
+
+    #[test]
+    fn slash_prompt_without_context_returns_hint() {
+        let m = CodeCraftModel::default();
+        assert!(build_slash_prompt(&m, "/fix", "").is_err());
+    }
+}
