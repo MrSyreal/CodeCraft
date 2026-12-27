@@ -62,15 +62,17 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui,
                 ctx,
                 m,
-                0,
-                num_groups,
-                true,
-                m.active_tab,
-                "",
-                &mut pending_split,
-                &mut pending_close_tab,
-                &mut pending_close_group,
-                &mut pending_focus_group,
+                group_tabs::GroupTabContext {
+                    g_idx: 0,
+                    num_groups,
+                    is_active_group: true,
+                },
+                group_tabs::GroupTabActions {
+                    pending_split: &mut pending_split,
+                    pending_close_tab: &mut pending_close_tab,
+                    pending_close_group: &mut pending_close_group,
+                    pending_focus_group: &mut pending_focus_group,
+                },
             );
 
             if let Some((g_idx, pos)) = pending_close_tab {
@@ -109,9 +111,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.add_space(8.0);
                     ui.label(egui::RichText::new("CodeCraft").size(22.0).strong().color(pal.text_muted));
                     ui.add_space(18.0);
-                    ui.label(egui::RichText::new("Neue Datei         Strg + N").monospace().size(12.5).color(pal.text_muted));
-                    ui.label(egui::RichText::new("Alle Befehle       Strg + Umschalt + P").monospace().size(12.5).color(pal.text_muted));
-                    ui.label(egui::RichText::new("Chat öffnen        Strg + Alt + I").monospace().size(12.5).color(pal.text_muted));
+                    ui.label(egui::RichText::new(m.strings.t("editor.empty.new_file")).monospace().size(12.5).color(pal.text_muted));
+                    ui.label(egui::RichText::new(m.strings.t("editor.empty.all_commands")).monospace().size(12.5).color(pal.text_muted));
+                    ui.label(egui::RichText::new(m.strings.t("editor.empty.open_chat")).monospace().size(12.5).color(pal.text_muted));
                 });
             }
         } else {

@@ -1,3 +1,4 @@
+pub mod clipboard_menu;
 pub mod theme;
 pub mod settings;
 pub mod chat;

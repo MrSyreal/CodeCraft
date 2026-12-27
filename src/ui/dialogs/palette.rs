@@ -48,7 +48,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.separator();
                 egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
                     if entries.is_empty() {
-                        ui.label(RichText::new("Keine passenden Befehle gefunden.").color(crate::ui::theme::current(ui.ctx()).text_muted).size(12.0));
+                        ui.label(RichText::new(m.strings.t("palette.no_matching_commands")).color(crate::ui::theme::current(ui.ctx()).text_muted).size(12.0));
                     }
                     for (label, shortcut, cmd) in entries {
                         let resp = ui

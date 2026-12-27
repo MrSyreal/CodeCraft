@@ -58,7 +58,11 @@ pub(super) fn read_file_or_empty(path: &str) -> String {
             let mut paths: Vec<_> = entries.flatten().map(|e| e.path()).collect();
             paths.sort();
             for ep in paths {
-                if ep.extension().and_then(|e| e.to_str()) == Some("rs") {
+                if ep.is_dir() {
+                    if let Some(sub) = ep.to_str() {
+                        out.push_str(&read_file_or_empty(sub));
+                    }
+                } else if ep.extension().and_then(|e| e.to_str()) == Some("rs") {
                     if let Ok(s) = std::fs::read_to_string(&ep) {
                         out.push_str(&s);
                         out.push('\n');

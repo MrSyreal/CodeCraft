@@ -110,6 +110,12 @@ pub struct CodeCraftModel {
     pub auto_pilot: bool,
     pub agent_mode: u8,
     pub workflow_stage: u8, // 0=Idle, 1=Planner, 2=Coder, 3=Reviewer, 4=Fertig
+    pub agent_step_count: usize,
+    pub agent_recent_calls: Vec<String>,
+    pub agent_max_steps_local: usize,
+    pub agent_max_steps_cloud: usize,
+    pub agent_loop_guard: bool,
+    pub shell_safety_filter: bool,
 
     pub terminal_input: String,
     pub terminal_lines: Vec<String>,
@@ -200,6 +206,7 @@ pub struct CodeCraftModel {
     pub selected_api_idx: usize,
     pub api_test_status: String,
     pub pull_model_input: String,
+    pub fallback_model: String,
     pub term_rx: Option<std::sync::mpsc::Receiver<String>>,
     pub install_suggestion: Option<crate::installer::InstallSuggestion>,
 

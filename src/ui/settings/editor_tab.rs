@@ -1,6 +1,5 @@
 use eframe::egui;
 use crate::controller;
-use crate::i18n::Language;
 use crate::model::{CodeCraftModel, LayoutDensity, ThemePreset};
 use super::{matches_query, setting_header};
 
@@ -24,18 +23,29 @@ pub(super) fn render(
                 "Steuert die Sprache der CodeCraft-Benutzeroberfläche. Änderungen werden sofort angewendet.",
             ),
         );
-        let prev = m.strings.lang;
+        let locales = crate::i18n::Strings::available_locales();
+        let current_label = locales
+            .iter()
+            .find(|(code, _)| code == &m.strings.locale_code)
+            .map(|(code, name)| format!("{name} ({code})"))
+            .unwrap_or_else(|| m.strings.locale_code.to_uppercase());
+        let mut chosen_code: Option<String> = None;
         egui::ComboBox::from_id_salt("settings_window_language")
-            .selected_text(match m.strings.lang {
-                Language::En => "English",
-                Language::De => "Deutsch",
-            })
+            .selected_text(&current_label)
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut m.strings.lang, Language::En, "English");
-                ui.selectable_value(&mut m.strings.lang, Language::De, "Deutsch");
+                for (code, name) in &locales {
+                    let selected = m.strings.locale_code == *code;
+                    if ui
+                        .selectable_label(selected, format!("{name} ({code})"))
+                        .clicked()
+                        && !selected
+                    {
+                        chosen_code = Some(code.clone());
+                    }
+                }
             });
-        if m.strings.lang != prev {
-            m.strings.set_lang(m.strings.lang);
+        if let Some(code) = chosen_code {
+            m.strings.set_locale_code(&code);
         }
         ui.add_space(14.0);
     }

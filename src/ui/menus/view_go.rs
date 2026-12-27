@@ -5,7 +5,6 @@ use crate::model::{BottomTab, CodeCraftModel, SidebarMode};
 
 use super::widgets::*;
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_view(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(350.0);
     if menu_item(ui, m.strings.tr("Command Palette...", "Befehlspalette..."), m.strings.tr("CTRL+SHIFT+P", "STRG+UMSCHALTTASTE+P")) {
@@ -96,7 +95,6 @@ pub(super) fn render_menu_view(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_go(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(360.0);
     let has_tab = !m.tabs.is_empty();

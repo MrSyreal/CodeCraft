@@ -50,7 +50,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                         } else {
                             m.testing.last_summary.clone()
                         };
-                        m.terminal_lines.push(format!("[Test-Analyse] {}", summary));
+                        m.terminal_lines.push(format!("{} {}", m.strings.t("sidebar.testing.analysis_prefix"), summary));
                     }
 
                     ui.add_space(4.0);
@@ -122,7 +122,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                         .default_open(false)
                         .show(ui, |ui| {
                             ui.label(
-                                RichText::new("⚠ Keine Remote-Foundry konfiguriert (lokales Ollama aktiv).")
+                                RichText::new(m.strings.t("sidebar.testing.no_remote_foundry"))
                                     .size(10.5)
                                     .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );

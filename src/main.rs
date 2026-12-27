@@ -32,17 +32,15 @@ mod i18n;
 use app::CodeCraftApp;
 use eframe::egui::IconData;
 
-fn load_icon() -> IconData {
+fn load_icon() -> Option<IconData> {
     let bytes = include_bytes!("../assets/icon.png");
-    let img = image::load_from_memory(bytes)
-        .expect("assets/icon.png konnte nicht geladen werden")
-        .into_rgba8();
+    let img = image::load_from_memory(bytes).ok()?.into_rgba8();
     let (width, height) = img.dimensions();
-    IconData {
+    Some(IconData {
         rgba: img.into_raw(),
         width,
         height,
-    }
+    })
 }
 
 fn main() -> eframe::Result<()> {
@@ -78,11 +76,15 @@ fn main() -> eframe::Result<()> {
         };
         std::process::exit(if ok { 0 } else { 1 });
     }
-    let options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
+    let mut viewport = eframe::egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 800.0])
             .with_title("CodeCraft")
-            .with_icon(load_icon()),
+            ;
+    if let Some(icon) = load_icon() {
+        viewport = viewport.with_icon(icon);
+    }
+    let options = eframe::NativeOptions {
+        viewport,
         ..Default::default()
     };
 

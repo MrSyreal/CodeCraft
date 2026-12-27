@@ -31,7 +31,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                             if ui.small_button("?").on_hover_text(m.strings.tr("Open CodeCraft Documentation", "CodeCraft-Dokumentation öffnen")).clicked() {
                                 m.show_docs_menu = !m.show_docs_menu;
                             }
-                            if ui.small_button(".vsix").on_hover_text("Lokale .vsix-Datei installieren").clicked() {
+                            if ui.small_button(".vsix").on_hover_text(m.strings.t("sidebar.ext.install_vsix")).clicked() {
                                 if let Some(path) = rfd::FileDialog::new()
                                     .add_filter("Extension Package", &["vsix"])
                                     .pick_file()
@@ -77,7 +77,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let btn = ui
-                            .add_enabled(!m.ext_searching, egui::Button::new("Suche"))
+                            .add_enabled(!m.ext_searching, egui::Button::new(m.strings.t("common.search")))
                             .clicked();
                         if enter || btn {
                             trigger_search = true;
@@ -168,7 +168,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
 
                     if m.ext_searching {
                         ui.add_space(4.0);
-                        ui.label(RichText::new("Suche in Open VSX...").size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                        ui.label(RichText::new(m.strings.t("sidebar.ext.searching_openvsx")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                     }
                     if let Some(err) = &m.ext_search_error {
                         ui.add_space(4.0);
@@ -284,7 +284,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
 
                             if shown == 0 && !m.ext_searching {
                                 ui.label(
-                                    RichText::new("Keine Erweiterungen gefunden.")
+                                    RichText::new(m.strings.t("sidebar.ext.none_found"))
                                         .size(11.0)
                                         .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                 );

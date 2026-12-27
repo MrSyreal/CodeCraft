@@ -191,6 +191,7 @@ pub fn select_best_model_for_task(
         )
     }) || p_lc.contains("/fix")
         || p_lc.contains("/refactor")
+        || p_lc.contains("/structure")
         || p_lc.contains("/test")
         || p_lc.contains("```");
 

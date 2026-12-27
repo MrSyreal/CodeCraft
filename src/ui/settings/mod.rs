@@ -337,7 +337,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     shown += render_ide_terminal_options(ui, ctx, m, "");
                                 }
                             }
-                            shown += sections::render_all(ui, ctx, m, cat, &active_sub, &q, only_modified, workspace_scope);
+                            shown += sections::render_all(ui, ctx, m, sections::SectionCtx { cat, sub: &active_sub, q: &q, only_modified, workspace_scope });
 
                             if shown == 0 {
                                 ui.label(

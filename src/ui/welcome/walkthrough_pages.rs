@@ -115,7 +115,7 @@ pub(super) fn render_page(ui: &mut egui::Ui, m: &mut CodeCraftModel, ctx: &egui:
                             .show(ui, |ui| {
                                 ui.label(RichText::new(m.strings.tr("Local AI & APIs (Ollama)", "Lokale KI & APIs (Ollama)")).size(26.0).strong().color(crate::ui::theme::current(ui.ctx()).text_bright));
                                 ui.add_space(6.0);
-                                ui.label(RichText::new("Verwalte lokale Ollama-Instanzen, lade beliebige Modelle nach und binde Cloud-Anbieter zentral ein.").size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                ui.label(RichText::new(m.strings.t("welcome.ollama_desc")).size(13.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                 ui.add_space(18.0);
                                 for (title, desc) in [
                                     (m.strings.tr("Automatic Ollama Detection", "Automatische Ollama-Erkennung"), m.strings.tr("In the 'Local AI' tab, CodeCraft automatically checks whether Ollama is installed and running. If needed, you can start the service or pull models directly from the UI.", "Im Tab 'Lokale KI' prüft CodeCraft automatisch, ob Ollama installiert ist und ob der Server läuft. Bei Bedarf kannst du den Dienst starten oder Modelle direkt aus der Oberfläche heraus anstoßen.")),

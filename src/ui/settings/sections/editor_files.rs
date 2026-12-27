@@ -3,19 +3,15 @@ use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
 
-#[allow(clippy::too_many_arguments)]
 pub(super) fn render(
     ui: &mut egui::Ui,
     ctx: &egui::Context,
     m: &mut CodeCraftModel,
     p: &mut IdePrefs,
     def: &IdePrefs,
-    cat: usize,
-    sub: &str,
-    q: &str,
-    only_modified: bool,
-    workspace_scope: bool,
+    sc: super::SectionCtx<'_>,
 ) -> usize {
+    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
     let _ = (ctx, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;

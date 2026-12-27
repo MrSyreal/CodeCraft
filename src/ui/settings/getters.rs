@@ -1,10 +1,6 @@
 use eframe::egui;
 use super::prefs;
 
-pub fn editor_word_wrap(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_word_wrap")).unwrap_or(true))
-}
-
 pub fn editor_minimap_enabled(ctx: &egui::Context) -> bool {
     ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_minimap")).unwrap_or(true))
 }

@@ -61,11 +61,11 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
             ("remoterepo".into(), "Remote Repository".into(), "Git-Repo klonen".into()),
         ],
         StatusQuickPickMode::Launchpad => vec![
-            ("gitlens".into(), "GitLens / Git-Verlauf".into(), "Branch, Commits & Diff".into()),
+            ("gitlens".into(), m.strings.t("status.qp.gitlens_title").into(), "Branch, Commits & Diff".into()),
             ("ai_agents".into(), "CodeCraft KI-Agenten".into(), "Chat & Code-Assistent".into()),
-            ("terminal".into(), "Integriertes Terminal".into(), "Lokale Shell starten".into()),
-            ("problems".into(), "Probleme & Diagnose".into(), "Fehler & Warnungen prüfen".into()),
-            ("settings".into(), "Module & Einstellungen".into(), "Konfiguration öffnen".into()),
+            ("terminal".into(), m.strings.t("status.qp.terminal_title").into(), m.strings.t("status.qp.terminal_desc").into()),
+            ("problems".into(), m.strings.t("status.qp.problems_title").into(), m.strings.t("status.qp.problems_desc").into()),
+            ("settings".into(), m.strings.t("status.qp.settings_title").into(), m.strings.t("status.qp.settings_desc").into()),
         ],
         StatusQuickPickMode::GoToLine => {
             let clean = m.quick_pick_query.trim().trim_start_matches(':');
@@ -246,7 +246,7 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                         m.status_message = "Remote Repository: git clone im Terminal bereit.".to_string();
                     }
                     other => {
-                        m.status_message = format!("Remotefenster-Option gewählt: {}", other);
+                        m.status_message = format!("{} {}", m.strings.t("status.qp.remote_selected"), other);
                     }
                 }
             }
@@ -255,11 +255,11 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
                     m.show_bottom_panel = true;
                     m.bottom_tab = BottomTab::Terminal;
                     m.active_pty_mut().send_line("git status -sb && git log -n 5 --oneline");
-                    m.status_message = "Launchpad: GitLens / Git-Übersicht geöffnet.".to_string();
+                    m.status_message = m.strings.t("status.qp.launchpad_gitlens").to_string();
                 }
                 "ai_agents" => {
                     m.show_right_chat = true;
-                    m.status_message = "Launchpad: KI-Agenten geöffnet.".to_string();
+                    m.status_message = m.strings.t("status.qp.launchpad_agents").to_string();
                 }
                 "terminal" => {
                     m.show_bottom_panel = true;

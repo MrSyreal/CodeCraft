@@ -3,7 +3,6 @@ use crate::model::CodeCraftModel;
 
 use super::*;
 
-#[allow(unused_variables)]
 pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize, fname: &str, is_web: bool) {
     let tab = &mut m.tabs[active_idx];
 // 2. Suchen & Ersetzen-Leiste (Strg+F / Strg+H)
@@ -16,9 +15,9 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                             ui.horizontal(|ui| {
                                 ui.label(RichText::new(m.strings.tr("Find:", "Suchen:")).size(11.5).color(TEXT_BRIGHT));
                                 ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.find_query));
-                                ui.label(RichText::new("Ersetzen:").size(11.5).color(TEXT_BRIGHT));
+                                ui.label(RichText::new(m.strings.t("editor.toolbar.replace_label")).size(11.5).color(TEXT_BRIGHT));
                                 ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.replace_query));
-                                if ui.small_button("Alle ersetzen").clicked() && !m.find_query.is_empty() {
+                                if ui.small_button(m.strings.t("editor.toolbar.replace_all")).clicked() && !m.find_query.is_empty() {
                                     m.undo_stack.push(tab.content.clone());
                                     m.redo_stack.clear();
                                     let count = tab.content.matches(&m.find_query).count();

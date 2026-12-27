@@ -17,6 +17,15 @@ pub enum AiAuditFocus {
     SettingsAndGaps,
     AgentChat,
     PublicReadiness,
+    Security,
+    Performance,
+    Refactoring,
+    EditorLsp,
+    UxI18n,
+    GitDiffSync,
+    BuildTerminalDebug,
+    TestCoverage,
+    ErrorStability,
 }
 
 #[derive(Clone, Debug, serde::Serialize)]

@@ -5,7 +5,6 @@ use crate::model::{CodeCraftModel, SidebarMode};
 
 use super::widgets::*;
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_run(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(340.0);
     let has_tab = !m.tabs.is_empty();
@@ -59,7 +58,6 @@ pub(super) fn render_menu_run(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_terminal(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(340.0);
     let has_tab = !m.tabs.is_empty();
@@ -91,7 +89,6 @@ pub(super) fn render_menu_terminal(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(350.0);
     if menu_item(ui, m.strings.tr("Welcome", "Willkommen"), "") {
@@ -174,7 +171,6 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_more(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     vs_submenu_item(ui, "sub_more_run", m.strings.tr("Run", "Ausführen"), |ui| {
         render_menu_run(ui, ctx, m);

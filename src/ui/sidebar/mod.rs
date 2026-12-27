@@ -46,8 +46,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     // Explorer-Dialog (Neue Datei, Neuer Ordner, Umbenennen, Verschieben)
     if m.fs_dialog_mode != 0 {
         let title = match m.fs_dialog_mode {
-            1 => "Neue Datei erstellen",
-            2 => "Neuen Ordner erstellen",
+            1 => m.strings.t("sidebar.explorer.new_file"),
+            2 => m.strings.t("sidebar.explorer.new_folder"),
             3 => "Umbenennen",
             _ => "Verschieben nach...",
         };

@@ -84,7 +84,9 @@ pub(super) fn render_chat_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: &s
         );
         ui.checkbox(&mut m.status_autocomplete, m.strings.tr("Status Bar Autocomplete", "Autocomplete in Statusleiste"));
         ui.checkbox(&mut m.attach_active_tab, m.strings.tr("Attach Active File to Chat", "Aktive Datei an Chat anhängen"));
-        ui.checkbox(&mut m.auto_pilot, m.strings.tr("Agent Autopilot (Auto-Approve)", "Agenten-Autopilot (Auto-Freigabe)"));
+        if ui.checkbox(&mut m.auto_pilot, m.strings.tr("Agent Autopilot (Auto-Approve)", "Agenten-Autopilot (Auto-Freigabe)")).changed() {
+            m.agent_mode = if m.auto_pilot { 2 } else { 1 };
+        }
         shown += 1;
     }
     shown

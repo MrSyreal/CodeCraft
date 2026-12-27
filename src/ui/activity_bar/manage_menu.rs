@@ -75,11 +75,20 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     ui.menu_button(m.strings.tr("Quick Language", "Schnellwahl Sprache"), |ui| {
         ui.label(m.strings.tr("Language:", "Sprache:"));
-        let prev = m.strings.lang;
-        ui.selectable_value(&mut m.strings.lang, crate::i18n::Language::En, "English");
-        ui.selectable_value(&mut m.strings.lang, crate::i18n::Language::De, "Deutsch");
-        if m.strings.lang != prev {
-            m.strings.set_lang(m.strings.lang);
+        let locales = crate::i18n::Strings::available_locales();
+        let mut chosen_code: Option<String> = None;
+        for (code, name) in &locales {
+            let selected = m.strings.locale_code == *code;
+            if ui
+                .selectable_label(selected, format!("{name} ({code})"))
+                .clicked()
+                && !selected
+            {
+                chosen_code = Some(code.clone());
+            }
+        }
+        if let Some(code) = chosen_code {
+            m.strings.set_locale_code(&code);
         }
     });
 

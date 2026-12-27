@@ -117,7 +117,7 @@ fn start_inline_request(m: &mut CodeCraftModel) {
         return;
     }
     let Some(mut profile) = m.llm_profiles.get(m.active_llm_profile).cloned() else {
-        m.inline_edit.error = Some("Kein aktives LLM-Profil ausgewählt.".into());
+        m.inline_edit.error = Some(m.strings.t("editor.inline_edit.no_profile").into());
         return;
     };
     if profile.model.trim().is_empty() || profile.model == "auto" {
@@ -131,7 +131,7 @@ fn start_inline_request(m: &mut CodeCraftModel) {
     let messages = vec![
         crate::llm::ChatMessage {
             role: "system".into(),
-            content: "Du bist ein präziser Inline-Code-Editor. Gib AUSSCHLIESSLICH den fertigen Ersatz-Code zurück — ohne Erklärungen, ohne Einleitung und ohne Markdown-Fences.".into(),
+            content: m.strings.t("editor.inline_edit.system_prompt").into(),
         },
         crate::llm::ChatMessage {
             role: "user".into(),
@@ -205,7 +205,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                 .show(ui, |ui| {
                     ui.label(
                         RichText::new(if preview_orig.is_empty() {
-                            "(leere Zeile — neuer Code wird eingefügt)"
+                            m.strings.t("editor.inline_edit.empty_line")
                         } else {
                             preview_orig.as_str()
                         })
@@ -221,7 +221,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                 egui::TextEdit::singleline(&mut m.inline_edit.instruction)
                     .hint_text(m.strings.tr(
                         "Describe the change (e.g. add error handling)…",
-                        "Änderung beschreiben (z. B. Fehlerbehandlung ergänzen)…",
+                        m.strings.t("editor.inline_edit.prompt_hint"),
                     )),
             );
             if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !m.inline_edit.busy {
@@ -314,9 +314,9 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                     tab.content = updated;
                     tab.sync_rope();
                     tab.dirty = true;
-                    m.status_message = "Inline-Edit (Strg+K) übernommen (Undo via Strg+Z).".into();
+                    m.status_message = m.strings.t("editor.inline_edit.applied").into();
                 } else {
-                    m.status_message = "Inline-Edit: Textbereich hat sich zwischenzeitlich geändert.".into();
+                    m.status_message = m.strings.t("editor.inline_edit.range_changed").into();
                 }
             }
         }

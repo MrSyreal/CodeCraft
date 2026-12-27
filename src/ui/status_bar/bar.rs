@@ -103,7 +103,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         )
                         .frame(false),
                     )
-                    .on_hover_text("Aktuelle LSP-Fehler direkt an den KI-Agenten zum Fixen senden")
+                    .on_hover_text(m.strings.t("status.fix_lsp_with_ai"))
                     .clicked()
                 {
                     crate::workspace_tools::send_errors_to_agent(m);
@@ -118,7 +118,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             )
                             .frame(false),
                         )
-                        .on_hover_text(format!("Im Terminal ausführen: {}", run_cmd))
+                        .on_hover_text(format!("{} {}", m.strings.t("status.run_in_terminal"), run_cmd))
                         .clicked()
                     {
                         crate::controller::start_terminal_command_async(m, &run_cmd);
@@ -133,7 +133,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         )
                         .frame(false),
                     )
-                    .on_hover_text("CodeCraft komplett durchtesten & KI-Optimierungsvorschläge anfordern (Strg+Alt+T)")
+                    .on_hover_text(m.strings.t("status.open_qa_tooltip"))
                     .clicked()
                 {
                     crate::model::open_self_test(m);
@@ -227,7 +227,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         |ui: &mut egui::Ui| {
                             ui.set_min_width(300.0);
                             ui.horizontal(|ui| {
-                                ui.label(format!("Autoimport-Vervollständigungen: {}", m.status_auto_import));
+                                ui.label(format!("{} {}", m.strings.t("status.auto_import"), m.status_auto_import));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     let lbl = if m.status_auto_import { "Ausschalten" } else { "Einschalten" };
                                     if ui.link(lbl).clicked() {
@@ -242,7 +242,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.horizontal(|ui| {
                                 ui.label(format!("Sprachmodus: {}", lang));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    if ui.link("Sprache ändern").clicked() {
+                                    if ui.link(m.strings.t("status.change_language")).clicked() {
                                         ui.memory_mut(|mem| mem.close_popup());
                                         open_quick_pick(m, StatusQuickPickMode::LanguageMode, "");
                                     }
@@ -250,7 +250,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             });
                             ui.separator();
                             ui.horizontal(|ui| {
-                                ui.label(format!("Typüberprüfung: {}", m.status_type_check));
+                                ui.label(format!("{} {}", m.strings.t("status.type_checking"), m.status_type_check));
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     if ui.link("Modus wechseln").clicked() {
                                         m.status_type_check = match m.status_type_check.as_str() {

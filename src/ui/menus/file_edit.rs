@@ -5,7 +5,6 @@ use crate::model::{CodeCraftModel, SidebarMode};
 
 use super::widgets::*;
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_file(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(340.0);
     if menu_item(ui, m.strings.tr("New Text File", "Neue Textdatei"), m.strings.tr("CTRL+N", "STRG+N")) {
@@ -122,7 +121,6 @@ pub(super) fn render_menu_file(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_edit(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(340.0);
     let has_tab = !m.tabs.is_empty();
@@ -180,7 +178,6 @@ pub(super) fn render_menu_edit(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     }
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_menu_selection(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     ui.set_min_width(370.0);
     let has_tab = !m.tabs.is_empty();

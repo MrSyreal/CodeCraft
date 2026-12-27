@@ -115,8 +115,14 @@ impl Default for CodeCraftModel {
             agent_rx: None,
             agent_pipeline_mode: false,
             agent_busy: false,
-            auto_pilot: true,
+            auto_pilot: false,
             workflow_stage: 0,
+            agent_step_count: 0,
+            agent_recent_calls: Vec::new(),
+            agent_max_steps_local: 12,
+            agent_max_steps_cloud: 8,
+            agent_loop_guard: true,
+            shell_safety_filter: true,
             terminal_input: String::new(),
             terminals: vec![TerminalSession {
                 id: 1,
@@ -209,6 +215,7 @@ impl Default for CodeCraftModel {
             selected_api_idx: 0,
             api_test_status: String::new(),
             pull_model_input: String::new(),
+            fallback_model: String::new(),
             term_rx: None,
             install_suggestion: None,
             terminal_lines: vec![

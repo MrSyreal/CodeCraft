@@ -214,7 +214,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                             .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                             .strong(),
                                     );
-                                    if !m.git.unstaged_changes.is_empty() && ui.small_button("+ Alle").clicked() {
+                                    if !m.git.unstaged_changes.is_empty() && ui.small_button(m.strings.t("sidebar.git.stage_all")).clicked() {
                                         m.git.stage_all(&ws);
                                     }
                                 });
@@ -260,9 +260,9 @@ fn render_git_diff_window(ctx: &egui::Context, m: &mut CodeCraftModel, ws: &std:
         .show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let mode_lbl = if m.git.unified_diff_mode {
-                    "Ansicht: Unified (zu Side-by-Side wechseln)"
+                    m.strings.t("sidebar.git.view_unified")
                 } else {
-                    "Ansicht: Side-by-Side (zu Unified wechseln)"
+                    m.strings.t("sidebar.git.view_side_by_side")
                 };
                 if ui.small_button(mode_lbl).clicked() {
                     m.git.unified_diff_mode = !m.git.unified_diff_mode;
@@ -279,7 +279,7 @@ fn render_git_diff_window(ctx: &egui::Context, m: &mut CodeCraftModel, ws: &std:
             ui.separator();
 
             if diff_view.hunks.is_empty() {
-                ui.label("Keine Text-Änderungen für diese Datei vorhanden.");
+                ui.label(m.strings.t("sidebar.git.no_text_changes"));
             } else {
                 egui::ScrollArea::both()
                     .id_salt("git_diff_window_scroll")

@@ -21,7 +21,6 @@ fn load_image_texture(ctx: &egui::Context, path: &std::path::Path) -> Option<egu
 }
 
 
-#[allow(unused_variables)]
 pub(super) fn render_image_preview(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, active_idx: usize, fname: &str) {
     let tab = &m.tabs[active_idx];
                 if let Some(img_path) = tab.path.clone() {

@@ -66,7 +66,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                 controller::execute_command(m, Command::OpenFolder, ctx);
                             }
                             ui.label(
-                                RichText::new(", und erstellen Sie eine launch.json-Datei.")
+                                RichText::new(m.strings.t("sidebar.debug.create_launch_json"))
                                     .size(11.5)
                                     .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
@@ -77,16 +77,16 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             let fname = file
                                 .file_name()
                                 .map(|n| n.to_string_lossy().to_string())
-                                .unwrap_or_else(|| "Datei".into());
+                                .unwrap_or_else(|| m.strings.t("common.file").into());
                             ui.label(
-                                RichText::new(format!("Aktive Datei: {}", fname))
+                                RichText::new(format!("{} {}", m.strings.t("sidebar.debug.active_file"), fname))
                                     .size(11.5)
                                     .color(crate::ui::theme::current(ui.ctx()).accent),
                             );
                         }
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
-                            let start_lbl = if m.dap.is_running() { "▶ Weiter (F5)" } else { "▶ Start (F5)" };
+                            let start_lbl = if m.dap.is_running() { m.strings.t("sidebar.debug.continue") } else { m.strings.t("sidebar.debug.start") };
                             if ui
                                 .add(
                                     egui::Button::new(RichText::new(start_lbl).color(Color32::WHITE))
@@ -105,13 +105,13 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             if ui.small_button("⤴").on_hover_text("Step Out (Shift+F11)").clicked() {
                                 controller::debug_step_out(m);
                             }
-                            if ui.small_button("■").on_hover_text("Stoppen").clicked() {
+                            if ui.small_button("■").on_hover_text(m.strings.t("common.stop")).clicked() {
                                 controller::debug_stop(m);
                             }
                         });
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
-                            if ui.small_button("Locals").on_hover_text("Lokale Variablen ausgeben").clicked() {
+                            if ui.small_button("Locals").on_hover_text(m.strings.t("sidebar.debug.print_locals")).clicked() {
                                 { let c = m.debug.cmd_inspect_locals().to_string(); m.active_pty_mut().send_line(&c); }
                             }
                             if ui.small_button("Backtrace").on_hover_text("Call-Stack ausgeben").clicked() {
@@ -132,7 +132,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                 .show(ui, |ui| {
                                     if m.debug.variables.is_empty() {
                                         ui.label(
-                                            RichText::new("Keine lokalen Variablen aktiv.")
+                                            RichText::new(m.strings.t("sidebar.debug.no_locals"))
                                                 .size(11.0)
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
@@ -207,7 +207,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         let cur_name = cur_file
                                             .file_name()
                                             .map(|n| n.to_string_lossy().to_string())
-                                            .unwrap_or_else(|| "Datei".into());
+                                            .unwrap_or_else(|| m.strings.t("common.file").into());
                                         ui.label(
                                             RichText::new(format!("→ Aktiv: {}:{}", cur_name, cur_line))
                                                 .size(11.0)
@@ -226,7 +226,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                             );
                                             if let Ok(line_no) = line_str.trim().parse::<usize>() {
                                                 let exists = m.debug.has_breakpoint(file, line_no);
-                                                let btn_lbl = if exists { "− Entfernen" } else { "+ Setzen" };
+                                                let btn_lbl = if exists { m.strings.t("sidebar.debug.remove_bp") } else { m.strings.t("sidebar.debug.set_bp") };
                                                 if ui.small_button(btn_lbl).clicked() && line_no > 0 {
                                                     m.debug.toggle_breakpoint(file, line_no);
                                                 }
@@ -236,7 +236,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                     }
                                     if m.debug.breakpoints.is_empty() {
                                         ui.label(
-                                            RichText::new("Keine Haltepunkte gesetzt.")
+                                            RichText::new(m.strings.t("sidebar.debug.no_breakpoints"))
                                                 .size(11.0)
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
@@ -246,7 +246,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                             let bp_name = bp_file
                                                 .file_name()
                                                 .map(|n| n.to_string_lossy().to_string())
-                                                .unwrap_or_else(|| "Datei".into());
+                                                .unwrap_or_else(|| m.strings.t("common.file").into());
                                             for ln in lines {
                                                 if ui
                                                     .selectable_label(

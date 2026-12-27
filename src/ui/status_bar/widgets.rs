@@ -6,7 +6,6 @@ use crate::model::{BottomTab, CodeCraftModel, StatusQuickPickMode};
 
 pub(super) const BG_STATUS: Color32 = Color32::from_rgb(24, 24, 24);
 pub(super) const BG_POPUP: Color32 = Color32::from_rgb(31, 31, 31);
-#[allow(dead_code)]
 pub(super) const BG_HOVER: Color32 = Color32::from_rgb(45, 45, 48);
 pub(super) const BG_SELECT: Color32 = Color32::from_rgb(4, 57, 94);
 pub(super) const BORDER: Color32 = Color32::from_rgb(43, 43, 43);

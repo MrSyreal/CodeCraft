@@ -276,4 +276,72 @@ pub(super) fn run_integrity_checks(cases: &mut Vec<TestCaseResult>) {
             }
         },
     );
+
+    record(
+        cases,
+        "Integrität",
+        "Modul-Größe (≤ 400 Zeilen pro .rs-Datei)",
+        || {
+            const MAX_LINES: usize = 400;
+            let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+            let mut stack = vec![root.clone()];
+            let mut total_files = 0usize;
+            let mut max_lines = 0usize;
+            let mut max_file = String::new();
+            let mut violations: Vec<(usize, String)> = Vec::new();
+
+            while let Some(dir) = stack.pop() {
+                let Ok(entries) = std::fs::read_dir(&dir) else {
+                    continue;
+                };
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_dir() {
+                        stack.push(path);
+                    } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+                        total_files += 1;
+                        let count = std::fs::read_to_string(&path)
+                            .map(|txt| txt.lines().count())
+                            .unwrap_or(0);
+                        let rel = path
+                            .strip_prefix(&root)
+                            .map(|r| format!("src/{}", r.display()))
+                            .unwrap_or_else(|_| path.display().to_string());
+                        if count > max_lines {
+                            max_lines = count;
+                            max_file = rel.clone();
+                        }
+                        if count > MAX_LINES {
+                            violations.push((count, rel));
+                        }
+                    }
+                }
+            }
+
+            if violations.is_empty() {
+                (
+                    TestStatus::Pass,
+                    format!(
+                        "Alle {} .rs-Dateien unter src/ sind ≤ {} Zeilen (Maximum: {} mit {} Z.)",
+                        total_files, MAX_LINES, max_file, max_lines
+                    ),
+                )
+            } else {
+                violations.sort_by_key(|a| std::cmp::Reverse(a.0));
+                let summary: Vec<String> = violations
+                    .iter()
+                    .map(|(n, f)| format!("{} ({} Z.)", f, n))
+                    .collect();
+                (
+                    TestStatus::Fail,
+                    format!(
+                        "{} Datei(en) überschreiten das {}-Zeilen-Limit: {}",
+                        violations.len(),
+                        MAX_LINES,
+                        summary.join(", ")
+                    ),
+                )
+            }
+        },
+    );
 }

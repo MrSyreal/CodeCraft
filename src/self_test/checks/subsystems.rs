@@ -90,6 +90,70 @@ pub(super) fn run_subsystem_checks(cases: &mut Vec<TestCaseResult>) {
         },
     );
 
+    // 2b. JSON-Sprachpakete (en.json / de.json Parität + Custom-Locales)
+    record(
+        cases,
+        "System / i18n",
+        "JSON-Sprachpakete (en.json / de.json Parität & Custom-Locales)",
+        || {
+            let key_count = match crate::i18n::Strings::validate_builtin_locales() {
+                Ok(n) => n,
+                Err(err) => return (TestStatus::Fail, format!("JSON-Locale-Fehler: {err}")),
+            };
+
+            let mut strings = crate::i18n::Strings::default();
+            let en_ok = strings.cancel() == "Cancel" && strings.close() == "Close";
+            strings.set_lang(crate::i18n::Language::De);
+            let de_ok = strings.cancel() == "Abbrechen" && strings.close() == "Schließen";
+            if !en_ok || !de_ok {
+                return (
+                    TestStatus::Fail,
+                    format!("Sprachumschaltung fehlgeschlagen (en_ok={en_ok}, de_ok={de_ok})"),
+                );
+            }
+
+            let mut broken_custom = Vec::new();
+            if let Some(dir) = crate::i18n::Strings::user_locales_dir() {
+                if let Ok(entries) = std::fs::read_dir(dir) {
+                    for entry in entries.flatten() {
+                        let path = entry.path();
+                        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+                            continue;
+                        }
+                        let raw = std::fs::read_to_string(&path).unwrap_or_default();
+                        if serde_json::from_str::<std::collections::HashMap<String, String>>(&raw).is_err() {
+                            broken_custom.push(
+                                path.file_name()
+                                    .and_then(|n| n.to_str())
+                                    .unwrap_or("unknown.json")
+                                    .to_string(),
+                            );
+                        }
+                    }
+                }
+            }
+
+            let available = crate::i18n::Strings::available_locales();
+            let codes: Vec<&str> = available.iter().map(|(c, _)| c.as_str()).collect();
+            if !broken_custom.is_empty() {
+                return (
+                    TestStatus::Warn,
+                    format!(
+                        "Builtin EN/DE OK ({key_count} Keys), aber defekte Custom-JSONs: {}",
+                        broken_custom.join(", ")
+                    ),
+                );
+            }
+            (
+                TestStatus::Pass,
+                format!(
+                    "JSON-Sprachpakete valide ({key_count} Keys, 100 % EN/DE-Parität, verfügbar: {})",
+                    codes.join(", ")
+                ),
+            )
+        },
+    );
+
     // 3. Agent-Tools & Pfad-Sicherheit (list_dir, read_file, Traversal-Guard)
     record(
         cases,

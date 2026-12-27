@@ -79,14 +79,30 @@ pub fn load_settings_json(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if let Some(att) = v["attach_active_tab"].as_bool() {
         m.attach_active_tab = att;
     }
+    if let Some(n) = v["agent_max_steps_local"].as_u64() {
+        m.agent_max_steps_local = (n as usize).clamp(1, 50);
+    }
+    if let Some(n) = v["agent_max_steps_cloud"].as_u64() {
+        m.agent_max_steps_cloud = (n as usize).clamp(1, 50);
+    }
+    if let Some(b) = v["agent_loop_guard"].as_bool() {
+        m.agent_loop_guard = b;
+    }
+    if let Some(b) = v["shell_safety_filter"].as_bool() {
+        m.shell_safety_filter = b;
+    }
     if let Some(v_auto) = v["auto_save"].as_bool() {
         m.auto_save = v_auto;
     }
     if let Some(v_zoom) = v["ui_zoom_level"].as_i64() {
         m.ui_zoom_level = (v_zoom as i32).clamp(-4, 10);
     }
-    if let Some(v_pilot) = v["auto_pilot"].as_bool() {
+    if let Some(v_mode) = v["agent_mode"].as_u64() {
+        m.agent_mode = (v_mode as u8).min(2);
+        m.auto_pilot = m.agent_mode == 2;
+    } else if let Some(v_pilot) = v["auto_pilot"].as_bool() {
         m.auto_pilot = v_pilot;
+        m.agent_mode = if v_pilot { 2 } else { 1 };
     }
     if let Some(v_wel) = v["welcome_active"].as_bool() {
         m.welcome_active = v_wel;
@@ -187,9 +203,14 @@ pub(super) fn build_settings_json_string(ctx: &egui::Context, m: &CodeCraftModel
             "profile": format!("{:?}", m.active_profile),
             "status_autocomplete": m.status_autocomplete,
             "attach_active_tab": m.attach_active_tab,
+            "agent_max_steps_local": m.agent_max_steps_local,
+            "agent_max_steps_cloud": m.agent_max_steps_cloud,
+            "agent_loop_guard": m.agent_loop_guard,
+            "shell_safety_filter": m.shell_safety_filter,
             "auto_save": m.auto_save,
             "ui_zoom_level": m.ui_zoom_level,
             "auto_pilot": m.auto_pilot,
+            "agent_mode": m.agent_mode,
             "welcome_active": m.welcome_active,
             "show_left_sidebar": m.show_left_sidebar,
             "show_right_chat": m.show_right_chat,

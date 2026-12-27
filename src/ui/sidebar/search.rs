@@ -23,7 +23,7 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     // Suchen-Zeile mit Aa / ab / .*
                     ui.horizontal(|ui| {
                         let toggle = if m.search.show_replace { "⌄" } else { "›" };
-                        if ui.small_button(toggle).on_hover_text("Ersetzen ein-/ausklappen").clicked() {
+                        if ui.small_button(toggle).on_hover_text(m.strings.t("sidebar.search.toggle_replace")).clicked() {
                             m.search.show_replace = !m.search.show_replace;
                         }
                         let resp = ui.add_sized(
@@ -53,9 +53,9 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             ui.add_space(20.0);
                             ui.add_sized(
                                 [(ui.available_width() - 36.0).max(80.0), 22.0],
-                                egui::TextEdit::singleline(&mut m.search.replace).hint_text("Ersetzen"),
+                                egui::TextEdit::singleline(&mut m.search.replace).hint_text(m.strings.t("sidebar.search.replace_hint")),
                             );
-                            if ui.small_button("AB").on_hover_text("Alle ersetzen").clicked() {
+                            if ui.small_button("AB").on_hover_text(m.strings.t("editor.toolbar.replace_all")).clicked() {
                                 m.search.replace_all_workspace(m.workspace_root.as_deref());
                             }
                         });

@@ -36,7 +36,7 @@ pub(super) fn render(
                         }
                     }
                     Err(e) => {
-                        *json_err = format!("JSON-Fehler: {}", e);
+                        *json_err = format!("{} {}", m.strings.t("settings.json_error"), e);
                     }
                 }
             }

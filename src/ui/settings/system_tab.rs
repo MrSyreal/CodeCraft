@@ -56,7 +56,7 @@ pub(super) fn render(
         #[cfg(feature = "maintainer-qa")]
         {
             ui.add_space(8.0);
-            if ui.button("🧪 QA-Audit öffnen").clicked() {
+            if ui.button(m.strings.t("settings.open_qa_audit")).clicked() {
                 crate::model::open_self_test(m);
             }
         }

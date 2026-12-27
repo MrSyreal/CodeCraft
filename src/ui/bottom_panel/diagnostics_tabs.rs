@@ -3,13 +3,16 @@ use crate::diagnostics::DiagnosticSeverity;
 use crate::model::CodeCraftModel;
 
 pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
+    let is_en = m.strings.tr("en", "de") == "en";
+    let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     m.lsp.poll();
     if m.build_diagnostics.poll() {
         let (errs, warns) = m.build_diagnostics.counts();
-        m.status_message = format!(
-            "Build abgeschlossen ({} Fehler, {} Warnungen)",
+        m.status_message = if is_en { format!("Build finished ({} errors, {} warnings)",
             errs, warns
-        );
+        ) } else { format!("Build abgeschlossen ({} Fehler, {} Warnungen)",
+            errs, warns
+        ) };
     }
 
     let theme = crate::ui::theme::current(ui.ctx());
@@ -40,8 +43,8 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             });
 
         if ui
-            .small_button("Ausführen")
-            .on_hover_text("Gewähltes Build-/Test-Profil starten & Fehler parsen")
+            .small_button(t("Run", "Ausführen"))
+            .on_hover_text(t("Run selected build/test profile & parse errors", "Gewähltes Build-/Test-Profil starten & Fehler parsen"))
             .clicked()
         {
             if let Some(prof) = profiles.get(m.build_diagnostics.selected_profile) {
@@ -54,10 +57,10 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         }
         ui.separator();
         if m.build_diagnostics.running {
-            ui.label(RichText::new("Build läuft...").color(Color32::from_rgb(229, 192, 123)).size(12.0));
+            ui.label(RichText::new(t("Build running...", "Build läuft...")).color(Color32::from_rgb(229, 192, 123)).size(12.0));
         } else {
             ui.label(
-                RichText::new(format!("Fehler: {}  |  Warnungen: {}  |  LSP: {}", errs, warns, m.lsp.language))
+                RichText::new(if is_en { format!("Errors: {}  |  Warnings: {}  |  LSP: {}", errs, warns, m.lsp.language) } else { format!("Fehler: {}  |  Warnungen: {}  |  LSP: {}", errs, warns, m.lsp.language) })
                     .color(theme.text_muted)
                     .size(12.0),
             );
@@ -66,7 +69,7 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     ui.separator();
 
     if m.build_diagnostics.items.is_empty() && m.lsp.diagnostics.is_empty() {
-        ui.label(RichText::new("Keine Probleme erkannt.").color(theme.text_muted));
+        ui.label(RichText::new(t("No problems detected.", "Keine Probleme erkannt.")).color(theme.text_muted));
         return;
     }
 
@@ -100,14 +103,14 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             ui.horizontal(|ui| {
                 if ui
                     .selectable_label(false, RichText::new(&label).color(color).size(12.0))
-                    .on_hover_text("Klicken zum Öffnen der Datei an dieser Zeile")
+                    .on_hover_text(t("Click to open file at this line", "Klicken zum Öffnen der Datei an dieser Zeile"))
                     .clicked()
                 {
                     jump_target = Some((item.file.clone(), item.line));
                 }
                 if ui
-                    .small_button("Erklären")
-                    .on_hover_text("Fehler einfach im KI-Chat erklären lassen")
+                    .small_button(t("Explain", "Erklären"))
+                    .on_hover_text(t("Explain error simply in AI chat", "Fehler einfach im KI-Chat erklären lassen"))
                     .clicked()
                 {
                     let tip = item
@@ -115,10 +118,11 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         .as_deref()
                         .map(|s| format!(" Compiler-Tipp: {}", s))
                         .unwrap_or_default();
-                    explain_target = Some(format!(
-                        "Erkläre mir diesen Compiler-Fehler einfach und verständlich (Ursache + wie ich ihn selbst beheben kann): {} ({}).{}",
+                    explain_target = Some(if is_en { format!("Explain this compiler error simply and clearly (root cause + how I can fix it myself): {} ({}).{}",
                         label, loc, tip
-                    ));
+                    ) } else { format!("Erkläre mir diesen Compiler-Fehler einfach und verständlich (Ursache + wie ich ihn selbst beheben kann): {} ({}).{}",
+                        label, loc, tip
+                    ) });
                 }
             });
             if let Some(hint) = &item.suggestion {
@@ -157,7 +161,7 @@ pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     }
     if let Some(prompt) = explain_target {
         crate::controller::send_agent_message(m, Some(prompt));
-        m.status_message = "KI-Erklärung für Compiler-Fehler angefordert.".to_string();
+        m.status_message = t("AI explanation requested for compiler error.", "KI-Erklärung für Compiler-Fehler angefordert.").to_string();
     }
 }
 
@@ -170,7 +174,7 @@ pub(super) fn render_output(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         if !m.build_diagnostics.last_command.is_empty() {
             ui.separator();
             let status_txt = if m.build_diagnostics.running {
-                "läuft...".to_string()
+                m.strings.tr("running...", "läuft...").to_string()
             } else {
                 let code = m.build_diagnostics.exit_code.map(|c| c.to_string()).unwrap_or_else(|| "-".into());
                 let dur = m.build_diagnostics.last_duration_ms.map(|ms| format!(" ({} ms)", ms)).unwrap_or_default();

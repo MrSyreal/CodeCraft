@@ -154,7 +154,7 @@ fn run_doctor_scan(m: &CodeCraftModel) -> DoctorReport {
         name: "Build-Profile".to_string(),
         ok: !profiles.is_empty(),
         detail: if profiles.is_empty() {
-            "Keine Profile erkannt".to_string()
+            m.strings.tr("No profiles detected", "Keine Profile erkannt").to_string()
         } else {
             let names: Vec<String> = profiles.iter().take(4).map(|p| p.label.clone()).collect();
             format!("{} erkannt ({})", profiles.len(), names.join(", "))
@@ -200,6 +200,8 @@ fn run_doctor_scan(m: &CodeCraftModel) -> DoctorReport {
 }
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    let is_en = m.strings.tr("en", "de") == "en";
+    let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     if !m.show_doctor {
         return;
     }
@@ -244,7 +246,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             }
                             if ui
                                 .button(RichText::new("✦ Mit KI optimieren").color(Color32::from_rgb(130, 185, 255)))
-                                .on_hover_text("Doctor-Bericht an den KI-Agenten übergeben für konkrete Setup- & Optimierungsvorschläge")
+                                .on_hover_text(t("Send Doctor report to the AI agent for concrete setup & optimization suggestions", "Doctor-Bericht an den KI-Agenten übergeben für konkrete Setup- & Optimierungsvorschläge"))
                                 .clicked()
                             {
                                 ask_ai_md = Some(rep.markdown.clone());
@@ -264,7 +266,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             .spacing([10.0, 6.0])
                             .show(ui, |ui| {
                                 ui.strong("Bereich");
-                                ui.strong("Prüfung");
+                                ui.strong(t("Check", "Prüfung"));
                                 ui.strong("Status");
                                 ui.strong("Details");
                                 ui.strong("Aktion");
@@ -282,7 +284,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     if let Some(ref cmd) = e.fix_cmd {
                                         if ui
                                             .small_button("Install / Fix")
-                                            .on_hover_text(format!("Im Terminal ausführen: {}", cmd))
+                                            .on_hover_text(if is_en { format!("Run in terminal: {}", cmd) } else { format!("Im Terminal ausführen: {}", cmd) })
                                             .clicked()
                                         {
                                             run_fix = Some(cmd.clone());
@@ -313,7 +315,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     }
     if let Some(md) = copy_md {
         ctx.copy_text(md);
-        m.status_message = "Diagnose-Bericht (ohne API-Keys) in Zwischenablage kopiert.".into();
+        m.status_message = t("Diagnostics report (without API keys) copied to clipboard.", "Diagnose-Bericht (ohne API-Keys) in Zwischenablage kopiert.").into();
     }
     if let Some(md) = ask_ai_md {
         m.show_right_chat = true;
@@ -322,7 +324,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             md
         );
         crate::controller::send_agent_message(m, Some(prompt));
-        m.status_message = "Doctor-Bericht an KI-Agenten übergeben.".into();
+        m.status_message = t("Doctor report sent to AI agent.", "Doctor-Bericht an KI-Agenten übergeben.").into();
     }
     m.show_doctor = open;
 }

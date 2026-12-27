@@ -57,7 +57,7 @@ fn apply_workspace_edit(
     }
 
     if updated_contents.is_empty() {
-        m.status_message = "LSP: Keine Änderungen erforderlich.".into();
+        m.status_message = m.strings.t("editor.lsp.no_changes").into();
         return;
     }
 
@@ -74,10 +74,7 @@ fn apply_workspace_edit(
                 }
             }
             m.last_agent_changeset = Some(cs);
-            m.status_message = format!(
-                "{}: {} Datei(en) aktualisiert (+{} / -{} Zeilen; Rollback verfügbar)",
-                title, files, added, removed
-            );
+            m.status_message = m.strings.fmt("editor.lsp.updated", &[&title, &files, &added, &removed]);
         }
         Err(e) => {
             m.status_message = format!("LSP-Edit fehlgeschlagen: {}", e);

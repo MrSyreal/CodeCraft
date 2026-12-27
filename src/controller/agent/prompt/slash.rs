@@ -120,7 +120,7 @@ pub fn build_slash_prompt(
         ));
     }
 
-    if !has_file_ctx && arg.is_empty() {
+    if !has_file_ctx && arg.is_empty() && cmd != "/structure" {
         return Err("Bitte Dateiname, Funktion oder Code im Eingabefeld eingeben (oder eine Datei öffnen).");
     }
 
@@ -130,6 +130,11 @@ pub fn build_slash_prompt(
         "/debug" => "Analysiere die Fehlerursache Schritt für Schritt (inkl. Hypothesen & minimalem Fix).",
         "/test" => "Schlage konkrete Unit-/Integrations-Tests inklusive wichtiger Randfälle vor.",
         "/refactor" => "Vereinfache und strukturiere den Code sauberer und idiomatischer, ohne Verhalten zu brechen.",
+        "/structure" => "STRUKTUR-VORSCHLAG (STRIKT READ-ONLY): Analysiere den Code bzw. Workspace und erstelle einen konkreten, nummerierten Aufteilungs- und Refactoring-Plan.\n\
+Regeln:\n\
+1. Nutze ausschließlich lesende Tools (read_file, list_dir, search_workspace). Führe KEIN edit_file und KEIN write_file aus!\n\
+2. Nenne für jeden vorgeschlagenen Teilschritt: Ziel-Funktion/Modul, exakte Zeilenbereiche, Borrow-Checker-sicheren Datenfluss (keine gleichzeitigen &m und &mut m Borrows) sowie Risiko/Aufwand.\n\
+3. Beende deine Antwort zwingend mit \"action\": null und stelle am Ende genau diese Bestätigungsfrage: \"Soll ich einen dieser Teilschritte umsetzen? Antworte mit 'Ja' (für Schritt 1), einer Schritt-Nummer (z. B. 'Schritt 2') oder 'Nein' zum Abbrechen.\"",
         "/optimize" => "Analysiere Engpässe (Performance, Speicher, UI-Frame-Zeit) und schlage konkrete Optimierungen vor.",
         "/review" => "Führe ein kritisches Code-Review durch (Bugs, Sicherheit, Edge-Cases, Lesbarkeit).",
         "/doc" => "Ergänze prägnante Doc-Kommentare und eine kurze Nutzungsbeschreibung.",
@@ -166,5 +171,13 @@ mod tests {
     fn slash_prompt_without_context_returns_hint() {
         let m = CodeCraftModel::default();
         assert!(build_slash_prompt(&m, "/fix", "").is_err());
+    }
+
+    #[test]
+    fn slash_structure_works_readonly_with_confirmation() {
+        let m = CodeCraftModel::default();
+        let prompt = build_slash_prompt(&m, "/structure", "").expect("Structure-Prompt erwartet");
+        assert!(prompt.contains("STRIKT READ-ONLY"));
+        assert!(prompt.contains("Bestätigungsfrage"));
     }
 }

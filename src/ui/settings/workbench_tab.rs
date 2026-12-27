@@ -56,7 +56,7 @@ pub(super) fn render(
     }
 
     // Chat (cat == 5): AI Chat & Providers
-    if (!q.is_empty() || cat == 5) && matches_query(q, &["chat", "ai", "ki", "llm", "provider", "api", "context"]) {
+    if (!q.is_empty() || cat == 5) && matches_query(q, &["chat", "ai", "ki", "llm", "provider", "api", "context", "agent", "steps", "loop", "safety", "shell", "guard", "sicherheit", "schritte", "schleife"]) {
         shown += 1;
         setting_header(
             ui,
@@ -80,6 +80,45 @@ pub(super) fn render(
         {
             m.show_api_dialog = true;
         }
+        ui.add_space(14.0);
+
+        setting_header(
+            ui,
+            m.strings.tr("AI Agent Safety & Limits", "KI-Agent: Sicherheit & Limits"),
+            m.strings.tr(
+                "Protect against destructive shell commands, endless tool loops, and unexpected cloud API costs.",
+                "Schützt vor destruktiven Shell-Befehlen, Endlosschleifen bei Tool-Aufrufen und unerwarteten Cloud-API-Kosten.",
+            ),
+        );
+        ui.checkbox(
+            &mut m.shell_safety_filter,
+            m.strings.tr(
+                "Block destructive shell commands in run_command (rm -rf, sudo, force-push, pipe-to-shell)",
+                "Destruktive Shell-Befehle in run_command blockieren (rm -rf, sudo, Force-Push, Pipe-to-Shell)",
+            ),
+        );
+        ui.checkbox(
+            &mut m.agent_loop_guard,
+            m.strings.tr(
+                "Stop repeated identical tool calls automatically (Loop Guard)",
+                "Wiederholte identische Tool-Aufrufe automatisch stoppen (Loop-Guard)",
+            ),
+        );
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.label(m.strings.tr(
+                "Max tool steps per request (Local / Ollama):",
+                "Max. Tool-Schritte pro Auftrag (Lokal / Ollama):",
+            ));
+            ui.add(egui::DragValue::new(&mut m.agent_max_steps_local).range(1..=50));
+        });
+        ui.horizontal(|ui| {
+            ui.label(m.strings.tr(
+                "Max tool steps per request (Cloud APIs):",
+                "Max. Tool-Schritte pro Auftrag (Cloud-APIs):",
+            ));
+            ui.add(egui::DragValue::new(&mut m.agent_max_steps_cloud).range(1..=50));
+        });
         ui.add_space(14.0);
     }
 

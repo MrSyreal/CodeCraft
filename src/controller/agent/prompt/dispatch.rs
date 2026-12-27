@@ -54,7 +54,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                 }
                 return;
             }
-            "/fix" | "/explain" | "/debug" | "/test" | "/refactor" | "/optimize" | "/review" | "/doc" | "/commit" => {
+            "/fix" | "/explain" | "/debug" | "/test" | "/refactor" | "/structure" | "/optimize" | "/review" | "/doc" | "/commit" => {
                 match build_slash_prompt(m, cmd, rest) {
                     Ok(expanded) => msg = expanded,
                     Err(hint) => {
@@ -85,6 +85,8 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     });
     if !is_tool_result {
         m.chat_input.clear();
+        m.agent_step_count = 0;
+        m.agent_recent_calls.clear();
     }
     m.agent_busy = true;
     m.workflow_stage = match m.active_role {
@@ -101,10 +103,33 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     } else {
         ""
     };
+    let arch_hint = if m
+        .workspace_root
+        .as_ref()
+        .is_some_and(|w| w.join("src/model/mod.rs").exists() && w.join("src/agent.rs").exists())
+    {
+        "\n\n[CODECRAFT ARCHITEKTUR-SPICKZETTEL]\n\
+         - Projekt: Native Rust-/egui-Desktop-IDE (KEIN Python, KEIN CLI-Tool).\n\
+         - Kerntypen: CodeCraftModel (src/model/), EditorTab, ChatMessage { role, text }, PendingAction, AgentStep { thought, action: Option<ToolCall> }, ToolCall { tool: String, args: serde_json::Value }, ChangeSet (src/diff.rs).\n\
+         - Module: src/controller/ (Logik), src/ui/ (egui-Views), src/llm.rs (Provider), src/agent.rs (Tools), src/self_test/ (39-Punkte-Diagnose).\n\
+         - Bereits vorhanden (NICHT als fehlend vorschlagen!): Diff-Vorschau & Bestätigung (Smart-Modus), ChangeSet-Rollback, Live-Token-Streaming, /compact & Token-Budget, JSON-Extractor inkl. Fallback, Max-Steps- & Loop-Schutz, Command-Safety-Filter, Web-Docs-Allowlist & Secret-Guard.\n\
+         - Strenge Regel: Prüfe bei Review-, Verbesserungs- oder Sicherheitsfragen ZUERST echte Projektdateien per read_file/search_workspace und nenne konkrete Dateipfade/Zeilen statt generischer Checklisten. Erfinde NIEMALS Typen, Felder oder Methoden."
+    } else {
+        ""
+    };
+    let repo_map_block = m
+        .workspace_root
+        .as_deref()
+        .map(|ws| crate::workspace_tools::build_repo_map(ws, 4500))
+        .filter(|s| !s.is_empty())
+        .map(|s| format!("\n\n{}", s))
+        .unwrap_or_default();
     let sys_prompt = format!(
-        "{}{}\nVerfügbare Tools: {}",
+        "{}{}{}{}\nVerfügbare Tools: {}",
         crate::agent::combined_system_prompt(&m.active_roles),
         learning_addon,
+        arch_hint,
+        repo_map_block,
         crate::agent::tool_schema_prompt_with_web(m.web_docs_enabled)
     );
 
@@ -118,9 +143,34 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         } else {
             "assistant"
         };
+        let content = if role == "assistant" {
+            if let Some((thought, rest)) = entry.text.rsplit_once(" [Auto-Tool: ") {
+                if let Some(inner) = rest.strip_suffix(']') {
+                    let (tool_name, args_val) = match inner.trim().split_once(' ') {
+                        Some((t, a)) => (
+                            t.trim(),
+                            serde_json::from_str::<serde_json::Value>(a.trim())
+                                .unwrap_or_else(|_| serde_json::json!({})),
+                        ),
+                        None => (inner.trim(), serde_json::json!({})),
+                    };
+                    serde_json::json!({
+                        "thought": thought.trim(),
+                        "action": { "tool": tool_name, "args": args_val }
+                    })
+                    .to_string()
+                } else {
+                    entry.text.clone()
+                }
+            } else {
+                entry.text.clone()
+            }
+        } else {
+            entry.text.clone()
+        };
         llm_messages.push(crate::llm::ChatMessage {
             role: role.into(),
-            content: entry.text.clone(),
+            content,
         });
     }
 

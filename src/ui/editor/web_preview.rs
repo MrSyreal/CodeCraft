@@ -3,9 +3,7 @@ use crate::model::CodeCraftModel;
 
 use super::*;
 
-#[allow(unused_variables)]
 pub(super) fn render_split_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize, fname: &str) {
-    #[allow(unused_mut, unused_variables)]
     let mut layouter = |ui: &egui::Ui, string: &str, wrap_width: f32| {
         let mut job = crate::highlight::highlight_to_layout_job(string, fname, 13.5);
         job.wrap.max_width = wrap_width;
@@ -102,7 +100,6 @@ pub(super) fn render_split_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, ac
                             
 }
 
-#[allow(unused_variables)]
 pub(super) fn render_full_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize) {
                                 egui::ScrollArea::vertical().id_salt("full_prev").show(ui, |ui| {
                                     ui.label(RichText::new(m.strings.tr("Preview (use 'Open in Browser' for CSS/JS)", "Vorschau (für CSS/JS 'Im Browser öffnen' nutzen)")).color(TEXT_MUTED).size(11.5));
