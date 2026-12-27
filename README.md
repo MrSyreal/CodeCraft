@@ -1,4 +1,4 @@
-<div align="center">
+[<div align="center">
 
   ____          _       ____            __ _
  / ___|___   __| | ___ / ___|_ __ __ _ / _| |_
@@ -9,7 +9,7 @@
 
 CodeCraft
 
-A fast, native, pure-Rust code editor & IDE built with egui — no Electron, local-first, bilingual (English / German), and part of the ArtCraft Suite.
+A fast, native, pure-Rust code editor & IDE built with egui — no Electron, local-first, bilingual (English / German).
 
 Version: v0.2.1 · Author: René Wallburg (MrSyreal) · GitHub: MrSyreal/CodeCraft
 
@@ -90,6 +90,7 @@ Dual-licensed under MIT OR Apache-2.0.
 
 <div align="center">
 
-Created by René Wallburg (MrSyreal) · ArtCraft Suite
+Created by René Wallburg (MrSyreal) 
 
 </div>
+](https://github.com/MrSyreal/CodeCraft)
