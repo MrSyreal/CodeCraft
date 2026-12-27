@@ -166,6 +166,15 @@ oder über die Umgebungsvariable:
 export CODECRAFT_REMOTE_SSH="your-remote-configuration"
 ```
 
+### Windows (Cross-Build via `mingw-w64`)
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+sudo apt-get update && sudo apt-get install -y mingw-w64
+
+CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
+  cargo build --release --no-default-features --target x86_64-pc-windows-gnu
+```
 ## 🔐 Datenschutz und lokale Daten
 
 CodeCraft verfolgt einen **Local-first-Ansatz**. Provider-Konfigurationen, Chat-Sitzungen, Snippets und Workspace-Einstellungen werden lokal gespeichert. Bei Cloud-Providern gelten zusätzlich deren jeweilige Datenschutz- und Nutzungsbedingungen.
