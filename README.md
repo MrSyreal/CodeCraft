@@ -1,29 +1,27 @@
-  ____          _       ____            __ _
- / ___|___   __| | ___ / ___|_ __ __ _ / _| |_
-| |   / _ \ / _` |/ _ \ |   | '__/ _` | |_| __|
-| |__| (_) | (_| |  __/ |___| | | (_| |  _| |_
- \____\___/ \__,_|\___|\____|_|  \__,_|_|  \__|
-
-  Native Rust IDE · ArtCraft Suite · v0.2.1
+   ______          __     ______           ______
+  / ____/___  ____/ /__  / ____/________ _/ __/ /_
+ / /   / __ \/ __  / _ \/ /   / ___/ __ `/ /_/ __/
+/ /___/ /_/ / /_/ /  __/ /___/ /  / /_/ / __/ /_
+\____/\____/\__,_/\___/\____/_/   \__,_/_/  \__/
+            Native Rust IDE · v0.2.1
 
 # CodeCraft
 
 A fast, native, pure-Rust code editor & IDE built with egui — no Electron,
 local-first, bilingual (English / German), and part of the ArtCraft Suite.
 
-
 - Version: v0.2.1
 - Author: René Wallburg (MrSyreal)
 - GitHub: https://github.com/MrSyreal/CodeCraft
 
-
 ## Features
 
 - Pure Rust / egui UI: Multi-tab editor with syntax highlighting (syntect),
-  rope-based buffers (ropey), and built-in image preview.
+  rope-based buffers (ropey), auto-save, undo/redo stacks, and built-in
+  image preview.
 - Split Editor & Workspace: Side-by-side editing of two files with independent
-  syntax highlighting, workspace folder explorer, search, extensions support,
-  and .gitignore-aware repository mapping.
+  syntax highlighting, workspace folder explorer, global search, extensions
+  support, and .gitignore-aware repository mapping with scan/time budgets.
 - Interactive Gutter & Merge Resolution: Clickable breakpoints (including
   conditional & hit-condition breakpoints), current line indicator, LSP
   diagnostic markers with hover tooltips, per-line Git diff indicators
@@ -32,20 +30,20 @@ local-first, bilingual (English / German), and part of the ArtCraft Suite.
 - LSP, DAP & PTY Terminal: Live publishDiagnostics polling in a clickable
   Problems panel, built-in Git staging/diff/commit/sync, integrated real PTY
   terminal, DAP adapter presets (codelldb, debugpy, delve), and remote SSH-LSP
-  over stdio.
+  over stdio (.codecraft/remote.json or CODECRAFT_REMOTE_SSH).
 - Local & Multi-Provider AI Agents: Built-in chat panel with Ask, Smart, and
-  Auto modes (Planner / Coder / Reviewer), automatic local model discovery,
-  model capability gates (Small / Medium / Large), context budgeting, and
-  support for Ollama, OpenRouter, OpenAI, Anthropic, and Gemini
-  (~/.config/codecraft/providers.json).
-- Security & Trust: bwrap sandbox support (--unshare-net, read-only mounts),
-  persistent workspace trust store (/trust, /untrust, status-bar badge), and
-  manifest signature verification.
+  Auto modes (Planner / Coder / Reviewer), automatic local Ollama/Bonsai
+  discovery & model pulling, model capability gates (Small / Medium / Large),
+  context budgeting, write limits, and support for remote Ollama, OpenRouter,
+  OpenAI, Anthropic, and Gemini (~/.config/codecraft/providers.json).
+- Security, Sandbox & Trust: bwrap isolation (--unshare-net, read-only
+  mounts), persistent workspace trust store (/trust, /untrust, status-bar
+  badge), and strict manifest signature verification
+  (CODECRAFT_RELEASE_PUBKEY_HEX).
 - Bilingual UI (i18n) & Self-Test: Instant runtime switching between English
   and German (assets/locales/), built-in --self-test / parity audit,
-  auto-save, undo/redo stacks, and modular <= 400-line file discipline.
-
-  
+  dialogs/modals, plugin scaffolding, settings UI, welcome walkthroughs,
+  and modular <= 400-line file discipline.
 
 ## Architecture
 
@@ -76,17 +74,20 @@ src/
     ├── status_bar.rs    # Bottom status bar
     └── welcome.rs       # Welcome page & interactive walkthroughs
 
-
 ## Quick Start
+
 cargo run --release
 
 ## Verification & Self-Test
-cargo clippy --no-default-features --all-targets -- -D warnings
-cargo test --quiet
-cargo test --test integration_realism --quiet
 
+cargo clippy --no-default-features --all-targets -- -D warnings
+cargo clippy --features maintainer-qa --all-targets -- -D warnings
+cargo test --features maintainer-qa --quiet
+cargo test --test integration_realism --quiet
+cargo run --features maintainer-qa --quiet -- --self-test
 
 ## License
+
 Dual-licensed under MIT OR Apache-2.0.
 
-Created by René Wallburg (MrSyreal) 
+Created by René Wallburg (MrSyreal)
