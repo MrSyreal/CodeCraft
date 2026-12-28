@@ -230,6 +230,7 @@ pub fn find_in_path(bin: &str) -> Option<PathBuf> {
         return Some(direct.to_path_buf());
     }
 
+    #[cfg_attr(target_os = "windows", allow(unused_mut))]
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).collect())
         .unwrap_or_default();

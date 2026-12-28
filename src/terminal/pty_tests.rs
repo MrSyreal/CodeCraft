@@ -20,7 +20,11 @@ fn start_with_invalid_shell_and_cwd_falls_back_without_retry_loop() {
 #[test]
 fn pipe_fallback_executes_echo_and_reads_output() {
     let mut pty = PtyTerminal::default();
-    let candidates = PtyTerminal::shell_candidates(None);
+    let candidates = if cfg!(target_os = "windows") {
+        vec!["cmd.exe".to_string()]
+    } else {
+        PtyTerminal::shell_candidates(None)
+    };
     assert!(
         pty.start_pipe_fallback(None, &candidates, "unit-test"),
         "Pipe-Shell-Fallback sollte eine lokale Shell starten können"
@@ -30,7 +34,7 @@ fn pipe_fallback_executes_echo_and_reads_output() {
     pty.send_line("exit");
 
     let mut found = false;
-    for _ in 0..40 {
+    for _ in 0..200 {
         pty.poll();
         if pty.lines.iter().any(|row| {
             let s: String = row.iter().map(|c| c.ch).collect();

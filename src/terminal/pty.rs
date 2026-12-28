@@ -47,8 +47,15 @@ impl PtyTerminal {
         let mut last_err: Option<String> = None;
         for shell in candidates {
             let mut cmd = Command::new(shell);
+            let lower = shell.to_ascii_lowercase();
             if shell.ends_with("python3") || shell == "python3" {
                 cmd.arg("-i");
+            } else if lower.ends_with("powershell.exe")
+                || lower == "powershell"
+                || lower.ends_with("pwsh.exe")
+                || lower == "pwsh"
+            {
+                cmd.args(["-NoLogo", "-NoProfile", "-Command", "-"]);
             }
             cmd.stdin(Stdio::piped())
                 .stdout(Stdio::piped())
