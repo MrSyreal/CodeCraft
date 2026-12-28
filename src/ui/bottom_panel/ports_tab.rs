@@ -74,7 +74,7 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                         ui.horizontal(|ui| {
                                             if ui.small_button(m.strings.tr("Open", "Öffnen")).on_hover_text(m.strings.tr("Open in browser", "Im Browser öffnen")).clicked() {
                                                 let url = format!("http://127.0.0.1:{}", p.port);
-                                                let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+                                                let _ = crate::platform::open_external(&url);
                                             }
                                             if ui.small_button("✖").on_hover_text("Port entfernen").clicked() {
                                                 remove_idx = Some(idx);

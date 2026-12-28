@@ -104,9 +104,7 @@ pub fn run_shell_command(
         }
     }
 
-    let output = Command::new("sh")
-        .arg("-c")
-        .arg(cmd)
+    let output = crate::platform::shell_command(cmd)
         .current_dir(&ws)
         .output()
         .map_err(|e| format!("Shell-Befehl fehlgeschlagen: {}", e))?;

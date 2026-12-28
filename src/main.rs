@@ -1,3 +1,4 @@
+mod platform;
 mod self_test;
 mod workspace_tools;
 mod editor_actions;

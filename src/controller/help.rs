@@ -4,20 +4,7 @@ use eframe::egui;
 
 
 pub fn open_url_in_browser(m: &mut CodeCraftModel, url: &str) {
-    #[cfg(target_os = "macos")]
-    let launcher = "open";
-    #[cfg(target_os = "windows")]
-    let launcher = "cmd";
-    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
-    let launcher = "xdg-open";
-
-    let mut cmd = std::process::Command::new(launcher);
-    #[cfg(target_os = "windows")]
-    cmd.args(["/C", "start", "", url]);
-    #[cfg(not(target_os = "windows"))]
-    cmd.arg(url);
-
-    match cmd.spawn() {
+    match crate::platform::open_external(url) {
         Ok(_) => {
             m.status_message = format!("{} {}", m.strings.tr("Opened:", "Geöffnet:"), url);
         }

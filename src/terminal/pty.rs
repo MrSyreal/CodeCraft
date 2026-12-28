@@ -25,30 +25,68 @@ impl PtyTerminal {
             Ok(p) => p,
             Err(e) => {
                 self.feed_str(&format!("PTY-Fehler: {}\r\n", e));
+                self.exited = true;
                 return;
             }
         };
 
-        let mut cmd = if cfg!(target_os = "windows") {
-            CommandBuilder::new("powershell.exe")
-        } else {
-            let shell = shell_override
-                .map(|s| s.to_string())
-                .unwrap_or_else(|| std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into()));
-            let mut b = CommandBuilder::new(&shell);
-            if shell.ends_with("python3") || shell == "python3" {
-                b.arg("-i");
+        let candidates: Vec<String> = if cfg!(target_os = "windows") {
+            let mut v = Vec::new();
+            if let Some(ov) = shell_override.filter(|s| !s.trim().is_empty()) {
+                v.push(ov.to_string());
             }
-            b
+            v.push("powershell.exe".to_string());
+            v.push("cmd.exe".to_string());
+            v
+        } else {
+            let mut v = Vec::new();
+            if let Some(ov) = shell_override.filter(|s| !s.trim().is_empty()) {
+                v.push(ov.to_string());
+            }
+            if let Ok(env_sh) = std::env::var("SHELL") {
+                if !env_sh.trim().is_empty() && !v.contains(&env_sh) {
+                    v.push(env_sh);
+                }
+            }
+            for fallback in ["/bin/bash", "/usr/bin/bash", "/bin/sh"] {
+                if !v.iter().any(|s| s == fallback) {
+                    v.push(fallback.to_string());
+                }
+            }
+            v
         };
-        cmd.env("TERM", "xterm-256color");
-        cmd.env("COLORTERM", "truecolor");
-        if let Some(dir) = cwd {
-            cmd.cwd(dir);
+
+        let mut last_err: Option<String> = None;
+        let mut spawned = false;
+        for shell in &candidates {
+            let mut cmd = CommandBuilder::new(shell);
+            if shell.ends_with("python3") || shell == "python3" {
+                cmd.arg("-i");
+            }
+            cmd.env("TERM", "xterm-256color");
+            cmd.env("COLORTERM", "truecolor");
+            if let Some(dir) = cwd {
+                if dir.is_dir() {
+                    cmd.cwd(dir);
+                }
+            }
+            match pair.slave.spawn_command(cmd) {
+                Ok(_) => {
+                    spawned = true;
+                    break;
+                }
+                Err(e) => {
+                    last_err = Some(format!("{} ({})", shell, e));
+                }
+            }
         }
 
-        if let Err(e) = pair.slave.spawn_command(cmd) {
-            self.feed_str(&format!("Shell konnte nicht gestartet werden: {}\r\n", e));
+        if !spawned {
+            self.feed_str(&format!(
+                "Shell konnte nicht gestartet werden: {}\r\n",
+                last_err.unwrap_or_else(|| "unbekannter Fehler".into())
+            ));
+            self.exited = true;
             return;
         }
 
@@ -56,6 +94,7 @@ impl PtyTerminal {
             Ok(r) => r,
             Err(e) => {
                 self.feed_str(&format!("Reader-Fehler: {}\r\n", e));
+                self.exited = true;
                 return;
             }
         };

@@ -1,3 +1,22 @@
+pub(super) fn normalize_openai_compat_model(base: &str, model: &str) -> String {
+    let trimmed = model.trim();
+    if !base.contains("generativelanguage.googleapis.com") {
+        return trimmed.to_string();
+    }
+    let without_prefix = trimmed.strip_prefix("models/").unwrap_or(trimmed);
+    if without_prefix.is_empty()
+        || without_prefix.eq_ignore_ascii_case("auto")
+        || without_prefix.contains(':')
+        || without_prefix.contains('/')
+        || without_prefix.contains(char::is_whitespace)
+    {
+        "gemini-2.5-flash".to_string()
+    } else {
+        without_prefix.to_string()
+    }
+}
+
+
 use super::{ChatMessage, LlmProviderKind, LlmProviderProfile};
 
 /// Sendet eine Chat-Anfrage an das gewählte Profil (Ollama, OpenAI-kompatibel oder Anthropic).
@@ -195,8 +214,9 @@ pub fn send_chat_request(
 
         LlmProviderKind::OpenAiCompat => {
             let url = format!("{}/chat/completions", base);
+            let model_name = normalize_openai_compat_model(base, &profile.model);
             let body = serde_json::json!({
-                "model": profile.model,
+                "model": model_name,
                 "messages": messages,
                 "temperature": 0.1
             });

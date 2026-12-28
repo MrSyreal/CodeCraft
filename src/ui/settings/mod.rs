@@ -168,7 +168,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             .clicked()
                         {
                             prefs::IdePrefs::default().set(ctx, m);
-                            m.default_shell_profile = "bash".to_string();
+                            m.default_shell_profile = crate::platform::default_shell_profile().to_string();
                             m.ui_zoom_level = 0;
                             apply_ui_zoom(ctx, 0);
                             m.status_message = m.strings.tr("Settings reset to defaults.", "Einstellungen auf Standard zurückgesetzt.").into();

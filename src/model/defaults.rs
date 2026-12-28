@@ -5,9 +5,19 @@ use super::*;
 impl Default for CodeCraftModel {
     fn default() -> Self {
         let agents_config = AgentsConfig::load_or_default();
+        let strings = crate::i18n::Strings::load_or_default();
+        let active_endpoint_info = strings
+            .tr("Auto-discovery active", "Auto-Discovery aktiv")
+            .to_string();
+        let initial_system_msg = strings
+            .tr(
+                "Auto-discovery active: CodeCraft automatically finds reachable Ollama/Bonsai servers and models.",
+                "Auto-Discovery aktiv: CodeCraft findet automatisch erreichbare Ollama-/Bonsai-Server und Modelle.",
+            )
+            .to_string();
         Self {
             available_models: Vec::new(),
-            strings: crate::i18n::Strings::load_or_default(),
+            strings,
             show_settings: false,
             settings_search: String::new(),
             settings_category: 0,
@@ -105,11 +115,11 @@ impl Default for CodeCraftModel {
             active_role: AgentRole::Coder,
             active_roles: vec![AgentRole::Coder],
             focus_chat_input: false,
-            active_endpoint_info: "Auto-discovery active".into(),
+            active_endpoint_info,
             chat_input: String::new(),
             chat_history: vec![ChatMessage {
                 role: "System".into(),
-                text: "Auto-discovery active: CodeCraft automatically finds reachable Ollama/Bonsai servers and models.".into(),
+                text: initial_system_msg,
             }],
             pending_action: None,
             agent_rx: None,
@@ -132,7 +142,7 @@ impl Default for CodeCraftModel {
             active_terminal: 0,
             split_terminal: None,
             terminal_counter: 1,
-            default_shell_profile: "bash".to_string(),
+            default_shell_profile: crate::platform::default_shell_profile().to_string(),
             last_terminal_command: String::new(),
             status_indent_spaces: 4,
             status_use_tabs: false,

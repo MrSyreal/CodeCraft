@@ -153,9 +153,7 @@ pub(super) fn spawn_tracked_install_job(
     let cmd_owned = cmd.to_string();
     let label_owned = label.to_string();
 
-    match std::process::Command::new("bash")
-        .arg("-lc")
-        .arg(&cmd_owned)
+    match crate::platform::login_shell_command(&cmd_owned)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn()

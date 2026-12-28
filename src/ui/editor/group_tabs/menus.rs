@@ -173,7 +173,7 @@ pub(super) fn render_tab_menus(
                 ui.close_menu();
             }
             if ui.button("Neuer integrierter Browser").clicked() {
-                let _ = std::process::Command::new("xdg-open").arg("http://localhost:8000").spawn();
+                let _ = crate::platform::open_external("http://localhost:8000");
                 ui.close_menu();
             }
         });

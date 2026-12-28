@@ -3,8 +3,7 @@ use crate::model::CodeCraftModel;
 use super::prefs;
 
 pub(super) fn user_settings_path() -> std::path::PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    std::path::PathBuf::from(home).join(".config/codecraft/settings.json")
+    crate::platform::config_dir().join("settings.json")
 }
 
 pub(super) fn workspace_settings_path(m: &CodeCraftModel) -> Option<std::path::PathBuf> {
@@ -35,8 +34,7 @@ fn parse_rgb3(v: &serde_json::Value, default: [u8; 3]) -> [u8; 3] {
 }
 
 pub fn load_settings_json(ctx: &egui::Context, m: &mut CodeCraftModel) {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    let path = std::path::PathBuf::from(home).join(".config/codecraft/settings.json");
+    let path = user_settings_path();
     let Ok(txt) = std::fs::read_to_string(&path) else {
         return;
     };

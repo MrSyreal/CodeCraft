@@ -2,11 +2,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 fn trust_store_path() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".config")))
-        .unwrap_or_else(|_| PathBuf::from("."));
-    base.join("codecraft").join("trusted_workspaces.json")
+    crate::platform::config_dir().join("trusted_workspaces.json")
 }
 
 fn normalize_ws(path: &Path) -> String {

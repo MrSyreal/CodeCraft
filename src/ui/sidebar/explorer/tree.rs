@@ -103,12 +103,7 @@ pub(super) fn render_dir_tree(
                             ui.close_menu();
                         }
                         if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
-                            #[cfg(target_os = "linux")]
-                            let _ = std::process::Command::new("xdg-open").arg(&entry).spawn();
-                            #[cfg(target_os = "macos")]
-                            let _ = std::process::Command::new("open").arg(&entry).spawn();
-                            #[cfg(target_os = "windows")]
-                            let _ = std::process::Command::new("explorer").arg(&entry).spawn();
+                            let _ = crate::platform::reveal_in_file_manager(&entry);
                             ui.close_menu();
                         }
                         ui.separator();
@@ -204,12 +199,7 @@ pub(super) fn render_dir_tree(
                 }
                 if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
                     if let Some(parent) = entry.parent() {
-                        #[cfg(target_os = "linux")]
-                        let _ = std::process::Command::new("xdg-open").arg(parent).spawn();
-                        #[cfg(target_os = "macos")]
-                        let _ = std::process::Command::new("open").arg(parent).spawn();
-                        #[cfg(target_os = "windows")]
-                        let _ = std::process::Command::new("explorer").arg(parent).spawn();
+                        let _ = crate::platform::reveal_in_file_manager(parent);
                     }
                     ui.close_menu();
                 }

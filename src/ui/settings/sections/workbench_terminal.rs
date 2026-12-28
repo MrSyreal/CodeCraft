@@ -94,12 +94,12 @@ pub(super) fn render(
             "terminal.integrated.defaultProfile.linux",
             m.strings.tr("Terminal: Default Shell Profile", "Terminal: Standard-Shell-Profil"),
             m.strings.tr("Default shell launched when creating a new integrated terminal.", "Standard-Shell für neue integrierte Terminals."),
-            m.default_shell_profile != "bash",
+            m.default_shell_profile != crate::platform::default_shell_profile(),
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal(|ui| {
-                    for prof in ["bash", "zsh", "sh", "python3"] {
+                    for &prof in crate::platform::default_shell_profile_names() {
                         if ui.selectable_label(m.default_shell_profile == prof, prof).clicked() {
                             m.default_shell_profile = prof.to_string();
                         }
@@ -107,7 +107,7 @@ pub(super) fn render(
                 });
             },
         );
-        if reset { m.default_shell_profile = "bash".to_string(); }
+        if reset { m.default_shell_profile = crate::platform::default_shell_profile().to_string(); }
     }
 
     if in_sub("term_behavior") && matches_setting(q, "terminal.integrated.scrollback", &["terminal.integrated.scrollback", "scrollback", "puffer", "zeilen", "cursor", "wrap"]) {

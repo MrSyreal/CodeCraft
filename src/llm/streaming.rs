@@ -114,7 +114,7 @@ where
         LlmProviderKind::OpenAiCompat => {
             let url = format!("{}/chat/completions", base);
             let body = serde_json::json!({
-                "model": profile.model,
+                "model": super::client::normalize_openai_compat_model(base, &profile.model),
                 "messages": messages,
                 "temperature": 0.1,
                 "stream": true

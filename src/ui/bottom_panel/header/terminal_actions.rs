@@ -78,13 +78,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                         ui.memory_mut(|mem| mem.close_popup());
                     }
                     ui.menu_button(m.strings.tr("Launch Profile...", "Profil starten..."), |ui| {
-                        for (label, bin) in [
-                            ("bash", "/bin/bash"),
-                            ("zsh", "/bin/zsh"),
-                            ("sh", "/bin/sh"),
-                            ("python3", "python3"),
-                            ("JavaScript-Debugterminal", "node"),
-                        ] {
+                        for &(label, bin) in crate::platform::shell_profiles() {
                             if ui.button(label).clicked() {
                                 m.add_terminal_session_with_shell(Some(label), Some(bin));
                                 ui.close_menu();
@@ -210,20 +204,14 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 ui.memory_mut(|mem| mem.close_popup());
             }
             ui.separator();
-            for (label, bin) in [
-                ("bash", "/bin/bash"),
-                ("zsh", "/bin/zsh"),
-                ("sh", "/bin/sh"),
-                ("python3", "python3"),
-                ("JavaScript-Debugterminal", "node"),
-            ] {
+            for &(label, bin) in crate::platform::shell_profiles() {
                 if vs_menu_item(ui, label, "", true) {
                     m.add_terminal_session_with_shell(Some(label), Some(bin));
                     ui.memory_mut(|mem| mem.close_popup());
                 }
             }
             ui.menu_button(m.strings.tr("Split Terminal with Profile", "Terminal mit Profil teilen"), |ui| {
-                for (label, bin) in [("bash", "/bin/bash"), ("zsh", "/bin/zsh"), ("sh", "/bin/sh"), ("python3", "python3")] {
+                for &(label, bin) in crate::platform::split_shell_profiles() {
                     if ui.button(label).clicked() {
                         m.split_active_terminal_with_shell(Some(label), Some(bin));
                         ui.close_menu();

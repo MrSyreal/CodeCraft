@@ -12,9 +12,7 @@ pub fn run_terminal_command(m: &mut CodeCraftModel, cmd: &str) {
         .workspace_root
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
-    match std::process::Command::new("sh")
-        .arg("-c")
-        .arg(cmd)
+    match crate::platform::shell_command(cmd)
         .current_dir(&ws)
         .output()
     {
@@ -38,7 +36,7 @@ pub fn run_terminal_command(m: &mut CodeCraftModel, cmd: &str) {
 
 pub fn start_terminal_command_async(m: &mut CodeCraftModel, cmd: &str) {
     use std::io::{BufRead, BufReader};
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
 
     m.show_bottom_panel = true;
     m.bottom_tab = crate::model::BottomTab::Terminal;
@@ -49,9 +47,7 @@ pub fn start_terminal_command_async(m: &mut CodeCraftModel, cmd: &str) {
     m.term_rx = Some(rx);
 
     thread::spawn(move || {
-        match Command::new("sh")
-            .arg("-c")
-            .arg(&cmd_str)
+        match crate::platform::shell_command(&cmd_str)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()

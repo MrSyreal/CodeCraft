@@ -12,7 +12,6 @@ pub use settings_sync::{export_settings_sync_bundle, import_settings_sync_bundle
 pub use theme::{apply_layout_density, apply_profile, apply_theme_preset, apply_theme_visuals};
 
 pub(super) fn config_dir() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".config").join("codecraft")
+    crate::platform::config_dir()
 }
 
