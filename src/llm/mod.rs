@@ -1,3 +1,4 @@
+pub mod capabilities;
 mod client;
 mod presets;
 mod streaming;

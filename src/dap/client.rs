@@ -123,7 +123,8 @@ impl DapClient {
             if lines.is_empty() {
                 continue;
             }
-            let bps: Vec<Value> = lines.iter().map(|&ln| json!({ "line": ln })).collect();
+            let _preset = bp_path.extension().and_then(|e| e.to_str()).and_then(super::presets::preset_for_extension);
+            let bps: Vec<Value> = lines.iter().map(|&ln| super::presets::build_breakpoint_payload(ln, None, None)).collect();
             let _ = self.send_request(
                 "setBreakpoints",
                 json!({
@@ -184,6 +185,17 @@ impl DapClient {
         let _ = self.send_request("stepOut", json!({ "threadId": tid }));
     }
 
+    pub fn expand_variable(&mut self, vref: i64) {
+        if vref <= 0 {
+            return;
+        }
+        if let Some(seq) = self.send_request("variables", json!({ "variablesReference": vref })) {
+            if let Ok(mut st) = self.shared.lock() {
+                st.pending_child_vars.insert(seq, vref);
+            }
+        }
+    }
+
     pub fn evaluate_watch(&mut self, expr: &str) {
         let frame_id = self.shared.lock().ok().and_then(|s| s.top_frame_id);
         let mut args = json!({ "expression": expr, "context": "watch" });
@@ -230,6 +242,10 @@ impl DapClient {
             }
             if !st.variables.is_empty() || !st.running {
                 debug.variables = st.variables.clone();
+                debug.var_refs = st.var_refs.clone();
+            }
+            if !st.expanded_vars.is_empty() || !st.running {
+                debug.expanded_vars = st.expanded_vars.clone();
             }
             for (expr, val) in st.watch_updates.drain(..) {
                 if let Some(slot) = debug.watch_results.iter_mut().find(|(k, _)| k == &expr) {

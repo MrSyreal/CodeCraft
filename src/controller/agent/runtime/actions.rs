@@ -73,12 +73,44 @@ fn recent_repair_failures(m: &CodeCraftModel) -> usize {
         .count()
 }
 
+fn write_ops_in_current_turn(m: &CodeCraftModel) -> usize {
+    let mut count = 0;
+    for msg in m.chat_history.iter().rev() {
+        if msg.role == "Du" {
+            break;
+        }
+        if msg.role == "Tool-Ergebnis"
+            && (msg.text.starts_with("Tool-Ergebnis für write_file:")
+                || msg.text.starts_with("Tool-Ergebnis für edit_file:"))
+        {
+            count += 1;
+        }
+    }
+    count
+}
+
 pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) {
     let ws = m
         .workspace_root
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let gate_err = m.llm_profiles.get(m.active_llm_profile).and_then(|prof| {
+        let caps = crate::llm::capabilities::classify_profile(prof);
+        match crate::llm::capabilities::check_tool_gate(&caps, &call.tool, write_ops_in_current_turn(m)) {
+            crate::llm::capabilities::GateDecision::Allow => None,
+            crate::llm::capabilities::GateDecision::BlockWriteLimit { max_writes } => Some(
+                m.strings.tf(
+                    "agent.cap.write_gate_blocked",
+                    &[("tier", caps.tier.badge()), ("max", &max_writes.to_string())],
+                ),
+            ),
+        }
+    });
+    let trust_err = (call.tool == "run_command" && !crate::sandbox::trust::is_workspace_trusted(&ws))
+        .then(|| m.strings.get("sandbox.trust.blocked_run_command").to_string());
     let out = match call.tool.as_str() {
+        _ if gate_err.is_some() => gate_err.unwrap_or_default(),
+        _ if trust_err.is_some() => trust_err.unwrap_or_default(),
         "write_file" => {
             let rel = call.args["path"].as_str().unwrap_or("");
             let content = call.args["content"].as_str().unwrap_or("");

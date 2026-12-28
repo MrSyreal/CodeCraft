@@ -4,6 +4,7 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use eframe::egui;
 use serde_json::json;
@@ -15,6 +16,13 @@ use crate::lsp::protocol::*;
 use crate::lsp::servers::*;
 
 
+fn is_server_dead(h: &mut LspServerHandle) -> bool {
+    if let Ok(Some(_)) = h.child.try_wait() {
+        return true;
+    }
+    h.shared.lock().map(|st| st.reader_closed).unwrap_or(false)
+}
+
 impl LspClient {
     pub(super) fn ensure_server(
         &mut self,
@@ -22,6 +30,40 @@ impl LspClient {
         workspace_root: Option<&Path>,
         ctx: Option<&egui::Context>,
     ) -> Option<&mut LspServerHandle> {
+        let mut needs_respawn = false;
+        if let Some(ServerSlot::Running(h)) = self.servers.get_mut(slug) {
+            if is_server_dead(h) {
+                needs_respawn = true;
+            }
+        }
+        if needs_respawn {
+            self.servers.remove(slug);
+            let now = Instant::now();
+            let entry = self.restart_counts.entry(slug.to_string()).or_insert((0, now));
+            if now.duration_since(entry.1) > Duration::from_secs(60) {
+                *entry = (0, now);
+            }
+            if entry.0 >= 3 {
+                self.servers.insert(
+                    slug.to_string(),
+                    ServerSlot::Unavailable(
+                        "LSP-Server mehrfach abgestürzt (Auto-Recovery pausiert)".to_string(),
+                    ),
+                );
+                return None;
+            }
+            let backoff = Duration::from_secs(1 << entry.0);
+            if entry.0 > 0 && now.duration_since(entry.1) < backoff {
+                return None;
+            }
+            entry.0 += 1;
+            entry.1 = now;
+            self.last_recovery_notice = Some(format!(
+                "LSP '{}' neu gestartet (Versuch {}/3)",
+                slug, entry.0
+            ));
+        }
+
         if !self.servers.contains_key(slug) {
             let Some(spec) = server_spec_for_slug(slug) else {
                 self.servers.insert(
@@ -31,18 +73,28 @@ impl LspClient {
                 return None;
             };
 
+            let remote_cfg = super::super::remote::load_remote_config(workspace_root);
             let mut spawned: Option<(String, Child)> = None;
             for (bin, args) in spec.commands {
-                let mut cmd = Command::new(bin);
-                cmd.args(*args)
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::null());
-                if let Some(ws) = workspace_root {
-                    cmd.current_dir(ws);
-                }
+                let mut cmd = if let Some(ref rcfg) = remote_cfg {
+                    super::super::remote::build_ssh_lsp_command(rcfg, bin, args)
+                } else {
+                    let mut c = Command::new(bin);
+                    c.args(*args)
+                        .stdin(Stdio::piped())
+                        .stdout(Stdio::piped())
+                        .stderr(Stdio::null());
+                    if let Some(ws) = workspace_root {
+                        c.current_dir(ws);
+                    }
+                    c
+                };
                 if let Ok(child) = cmd.spawn() {
-                    spawned = Some(((*bin).to_string(), child));
+                    let label = match &remote_cfg {
+                        Some(rcfg) => format!("{}@{}", bin, rcfg.host),
+                        None => (*bin).to_string(),
+                    };
+                    spawned = Some((label, child));
                     break;
                 }
             }
@@ -156,6 +208,8 @@ impl LspClient {
                                     }
                                 } else if id == st.pending_refs_id {
                                     st.references_result = Some(parse_references_result(result));
+                                } else if id == st.pending_impl_id {
+                                    st.implementations_result = Some(parse_references_result(result));
                                 } else if id == st.pending_actions_id {
                                     st.code_actions_result = Some(parse_code_actions_result(result));
                                 }
@@ -165,6 +219,9 @@ impl LspClient {
                             }
                         }
                     }
+                }
+                if let Ok(mut st) = shared_reader.lock() {
+                    st.reader_closed = true;
                 }
             });
 
@@ -227,12 +284,24 @@ impl LspClient {
         }
     }
 
+
+    pub fn restart_server(&mut self, slug: &str) {
+        self.servers.remove(slug);
+        self.restart_counts.remove(slug);
+    }
+
+    pub fn take_recovery_notice(&mut self) -> Option<String> {
+        self.last_recovery_notice.take()
+    }
+
     pub fn poll(&mut self) {
         let mut collected = Vec::new();
         let mut any_running = false;
-        for slot in self.servers.values() {
+        for slot in self.servers.values_mut() {
             if let ServerSlot::Running(h) = slot {
-                any_running = true;
+                if !is_server_dead(h) {
+                    any_running = true;
+                }
                 if let Ok(st) = h.shared.lock() {
                     for msgs in st.diagnostic_messages.values() {
                         collected.extend(msgs.iter().cloned());
@@ -244,4 +313,21 @@ impl LspClient {
         self.diagnostics = collected;
     }
 
+}
+
+#[cfg(test)]
+mod lifecycle_recovery_tests {
+    use super::*;
+
+    #[test]
+    fn restart_server_clears_slot_and_recovery_notice() {
+        let mut client = LspClient {
+            last_recovery_notice: Some("restarted".to_string()),
+            ..Default::default()
+        };
+        assert_eq!(client.take_recovery_notice().as_deref(), Some("restarted"));
+        assert!(client.take_recovery_notice().is_none());
+        client.restart_server("rust");
+        assert!(!client.active);
+    }
 }

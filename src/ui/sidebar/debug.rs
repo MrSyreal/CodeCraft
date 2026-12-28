@@ -137,12 +137,39 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
+                                        let mut expand_req: Option<i64> = None;
                                         for (k, v) in &m.debug.variables {
-                                            ui.label(
-                                                RichText::new(format!("{} = {}", k, v))
-                                                    .size(11.0)
-                                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
-                                            );
+                                            let vref = m.debug.var_refs.get(k).copied().unwrap_or(0);
+                                            if vref > 0 {
+                                                ui.horizontal(|ui| {
+                                                    if ui.small_button("▸").on_hover_text("Unterfelder laden").clicked() {
+                                                        expand_req = Some(vref);
+                                                    }
+                                                    ui.label(
+                                                        RichText::new(format!("{} = {}", k, v))
+                                                            .size(11.0)
+                                                            .color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                                    );
+                                                });
+                                                if let Some(children) = m.debug.expanded_vars.get(&vref) {
+                                                    for (ck, cv) in children {
+                                                        ui.label(
+                                                            RichText::new(format!("    {} = {}", ck, cv))
+                                                                .size(10.5)
+                                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                                        );
+                                                    }
+                                                }
+                                            } else {
+                                                ui.label(
+                                                    RichText::new(format!("{} = {}", k, v))
+                                                        .size(11.0)
+                                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                                );
+                                            }
+                                        }
+                                        if let Some(vref) = expand_req {
+                                            m.dap.expand_variable(vref);
                                         }
                                     }
                                 });
@@ -167,12 +194,30 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                             m.debug.watch_expr.clear();
                                         }
                                     });
-                                    for (expr, val) in &m.debug.watch_results {
-                                        ui.label(
-                                            RichText::new(format!("{} = {}", expr, val))
-                                                .size(11.0)
-                                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
-                                        );
+                                    let mut remove_watch: Option<usize> = None;
+                                    let mut refresh_watches: Vec<String> = Vec::new();
+                                    if !m.debug.watch_results.is_empty()
+                                        && ui.small_button(m.strings.tr("↻ Refresh Watches", "↻ Watches aktualisieren")).clicked()
+                                    {
+                                        refresh_watches = m.debug.watch_results.iter().map(|(e, _)| e.clone()).collect();
+                                    }
+                                    for (idx, (expr, val)) in m.debug.watch_results.iter().enumerate() {
+                                        ui.horizontal(|ui| {
+                                            ui.label(
+                                                RichText::new(format!("{} = {}", expr, val))
+                                                    .size(11.0)
+                                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                            );
+                                            if ui.small_button("×").clicked() {
+                                                remove_watch = Some(idx);
+                                            }
+                                        });
+                                    }
+                                    if let Some(idx) = remove_watch {
+                                        m.debug.watch_results.remove(idx);
+                                    }
+                                    for expr in refresh_watches {
+                                        controller::debug_evaluate_watch(m, &expr);
                                     }
                                 });
 

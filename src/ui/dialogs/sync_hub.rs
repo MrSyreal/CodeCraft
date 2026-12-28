@@ -38,6 +38,8 @@ fn ui_state() -> &'static Mutex<SyncUiState> {
 }
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    let is_en = m.strings.tr("en", "de") == "en";
+    let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     if !m.show_sync_hub {
         return;
     }
@@ -79,7 +81,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     RichText::new(format!("● Aktiv :{}", active_port))
                         .color(Color32::from_rgb(80, 200, 120)),
                 );
-                if ui.button("Stoppen").clicked() {
+                if ui.button(t("Stop", "Stoppen")).clicked() {
                     sync::stop_lan_server();
                     st.feedback = "LAN-Hub gestoppt.".into();
                 }
@@ -118,12 +120,15 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             if ui.button("⬇ Abrufen").clicked() {
                 match sync::fetch_manifest(&st.remote_url) {
                     Ok(manifest) => {
-                        st.feedback = format!(
-                            "Manifest v{} geladen ({} Vorschläge, Quelle: {}).",
+                        st.feedback = if is_en { format!("Manifest v{} loaded ({} proposals, source: {}).",
                             manifest.version,
                             manifest.proposals.len(),
                             manifest.source
-                        );
+                        ) } else { format!("Manifest v{} geladen ({} Vorschläge, Quelle: {}).",
+                            manifest.version,
+                            manifest.proposals.len(),
+                            manifest.source
+                        ) };
                         st.last_manifest = Some(manifest);
                     }
                     Err(e) => st.feedback = e,
@@ -133,25 +138,28 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         if let Some(manifest) = st.last_manifest.clone() {
             let sig_status = sync::verify_manifest_signature(&manifest, None);
             let (sig_txt, sig_col) = match sig_status {
-                SignatureStatus::Valid => ("🔐 Ed25519 gültig", Color32::from_rgb(80, 200, 120)),
+                SignatureStatus::Valid => (t("🔐 Ed25519 valid", "🔐 Ed25519 gültig"), Color32::from_rgb(80, 200, 120)),
                 SignatureStatus::Unsigned => ("⚠ Unsigniert", Color32::from_rgb(235, 185, 70)),
-                SignatureStatus::Invalid => ("❌ Signatur ungültig!", Color32::from_rgb(235, 95, 95)),
+                SignatureStatus::Invalid => (t("❌ Invalid signature!", "❌ Signatur ungültig!"), Color32::from_rgb(235, 95, 95)),
             };
             ui.horizontal(|ui| {
                 ui.label(RichText::new(sig_txt).color(sig_col).strong().size(11.5));
                 ui.label(
-                    RichText::new(format!(
-                        "v{} | {} | {} Vorschläge",
+                    RichText::new(if is_en { format!("v{} | {} | {} proposals",
                         manifest.version,
                         manifest.source,
                         manifest.proposals.len()
-                    ))
+                    ) } else { format!("v{} | {} | {} Vorschläge",
+                        manifest.version,
+                        manifest.source,
+                        manifest.proposals.len()
+                    ) })
                     .size(11.5)
                     .color(theme.text_muted),
                 );
                 if manifest.agents_json.is_some()
                     && sig_status != SignatureStatus::Invalid
-                    && ui.small_button("agents.json übernehmen").clicked()
+                    && ui.small_button(t("Apply agents.json", "agents.json übernehmen")).clicked()
                 {
                     match sync::apply_manifest_agents_json(&manifest) {
                         Ok(msg) => {
@@ -187,12 +195,12 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     Err(e) => st.feedback = e,
                 }
             }
-            if ui.button("🌐 GitHub-PR-Bundle kopieren & öffnen").clicked() {
+            if ui.button(t("🌐 Copy & open GitHub PR bundle", "🌐 GitHub-PR-Bundle kopieren & öffnen")).clicked() {
                 match sync::create_local_proposal(&st.proposal_title, &st.proposal_summary, 34, 0) {
                     Ok(prop) => {
                         copy_bundle = Some(sync::build_pr_markdown(&prop));
                         open_github = true;
-                        st.feedback = "Anonymisiertes PR-Bundle kopiert & GitHub geöffnet.".into();
+                        st.feedback = t("Anonymized PR bundle copied & GitHub opened.", "Anonymisiertes PR-Bundle kopiert & GitHub geöffnet.").into();
                     }
                     Err(e) => st.feedback = e,
                 }
@@ -210,10 +218,11 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         }
         if !all_proposals.is_empty() {
             ui.separator();
-            ui.strong(format!(
-                "Vorschläge zur Prüfung ({}) — Stufe 1: Statik-Ampel | Stufe 2: KI-Review:",
+            ui.strong(if is_en { format!("Proposals for review ({}) — Stage 1: Static check | Stage 2: AI review:",
                 all_proposals.len()
-            ));
+            ) } else { format!("Vorschläge zur Prüfung ({}) — Stufe 1: Statik-Ampel | Stufe 2: KI-Review:",
+                all_proposals.len()
+            ) });
             egui::ScrollArea::vertical().max_height(150.0).show(ui, |ui| {
                 for p in all_proposals.iter().rev().take(6) {
                     let audit = sync::audit_proposal_static(p);
@@ -235,7 +244,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         if ui
                             .small_button("✦ KI-Review")
                             .on_hover_text(
-                                "Prüft Diff rein textuell durch die KI auf Nutzen & Sicherheit (ohne Code auszuführen)",
+                                t("Reviews diff text-only via AI for utility & safety (without executing code)", "Prüft Diff rein textuell durch die KI auf Nutzen & Sicherheit (ohne Code auszuführen)"),
                             )
                             .clicked()
                         {
@@ -263,7 +272,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         m.show_right_chat = true;
         crate::controller::send_agent_message(m, Some(prompt));
         m.status_message =
-            "Vorschlag zur KI-Sicherheits- & Qualitätsprüfung übergeben (kein Code ausgeführt)."
+            t("Proposal sent for AI safety & quality review (no code executed).", "Vorschlag zur KI-Sicherheits- & Qualitätsprüfung übergeben (kein Code ausgeführt).")
                 .into();
     }
     m.show_sync_hub = open;

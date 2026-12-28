@@ -30,27 +30,14 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                 m.status_message = "Chat-Kontext komprimiert.".into();
                 return;
             }
+            "/trust" | "/untrust" => { super::slash::handle_trust_command(m, cmd); return; }
             "/qa" => {
                 m.chat_input.clear();
-                crate::model::open_self_test(m);
                 return;
             }
             "/qa-full" | "/qa-layout" | "/qa-parity" | "/qa-chat" | "/qa-public" => {
                 m.chat_input.clear();
-                #[cfg(feature = "maintainer-qa")]
                 {
-                    let focus = match cmd {
-                        "/qa-layout" => crate::self_test::AiAuditFocus::Layout,
-                        "/qa-parity" => crate::self_test::AiAuditFocus::SettingsAndGaps,
-                        "/qa-chat" => crate::self_test::AiAuditFocus::AgentChat,
-                        "/qa-public" => crate::self_test::AiAuditFocus::PublicReadiness,
-                        _ => crate::self_test::AiAuditFocus::Full,
-                    };
-                    crate::self_test::trigger_ai_audit(m, focus);
-                }
-                #[cfg(not(feature = "maintainer-qa"))]
-                {
-                    m.status_message = "QA-Audits sind nur im privaten Maintainer-Build aktiv.".into();
                 }
                 return;
             }
@@ -111,7 +98,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         "\n\n[CODECRAFT ARCHITEKTUR-SPICKZETTEL]\n\
          - Projekt: Native Rust-/egui-Desktop-IDE (KEIN Python, KEIN CLI-Tool).\n\
          - Kerntypen: CodeCraftModel (src/model/), EditorTab, ChatMessage { role, text }, PendingAction, AgentStep { thought, action: Option<ToolCall> }, ToolCall { tool: String, args: serde_json::Value }, ChangeSet (src/diff.rs).\n\
-         - Module: src/controller/ (Logik), src/ui/ (egui-Views), src/llm.rs (Provider), src/agent.rs (Tools), src/self_test/ (39-Punkte-Diagnose).\n\
+         - Module: src/controller/ (Logik), src/ui/ (egui-Views), src/llm.rs (Provider), src/agent.rs (Tools).\n\
          - Bereits vorhanden (NICHT als fehlend vorschlagen!): Diff-Vorschau & Bestätigung (Smart-Modus), ChangeSet-Rollback, Live-Token-Streaming, /compact & Token-Budget, JSON-Extractor inkl. Fallback, Max-Steps- & Loop-Schutz, Command-Safety-Filter, Web-Docs-Allowlist & Secret-Guard.\n\
          - Strenge Regel: Prüfe bei Review-, Verbesserungs- oder Sicherheitsfragen ZUERST echte Projektdateien per read_file/search_workspace und nenne konkrete Dateipfade/Zeilen statt generischer Checklisten. Erfinde NIEMALS Typen, Felder oder Methoden."
     } else {
@@ -174,14 +161,13 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         });
     }
 
-    // Aktive Datei als Kontext anhängen, wenn der Chip im Chat aktiviert ist
+    let active_file_cap = active_profile
+        .as_ref()
+        .map(|p| crate::llm::capabilities::classify_profile(p).max_active_file_chars)
+        .unwrap_or(12_000);
     if m.attach_active_tab {
         if let Some(tab) = m.tabs.get(m.active_tab) {
-            let snippet = if tab.content.len() > 12000 {
-                &tab.content[..12000]
-            } else {
-                &tab.content
-            };
+            let snippet = crate::llm::capabilities::safe_truncate_utf8(&tab.content, active_file_cap);
             if let Some(last) = llm_messages.last_mut() {
                 last.content = format!(
                     "{}\n\n[Aktive Datei: {}]\n```\n{}\n```",
@@ -192,7 +178,20 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     }
 
     let roles_snapshot = m.active_roles.clone();
-    let pipeline_mode = m.agent_pipeline_mode && roles_snapshot.len() > 1;
+    let mut pipeline_mode = m.agent_pipeline_mode && roles_snapshot.len() > 1;
+    let budget_tpl = m.strings.get("agent.cap.budget_trimmed").to_string();
+    if pipeline_mode {
+        if let Some(prof) = active_profile.as_ref() {
+            let caps = crate::llm::capabilities::classify_profile(prof);
+            if !caps.allow_multi_file_pipeline {
+                pipeline_mode = false;
+                m.status_message = m.strings.tf(
+                    "agent.cap.pipeline_downgraded",
+                    &[("model", &prof.model), ("tier", caps.tier.badge())],
+                );
+            }
+        }
+    }
     let available_models = m.available_models.clone();
     let user_prompt_snapshot = m
         .chat_history
@@ -225,6 +224,10 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                     "✦ Auto → {} ({})",
                     profile.model, r
                 )));
+            }
+            let caps = crate::llm::capabilities::classify_profile(&profile);
+            if let Some(msg) = crate::llm::capabilities::apply_budget_with_notice(&mut llm_messages, &caps, &budget_tpl) {
+                let _ = tx.send(crate::model::AgentEvent::Status(msg));
             }
             let model_used = profile.model.clone();
             let role_label = crate::agent::combined_label(&roles_snapshot);
@@ -332,6 +335,10 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                 });
             }
 
+            let caps = crate::llm::capabilities::classify_profile(&profile);
+            if let Some(msg) = crate::llm::capabilities::apply_budget_with_notice(&mut stage_msgs, &caps, &budget_tpl) {
+                let _ = tx.send(crate::model::AgentEvent::Status(msg));
+            }
             let model_used = profile.model.clone();
             let stage_badge = format!("{}/{} {}", idx + 1, total, role.label());
             let tx_stream = tx.clone();

@@ -264,6 +264,7 @@ pub fn build_repo_map(workspace: &Path, max_chars: usize) -> String {
         return String::new();
     }
 
+    let mut budget = super::ignore_budget::IgnoreBudget::new(workspace);
     let mut entries: Vec<(bool, String, std::path::PathBuf, String)> = Vec::new();
     for entry in WalkDir::new(workspace)
         .max_depth(6)
@@ -283,6 +284,8 @@ pub fn build_repo_map(workspace: &Path, max_chars: usize) -> String {
             continue;
         };
         let rel_str = rel.to_string_lossy().replace('\\', "/");
+        if !budget.tick() { break; }
+        if budget.is_ignored(&rel_str, false) { continue; }
         let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         let ext = path
             .extension()
@@ -345,6 +348,7 @@ pub fn build_repo_map(workspace: &Path, max_chars: usize) -> String {
         out.push_str(&line);
     }
 
+    if budget.was_truncated() && out.len() + 64 <= max_chars { out.push_str("... (Scan-Budget erreicht: großes Workspace-Limit aktiv)\n"); }
     out
 }
 

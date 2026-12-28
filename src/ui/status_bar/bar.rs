@@ -136,7 +136,6 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     .on_hover_text(m.strings.t("status.open_qa_tooltip"))
                     .clicked()
                 {
-                    crate::model::open_self_test(m);
                 } else {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Problems;
@@ -336,6 +335,22 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     // 9. Zoom-Lupe (mit − / + / Zurücksetzen / ⚙ Popup wie gewohnt)
                     let zoom_id = ui.make_persistent_id("status_zoom_popup");
                     let zoom_tip = format!("Zoom: {}%", (100 + m.ui_zoom_level * 10).clamp(60, 200));
+                    let sbx = crate::sandbox::active_backend();
+                    let trusted = m.workspace_root.as_deref().map(crate::sandbox::trust::is_workspace_trusted).unwrap_or(false);
+                    let sbx_lbl = format!("{} {} {}", if sbx == crate::sandbox::SandboxBackend::Bubblewrap { "🛡" } else { "⚠" }, sbx.label(), if trusted { "✓" } else { "🔒" });
+                    let sbx_tip = m.strings.tf(if trusted { "sandbox.status.trusted_tip" } else { "sandbox.status.restricted_tip" }, &[("backend", sbx.label())]);
+                    let sbx_col = if trusted { egui::Color32::from_rgb(130, 210, 150) } else { egui::Color32::from_rgb(235, 190, 100) };
+                    if ui.add(egui::Button::new(RichText::new(sbx_lbl).size(11.0).color(sbx_col)).frame(false)).on_hover_text(sbx_tip).clicked() {
+                        if let Some(ws) = m.workspace_root.clone() {
+                            let ws_s = ws.display().to_string();
+                            let r = if trusted {
+                                crate::sandbox::trust::revoke_workspace_trust(&ws).map(|_| m.strings.tf("sandbox.trust.revoked", &[("path", &ws_s)]))
+                            } else {
+                                crate::sandbox::trust::trust_workspace(&ws).map(|_| m.strings.tf("sandbox.trust.granted", &[("path", &ws_s)]))
+                            };
+                            if let Ok(msg) = r { m.status_message = msg; }
+                        }
+                    }
                     let zoom_resp = paint_zoom_badge(ui, m.ui_zoom_level, &zoom_tip);
                     if zoom_resp.clicked() {
                         ui.memory_mut(|mem| mem.toggle_popup(zoom_id));

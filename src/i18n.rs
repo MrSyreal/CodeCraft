@@ -246,6 +246,7 @@ impl Strings {
         s
     }
 
+    #[allow(dead_code)]
     pub fn set_lang(&mut self, lang: Language) {
         let code = match lang {
             Language::En => "en",

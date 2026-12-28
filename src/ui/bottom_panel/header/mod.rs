@@ -37,12 +37,13 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
         }
     };
 
-    let tabs: [(BottomTab, &str, f32); 5] = [
+    let tabs: [(BottomTab, &str, f32); 6] = [
         (BottomTab::Problems, m.strings.tr("Problems", "Probleme"), 76.0),
         (BottomTab::Output, m.strings.tr("Output", "Ausgabe"), 72.0),
         (BottomTab::DebugConsole, m.strings.tr("Debug Console", "Debugging-Konsole"), 136.0),
         (BottomTab::Terminal, "Terminal", 72.0),
         (BottomTab::Ports, "Ports", 54.0),
+        (BottomTab::References, m.strings.tr("References", "Referenzen"), 86.0),
     ];
 
     let left_avail = (row_w - right_reserve - 38.0).max(0.0);

@@ -270,3 +270,54 @@ index 1111111..2222222 100644
         assert_eq!(rows[2], (None, Some("+new2".into())));
     }
 }
+
+pub fn hunk_contains_line(hunk: &GitDiffHunk, line_1based: usize) -> bool {
+    let Some(plus_part) = hunk.header.split('+').nth(1) else {
+        return false;
+    };
+    let span = plus_part.split_whitespace().next().unwrap_or("");
+    let mut parts = span.split(',');
+    let start: usize = parts.next().and_then(|v| v.parse().ok()).unwrap_or(0);
+    let count: usize = parts.next().and_then(|v| v.parse().ok()).unwrap_or(1);
+    if start == 0 {
+        return false;
+    }
+    let end = start + count.saturating_sub(1);
+    line_1based >= start && line_1based <= end
+}
+
+impl GitState {
+    pub fn stage_hunk_at_line(&mut self, ws: &Path, rel: &str, line_1based: usize) -> Result<String, String> {
+        self.open_diff(ws, rel, false);
+        let Some(view) = self.active_diff.clone() else {
+            return Err("Kein unstaged Diff für diese Datei gefunden.".into());
+        };
+        let idx = view
+            .hunks
+            .iter()
+            .position(|h| hunk_contains_line(h, line_1based))
+            .or(if view.hunks.len() == 1 { Some(0) } else { None });
+        let Some(hunk_idx) = idx else {
+            return Err(format!("Kein Git-Hunk an Zeile {} gefunden.", line_1based));
+        };
+        self.apply_hunk(ws, hunk_idx, false);
+        Ok(format!("Hunk #{} ({}) gestaged.", hunk_idx + 1, rel))
+    }
+}
+
+#[cfg(test)]
+mod editor_hunk_tests {
+    use super::*;
+
+    #[test]
+    fn detects_line_inside_hunk_range() {
+        let h = GitDiffHunk {
+            header: "@@ -10,3 +12,4 @@ fn demo()".into(),
+            lines: vec![],
+        };
+        assert!(!hunk_contains_line(&h, 11));
+        assert!(hunk_contains_line(&h, 12));
+        assert!(hunk_contains_line(&h, 15));
+        assert!(!hunk_contains_line(&h, 16));
+    }
+}

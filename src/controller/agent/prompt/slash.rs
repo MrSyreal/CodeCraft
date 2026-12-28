@@ -151,6 +151,27 @@ Regeln:\n\
 
 
 
+
+pub(super) fn handle_trust_command(m: &mut CodeCraftModel, cmd: &str) {
+    m.chat_input.clear();
+    let Some(ws) = m.workspace_root.clone() else {
+        m.status_message = m.strings.get("sandbox.trust.no_workspace").to_string();
+        return;
+    };
+    let ws_str = ws.display().to_string();
+    let res = if cmd == "/trust" {
+        crate::sandbox::trust::trust_workspace(&ws)
+            .map(|_| m.strings.tf("sandbox.trust.granted", &[("path", &ws_str)]))
+    } else {
+        crate::sandbox::trust::revoke_workspace_trust(&ws)
+            .map(|_| m.strings.tf("sandbox.trust.revoked", &[("path", &ws_str)]))
+    };
+    m.status_message = match res {
+        Ok(msg) => msg,
+        Err(e) => format!("Workspace-Trust-Fehler: {}", e),
+    };
+}
+
 #[cfg(test)]
 mod tests {
     use super::build_slash_prompt;

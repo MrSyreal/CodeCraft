@@ -95,6 +95,7 @@ pub fn execute_command(m: &mut CodeCraftModel, cmd: Command, ctx: &egui::Context
         }
         Command::SaveActiveTab => {
             let mut format_req: Option<(String, std::path::PathBuf, String)> = None;
+            let mut saved_ok = false;
             if let Some(tab) = m.tabs.get_mut(m.active_tab) {
                 if tab.path.is_none() {
                     if let Some(dest) = rfd::FileDialog::new().save_file() {
@@ -106,6 +107,7 @@ pub fn execute_command(m: &mut CodeCraftModel, cmd: Command, ctx: &egui::Context
                     }
                 }
                 if tab.save().is_ok() {
+                    saved_ok = true;
                     m.status_message = format!("Gespeichert: {}", tab.title);
                     let fmt_on_save = ctx.data(|d| {
                         d.get_temp::<bool>(egui::Id::new("cc_format_on_save"))
@@ -121,6 +123,17 @@ pub fn execute_command(m: &mut CodeCraftModel, cmd: Command, ctx: &egui::Context
                             format_req = Some((lang, p, tab.content.clone()));
                         }
                     }
+                }
+            }
+            if saved_ok && m.testing.run_on_save {
+                if m.testing.items.is_empty() {
+                    let ws = m.workspace_root.clone();
+                    m.testing.discover(ws.as_deref());
+                }
+                if let Some(cmd) = m.testing.run_all_command() {
+                    m.terminal_lines.push(format!("[Test-on-Save] {}", cmd));
+                    m.show_bottom_panel = true;
+                    crate::controller::run_terminal_command(m, &cmd);
                 }
             }
             if let Some((lang, path, content)) = format_req {

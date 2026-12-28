@@ -83,8 +83,79 @@ fn apply_workspace_edit(
 }
 
 pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
-    if let Some((title, edits)) = m.pending_lsp_workspace_edit.take() {
-        apply_workspace_edit(m, &title, edits);
+    if let Some((title, edits_by_file)) = m.pending_lsp_workspace_edit.clone() {
+        let mut do_apply = false;
+        let mut do_cancel = false;
+        let mut open = true;
+        let ws = m.workspace_root.clone();
+        let file_count = edits_by_file.len();
+        let edit_count: usize = edits_by_file.values().map(|v| v.len()).sum();
+
+        egui::Window::new(format!(
+            "{} ({} {}, {} Edits)",
+            title,
+            file_count,
+            m.strings.tr("files", "Dateien"),
+            edit_count
+        ))
+        .collapsible(false)
+        .default_size([560.0, 320.0])
+        .anchor(egui::Align2::CENTER_TOP, [0.0, 80.0])
+        .open(&mut open)
+        .show(ctx, |ui| {
+            egui::ScrollArea::vertical().max_height(230.0).show(ui, |ui| {
+                for (path, edits) in &edits_by_file {
+                    let shown = ws
+                        .as_deref()
+                        .and_then(|w| path.strip_prefix(w).ok())
+                        .unwrap_or(path.as_path());
+                    let orig = m
+                        .tabs
+                        .iter()
+                        .find(|t| t.path.as_deref() == Some(path.as_path()))
+                        .map(|t| t.content.clone())
+                        .or_else(|| std::fs::read_to_string(path).ok())
+                        .unwrap_or_default();
+                    let new_txt = apply_text_edits(&orig, edits);
+                    ui.label(
+                        RichText::new(format!("{} ({} Edits)", shown.display(), edits.len()))
+                            .strong()
+                            .size(11.5),
+                    );
+                    for d in crate::diff::compute_diff(&orig, &new_txt)
+                        .into_iter()
+                        .filter(|l| l.sign == '+' || l.sign == '-')
+                        .take(12)
+                    {
+                        let col = if d.sign == '+' {
+                            egui::Color32::from_rgb(137, 209, 133)
+                        } else {
+                            egui::Color32::from_rgb(244, 135, 113)
+                        };
+                        ui.monospace(RichText::new(format!("{} {}", d.sign, d.text)).size(10.5).color(col));
+                    }
+                    ui.add_space(4.0);
+                }
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
+                if ui.button(m.strings.tr("Apply All", "Alle anwenden")).clicked() {
+                    do_apply = true;
+                }
+                if ui.button(m.strings.tr("Cancel", "Abbrechen")).clicked() {
+                    do_cancel = true;
+                }
+            });
+        });
+
+        if do_apply {
+            if let Some((t, e)) = m.pending_lsp_workspace_edit.take() {
+                apply_workspace_edit(m, &t, e);
+            }
+        } else if do_cancel || !open {
+            m.pending_lsp_workspace_edit = None;
+            m.status_message = m.strings.tr("LSP edit cancelled.", "LSP-Änderung abgebrochen.").to_string();
+        }
     }
 
     // 1. Rename Symbol Dialog (F2)
