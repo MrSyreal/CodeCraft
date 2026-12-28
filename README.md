@@ -6,63 +6,75 @@
 
 **A fast, native code editor and IDE — built completely in Rust with `egui`.**
 
-No Electron · Local-first · Bilingual (English/German)
+No Electron · Local-first · Bilingual (English / German)
 
-[![Version](https://img.shields.io/badge/version-0.2.2-blue.svg)](https://github.com/MrSyreal/CodeCraft/releases)
+[![Version](https://img.shields.io/badge/version-0.2.3-blue.svg)](https://github.com/MrSyreal/CodeCraft/releases)
 [![Rust](https://img.shields.io/badge/Rust-native-orange.svg)](https://www.rust-lang.org/)
 [![UI](https://img.shields.io/badge/UI-egui-478cbf.svg)](https://github.com/emilk/egui)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](#-license)
 
-[Features](#-features) · [Architecture](#-architecture) · [Installation](#-installation) · [Build](#-building-from-source) · [Configuration](#%EF%B8%8F-configuration-paths)
+[What's New](#-whats-new-in-v023) · [Features](#-features) · [Architecture](#-architecture) · [Configuration](#-configuration-paths) · [Installation](#-installation) · [Build](#-building-from-source)
 
-**Version 0.2.2** · Created by [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
+**Version 0.2.3** · Created by [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
 
 </div>
 
 > [!NOTE]
-> CodeCraft combines a native desktop UI, LSP, DAP, Git, a real PTY terminal, and local as well as cloud AI agents in a single Rust application.
+> CodeCraft combines a native desktop UI, 91 language completion libraries, LSP, DAP, Git with 3-way merge, a real PTY terminal, compiler diagnostics, and local as well as cloud AI agents in a single Rust application.
+
+## 🆕 What's New in v0.2.3
+
+- **Automatic Model Tier Fallback** — Checks configured models against actually discovered local/provider models and seamlessly falls back by capability tier (*Small*, *Medium*, *Large*) with live chat status notifications.
+- **Context Chip Summary & Budget Indicator** — Live compact chip strip in the chat composer showing active selection, open file, diagnostic count, terminal tail, and estimated token budget.
+- **Verify → Fix & Rollback Agent Loop** — After an agent applies a multi-file `ChangeSet`, run **Verify (Check)**, send resulting build diagnostics straight back to the agent (**Send errors to agent**), ask **Why?**, **Keep**, or perform an atomic **Rollback** synced with open editor tabs.
+- **Bilingual Polish & Modularity** — Full English/German UI parity across agent banners and controls, backed by strict modular architecture.
 
 ## ✨ Features
 
 ### 📝 Editor & Workspace
 
-- **Native Rust / egui UI** — Multi-tab editor with `syntect` syntax highlighting, `ropey` text buffers, built-in image preview, and live web preview for HTML, CSS, JavaScript, PHP, and SVG.
-- **Split Editor & Multi-Group Layout** — Multiple editor groups with resizable dividers and independent syntax highlighting.
-- **Inline AI Edit (`Ctrl+K`)** — Edit selected code or the current line in place, including preview and undo support via `Ctrl+Z`.
-- **Interactive Gutter, 3-Way Merge & Conflict Resolution** — Clickable breakpoints with conditions and hit counts, current-line highlight, LSP diagnostic markers with tooltips, line-level Git diffs via `git diff -U0`, 3-way merge view, and conflict resolution for *Current*, *Incoming*, or *Both*.
-- **Explorer, Search & Command Palette** — Workspace file tree with create, rename, open, and move actions; global search across open files or the workspace; `.gitignore`-aware repository mapping with scan, ignore, and time budgets; command palette and shortcut reference.
-- **Themes, Profiles & Snippets** — Built-in themes (*CodeCraft Dark*, *Midnight Blue*, *High Contrast*, *Light*), layout densities (*Default*, *Compact*), workspace profiles (*Default*, *Focus*, *AI-First*), custom snippets under `~/.config/codecraft/snippets.json`, and JSON settings export/import.
-- **Auto-Save & Undo/Redo** — Integrated undo/redo stacks, toggleable auto-save, automatic bracket pairing, and persistent UI settings.
+- **Native Rust / `egui` UI** — Multi-tab editor with `syntect` syntax highlighting, `ropey` text buffers (responsive even on 20,000+ line files), Unicode-safe cursor mapping, built-in image preview, live web preview (HTML, CSS, JavaScript, PHP, SVG), and an integrated Live Server.
+- **91 Built-In Language Libraries & Smart Editing** — Context-aware autocomplete, commit characters, HTML auto-close tags, automatic bracket pairing, smart indentation, line shortcuts (`Ctrl+/`, `Alt+↑/↓`, `Shift+Alt+↓`), inline Error Lens, and hover popups.
+- **Split Editor & Multi-Group Layout** — Multiple editor groups with resizable dividers, unified per-group tab bars, and independent syntax highlighting.
+- **Inline AI Edit (`Ctrl+K`)** — Edit selected code or the current line in place with live preview and full undo support (`Ctrl+Z`).
+- **Interactive Gutter, 3-Way Merge & Conflict Resolution** — Clickable breakpoints (with conditions and hit counts), current-line highlight, LSP diagnostic markers with tooltips, line-level Git diffs (`git diff -U0`), 3-way `diff3` merge view, and one-click conflict resolution (*Current*, *Incoming*, or *Both*).
+- **Explorer, Search & Command Palette** — Workspace file tree (create, rename, open, move, delete), global search across open files or the workspace, `.gitignore`-aware repository mapping with scan/ignore/time budgets, Quick Open, Command Palette (`Ctrl+Shift+P`), Go to Line (`Ctrl+G`), and `.code-workspace` support.
+- **Themes, Profiles, Snippets & Settings Sync** — Built-in themes (*CodeCraft Dark*, *Midnight Blue*, *High Contrast*, *Light*), layout densities (*Default*, *Compact*), workspace profiles (*Default*, *Focus*, *AI-First*), custom snippets (`~/.config/codecraft/snippets.json`), and JSON settings export/import (`~/.config/codecraft/sync-bundle.json`).
+- **Auto-Save & Undo/Redo** — Per-tab undo/redo stacks, toggleable auto-save, file revert, and persistent UI settings.
 
-### 🧩 LSP, DAP, Git & Integrated Terminal
+### 🧩 LSP, DAP, Build Diagnostics, Git & Integrated Terminal
 
-- **LSP Power-Ups, Auto-Recovery & Remote SSH** — Live `publishDiagnostics` with a clickable Problems panel, format-on-save, rename (`F2`), references (`Shift+F12`), code actions (`Ctrl+.`), restart/recovery logic, and remote SSH LSP over `stdio`.
-- **Native DAP Client** — Debugger presets for `codelldb`, `debugpy`, `delve`, `gdb`, and `lldb`, including conditional breakpoints, hit conditions, and variable/watch inspection.
-- **Integrated Git Workflows & History** — Branch switching and creation, stash push/pop, staging and unstaging, side-by-side and unified diffs, hunk staging, Git history (including reflog and cherry-pick), commits, sync, and repository cloning from the sidebar.
-- **Real PTY Terminal & Test Tree** — Integrated shell in the resizable bottom panel alongside *Problems*, *Output*, *Debug Console*, and *Ports*, plus a modular test explorer tree.
+- **LSP Power-Ups, Auto-Recovery & Remote SSH** — Live `publishDiagnostics` with clickable Problems panel, format-on-save, rename (`F2`), references (`Shift+F12`), code actions (`Ctrl+.`), automatic server restart/recovery notices, and Remote SSH LSP over `stdio`.
+- **Build Profiles & Compiler Diagnostics** — Auto-discovery of `.vscode/tasks.json` and Cargo toolchains, async build runner, structured parsers for Rust (`cargo`), GCC/Clang, and Python diagnostics, and direct jump-to-error in the editor.
+- **Native DAP Client** — Debugger presets for `codelldb`, `debugpy`, `delve`, `gdb`, and `lldb`, including conditional breakpoints, hit conditions, call stack, and expandable variable/watch inspection.
+- **Integrated Git Workflows & History** — Branch switching and creation, stash push/pop, staging and unstaging, side-by-side and unified diffs, hunk staging, Git history (including reflog, cherry-pick, and rebase status), commits, sync, and repository cloning from the sidebar.
+- **Real PTY Terminal & Test Explorer** — Integrated shell (`portable-pty`) in the resizable bottom panel alongside *Problems*, *Output*, *Debug Console*, *References*, and *Ports*, plus a module-grouped Test Explorer tree with Cargo test output parsing.
 
 ### 🤖 Local & Multi-Provider AI Agents
 
-- **Agent Chat Panel** — Persistent per-workspace chat sessions, history selection, `@<path>` file context via right-click, slash commands, auto model routing, and multi-stage pipelines.
-- **Local AI with Ollama / Bonsai** — Automatic discovery of local servers and models, async model loading, and support for remote LAN endpoints.
-- **Cloud Presets & Custom Providers** — Quick setups for OpenRouter, Gemini, OpenAI, and Anthropic; local storage in `~/.config/codecraft/providers.json`.
+- **Agent Chat Panel** — Persistent per-workspace chat sessions, session history selector, `@<path>` file context via right-click, slash commands (`/compact`, `/structure`, `/trust`, `/untrust`), live context chip summary, auto model routing, model tier fallback, and multi-stage pipelines.
+- **Atomic Multi-File ChangeSets & Verify-Fix Loop** — Preview diffs before applying, verify changes directly with the build runner, feed build diagnostics back to the agent for minimal fixes, request brief explanations (*Why?*), or roll back atomically while keeping open editor tabs in sync.
+- **Optional Learning Mode** — Off by default to keep pro workflows streamlined; when enabled, adds concise root-cause and diff explanations to agent responses and diagnostic fixes.
+- **Local AI with Ollama / Bonsai** — Automatic discovery of local servers and models, async model pulls from the UI, and support for remote LAN endpoints.
+- **Cloud Presets & Custom Providers** — Quick setups for OpenRouter, Gemini, OpenAI, Anthropic, and custom OpenAI-compatible endpoints stored locally in `~/.config/codecraft/providers.json`.
 
 | Mode | Behavior |
 |---|---|
 | **Ask (Safe)** | Analyzes code and proposes changes without modifying files or running commands. |
-| **Smart (Semi-Automatic)** | Runs read and search operations automatically and asks before file edits or commands. |
-| **Auto (Fully Automatic)** | Autonomous planner, coder, and reviewer workflow with tool calls, capability gates (*Small*, *Medium*, *Large*), context budgets, and write limits. |
+| **Smart (Semi-Automatic)** | Runs read and search operations automatically and asks for confirmation before file edits or commands. |
+| **Auto (Fully Automatic)** | Autonomous planner, coder, and reviewer workflow with tool calls, capability gates (*Small*, *Medium*, *Large*), context budgets, loop guards, and write limits. |
 
-### 🛡️ Security, Diagnostics, Extensions & Localization
+### 🛡 Security, Diagnostics, Extensions & Localization
 
-- **Sandbox & Trust Gate** — Isolation via `bwrap` with `--unshare-net`, read-only mounts, persistent workspace trust store (`/trust`, `/untrust`, status bar badge), and manifest signature verification via `CODECRAFT_RELEASE_PUBKEY_HEX`.
-- **CodeCraft Doctor** — Checks local toolchains, LSP servers such as `rust-analyzer`, `pyright`, and `clangd`, and configured AI endpoints.
-- **In-App Update Checks** — Non-blocking SemVer check against GitHub Releases under *Help → Check for Updates...*.
-- **Local Extensions** — Search and filter extensions in the sidebar; scaffold local plugins under `~/.codecraft/extensions/<id>/`.
-- **Bilingual UI** — Instant switching between English and German via `assets/locales/` and `src/i18n.rs` without restarting.
+- **Sandbox, Trust Gate & Tool Guardrails** — Process isolation via `bwrap` (`--unshare-net` and read-only mounts), persistent workspace trust store (`/trust`, `/untrust`, status bar badge), path-traversal protection, shell command safety filters, and opt-in web docs fetching with URL allowlist and secret guards.
+- **Sync Hub & Ed25519 Verification** — Cryptographic manifest signature verification via `CODECRAFT_RELEASE_PUBKEY_HEX` and secret/injection filtering.
+- **CodeCraft Doctor & Auto-Installer** — Checks local toolchains, LSP servers (`rust-analyzer`, `pyright`, `clangd`), and configured AI endpoints, plus automatic install suggestions for missing packages.
+- **Resilient Configs & In-App Update Checks** — Crash-resilient fallback on malformed JSON configs and non-blocking SemVer checks against GitHub Releases under *Help → Check for Updates...*.
+- **Local Extensions** — Search and filter extensions (including OpenVSX) in the sidebar and scaffold local plugins under `~/.codecraft/extensions/<id>/`.
+- **Bilingual UI (EN / DE)** — Instant runtime switching between English and German via JSON locale packs (`assets/locales/en.json`, `assets/locales/de.json`) and `src/i18n.rs` without restarting.
 - **Welcome Page & Walkthroughs** — Interactive onboarding for workspace setup, local AI configuration, and agent modes.
 
-## 🏗️ Architecture
+## 🏗 Architecture
 
 <details>
 <summary><strong>Show project structure</strong></summary>
@@ -71,38 +83,45 @@ No Electron · Local-first · Bilingual (English/German)
 |---|---|
 | `src/main.rs` | Entry point and CLI flags |
 | `src/model/` | Shared IDE state, types, defaults, and methods |
-| `src/controller/` | Actions, commands, profiles, agent runtime, and backend logic |
-| `src/lsp/` | LSP client, protocol, remote SSH LSP (`remote.rs`), and actions (`F2`, `Shift+F12`, `Ctrl+.`) |
-| `src/dap/` | Native Debug Adapter Protocol client and presets (`presets.rs`) |
-| `src/git/` | Git status, branches, stash, diff parser, hunk staging, history (`history.rs`), and merge (`merge.rs`) |
-| `src/sandbox/` | Sandbox isolation and persistent workspace trust store |
-| `src/sync/` | Manifest synchronization and signature verification |
-| `src/workspace_tools/` | Repository map plus budgeted, ignore-aware scans (`ignore_budget.rs`) |
+| `src/controller/` | Actions, commands, workspace/manage logic, and agent runtime (`agent/prompt/chips.rs`, `dispatch.rs`, `slash.rs`) |
+| `src/llm/` | Streaming clients (OpenAI, Anthropic, Ollama), provider profiles, capability tiers, budgets, and fallback (`capabilities.rs`) |
+| `src/diff.rs` | Multi-file atomic `ChangeSet` apply, diff stats, and rollback |
+| `src/diagnostics/` | Build profiles, `.vscode/tasks.json` discovery, compiler parsers, and async build runner |
+| `src/lsp/` | LSP client, protocol, auto-recovery lifecycle, remote SSH LSP (`remote.rs`), and actions (`F2`, `Shift+F12`, `Ctrl+.`) |
+| `src/dap/` | Native Debug Adapter Protocol client and language presets (`presets.rs`) |
+| `src/git/` | Git status, branches, stash, diff parser, hunk staging, history (`history.rs`), and 3-way merge (`merge.rs`) |
+| `src/terminal/` | Real PTY terminal (`portable-pty`), ANSI parser, and terminal view |
+| `src/testing.rs` | Module-grouped Test Explorer tree and Cargo test output parser |
+| `src/sandbox/` | `bwrap` sandbox isolation and persistent workspace trust store |
+| `src/sync/` | Manifest synchronization and Ed25519 signature verification |
+| `src/workspace_tools/` | Repository map plus budgeted, `.gitignore`-aware workspace scans (`ignore_budget.rs`) |
 | `src/chat_sessions.rs` | Persistent per-workspace chat sessions |
 | `src/updater.rs` | Non-blocking SemVer update check against GitHub Releases |
-| `src/i18n.rs` | Bilingual localization |
+| `src/i18n.rs` | Bilingual JSON locale loader (English / German) |
 | `src/view.rs` | Top-level UI orchestrator |
-| `src/ui/activity_bar.rs` | Left activity bar |
-| `src/ui/editor/` | Multi-group editor, tabs, merge view (`merge_view.rs`), web preview, image viewer, and `Ctrl+K` inline edit |
-| `src/ui/chat/` | Agent chat header, composer, and message rendering |
-| `src/ui/sidebar/` | Explorer, search, Git, Git history (`git_history.rs`), debugging, and extensions |
-| `src/ui/settings/` | Settings for language, editor, workbench, and accessibility |
-| `src/ui/dialogs/` | Modal dialogs, Doctor, provider presets, docs, and plugin scaffolding |
-| `src/ui/menus/` | Main menu, quick pick, and help actions |
-| `src/ui/bottom_panel/` | Resizable panel for terminal, problems, output, references (`references_tab.rs`), and ports |
-| `src/ui/status_bar/` | Bottom status bar |
-| `src/ui/welcome.rs` | Welcome page and interactive walkthroughs |
+| `src/ui/activity_bar/` | Left activity bar and manage menu |
+| `src/ui/editor/` | Multi-group editor, tabs, 3-way merge view (`merge_view.rs`), web preview, image viewer, and `Ctrl+K` inline edit |
+| `src/ui/chat/` | Agent chat header, composer, ChangeSet/verify banners (`banners.rs`), and message rendering |
+| `src/ui/sidebar/` | Explorer, search, Git, Git history (`git_history.rs`), debugging, testing, and extensions |
+| `src/ui/settings/` | Settings for language, editor, workbench, system, and accessibility |
+| `src/ui/dialogs/` | Modal dialogs, Doctor, provider presets, Settings Sync, docs, and plugin scaffolding |
+| `src/ui/menus/` | Main menu bar, command center, quick pick, and help actions |
+| `src/ui/bottom_panel/` | Resizable panel for terminal, problems, output, debug console, references (`references_tab.rs`), and ports |
+| `src/ui/status_bar/` | Bottom status bar and quick pickers |
+| `src/ui/welcome/` | Welcome page and interactive walkthroughs |
 
 </details>
 
-## ⚙️ Configuration Paths
+## ⚙ Configuration Paths
 
 | Path | Purpose |
 |---|---|
+| `~/.config/codecraft/settings.json` | Persistent editor, workbench, theme, and language settings |
 | `~/.config/codecraft/providers.json` | Cloud presets, API keys, and custom LLM endpoints |
-| `~/.config/codecraft/snippets.json` | Custom code snippets |
-| `~/.codecraft/extensions/<id>/` | Local plugin layout with `package.json`, `README.md`, `theme.json`, and `snippets.json` |
-| `.codecraft/remote.json` | Optional remote SSH LSP configuration for the workspace |
+| `~/.config/codecraft/snippets.json` | Custom user code snippets |
+| `~/.config/codecraft/sync-bundle.json` | Exported/imported Settings Sync bundle |
+| `~/.codecraft/extensions/<id>/` | Local plugin layout (`package.json`, `README.md`, `theme.json`, `snippets.json`) |
+| `.codecraft/remote.json` | Optional workspace Remote SSH LSP configuration |
 
 ## 📦 Installation
 
@@ -112,10 +131,10 @@ Download the Linux package (`.deb`, `.tar.gz`) or Windows package (`.zip`) from 
 
 ```bash
 sha256sum -c SHA256SUMS.txt
-sudo dpkg -i codecraft_0.2.2_amd64.deb
+sudo dpkg -i codecraft_0.2.3_amd64.deb
 
 [!IMPORTANT]
-Replace links and package filenames as needed to match the actual release artifacts.
+Replace package filenames as needed to match the release artifacts on the GitHub Releases page.
 
 🔨 Building from Source
 Prerequisites on Debian / Ubuntu
@@ -125,25 +144,21 @@ Public Build
 cargo run --no-default-features
 Optimized Release Build
 cargo build --release --no-default-features
-cargo run --release
+./target/release/codecraft
 
 [!NOTE]
 
-🌐 Remote SSH LSP
-
-Configure remote LSP either in the workspace via:
-
-.codecraft/remote.json
-
-or via environment variable:
-
-export CODECRAFT_REMOTE_SSH="your-remote-configuration"
 Windows (Cross-Build via mingw-w64)
 rustup target add x86_64-pc-windows-gnu
 sudo apt-get update && sudo apt-get install -y mingw-w64
 
 CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
   cargo build --release --no-default-features --target x86_64-pc-windows-gnu
+🌐 Remote SSH LSP
+
+Configure Remote SSH LSP either per workspace in .codecraft/remote.json or via environment variable:
+
+export CODECRAFT_REMOTE_SSH="your-remote-configuration"
 🔐 Privacy & Local Data
 
 CodeCraft follows a local-first approach. Provider configs, chat sessions, snippets, and workspace settings are stored locally. When using cloud providers, their respective privacy and terms policies apply.
@@ -160,6 +175,4 @@ Apache License 2.0
 
 You can choose either license according to its terms.
 
-Created by René Wallburg (MrSyreal)
-
-CodeCraft — native, fast, and local-first.
+Created by René Wallburg (MrSyreal) — CodeCraft: native, fast, and local-first.
