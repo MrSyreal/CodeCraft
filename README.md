@@ -1,114 +1,114 @@
-<div align="center">
+ <div align="center">
 
 # CodeCraft
 
 ### Native Rust IDE · egui · Local-First
 
-**Ein schneller, nativer Code-Editor und eine IDE - vollständig in Rust mit `egui` entwickelt.**
+**A fast, native code editor and IDE — built entirely in Rust using `egui`.**
 
-Kein Electron · Local-first · Zweisprachig (Deutsch/Englisch)
+No Electron · Local-first · Bilingual (German/English)
 
 [![Version](https://img.shields.io/badge/version-0.2.1-blue.svg)](https://github.com/MrSyreal/CodeCraft/releases)
 [![Rust](https://img.shields.io/badge/Rust-native-orange.svg)](https://www.rust-lang.org/)
 [![UI](https://img.shields.io/badge/UI-egui-478cbf.svg)](https://github.com/emilk/egui)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](#-lizenz)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](#-license)
 
-[Features](#-features) · [Architektur](#-architektur) · [Installation](#-installation) · [Build](#-aus-dem-quellcode-bauen) · [Konfiguration](#%EF%B8%8F-konfigurationspfade)
+[Features](#-features) · [Architecture](#-architecture) · [Installation](#-installation) · [Build from Source](#-build-from-source) · [Configuration Paths](#%EF%B8%8F-configuration-paths)
 
-**Version 0.2.1** · Erstellt von [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
+**Version 0.2.1** · Created by [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
 
 </div>
 
 > [!NOTE]
-> CodeCraft verbindet eine native Desktop-Oberfläche, LSP, DAP, Git, ein echtes PTY-Terminal und lokale sowie cloudbasierte KI-Agenten in einer einzigen Rust-Anwendung.
+> CodeCraft combines a native desktop interface, LSP, DAP, Git, a real PTY terminal, and local as well as cloud-based AI agents in a single Rust application.
 
 ## ✨ Features
 
-### 📝 Editor und Workspace
+### 📝 Editor and Workspace
 
-- **Native Rust-/egui-Oberfläche** - Multi-Tab-Editor mit Syntax-Highlighting über `syntect`, Rope-basierte Textpuffer mit `ropey`, integrierte Bildvorschau sowie Live-Web-Preview für HTML, CSS, JavaScript, PHP und SVG.
-- **Split Editor und Multi-Group-Layout** - Mehrere Editorgruppen mit größenveränderbaren Trennlinien und unabhängigem Syntax-Highlighting.
-- **Inline AI Edit (`Ctrl+K`)** - Ausgewählten Code oder die aktuelle Zeile direkt bearbeiten, inklusive Vorschau und Undo-Unterstützung mit `Ctrl+Z`.
-- **Interaktive Gutter und Merge-Auflösung** - Klickbare Breakpoints mit Bedingungen und Trefferzählern, Anzeige der aktuellen Zeile, LSP-Diagnosemarker mit Tooltips, zeilenweise Git-Diffs über `git diff -U0` und integrierte Merge-Konfliktauflösung für *Current*, *Incoming* oder *Both*.
-- **Explorer, Suche und Command Palette** - Workspace-Dateibaum mit Kontextaktionen zum Erstellen, Umbenennen, Öffnen und Verschieben; globale Suche in geöffneten Dateien oder im gesamten Workspace; `.gitignore`-bewusstes Repository-Mapping mit Scan- und Zeitbudgets; Command Palette und Shortcut-Übersicht.
-- **Themes, Profile und Snippets** - Integrierte Themes (*CodeCraft Dark*, *Midnight Blue*, *High Contrast*, *Light*), Layout-Dichten (*Default*, *Compact*), Workspace-Profile (*Default*, *Focus*, *AI-First*), eigene Snippets unter `~/.config/codecraft/snippets.json` und JSON-Export/-Import der Einstellungen.
-- **Auto-Save und Undo/Redo** - Integrierte Undo-/Redo-Stacks, umschaltbares automatisches Speichern, automatische Klammerergänzung und persistente UI-Einstellungen.
+- **Native Rust/egui Interface** - Multi-tab editor with syntax highlighting powered by `syntect`, Rope-based text buffers using `ropey`, integrated image preview, and live web previews for HTML, CSS, JavaScript, PHP, and SVG.
+- **Split Editor and Multi-Group Layout** - Multiple editor groups with resizable dividers and independent syntax highlighting.
+- **Inline AI Edit (`Ctrl+K`)** - Directly edit selected code or the current line, including preview and undo support with `Ctrl+Z`.
+- **Interactive Gutter and Merge Resolution** - Clickable breakpoints with conditions and hit counters, current line highlighting, LSP diagnostic markers with tooltips, line-by-line Git diffs via `git diff -U0`, and integrated merge conflict resolution for *Current*, *Incoming*, or *Both*.
+- **Explorer, Search and Command Palette** - Workspace file tree with context actions for creating, renaming, opening, and moving files; global search across open files or the entire workspace; `.gitignore`-aware repository mapping with scan and time budgets; Command Palette and shortcut overview.
+- **Themes, Profiles and Snippets** - Built-in themes (*CodeCraft Dark*, *Midnight Blue*, *High Contrast*, *Light*), layout densities (*Default*, *Compact*), workspace profiles (*Default*, *Focus*, *AI-First*), custom snippets stored in `~/.config/codecraft/snippets.json`, and JSON export/import of settings.
+- **Auto-Save and Undo/Redo** - Integrated undo/redo stacks, toggleable automatic saving, automatic bracket completion, and persistent UI settings.
 
-### 🧩 LSP, DAP, Git und integriertes Terminal
+### 🧩 LSP, DAP, Git and Integrated Terminal
 
-- **LSP Power-Ups und Remote SSH** - Laufende `publishDiagnostics`-Abfrage mit anklickbarem Problems-Panel, Format-on-Save, Umbenennen (`F2`), Referenzen (`Shift+F12`), Code Actions (`Ctrl+.`) und Remote-SSH-LSP über `stdio`.
-- **Nativer DAP-Client** - Debugger-Voreinstellungen für `codelldb`, `debugpy`, `delve`, `gdb` und `lldb`, inklusive bedingter Breakpoints und Trefferbedingungen.
-- **Integrierte Git-Funktionen** - Branch-Wechsel und -Erstellung, Stash Push/Pop, Staging und Unstaging, Side-by-Side- und Unified-Diff, Hunk-Staging, Commits, Sync und Repository-Klonen direkt aus der Seitenleiste.
-- **Echtes PTY-Terminal** - Integrierte Shell im größenveränderbaren unteren Panel neben *Problems*, *Output*, *Debug Console* und *Ports*.
+- **LSP Enhancements and Remote SSH** - Continuous `publishDiagnostics` polling with a clickable Problems panel, format-on-save, rename (`F2`), references (`Shift+F12`), code actions (`Ctrl+.`), and Remote SSH LSP over `stdio`.
+- **Native DAP Client** - Debugger presets for `codelldb`, `debugpy`, `delve`, `gdb`, and `lldb`, including conditional breakpoints and hit conditions.
+- **Integrated Git Features** - Branch switching and creation, Stash Push/Pop, staging and unstaging, side-by-side and unified diffs, hunk staging, commits, sync, and repository cloning directly from the sidebar.
+- **Real PTY Terminal** - Integrated shell in a resizable bottom panel alongside *Problems*, *Output*, *Debug Console*, and *Ports*.
 
-### 🤖 Lokale und Multi-Provider-KI-Agenten
+### 🤖 Local and Multi-Provider AI Agents
 
-- **Agent-Chat-Panel** - Persistente Chat-Sitzungen pro Workspace, Verlaufsauswahl, `@<path>`-Dateikontext per Rechtsklick und Slash Commands.
-- **Lokale KI mit Ollama/Bonsai** - Automatische Erkennung lokaler Server und Modelle, asynchrones Laden von Modellen sowie Unterstützung für entfernte Endpunkte im LAN.
-- **Cloud-Presets und eigene Provider** - Schnellkonfigurationen für OpenRouter, Gemini, OpenAI und Anthropic; lokale Speicherung in `~/.config/codecraft/providers.json`.
+- **Agent Chat Panel** - Persistent chat sessions per workspace, conversation history selection, `@<path>` file context via right-click, and slash commands.
+- **Local AI with Ollama/Bonsai** - Automatic detection of local servers and models, asynchronous model loading, and support for remote endpoints on the LAN.
+- **Cloud Presets and Custom Providers** - Quick configurations for OpenRouter, Gemini, OpenAI, and Anthropic; stored locally in `~/.config/codecraft/providers.json`.
 
-| Modus | Verhalten |
+| Mode | Behavior |
 |---|---|
-| **Ask (Safe)** | Analysiert Code und schlägt Änderungen vor, ohne Dateien zu verändern oder Befehle auszuführen. |
-| **Smart (Semi-Automatic)** | Führt Lese- und Suchoperationen automatisch aus und fragt vor Dateiänderungen oder Befehlen nach. |
-| **Auto (Fully Automatic)** | Autonomer Planner-, Coder- und Reviewer-Workflow mit Tool-Aufrufen, Capability Gates (*Small*, *Medium*, *Large*), Kontextbudgets und Schreiblimits. |
+| **Ask (Safe)** | Analyzes code and suggests changes without modifying files or executing commands. |
+| **Smart (Semi-Automatic)** | Automatically performs read and search operations, but asks for confirmation before modifying files or executing commands. |
+| **Auto (Fully Automatic)** | Autonomous Planner, Coder, and Reviewer workflow with tool calls, capability gates (*Small*, *Medium*, *Large*), context budgets, and write limits. |
 
-### 🛡️ Sicherheit, Diagnose, Erweiterungen und Lokalisierung
+### 🛡️ Security, Diagnostics, Extensions and Localization
 
-- **Sandbox und Trust Gate** - Isolation über `bwrap` mit `--unshare-net`, schreibgeschützten Mounts, persistentem Workspace-Trust-Store (`/trust`, `/untrust`, Statusleisten-Badge) und Manifest-Signaturprüfung über `CODECRAFT_RELEASE_PUBKEY_HEX`.
-- **CodeCraft Doctor** - Prüft lokale Toolchains, LSP-Server wie `rust-analyzer`, `pyright` und `clangd` sowie konfigurierte KI-Endpunkte.
-- **Read-Only Self-Test** - Diagnose über `--self-test` oder `Ctrl+Alt+T` mit Ergebnissen als `PASS`, `WARN` oder `FAIL`, optional als JSON. Unterstützt die modulare Disziplin mit maximal 400 Zeilen pro Datei.
-- **In-App-Updateprüfung** - Nicht blockierende SemVer-Prüfung gegen GitHub Releases unter *Help → Check for Updates...*.
-- **Lokale Erweiterungen** - Erweiterungen in der Seitenleiste suchen und filtern; lokale Plugins unter `~/.codecraft/extensions/<id>/` vorbereiten.
-- **Zweisprachige Oberfläche** - Sofortiger Wechsel zwischen Deutsch und Englisch über `assets/locales/` und `src/i18n.rs`, ohne Neustart.
-- **Welcome Page und Walkthroughs** - Interaktives Onboarding für Workspace-Einrichtung, lokale KI-Konfiguration und Agentenmodi.
+- **Sandbox and Trust Gate** - Isolation via `bwrap` with `--unshare-net`, read-only mounts, persistent workspace trust store (`/trust`, `/untrust`, status bar badge), and manifest signature verification via `CODECRAFT_RELEASE_PUBKEY_HEX`.
+- **CodeCraft Doctor** - Checks local toolchains, LSP servers such as `rust-analyzer`, `pyright`, and `clangd`, as well as configured AI endpoints.
+- **Read-Only Self-Test** - Diagnostics via `--self-test` or `Ctrl+Alt+T`, with results displayed as `PASS`, `WARN`, or `FAIL`, optionally in JSON format. Supports the modular design discipline of a maximum of 400 lines per file.
+- **In-App Update Checker** - Non-blocking SemVer version check against GitHub Releases under *Help → Check for Updates...*.
+- **Local Extensions** - Browse and filter extensions in the sidebar; prepare local plugins under `~/.codecraft/extensions/<id>/`.
+- **Bilingual Interface** - Instantly switch between German and English via `assets/locales/` and `src/i18n.rs`, without restarting the application.
+- **Welcome Page and Walkthroughs** - Interactive onboarding for workspace setup, local AI configuration, and agent modes.
 
-## 🏗️ Architektur
+## 🏗️ Architecture
 
 <details>
-<summary><strong>Projektstruktur anzeigen</strong></summary>
+<summary><strong>Show Project Structure</strong></summary>
 
-| Pfad | Beschreibung |
+| Path | Description |
 |---|---|
-| `src/main.rs` | Einstiegspunkt und CLI-Flags (`--self-test`, `--json`) |
-| `src/model/` | Gemeinsamer IDE-State, Typen, Standardwerte und Methoden |
-| `src/controller/` | Aktionen, Befehle, Profile, Agent Runtime und Backend-Logik |
-| `src/lsp/` | LSP-Client, Protokoll, SSH-LSP und Aktionen (`F2`, `Shift+F12`, `Ctrl+.`) |
-| `src/dap/` | Nativer Debug Adapter Protocol Client und Presets |
-| `src/git/` | Git-Status, Branches, Stash, Diff-Parser, Hunk-Staging und Merge-Helfer |
-| `src/sandbox/` | Sandbox-Isolation und persistenter Workspace-Trust-Store |
-| `src/sync/` | Manifest-Synchronisierung und Signaturprüfung |
-| `src/workspace_tools/` | Repository Map und budgetierte, Ignore-aware Scans |
-| `src/chat_sessions.rs` | Persistente Chat-Sitzungen pro Workspace |
-| `src/updater.rs` | Nicht blockierende SemVer-Updateprüfung über GitHub Releases |
-| `src/self_test/` | Read-only Selbstdiagnose und Ergebnisoberfläche |
-| `src/i18n.rs` | Zweisprachige Lokalisierung |
-| `src/view.rs` | Oberster UI-Orchestrator |
-| `src/ui/activity_bar.rs` | Linke Symbolleiste |
-| `src/ui/editor/` | Multi-Group-Editor, Tabs, Web-Preview, Bildanzeige und `Ctrl+K` Inline Edit |
-| `src/ui/chat/` | Agent-Chat-Kopfzeile, Composer und Nachrichten-Rendering |
-| `src/ui/sidebar/` | Explorer, Suche, Git, Debugging und Erweiterungen |
-| `src/ui/settings/` | Einstellungen für Sprache, Editor, Workbench und Barrierefreiheit |
-| `src/ui/dialogs/` | Modale Dialoge, Doctor, Provider-Presets, Dokumentation und Plugin-Scaffolding |
-| `src/ui/menus/` | Hauptmenü, Quick Pick und Hilfeaktionen |
-| `src/ui/bottom_panel/` | Größenveränderbares Panel für Terminal, Problems, Output und Ports |
-| `src/ui/status_bar/` | Untere Statusleiste |
-| `src/ui/welcome.rs` | Welcome Page und interaktive Walkthroughs |
+| `src/main.rs` | Entry point and CLI flags (`--self-test`, `--json`) |
+| `src/model/` | Shared IDE state, types, defaults, and methods |
+| `src/controller/` | Actions, commands, profiles, agent runtime, and backend logic |
+| `src/lsp/` | LSP client, protocol, SSH LSP, and actions (`F2`, `Shift+F12`, `Ctrl+.`) |
+| `src/dap/` | Native Debug Adapter Protocol client and presets |
+| `src/git/` | Git status, branches, stash, diff parser, hunk staging, and merge helpers |
+| `src/sandbox/` | Sandbox isolation and persistent workspace trust store |
+| `src/sync/` | Manifest synchronization and signature verification |
+| `src/workspace_tools/` | Repository map and budgeted, ignore-aware scans |
+| `src/chat_sessions.rs` | Persistent chat sessions per workspace |
+| `src/updater.rs` | Non-blocking SemVer update checker via GitHub Releases |
+| `src/self_test/` | Read-only self-diagnostics and results interface |
+| `src/i18n.rs` | Bilingual localization |
+| `src/view.rs` | Top-level UI orchestrator |
+| `src/ui/activity_bar.rs` | Left activity bar |
+| `src/ui/editor/` | Multi-group editor, tabs, web preview, image viewer, and `Ctrl+K` inline editing |
+| `src/ui/chat/` | Agent chat header, composer, and message rendering |
+| `src/ui/sidebar/` | Explorer, search, Git, debugging, and extensions |
+| `src/ui/settings/` | Language, editor, workbench, and accessibility settings |
+| `src/ui/dialogs/` | Modal dialogs, Doctor, provider presets, documentation, and plugin scaffolding |
+| `src/ui/menus/` | Main menu, Quick Pick, and help actions |
+| `src/ui/bottom_panel/` | Resizable panel for Terminal, Problems, Output, and Ports |
+| `src/ui/status_bar/` | Bottom status bar |
+| `src/ui/welcome.rs` | Welcome page and interactive walkthroughs |
 
 </details>
 
-## ⚙️ Konfigurationspfade
+## ⚙️ Configuration Paths
 
-| Pfad | Zweck |
+| Path | Purpose |
 |---|---|
-| `~/.config/codecraft/providers.json` | Cloud-Presets, API-Schlüssel und eigene LLM-Endpunkte |
-| `~/.config/codecraft/snippets.json` | Eigene Code-Snippets |
-| `~/.codecraft/extensions/<id>/` | Lokale Plugin-Struktur mit `package.json`, `README.md`, `theme.json` und `snippets.json` |
-| `.codecraft/remote.json` | Optionale Remote-SSH-LSP-Konfiguration für den Workspace |
+| `~/.config/codecraft/providers.json` | Cloud presets, API keys, and custom LLM endpoints |
+| `~/.config/codecraft/snippets.json` | Custom code snippets |
+| `~/.codecraft/extensions/<id>/` | Local plugin structure with `package.json`, `README.md`, `theme.json`, and `snippets.json` |
+| `.codecraft/remote.json` | Optional workspace-level Remote SSH LSP configuration |
 
 ## 📦 Installation
 
-Lade das aktuelle Linux-Paket (`.deb`, `.tar.gz`) oder Windows-Paket (`.zip`) aus den [GitHub Releases](https://github.com/MrSyreal/CodeCraft/releases) herunter und prüfe vor der Installation die Prüfsumme.
+Download the latest Linux package (`.deb`, `.tar.gz`) or Windows package (`.zip`) from [GitHub Releases](https://github.com/MrSyreal/CodeCraft/releases) and verify its checksum before installation.
 
 ### Debian/Ubuntu
 
@@ -118,49 +118,49 @@ sudo dpkg -i codecraft_0.2.1_amd64.deb
 ```
 
 > [!IMPORTANT]
-> Ersetze Links und Paketnamen bei Bedarf durch die tatsächlichen Dateinamen des jeweiligen Releases.
+> Replace links and package names as needed with the actual filenames from the respective release.
 
-## 🔨 Aus dem Quellcode bauen
+## 🔨 Build from Source
 
-### Voraussetzungen unter Debian/Ubuntu
+### Prerequisites on Debian/Ubuntu
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev pkg-config
 ```
 
-### Öffentlicher Read-only-Build
+### Public Read-Only Build
 
 ```bash
 cargo run --no-default-features
 ```
 
-### Optimierter Release-Build
+### Optimized Release Build
 
 ```bash
 cargo build --release --no-default-features
 cargo run --release
 ```
 
-### Read-only Self-Test
+### Read-Only Self-Test
 
 ```bash
-# Textausgabe
+# Text output
 cargo run --no-default-features -- --self-test
 
-# JSON-Ausgabe
+# JSON output
 cargo run --no-default-features -- --self-test --json
 ```
 
-## 🌐 Remote-SSH-LSP
+## 🌐 Remote SSH LSP
 
-Konfiguriere Remote-LSP entweder im Workspace über:
+Configure Remote LSP either at the workspace level using:
 
 ```text
 .codecraft/remote.json
 ```
 
-oder über die Umgebungsvariable:
+or through the environment variable:
 
 ```bash
 export CODECRAFT_REMOTE_SSH="your-remote-configuration"
@@ -175,27 +175,32 @@ sudo apt-get update && sudo apt-get install -y mingw-w64
 CC_x86_64_pc_windows_gnu=x86_64-w64-mingw32-gcc \
   cargo build --release --no-default-features --target x86_64-pc-windows-gnu
 ```
-## 🔐 Datenschutz und lokale Daten
 
-CodeCraft verfolgt einen **Local-first-Ansatz**. Provider-Konfigurationen, Chat-Sitzungen, Snippets und Workspace-Einstellungen werden lokal gespeichert. Bei Cloud-Providern gelten zusätzlich deren jeweilige Datenschutz- und Nutzungsbedingungen.
+## 🔐 Privacy and Local Data
+
+CodeCraft follows a **local-first approach**. Provider configurations, chat sessions, snippets, and workspace settings are stored locally. When using cloud providers, their respective privacy policies and terms of service also apply.
 
 > [!WARNING]
-> Teile Konfigurationsdateien mit API-Schlüsseln niemals öffentlich und committe sie nicht in dein Repository.
+> Never share configuration files containing API keys publicly or commit them to your repository.
 
-## 📄 Lizenz
+## 📄 License
 
-Dieses Projekt ist dual lizenziert unter:
+This project is dual-licensed under:
 
-- [MIT License](LICENSE-MIT)
-- [Apache License 2.0](LICENSE-APACHE)
+- [MIT License](https://opensource.org/licenses/MIT)
+- [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
-Du kannst die Lizenz gemäß den jeweiligen Bedingungen auswählen.
+You may choose either license in accordance with its respective terms.
 
 ---
 
 <div align="center">
 
-Entwickelt von [René Wallburg (MrSyreal)](https://github.com/MrSyreal)
+Developed by [René Wallburg (MrSyreal)](https://github.com/MrSyreal)
+
+**CodeCraft — native, fast, and local-first.**
+
+</div>
 
 **CodeCraft - native, schnell und local-first.**
 
