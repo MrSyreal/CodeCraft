@@ -1,6 +1,5 @@
 use std::fs;
 use std::path::Path;
-use std::process::Command as SysCommand;
 use walkdir::WalkDir;
 use super::edit::{apply_unique_edit, resolve_workspace_path};
 use super::ToolCall;
@@ -179,17 +178,13 @@ pub fn execute_tool_with_options(workspace: &Path, call: &ToolCall, shell_safety
             if shell_safety_filter {
                 validate_shell_command(cmd)?;
             }
-            let output = SysCommand::new("sh")
-                .arg("-c")
-                .arg(cmd)
-                .current_dir(workspace)
-                .output()
-                .map_err(|e| format!("Befehl fehlgeschlagen: {}", e))?;
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            let stderr = String::from_utf8_lossy(&output.stderr);
+            let sb = crate::sandbox::run_shell_command(workspace, cmd, false)?;
+            let stdout = String::from_utf8_lossy(&sb.output.stdout);
+            let stderr = String::from_utf8_lossy(&sb.output.stderr);
             Ok(format!(
-                "Exit: {}\nSTDOUT:\n{}\nSTDERR:\n{}",
-                output.status,
+                "Sandbox: {} | Exit: {}\nSTDOUT:\n{}\nSTDERR:\n{}",
+                sb.backend.label(),
+                sb.output.status,
                 stdout.chars().take(6_000).collect::<String>(),
                 stderr.chars().take(6_000).collect::<String>()
             ))

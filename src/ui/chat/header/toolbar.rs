@@ -283,7 +283,6 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         controller::open_doc_file(m, "agents.json");
     }
     if do_open_qa {
-        crate::model::open_self_test(m);
     }
     if do_toggle_api {
         m.show_api_dialog = !m.show_api_dialog;

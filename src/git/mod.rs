@@ -1,8 +1,10 @@
 mod diff;
+mod history;
+pub mod merge;
 mod ops;
 
 #[allow(unused_imports)]
-pub use diff::{build_hunk_patch, build_side_by_side_rows, diff_lines, parse_unified_diff};
+pub use diff::{build_hunk_patch, build_side_by_side_rows, diff_lines, hunk_contains_line, parse_unified_diff};
 
 #[derive(Clone, Debug)]
 pub struct GitChange {
@@ -41,5 +43,8 @@ pub struct GitState {
     pub clone_target: String,
     pub active_diff: Option<GitDiffView>,
     pub unified_diff_mode: bool,
+    pub show_merge_view: bool,
+    pub history_target_ref: String,
+    pub reflog_entries: Vec<String>,
 }
 

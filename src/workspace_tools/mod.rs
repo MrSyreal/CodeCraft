@@ -1,3 +1,4 @@
+mod ignore_budget;
 pub mod repo_map;
 pub use repo_map::build_repo_map;
 use eframe::egui::{self, Color32};

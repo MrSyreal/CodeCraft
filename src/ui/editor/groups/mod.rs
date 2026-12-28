@@ -8,6 +8,7 @@ use super::*;
 
 pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, _active_idx: usize, _fname: &str) {
     super::lsp_popups::render_lsp_overlays(ctx, m);
+    super::merge_view::render_merge_view(ctx, m);
     super::inline_edit::render_inline_edit_overlay(ctx, m);
             if let Some(req_left) = ui.ctx().data_mut(|d| d.remove_temp::<usize>(egui::Id::new("split_req_left_tab"))) {
                 if req_left < m.tabs.len() {

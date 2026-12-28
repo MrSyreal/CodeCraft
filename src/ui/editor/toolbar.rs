@@ -4,7 +4,88 @@ use crate::model::CodeCraftModel;
 use super::*;
 
 pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize, fname: &str, is_web: bool) {
+    if m.git.is_repo {
+        if let (Some(ws), Some(tab_path)) = (m.workspace_root.clone(), m.tabs[active_idx].path.clone()) {
+            if let Ok(rel) = tab_path.strip_prefix(&ws) {
+                let rel_s = rel.to_string_lossy().to_string();
+                let is_unstaged = m.git.unstaged_changes.iter().any(|c| c.path == rel_s);
+                if is_unstaged {
+                    ui.horizontal(|ui| {
+                        if ui
+                            .small_button(m.strings.tr("+ Stage Hunk at Cursor", "+ Hunk am Cursor stagen"))
+                            .clicked()
+                        {
+                            let ln = m.editor_cursor_line.max(1);
+                            match m.git.stage_hunk_at_line(&ws, &rel_s, ln) {
+                                Ok(msg) => m.status_message = msg,
+                                Err(err) => m.status_message = err,
+                            }
+                        }
+                    });
+                }
+            }
+        }
+    }
     let tab = &mut m.tabs[active_idx];
+    if crate::git::merge::has_conflicts(&tab.content) {
+        let conflicts = crate::git::merge::find_conflicts(&tab.content);
+        if let Some(first) = conflicts.first() {
+            let line_s = first.start_line.to_string();
+            let count_s = conflicts.len().to_string();
+            egui::Frame::none()
+                .fill(Color32::from_rgb(66, 44, 22))
+                .inner_margin(Margin::symmetric(10.0, 4.0))
+                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(190, 125, 50)))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        let title = m.strings.tf("git.merge.banner", &[("count", &count_s), ("line", &line_s)]);
+                        ui.label(RichText::new(title).strong().size(11.5).color(Color32::from_rgb(255, 220, 150)));
+                        let mut one_choice = None;
+                        let mut all_choice = None;
+                        if ui.small_button(m.strings.t("git.merge.accept_current")).clicked() {
+                            one_choice = Some(crate::git::merge::ConflictChoice::Current);
+                        }
+                        if ui.small_button(m.strings.t("git.merge.accept_incoming")).clicked() {
+                            one_choice = Some(crate::git::merge::ConflictChoice::Incoming);
+                        }
+                        if ui.small_button(m.strings.t("git.merge.accept_both")).clicked() {
+                            one_choice = Some(crate::git::merge::ConflictChoice::Both);
+                        }
+                        if ui.small_button(m.strings.tr("3-Way View", "3-Wege-Ansicht")).clicked() {
+                            m.git.show_merge_view = true;
+                        }
+                        if conflicts.len() > 1 {
+                            if ui.small_button(m.strings.t("git.merge.all_current")).clicked() {
+                                all_choice = Some(crate::git::merge::ConflictChoice::Current);
+                            }
+                            if ui.small_button(m.strings.t("git.merge.all_incoming")).clicked() {
+                                all_choice = Some(crate::git::merge::ConflictChoice::Incoming);
+                            }
+                        }
+                        if let Some(ch) = one_choice {
+                            if let Some(next) = crate::git::merge::resolve_conflict(&tab.content, 0, ch) {
+                                m.undo_stack.push(tab.content.clone());
+                                m.redo_stack.clear();
+                                tab.content = next;
+                                tab.dirty = true;
+                                tab.sync_rope();
+                                m.status_message = m.strings.tf("git.merge.resolved_one", &[("line", &line_s)]);
+                            }
+                        } else if let Some(ch) = all_choice {
+                            let (next, resolved) = crate::git::merge::resolve_all_conflicts(&tab.content, ch);
+                            if resolved > 0 {
+                                m.undo_stack.push(tab.content.clone());
+                                m.redo_stack.clear();
+                                tab.content = next;
+                                tab.dirty = true;
+                                tab.sync_rope();
+                                m.status_message = m.strings.tf("git.merge.resolved_all", &[("count", &resolved.to_string())]);
+                            }
+                        }
+                    });
+                });
+        }
+    }
 // 2. Suchen & Ersetzen-Leiste (Strg+F / Strg+H)
                 if m.show_find_bar {
                     egui::Frame::none()

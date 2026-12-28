@@ -275,9 +275,26 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                             m.pending_lsp_workspace_edit = Some(("LSP Rename".into(), rename_map));
                             ui.ctx().request_repaint();
                         }
-                        if let Some(refs) = m.lsp.take_references(&ac_lang) {
+                        if te_output.response.has_focus()
+                            && ui.input(|i| i.modifiers.ctrl && !i.modifiers.shift && i.key_pressed(egui::Key::F12))
+                        {
+                            m.lsp.request_implementations(
+                                ui.ctx(),
+                                &ac_lang,
+                                m.workspace_root.as_deref(),
+                                tab.path.as_deref(),
+                                &tab.content,
+                                m.editor_cursor_line,
+                                m.editor_cursor_col,
+                            );
+                        }
+                        if let Some(notice) = m.lsp.take_recovery_notice() {
+                            m.status_message = notice;
+                        }
+                        if let Some(refs) = m.lsp.take_references(&ac_lang).or_else(|| m.lsp.take_implementations(&ac_lang)) {
                             m.lsp_references = refs;
-                            m.show_lsp_references = true;
+                            m.show_bottom_panel = true;
+                            m.bottom_tab = crate::model::BottomTab::References;
                         }
                         if let Some(actions) = m.lsp.take_code_actions(&ac_lang) {
                             m.lsp_code_actions = actions;

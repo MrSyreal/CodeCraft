@@ -1,1 +1,6 @@
 /target
+
+# Local AI provider configs & secrets
+providers.json
+*.env
+.env.*

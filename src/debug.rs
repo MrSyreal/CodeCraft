@@ -13,6 +13,8 @@ pub struct DebugState {
     pub current_line: Option<(PathBuf, usize)>,
     pub watch_expr: String,
     pub watch_results: Vec<(String, String)>,
+    pub var_refs: HashMap<String, i64>,
+    pub expanded_vars: HashMap<i64, Vec<(String, String)>>,
 }
 
 impl DebugState {

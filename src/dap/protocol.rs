@@ -120,11 +120,26 @@ pub(super) fn handle_dap_incoming(msg: &Value, st: &mut DapSharedState) {
         } else if req_seq == st.pending_vars_req && req_seq != 0 {
             if let Some(vars) = msg.pointer("/body/variables").and_then(|v| v.as_array()) {
                 st.variables.clear();
+                st.var_refs.clear();
                 for v in vars.iter().take(40) {
                     let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("?");
                     let val = v.get("value").and_then(|x| x.as_str()).unwrap_or("");
+                    let vref = v.get("variablesReference").and_then(|x| x.as_i64()).unwrap_or(0);
                     st.variables.push((name.to_string(), val.to_string()));
+                    if vref > 0 {
+                        st.var_refs.insert(name.to_string(), vref);
+                    }
                 }
+            }
+        } else if let Some(parent_ref) = st.pending_child_vars.remove(&req_seq) {
+            if let Some(vars) = msg.pointer("/body/variables").and_then(|v| v.as_array()) {
+                let mut children = Vec::new();
+                for v in vars.iter().take(40) {
+                    let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("?");
+                    let val = v.get("value").and_then(|x| x.as_str()).unwrap_or("");
+                    children.push((name.to_string(), val.to_string()));
+                }
+                st.expanded_vars.insert(parent_ref, children);
             }
         } else if let Some(expr) = st.pending_evals.remove(&req_seq) {
             let res = msg

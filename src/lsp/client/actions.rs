@@ -234,4 +234,51 @@ impl LspClient {
         }
         None
     }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn request_implementations(
+        &mut self,
+        ctx: &egui::Context,
+        lang: &str,
+        workspace_root: Option<&Path>,
+        file_path: Option<&Path>,
+        content: &str,
+        line_1based: usize,
+        col_1based: usize,
+    ) {
+        let Some(path) = file_path else { return };
+        let slug = language_slug(lang);
+        let Some(server) = self.ensure_server(slug, workspace_root, Some(ctx)) else { return };
+        let uri = path_to_uri(path);
+        sync_doc_before_request(server, &uri, content);
+        let req_id = server.next_id;
+        server.next_id += 1;
+        if let Ok(mut st) = server.shared.lock() {
+            st.pending_impl_id = req_id;
+            st.implementations_result = None;
+        }
+        let req = json!({
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "method": "textDocument/implementation",
+            "params": {
+                "textDocument": { "uri": uri },
+                "position": {
+                    "line": line_1based.saturating_sub(1),
+                    "character": col_1based.saturating_sub(1)
+                }
+            }
+        });
+        let _ = write_lsp_message(&mut server.stdin, &req);
+    }
+
+    pub fn take_implementations(&self, lang: &str) -> Option<Vec<(PathBuf, usize, usize)>> {
+        let slug = language_slug(lang);
+        if let Some(ServerSlot::Running(h)) = self.servers.get(slug) {
+            if let Ok(mut st) = h.shared.lock() {
+                return st.implementations_result.take();
+            }
+        }
+        None
+    }
 }

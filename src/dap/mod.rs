@@ -1,4 +1,5 @@
 mod client;
+pub mod presets;
 mod protocol;
 mod resolve;
 
@@ -29,6 +30,9 @@ struct DapSharedState {
     pending_evals: HashMap<u64, String>,
     call_stack: Vec<String>,
     variables: Vec<(String, String)>,
+    var_refs: HashMap<String, i64>,
+    pending_child_vars: HashMap<u64, i64>,
+    expanded_vars: HashMap<i64, Vec<(String, String)>>,
     watch_updates: Vec<(String, String)>,
     current_line: Option<(PathBuf, usize)>,
     line_changed: bool,

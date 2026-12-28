@@ -9,7 +9,6 @@ mod defaults;
 mod methods;
 mod types;
 
-pub use methods::open_self_test;
 pub use types::*;
 
 pub struct CodeCraftModel {
@@ -67,8 +66,6 @@ pub struct CodeCraftModel {
     pub show_find_bar: bool,
     pub show_about: bool,
     pub show_doctor: bool,
-    #[cfg(feature = "maintainer-qa")]
-    pub show_sync_hub: bool,
     pub pending_close_tab: Option<usize>,
     pub find_query: String,
     pub replace_query: String,
@@ -147,8 +144,6 @@ pub struct CodeCraftModel {
     pub project_search_last_query: String,
     pub project_search_results: Vec<(std::path::PathBuf, usize, String)>,
     pub pending_jump: Option<(std::path::PathBuf, usize, usize)>,
-    pub self_test_visible: bool,
-    pub self_test_report: Option<crate::self_test::SelfTestReport>,
     pub ui_zoom_level: i32,
     pub quick_pick_mode: Option<StatusQuickPickMode>,
     pub quick_pick_query: String,

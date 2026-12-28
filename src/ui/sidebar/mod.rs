@@ -6,6 +6,7 @@ use crate::model::{CodeCraftModel, SidebarMode};
 mod explorer;
 mod search;
 mod git;
+mod git_history;
 mod debug;
 mod extensions;
 mod testing;

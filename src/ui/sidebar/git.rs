@@ -238,6 +238,8 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                     });
                                 }
                             });
+                            ui.add_space(6.0);
+                            super::git_history::render_history_section(ui, m, &ws);
                             render_git_diff_window(ctx, m, &ws);
                         }
                     }

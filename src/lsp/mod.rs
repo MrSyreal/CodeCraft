@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 
 use crate::completions::CompletionItem;
@@ -9,6 +10,7 @@ use crate::completions::CompletionItem;
 
 mod client;
 mod protocol;
+pub mod remote;
 mod servers;
 
 pub use protocol::apply_text_edits;
@@ -31,6 +33,7 @@ pub struct LspCodeAction {
 #[derive(Default)]
 struct LspSharedState {
     initialized: bool,
+    reader_closed: bool,
     pending_completion_id: u64,
     pending_completion_uri: String,
     completions_uri: String,
@@ -49,6 +52,8 @@ struct LspSharedState {
     rename_edits: Option<HashMap<PathBuf, Vec<LspTextEdit>>>,
     pending_refs_id: u64,
     references_result: Option<Vec<(PathBuf, usize, usize)>>,
+    pending_impl_id: u64,
+    implementations_result: Option<Vec<(PathBuf, usize, usize)>>,
     pending_actions_id: u64,
     code_actions_result: Option<Vec<LspCodeAction>>,
 }
@@ -81,6 +86,8 @@ pub struct LspClient {
     pub diagnostics: Vec<String>,
     pub active: bool,
     servers: HashMap<String, ServerSlot>,
+    restart_counts: HashMap<String, (u32, Instant)>,
+    pub last_recovery_notice: Option<String>,
 }
 
 impl Default for LspClient {
@@ -90,6 +97,8 @@ impl Default for LspClient {
             diagnostics: Vec::new(),
             active: false,
             servers: HashMap::new(),
+            restart_counts: HashMap::new(),
+            last_recovery_notice: None,
         }
     }
 }

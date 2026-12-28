@@ -80,7 +80,7 @@ impl AgentRole {
                 "Tester: Entwirf aussagekräftige Unit-, Integrations- und Regressionstests inklusive Randfällen und Verifikationsschritten."
             }
             AgentRole::Architect => {
-                "Architect: Bewerte Modulstruktur, Schnittstellen, Performance, egui-Layout und die saubere Trennung zwischen Endnutzer-Build und privatem maintainer-qa."
+                "Architect: Bewerte Modulstruktur, Schnittstellen, Performance, egui-Layout und die saubere Trennung der Module."
             }
             AgentRole::Docs => {
                 "Docs: Erkläre komplexe Zusammenhänge klar und verständlich auf Deutsch und ergänze präzise Doc-Kommentare oder kurze Nutzungsbeispiele."
