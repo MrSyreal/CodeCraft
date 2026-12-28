@@ -63,3 +63,30 @@ impl SelfTestReport {
     }
 }
 
+/// Erzeugt eine anonymisierte Bug-Report-Diagnose (ohne Pfade, Nutzernamen oder API-Keys).
+pub fn build_bug_report_markdown(report: &SelfTestReport) -> String {
+    let mut out = String::new();
+    out.push_str("### CodeCraft Bug-Report Diagnose\n");
+    out.push_str(&format!(
+        "- **Version:** v{}\n- **OS / Arch:** {} / {}\n- **Self-Test:** {} PASS, {} WARN, {} FAIL ({} ms)\n",
+        env!("CARGO_PKG_VERSION"),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        report.passed(),
+        report.warned(),
+        report.failed(),
+        report.total_ms,
+    ));
+    let problems: Vec<_> = report
+        .cases
+        .iter()
+        .filter(|c| !matches!(c.status, TestStatus::Pass))
+        .collect();
+    if !problems.is_empty() {
+        out.push_str("\n#### Auffälligkeiten (WARN / FAIL)\n");
+        for c in problems {
+            out.push_str(&format!("- `{:?}` [{}] {}\n", c.status, c.category, c.name));
+        }
+    }
+    out
+}

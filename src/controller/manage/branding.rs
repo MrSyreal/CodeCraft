@@ -142,10 +142,7 @@ pub fn rebuild_icon_texture(m: &mut CodeCraftModel, ctx: &egui::Context) {
 }
 
 fn sync_system_icon_files(w: u32, h: u32, rgba: &[u8]) {
-    let Ok(home) = std::env::var("HOME") else {
-        return;
-    };
-    let home_dir = std::path::PathBuf::from(home);
+    let home_dir = crate::platform::home_dir();
     let cfg_dir = crate::platform::config_dir();
     if std::fs::create_dir_all(&cfg_dir).is_err() {
         return;

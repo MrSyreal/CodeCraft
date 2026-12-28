@@ -15,8 +15,6 @@ mod git;
 mod terminal;
 mod diff;
 mod diagnostics;
-#[cfg(feature = "maintainer-qa")]
-mod sync;
 mod installer;
 mod lsp;
 mod autocomplete;
@@ -46,29 +44,6 @@ fn load_icon() -> Option<IconData> {
 }
 
 fn main() -> eframe::Result<()> {
-    #[cfg(feature = "maintainer-qa")]
-    if let Some(pos) = std::env::args().position(|a| a == "--sign-manifest") {
-        let path = std::env::args()
-            .nth(pos + 1)
-            .unwrap_or_else(|| "community/manifest.json".to_string());
-        let seed_hex = match std::env::var("CODECRAFT_SIGNING_KEY_HEX") {
-            Ok(v) if !v.trim().is_empty() => v,
-            _ => {
-                eprintln!("Fehler: Umgebungsvariable CODECRAFT_SIGNING_KEY_HEX (64 Hex-Zeichen) fehlt.");
-                std::process::exit(2);
-            }
-        };
-        match sync::sign_manifest_file(&path, &seed_hex) {
-            Ok(pk) => {
-                println!("Manifest '{}' erfolgreich mit Ed25519 signiert.\nPublic Key: {}", path, pk);
-                std::process::exit(0);
-            }
-            Err(e) => {
-                eprintln!("Signierung fehlgeschlagen: {}", e);
-                std::process::exit(1);
-            }
-        }
-    }
     if std::env::args().any(|a| a == "--self-test") {
         let as_json = std::env::args().any(|a| a == "--json");
         let ok = if as_json {

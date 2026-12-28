@@ -3,13 +3,7 @@ use std::process::{Command, Stdio};
 use serde_json::Value;
 
 fn command_exists(bin: &str) -> bool {
-    Command::new("which")
-        .arg(bin)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+    crate::platform::command_exists(bin)
 }
 
 pub(super) fn detect_adapter_for_file(file: &Path) -> Option<(&'static str, &'static str, &'static [&'static str])> {
@@ -29,7 +23,7 @@ pub(super) fn detect_adapter_for_file(file: &Path) -> Option<(&'static str, &'st
             }
         }
         "py" => {
-            let py = if cfg!(target_os = "windows") { "py" } else { "python3" };
+            let py = crate::platform::python_executable();
             let has_debugpy = Command::new(py)
                 .args(["-c", "import debugpy"])
                 .stdout(Stdio::null())

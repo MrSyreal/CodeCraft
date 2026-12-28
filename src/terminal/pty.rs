@@ -1,6 +1,7 @@
 use egui::Color32;
 use portable_pty::{native_pty_system, CommandBuilder, PtySize};
 use std::io::{Read, Write};
+use std::process::{Command, Stdio};
 use std::sync::mpsc::{channel, TryRecvError};
 use std::thread;
 
@@ -11,10 +12,109 @@ impl PtyTerminal {
         self.start_with_shell(cwd, None);
     }
 
+    fn shell_candidates(shell_override: Option<&str>) -> Vec<String> {
+        let mut v = Vec::new();
+        if let Some(ov) = shell_override.filter(|s| !s.trim().is_empty()) {
+            v.push(ov.to_string());
+        }
+        if cfg!(target_os = "windows") {
+            for fb in ["powershell.exe", "cmd.exe"] {
+                if !v.iter().any(|s| s.eq_ignore_ascii_case(fb)) {
+                    v.push(fb.to_string());
+                }
+            }
+        } else {
+            if let Ok(env_sh) = std::env::var("SHELL") {
+                if !env_sh.trim().is_empty() && !v.contains(&env_sh) {
+                    v.push(env_sh);
+                }
+            }
+            for fb in ["/bin/bash", "/usr/bin/bash", "/bin/sh"] {
+                if !v.iter().any(|s| s == fb) {
+                    v.push(fb.to_string());
+                }
+            }
+        }
+        v
+    }
+
+    pub(crate) fn start_pipe_fallback(
+        &mut self,
+        cwd: Option<&std::path::Path>,
+        candidates: &[String],
+        reason: &str,
+    ) -> bool {
+        let mut last_err: Option<String> = None;
+        for shell in candidates {
+            let mut cmd = Command::new(shell);
+            if shell.ends_with("python3") || shell == "python3" {
+                cmd.arg("-i");
+            }
+            cmd.stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped());
+            if let Some(dir) = cwd.filter(|d| d.is_dir()) {
+                cmd.current_dir(dir);
+            }
+            match cmd.spawn() {
+                Ok(mut child) => {
+                    let Some(stdin) = child.stdin.take() else { continue; };
+                    let (tx, rx) = channel();
+                    if let Some(mut out) = child.stdout.take() {
+                        let tx_out = tx.clone();
+                        thread::spawn(move || {
+                            let mut buf = [0u8; 4096];
+                            while let Ok(n) = out.read(&mut buf) {
+                                if n == 0 { break; }
+                                let text = String::from_utf8_lossy(&buf[..n]).replace('\n', "\r\n");
+                                let _ = tx_out.send(text);
+                            }
+                        });
+                    }
+                    if let Some(mut err) = child.stderr.take() {
+                        thread::spawn(move || {
+                            let mut buf = [0u8; 4096];
+                            while let Ok(n) = err.read(&mut buf) {
+                                if n == 0 { break; }
+                                let text = String::from_utf8_lossy(&buf[..n]).replace('\n', "\r\n");
+                                let _ = tx.send(text);
+                            }
+                        });
+                    }
+                    self.master = None;
+                    self.writer = Some(Box::new(stdin));
+                    self.rx = Some(rx);
+                    self.running = true;
+                    self.exited = false;
+                    self.pipe_mode = true;
+                    self.pipe_child = Some(child);
+                    self.feed_str(&format!(
+                        "[Pipe-Shell Fallback aktiv / active: {} ({})]\r\n",
+                        shell, reason
+                    ));
+                    return true;
+                }
+                Err(e) => last_err = Some(format!("{} ({})", shell, e)),
+            }
+        }
+        self.feed_str(&format!(
+            "Shell start failed / Shell-Start fehlgeschlagen: {}\r\n",
+            last_err.unwrap_or_else(|| reason.to_string())
+        ));
+        self.exited = true;
+        if let Some(mut child) = self.pipe_child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        self.pipe_mode = false;
+        false
+    }
+
     pub fn start_with_shell(&mut self, cwd: Option<&std::path::Path>, shell_override: Option<&str>) {
         if self.running {
             return;
         }
+        let candidates = Self::shell_candidates(shell_override);
         let pty_system = native_pty_system();
         let pair = match pty_system.openpty(PtySize {
             rows: self.last_rows.max(4),
@@ -24,36 +124,9 @@ impl PtyTerminal {
         }) {
             Ok(p) => p,
             Err(e) => {
-                self.feed_str(&format!("PTY-Fehler: {}\r\n", e));
-                self.exited = true;
+                self.start_pipe_fallback(cwd, &candidates, &format!("PTY: {}", e));
                 return;
             }
-        };
-
-        let candidates: Vec<String> = if cfg!(target_os = "windows") {
-            let mut v = Vec::new();
-            if let Some(ov) = shell_override.filter(|s| !s.trim().is_empty()) {
-                v.push(ov.to_string());
-            }
-            v.push("powershell.exe".to_string());
-            v.push("cmd.exe".to_string());
-            v
-        } else {
-            let mut v = Vec::new();
-            if let Some(ov) = shell_override.filter(|s| !s.trim().is_empty()) {
-                v.push(ov.to_string());
-            }
-            if let Ok(env_sh) = std::env::var("SHELL") {
-                if !env_sh.trim().is_empty() && !v.contains(&env_sh) {
-                    v.push(env_sh);
-                }
-            }
-            for fallback in ["/bin/bash", "/usr/bin/bash", "/bin/sh"] {
-                if !v.iter().any(|s| s == fallback) {
-                    v.push(fallback.to_string());
-                }
-            }
-            v
         };
 
         let mut last_err: Option<String> = None;
@@ -65,35 +138,28 @@ impl PtyTerminal {
             }
             cmd.env("TERM", "xterm-256color");
             cmd.env("COLORTERM", "truecolor");
-            if let Some(dir) = cwd {
-                if dir.is_dir() {
-                    cmd.cwd(dir);
-                }
+            if let Some(dir) = cwd.filter(|d| d.is_dir()) {
+                cmd.cwd(dir);
             }
             match pair.slave.spawn_command(cmd) {
                 Ok(_) => {
                     spawned = true;
                     break;
                 }
-                Err(e) => {
-                    last_err = Some(format!("{} ({})", shell, e));
-                }
+                Err(e) => last_err = Some(format!("{} ({})", shell, e)),
             }
         }
 
         if !spawned {
-            self.feed_str(&format!(
-                "Shell konnte nicht gestartet werden: {}\r\n",
-                last_err.unwrap_or_else(|| "unbekannter Fehler".into())
-            ));
-            self.exited = true;
+            let reason = last_err.unwrap_or_else(|| "PTY spawn failed".into());
+            self.start_pipe_fallback(cwd, &candidates, &reason);
             return;
         }
 
         let mut reader = match pair.master.try_clone_reader() {
             Ok(r) => r,
             Err(e) => {
-                self.feed_str(&format!("Reader-Fehler: {}\r\n", e));
+                self.feed_str(&format!("Reader error / Reader-Fehler: {}\r\n", e));
                 self.exited = true;
                 return;
             }
@@ -117,6 +183,7 @@ impl PtyTerminal {
         self.rx = Some(rx);
         self.running = true;
         self.exited = false;
+        self.pipe_mode = false;
     }
 
     pub fn send_bytes(&mut self, bytes: &[u8]) {
@@ -130,7 +197,8 @@ impl PtyTerminal {
     }
 
     pub fn send_line(&mut self, line: &str) {
-        self.send_bytes(format!("{}\r", line).as_bytes());
+        let eol = if self.pipe_mode { "\n" } else { "\r" };
+        self.send_bytes(format!("{}{}", line, eol).as_bytes());
     }
 
     pub fn resize(&mut self, rows: u16, cols: u16) {
@@ -222,3 +290,7 @@ impl PtyTerminal {
     }
 
 }
+
+#[cfg(test)]
+#[path = "pty_tests.rs"]
+mod pty_tests;

@@ -15,12 +15,7 @@ pub struct CodeCraftApp {
 fn setup_vs_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
 
-    let sans_candidates = [
-        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
-        "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ];
-    for path in sans_candidates {
+    for &path in crate::platform::sans_font_candidates() {
         if let Ok(bytes) = std::fs::read(path) {
             fonts
                 .font_data
@@ -34,12 +29,7 @@ fn setup_vs_fonts(ctx: &egui::Context) {
         }
     }
 
-    let mono_candidates = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
-    ];
-    for path in mono_candidates {
+    for &path in crate::platform::mono_font_candidates() {
         if let Ok(bytes) = std::fs::read(path) {
             fonts
                 .font_data

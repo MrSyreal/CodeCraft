@@ -166,14 +166,24 @@ pub fn render_self_test_window(m: &mut CodeCraftModel, ctx: &egui::Context) {
                     if m.self_test_report.is_some()
                         && ui
                             .button(
-                                RichText::new("⚡ Self-Optimize")
+                                RichText::new("📋 Audit-Report")
                                     .strong()
                                     .color(Color32::from_rgb(120, 230, 160)),
                             )
-                            .on_hover_text("Startet eine fokussierte KI-Optimierung (inkl. eventuellem Wunsch aus dem KI-Tab)")
+                            .on_hover_text(t("Generates a read-only Markdown audit report (no automatic code edits)", "Erzeugt einen Read-Only Markdown-Audit-Bericht (kein automatisches Umschreiben)"))
                             .clicked()
                     {
                         trigger_self_optimize = true;
+                    }
+                    if let Some(rep) = m.self_test_report.as_ref() {
+                        if ui
+                            .button("📋 Bug-Report")
+                            .on_hover_text(t("Copies anonymized system & self-test data for a GitHub issue", "Kopiert anonymisierte System- & Self-Test-Daten für ein GitHub-Issue"))
+                            .clicked()
+                        {
+                            ctx.copy_text(build_bug_report_markdown(rep));
+                            m.status_message = t("Bug report diagnostics copied to clipboard.", "Bug-Report-Diagnose in die Zwischenablage kopiert.").into();
+                        }
                     }
                     if ui
                         .button("▶ Tests")

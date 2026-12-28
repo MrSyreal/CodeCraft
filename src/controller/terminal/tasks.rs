@@ -59,16 +59,25 @@ pub fn terminal_run_active_file(m: &mut CodeCraftModel) {
     };
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
     let p_str = path.display().to_string();
+    let py = crate::platform::python_executable();
+    let run_bin = std::env::temp_dir()
+        .join(if cfg!(target_os = "windows") {
+            "codecraft_run.exe"
+        } else {
+            "codecraft_run"
+        })
+        .display()
+        .to_string();
     let cmd = match ext {
         "rs" => "cargo run".to_string(),
-        "py" => format!("python3 \"{}\"", p_str),
+        "py" => format!("{} \"{}\"", py, p_str),
         "js" => format!("node \"{}\"", p_str),
         "ts" => format!("npx ts-node \"{}\"", p_str),
         "sh" => format!("bash \"{}\"", p_str),
         "go" => format!("go run \"{}\"", p_str),
-        "c" => format!("cc \"{}\" -o /tmp/codecraft_run && /tmp/codecraft_run", p_str),
-        "cpp" | "cc" => format!("c++ \"{}\" -o /tmp/codecraft_run && /tmp/codecraft_run", p_str),
-        _ => format!("echo 'No runner configured for .{}'", ext),
+        "c" => format!("cc \"{}\" -o \"{}\" && \"{}\"", p_str, run_bin, run_bin),
+        "cpp" | "cc" => format!("c++ \"{}\" -o \"{}\" && \"{}\"", p_str, run_bin, run_bin),
+        _ => format!("echo No runner configured for .{}", ext),
     };
     send_to_terminal(m, &cmd);
     m.status_message = format!("{} {}", m.strings.tr("Running:", "Ausführen:"), path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());

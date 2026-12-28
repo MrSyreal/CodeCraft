@@ -67,8 +67,6 @@ pub struct CodeCraftModel {
     pub show_find_bar: bool,
     pub show_about: bool,
     pub show_doctor: bool,
-    #[cfg(feature = "maintainer-qa")]
-    pub show_sync_hub: bool,
     pub pending_close_tab: Option<usize>,
     pub find_query: String,
     pub replace_query: String,

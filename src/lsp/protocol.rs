@@ -11,7 +11,16 @@ use crate::completions::{CompletionItem, CompletionKind};
 
 pub(super) fn path_to_uri(path: &Path) -> String {
     let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    format!("file://{}", abs.to_string_lossy())
+    let mut s = abs.to_string_lossy().replace('\\', "/");
+    if let Some(stripped) = s.strip_prefix("//?/") {
+        s = stripped.to_string();
+    }
+    let encoded = s.replace(' ', "%20");
+    if encoded.starts_with('/') {
+        format!("file://{}", encoded)
+    } else {
+        format!("file:///{}", encoded)
+    }
 }
 
 pub(super) fn hash_content(s: &str) -> u64 {
@@ -107,7 +116,13 @@ pub(super) fn parse_completion_result(result: &Value) -> Vec<CompletionItem> {
 
 pub(super) fn uri_to_path(uri: &str) -> Option<PathBuf> {
     let raw = uri.strip_prefix("file://")?;
-    Some(PathBuf::from(raw.replace("%20", " ")))
+    let decoded = raw.replace("%20", " ");
+    let bytes = decoded.as_bytes();
+    if bytes.len() >= 3 && bytes[0] == b'/' && bytes[1].is_ascii_alphabetic() && bytes[2] == b':' {
+        Some(PathBuf::from(&decoded[1..]))
+    } else {
+        Some(PathBuf::from(decoded))
+    }
 }
 
 pub(super) fn parse_hover_result(result: &Value) -> Option<String> {
@@ -371,3 +386,7 @@ mod lsp_edit_tests {
         assert_eq!(parsed[0].title, "Make pub");
     }
 }
+
+#[cfg(test)]
+#[path = "protocol_uri_tests.rs"]
+mod protocol_uri_tests;

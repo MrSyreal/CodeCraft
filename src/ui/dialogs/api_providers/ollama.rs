@@ -128,11 +128,7 @@ pub(super) fn is_binary_installed_cached(ctx: &egui::Context, bin: &str) -> bool
     if let Some(cached) = ctx.data(|d| d.get_temp::<bool>(id)) {
         return cached;
     }
-    let found = std::process::Command::new("which")
-        .arg(bin)
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false);
+    let found = crate::platform::command_exists(bin);
     ctx.data_mut(|d| d.insert_temp(id, found));
     found
 }

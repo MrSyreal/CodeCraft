@@ -124,19 +124,27 @@ impl GitState {
     pub fn commit(&mut self, ws: &Path) {
         let msg = self.commit_msg.trim().to_string();
         if msg.is_empty() {
-            self.last_output = "Bitte Commit-Nachricht eingeben.".into();
+            self.last_output = "Please enter a commit message / Bitte Commit-Nachricht eingeben.".into();
             return;
         }
         match Command::new("git").args(["commit", "-m", &msg]).current_dir(ws).output() {
             Ok(out) if out.status.success() => {
                 self.commit_msg.clear();
-                self.last_output = "Commit erfolgreich erstellt.".into();
+                self.last_output = "Commit created / Commit erfolgreich erstellt.".into();
             }
             Ok(out) => {
-                self.last_output = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                self.last_output = if err.is_empty() {
+                    "git commit failed / fehlgeschlagen".into()
+                } else {
+                    err
+                };
             }
             Err(e) => {
-                self.last_output = format!("Git-Fehler: {}", e);
+                self.last_output = format!(
+                    "Git binary not found or failed ({}) — install git & check PATH / Git-Fehler: {}",
+                    e, e
+                );
             }
         }
         self.refresh(Some(ws));

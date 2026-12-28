@@ -68,13 +68,18 @@ impl GitState {
                     if o.status.success() {
                         format!("git {} OK", args.join(" "))
                     } else {
-                        format!("git {} fehlgeschlagen", args.join(" "))
+                        format!("git {} failed / fehlgeschlagen", args.join(" "))
                     }
                 } else {
                     trimmed.to_string()
                 };
             }
-            Err(e) => self.last_output = format!("git-Fehler: {}", e),
+            Err(e) => {
+                self.last_output = format!(
+                    "Git not available ({}) — check PATH / Git-Fehler: {}",
+                    e, e
+                )
+            }
         }
         self.refresh(Some(ws));
         self.refresh_reflog(ws, 12);

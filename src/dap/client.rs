@@ -51,7 +51,7 @@ impl DapClient {
             .unwrap_or("");
         if ext == "rs" && target == active_file {
             return Err(
-                "Kein kompiliertes Debug-Binary unter target/debug/ gefunden (erst `cargo build` ausführen)."
+                "No compiled debug binary in target/debug/ (run `cargo build` first) / Kein Debug-Binary unter target/debug/ gefunden (erst `cargo build` ausführen)."
                     .into(),
             );
         }
@@ -64,11 +64,14 @@ impl DapClient {
         if let Some(ws) = workspace {
             cmd.current_dir(ws);
         }
-        let mut child = cmd
-            .spawn()
-            .map_err(|e| format!("DAP-Adapter '{}' konnte nicht gestartet werden: {}", bin, e))?;
-        let stdin = child.stdin.take().ok_or("DAP stdin fehlgeschlagen")?;
-        let stdout = child.stdout.take().ok_or("DAP stdout fehlgeschlagen")?;
+        let mut child = cmd.spawn().map_err(|e| {
+            format!(
+                "DAP adapter '{}' failed to start ({}) — check PATH or launch.json / DAP-Adapter '{}' konnte nicht gestartet werden: {}",
+                bin, e, bin, e
+            )
+        })?;
+        let stdin = child.stdin.take().ok_or("DAP stdin failed / fehlgeschlagen")?;
+        let stdout = child.stdout.take().ok_or("DAP stdout failed / fehlgeschlagen")?;
 
         self.adapter_name = adapter_label.to_string();
         self.child = Some(child);

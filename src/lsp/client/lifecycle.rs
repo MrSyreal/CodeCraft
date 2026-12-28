@@ -68,7 +68,10 @@ impl LspClient {
             let Some(spec) = server_spec_for_slug(slug) else {
                 self.servers.insert(
                     slug.to_string(),
-                    ServerSlot::Unavailable("Kein LSP-Profil hinterlegt (JSON-Library aktiv)".to_string()),
+                    ServerSlot::Unavailable(
+                        "No LSP profile / Kein LSP-Profil hinterlegt (JSON library active / JSON-Library aktiv)"
+                            .to_string(),
+                    ),
                 );
                 return None;
             };
@@ -100,11 +103,13 @@ impl LspClient {
             }
 
             let Some((bin_name, mut child)) = spawned else {
+                let bins: Vec<&str> = spec.commands.iter().map(|(b, _)| *b).collect();
                 self.servers.insert(
                     slug.to_string(),
                     ServerSlot::Unavailable(format!(
-                        "{} nicht installiert (JSON-Library aktiv)",
-                        spec.display_name
+                        "{} not found / nicht installiert ({}) — JSON fallback active",
+                        spec.display_name,
+                        bins.join(", ")
                     )),
                 );
                 return None;

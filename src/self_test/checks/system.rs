@@ -91,11 +91,7 @@ pub(super) fn run_system_and_layout_checks(cases: &mut Vec<TestCaseResult>) -> (
         ];
         let mut found = Vec::new();
         for (lang, bin) in probes {
-            let ok = std::process::Command::new("which")
-                .arg(bin)
-                .output()
-                .map(|o| o.status.success())
-                .unwrap_or(false);
+            let ok = crate::platform::command_exists(bin);
             if ok {
                 found.push(format!("{} ({})", lang, bin));
             } else {

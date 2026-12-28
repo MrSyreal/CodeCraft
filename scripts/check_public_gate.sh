@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+PRETTY_TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pretty_cargo_test.py"
 set -euo pipefail
 
 TARGET_DIR="${1:?Usage: $0 <staged-or-public-dir>}"
@@ -33,7 +34,7 @@ fi
 (
   cd "$TARGET_DIR"
   cargo check --no-default-features --locked 2>/dev/null || cargo check --no-default-features
-  cargo test --no-default-features --quiet
+  "$PRETTY_TEST" --no-default-features
 )
 
 echo "PASS: Public-Gate grün für $TARGET_DIR"

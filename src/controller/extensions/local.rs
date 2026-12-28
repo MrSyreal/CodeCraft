@@ -4,8 +4,7 @@ use crate::model::{CodeCraftModel, ExtensionEntry};
 
 /// Gibt das lokale Erweiterungs-Verzeichnis zurück (~/.codecraft/extensions).
 pub fn extensions_dir() -> std::path::PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    let dir = std::path::PathBuf::from(home).join(".codecraft").join("extensions");
+    let dir = crate::platform::home_dir().join(".codecraft").join("extensions");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

@@ -71,8 +71,6 @@ impl Default for CodeCraftModel {
             show_find_bar: false,
             show_about: false,
             show_doctor: false,
-            #[cfg(feature = "maintainer-qa")]
-            show_sync_hub: false,
             pending_close_tab: None,
             find_query: String::new(),
             replace_query: String::new(),

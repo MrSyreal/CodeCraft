@@ -1,12 +1,36 @@
 use crate::agent::{AgentStep, ToolCall};
 
+fn strip_think_blocks(raw: &str) -> String {
+    let mut out = raw.to_string();
+    while let Some(start) = out.find("<think>") {
+        if let Some(rel_end) = out[start..].find("</think>") {
+            let end = start + rel_end + "</think>".len();
+            out.replace_range(start..end, "");
+        } else {
+            out.truncate(start);
+            break;
+        }
+    }
+    out
+}
+
+fn unwrap_tool_call_tags(raw: &str) -> String {
+    raw.replace("<tool_call>", "")
+        .replace("</tool_call>", "")
+}
+
 fn normalize_tool_call_value(val: &serde_json::Value) -> Option<ToolCall> {
     let obj = val.as_object()?;
-    let tool = obj.get("tool")?.as_str()?.trim();
+    let tool = obj
+        .get("tool")
+        .or_else(|| obj.get("name"))
+        .or_else(|| obj.get("function"))
+        .and_then(|v| v.as_str())?
+        .trim();
     if tool.is_empty() || tool == "null" || tool == "none" {
         return None;
     }
-    let args = if let Some(a) = obj
+    let raw_args = if let Some(a) = obj
         .get("args")
         .or_else(|| obj.get("arguments"))
         .or_else(|| obj.get("params"))
@@ -16,13 +40,18 @@ fn normalize_tool_call_value(val: &serde_json::Value) -> Option<ToolCall> {
         // Abgeflachte Parameter (z. B. {"tool": "list_dir", "path": "."}) in args sammeln
         let mut map = serde_json::Map::new();
         for (k, v) in obj {
-            if k != "tool" {
+            if k != "tool" && k != "name" && k != "function" {
                 map.insert(k.clone(), v.clone());
             }
         }
         serde_json::Value::Object(map)
     };
-    let mut args = args;
+    // Manche Modelle (z. B. Qwen/OpenAI-Compat) liefern arguments als JSON-String
+    let mut args = match raw_args {
+        serde_json::Value::String(s) => serde_json::from_str::<serde_json::Value>(s.trim())
+            .unwrap_or(serde_json::Value::String(s)),
+        other => other,
+    };
     if let Some(map) = args.as_object_mut() {
         if !map.contains_key("path") {
             for alias in ["file_path", "filepath", "filename", "file"] {
@@ -40,7 +69,8 @@ fn normalize_tool_call_value(val: &serde_json::Value) -> Option<ToolCall> {
 }
 
 pub fn parse_agent_step(raw: &str) -> Option<AgentStep> {
-    let trimmed = raw.trim();
+    let cleaned = unwrap_tool_call_tags(&strip_think_blocks(raw));
+    let trimmed = cleaned.trim();
     if let Ok(step) = serde_json::from_str::<AgentStep>(trimmed) {
         return Some(step);
     }
@@ -77,7 +107,7 @@ pub fn parse_agent_step(raw: &str) -> Option<AgentStep> {
                     let thought = if prefix.is_empty()
                         || (prefix.starts_with("[Auto-Tool:") && prefix.ends_with(']'))
                     {
-                        format!("Führe {} aus.", call.tool)
+                        format!("Running {} / Führe {} aus.", call.tool, call.tool)
                     } else {
                         prefix.to_string()
                     };
@@ -101,7 +131,7 @@ pub(super) fn check_agent_loop_guard(
 ) -> Result<(), String> {
     if step_count >= max_steps {
         return Err(format!(
-            "⏹ Max-Steps-Limit erreicht ({} Tool-Schritte in diesem Auftrag). Agenten-Loop zum Schutz vor Endlosschleifen & API-Kosten gestoppt.",
+            "⏹ Max-Steps-Limit erreicht / Max steps reached ({} Tool-Schritte). Agenten-Loop zum Schutz gestoppt.",
             max_steps
         ));
     }
@@ -113,7 +143,7 @@ pub(super) fn check_agent_loop_guard(
         let repeated_count = recent_calls.iter().filter(|c| c.as_str() == call_sig).count();
         if consecutive_repeat || repeated_count >= 2 {
             return Err(format!(
-                "⏹ Schleifenerkennung aktiv: identischer Tool-Aufruf '{}' wurde wiederholt. Agenten-Loop automatisch gestoppt.",
+                "⏹ Schleifenerkennung / Loop guard: identischer Tool-Aufruf '{}' wiederholt. Gestoppt.",
                 call_sig.chars().take(120).collect::<String>()
             ));
         }
@@ -121,41 +151,6 @@ pub(super) fn check_agent_loop_guard(
     Ok(())
 }
 
-
 #[cfg(test)]
-mod parse_step_tests {
-    use super::*;
-
-    #[test]
-    fn parses_bare_tool_call_after_auto_tool_prefix() {
-        let raw = "[Auto-Tool: read_file]\n{\"args\":{\"start_line\":17,\"end_line\":120,\"path\":\"src/ui/chat/composer.rs\"},\"tool\":\"read_file\"}";
-        let step = parse_agent_step(raw).expect("bare ToolCall should parse");
-        let action = step.action.expect("action expected");
-        assert_eq!(action.tool, "read_file");
-        assert_eq!(action.args["path"], "src/ui/chat/composer.rs");
-        assert_eq!(action.args["start_line"], 17);
-    }
-
-    #[test]
-    fn parses_flattened_gemini_action_args() {
-        let raw = r#"{"thought":"List workspace files.","action":{"tool":"list_dir","path":"."}}"#;
-        let step = parse_agent_step(raw).expect("flattened action args should parse");
-        assert_eq!(step.thought, "List workspace files.");
-        let action = step.action.expect("action expected");
-        assert_eq!(action.tool, "list_dir");
-        assert_eq!(action.args["path"], ".");
-    }
-
-    #[test]
-    fn loop_guard_blocks_max_steps_and_repeats() {
-        let mut recent = vec!["list_dir:{\"path\":\".\"}".to_string()];
-        // Direkt wiederholter identischer Call -> Block (wenn Loop-Guard aktiv), OK (wenn aus)
-        assert!(check_agent_loop_guard(1, 8, true, &recent, "list_dir:{\"path\":\".\"}").is_err());
-        assert!(check_agent_loop_guard(1, 8, false, &recent, "list_dir:{\"path\":\".\"}").is_ok());
-        // Anderer Call -> OK
-        assert!(check_agent_loop_guard(1, 8, true, &recent, "read_file:{\"path\":\"src/llm.rs\"}").is_ok());
-        // Max-Steps erreicht -> Block
-        recent.push("read_file:{\"path\":\"src/llm.rs\"}".to_string());
-        assert!(check_agent_loop_guard(8, 8, true, &recent, "search_workspace:{\"query\":\"foo\"}").is_err());
-    }
-}
+#[path = "parse_tests.rs"]
+mod parse_step_tests;

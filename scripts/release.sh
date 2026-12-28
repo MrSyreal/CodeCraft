@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+PRETTY_TEST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pretty_cargo_test.py"
 set -euo pipefail
 
 ALLOW_DIRTY=0
@@ -80,7 +81,7 @@ if [ "$SKIP_CHECKS" = "0" ]; then
     echo "[2/5] Qualitäts-Checks (clippy, --no-default-features, unit tests, --self-test)..."
     cargo clippy --all-targets -- -D warnings
     cargo check --no-default-features
-    cargo test --features maintainer-qa --bin codecraft
+    "$PRETTY_TEST" --features maintainer-qa --bin codecraft
     cargo run --features maintainer-qa -- --self-test
 else
     echo "[2/5] Qualitäts-Checks übersprungen (--skip-checks)."

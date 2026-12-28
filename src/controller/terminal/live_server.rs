@@ -33,7 +33,7 @@ pub fn toggle_live_server(m: &mut CodeCraftModel, file_path: Option<&std::path::
             .stderr(std::process::Stdio::null())
             .spawn()
     } else {
-        std::process::Command::new("python3")
+        std::process::Command::new(crate::platform::python_executable())
             .args([
                 "-m",
                 "http.server",

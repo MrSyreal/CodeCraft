@@ -272,3 +272,6 @@ mod streaming_tests {
     }
 }
 
+#[cfg(test)]
+#[path = "streaming_compat_tests.rs"]
+mod streaming_compat_tests;

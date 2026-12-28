@@ -113,8 +113,6 @@ pub(super) fn run_ui_matrix_checks(cases: &mut Vec<TestCaseResult>) {
                 m.show_settings_sync = step == 10;
                 m.show_welcome_tab = step == 11;
                 m.show_doctor = step == 12;
-                #[cfg(feature = "maintainer-qa")]
-                { m.show_sync_hub = step == 13; }
                 render_once(&ctx, &mut m);
             }
 

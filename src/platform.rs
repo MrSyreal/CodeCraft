@@ -191,22 +191,179 @@ pub fn default_shell_profile_names() -> &'static [&'static str] {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn config_dir_ends_with_codecraft() {
-        assert_eq!(
-            config_dir().file_name().and_then(|s| s.to_str()),
-            Some("codecraft")
-        );
+/// Plattformgerechtes Home-Verzeichnis (`USERPROFILE` auf Windows, `HOME` auf Unix).
+pub fn home_dir() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(profile) = std::env::var("USERPROFILE") {
+            if !profile.trim().is_empty() {
+                return PathBuf::from(profile);
+            }
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            if !home.trim().is_empty() {
+                return PathBuf::from(home);
+            }
+        }
+        PathBuf::from(".")
     }
-
-    #[test]
-    fn default_shell_profile_is_in_available_profiles() {
-        let def = default_shell_profile();
-        assert!(default_shell_profile_names().contains(&def));
-        assert!(shell_profiles().iter().any(|(label, _)| *label == def));
+    #[cfg(not(target_os = "windows"))]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            if !home.trim().is_empty() {
+                return PathBuf::from(home);
+            }
+        }
+        PathBuf::from(".")
     }
 }
+
+/// Sucht eine ausführbare Datei ohne Subprozess im `PATH` (inkl. `PATHEXT` auf Windows
+/// und üblicher Homebrew-/Cargo-Pfade auf macOS/Unix).
+pub fn find_in_path(bin: &str) -> Option<PathBuf> {
+    let trimmed = bin.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let direct = Path::new(trimmed);
+    if direct.is_file() {
+        return Some(direct.to_path_buf());
+    }
+
+    let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
+        .map(|p| std::env::split_paths(&p).collect())
+        .unwrap_or_default();
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        let cargo_bin = home_dir().join(".cargo").join("bin");
+        if !dirs.contains(&cargo_bin) {
+            dirs.push(cargo_bin);
+        }
+        #[cfg(target_os = "macos")]
+        for extra in ["/opt/homebrew/bin", "/usr/local/bin"] {
+            let p = PathBuf::from(extra);
+            if !dirs.contains(&p) {
+                dirs.push(p);
+            }
+        }
+    }
+
+    #[cfg(target_os = "windows")]
+    let exts: Vec<String> = if direct.extension().is_some() {
+        vec![String::new()]
+    } else {
+        let mut v = vec![String::new()];
+        let pathext = std::env::var("PATHEXT").unwrap_or_else(|_| ".EXE;.CMD;.BAT;.COM".into());
+        for ext in pathext.split(';').filter(|s| !s.trim().is_empty()) {
+            v.push(ext.trim().to_string());
+        }
+        v
+    };
+
+    for dir in dirs {
+        #[cfg(target_os = "windows")]
+        {
+            for ext in &exts {
+                let candidate = dir.join(format!("{}{}", trimmed, ext));
+                if candidate.is_file() {
+                    return Some(candidate);
+                }
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let candidate = dir.join(trimmed);
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
+/// Prüft plattformunabhängig, ob ein CLI-Tool im `PATH` verfügbar ist.
+pub fn command_exists(bin: &str) -> bool {
+    find_in_path(bin).is_some()
+}
+
+/// Ermittelt den verfügbaren Python-Interpreter (`python`/`py`/`python3`).
+pub fn python_executable() -> &'static str {
+    #[cfg(target_os = "windows")]
+    {
+        for cand in ["python", "py", "python3"] {
+            if command_exists(cand) {
+                return cand;
+            }
+        }
+        "python"
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        for cand in ["python3", "python"] {
+            if command_exists(cand) {
+                return cand;
+            }
+        }
+        "python3"
+    }
+}
+
+/// Plattformgerechte UI-Sans-Schriftarten.
+pub fn sans_font_candidates() -> &'static [&'static str] {
+    #[cfg(target_os = "windows")]
+    {
+        &[
+            r"C:\Windows\Fonts\segoeui.ttf",
+            r"C:\Windows\Fonts\arial.ttf",
+        ]
+    }
+    #[cfg(target_os = "macos")]
+    {
+        &[
+            "/System/Library/Fonts/SFNS.ttf",
+            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+        ]
+    }
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    {
+        &[
+            "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+            "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+    }
+}
+
+/// Plattformgerechte Monospace-Schriftarten für den Editor.
+pub fn mono_font_candidates() -> &'static [&'static str] {
+    #[cfg(target_os = "windows")]
+    {
+        &[
+            r"C:\Windows\Fonts\consola.ttf",
+            r"C:\Windows\Fonts\lucon.ttf",
+            r"C:\Windows\Fonts\cour.ttf",
+        ]
+    }
+    #[cfg(target_os = "macos")]
+    {
+        &[
+            "/System/Library/Fonts/SFNSMono.ttf",
+            "/System/Library/Fonts/Menlo.ttc",
+            "/System/Library/Fonts/Monaco.ttf",
+        ]
+    }
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    {
+        &[
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+            "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+        ]
+    }
+}
+
+#[cfg(test)]
+#[path = "platform_tests.rs"]
+mod tests;
