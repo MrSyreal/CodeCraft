@@ -56,6 +56,43 @@ pub(crate) fn build_context_chip_summary(
     format!("[chips: {} | ~{}tok / {}c]", joined, approx_tokens, max_chars)
 }
 
+/// Hängt Editor-Auswahl (falls vorhanden) und aktive Datei (falls aktiviert) UTF-8-sicher
+/// an die letzte Chat-Nachricht vor dem LLM-Request an.
+pub(crate) fn attach_prompt_context(
+    llm_messages: &mut [crate::llm::ChatMessage],
+    selected_text: &str,
+    active_tab: Option<(&str, &str)>,
+    terminal_tail: Option<&str>,
+    active_file_cap: usize,
+) {
+    let Some(last) = llm_messages.last_mut() else {
+        return;
+    };
+    let sel = selected_text.trim();
+    if !sel.is_empty() {
+        let sel_cap = (active_file_cap / 2).max(1_000);
+        let sel_snippet = crate::llm::capabilities::safe_truncate_utf8(sel, sel_cap);
+        last.content.push_str(&format!(
+            "\n\n[Aktive Editor-Auswahl]\n```\n{}\n```",
+            sel_snippet
+        ));
+    }
+    if let Some((title, content)) = active_tab {
+        let snippet = crate::llm::capabilities::safe_truncate_utf8(content, active_file_cap);
+        last.content.push_str(&format!(
+            "\n\n[Aktive Datei: {}]\n```\n{}\n```",
+            title, snippet
+        ));
+    }
+    if let Some(term) = terminal_tail.map(str::trim).filter(|s| !s.is_empty()) {
+        let term_snippet = crate::llm::capabilities::safe_truncate_utf8(term, 2_500);
+        last.content.push_str(&format!(
+            "\n\n[Letzte Terminal-Ausgabe]\n```\n{}\n```",
+            term_snippet
+        ));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -101,5 +138,26 @@ mod tests {
             AgentEvent::Status(msg) => assert!(msg.contains("Fallback")),
             other => panic!("Expected Status event, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn attach_prompt_context_includes_selection_and_active_file() {
+        let mut msgs = vec![crate::llm::ChatMessage {
+            role: "user".into(),
+            content: "Erkläre das".into(),
+        }];
+        attach_prompt_context(
+            &mut msgs,
+            "fn foo() {}",
+            Some(("main.rs", "fn main() { foo(); }")),
+            Some("error[E0308]: mismatched types"),
+            2000,
+        );
+        assert!(msgs[0].content.contains("[Aktive Editor-Auswahl]"));
+        assert!(msgs[0].content.contains("fn foo() {}"));
+        assert!(msgs[0].content.contains("[Aktive Datei: main.rs]"));
+        assert!(msgs[0].content.contains("fn main() { foo(); }"));
+        assert!(msgs[0].content.contains("[Letzte Terminal-Ausgabe]"));
+        assert!(msgs[0].content.contains("error[E0308]"));
     }
 }

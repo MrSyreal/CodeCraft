@@ -63,6 +63,10 @@ pub struct AgentsConfig {
 fn default_discovery_urls() -> Vec<String> {
     vec![
         "http://127.0.0.1:11434".into(),
+        #[cfg(feature = "maintainer-qa")]
+        "http://192.168.178.88:11434".into(),
+        #[cfg(feature = "maintainer-qa")]
+        "http://192.168.178.90:11434".into(),
         "http://127.0.0.1:8080".into(),
     ]
 }

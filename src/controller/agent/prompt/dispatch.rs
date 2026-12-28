@@ -33,11 +33,25 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
             "/trust" | "/untrust" => { super::slash::handle_trust_command(m, cmd); return; }
             "/qa" => {
                 m.chat_input.clear();
+                crate::model::open_self_test(m);
                 return;
             }
             "/qa-full" | "/qa-layout" | "/qa-parity" | "/qa-chat" | "/qa-public" => {
                 m.chat_input.clear();
+                #[cfg(feature = "maintainer-qa")]
                 {
+                    let focus = match cmd {
+                        "/qa-layout" => crate::self_test::AiAuditFocus::Layout,
+                        "/qa-parity" => crate::self_test::AiAuditFocus::SettingsAndGaps,
+                        "/qa-chat" => crate::self_test::AiAuditFocus::AgentChat,
+                        "/qa-public" => crate::self_test::AiAuditFocus::PublicReadiness,
+                        _ => crate::self_test::AiAuditFocus::Full,
+                    };
+                    crate::self_test::trigger_ai_audit(m, focus);
+                }
+                #[cfg(not(feature = "maintainer-qa"))]
+                {
+                    m.status_message = "QA-Audits sind nur im privaten Maintainer-Build aktiv.".into();
                 }
                 return;
             }
@@ -98,7 +112,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         "\n\n[CODECRAFT ARCHITEKTUR-SPICKZETTEL]\n\
          - Projekt: Native Rust-/egui-Desktop-IDE (KEIN Python, KEIN CLI-Tool).\n\
          - Kerntypen: CodeCraftModel (src/model/), EditorTab, ChatMessage { role, text }, PendingAction, AgentStep { thought, action: Option<ToolCall> }, ToolCall { tool: String, args: serde_json::Value }, ChangeSet (src/diff.rs).\n\
-         - Module: src/controller/ (Logik), src/ui/ (egui-Views), src/llm.rs (Provider), src/agent.rs (Tools).\n\
+         - Module: src/controller/ (Logik), src/ui/ (egui-Views), src/llm.rs (Provider), src/agent.rs (Tools), src/self_test/ (39-Punkte-Diagnose).\n\
          - Bereits vorhanden (NICHT als fehlend vorschlagen!): Diff-Vorschau & Bestätigung (Smart-Modus), ChangeSet-Rollback, Live-Token-Streaming, /compact & Token-Budget, JSON-Extractor inkl. Fallback, Max-Steps- & Loop-Schutz, Command-Safety-Filter, Web-Docs-Allowlist & Secret-Guard.\n\
          - Strenge Regel: Prüfe bei Review-, Verbesserungs- oder Sicherheitsfragen ZUERST echte Projektdateien per read_file/search_workspace und nenne konkrete Dateipfade/Zeilen statt generischer Checklisten. Erfinde NIEMALS Typen, Felder oder Methoden."
     } else {
@@ -165,17 +179,9 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         .as_ref()
         .map(|p| crate::llm::capabilities::classify_profile(p).max_active_file_chars)
         .unwrap_or(12_000);
-    if m.attach_active_tab {
-        if let Some(tab) = m.tabs.get(m.active_tab) {
-            let snippet = crate::llm::capabilities::safe_truncate_utf8(&tab.content, active_file_cap);
-            if let Some(last) = llm_messages.last_mut() {
-                last.content = format!(
-                    "{}\n\n[Aktive Datei: {}]\n```\n{}\n```",
-                    last.content, tab.title, snippet
-                );
-            }
-        }
-    }
+    let active_tab_ctx = if m.attach_active_tab { m.tabs.get(m.active_tab).map(|t| (t.title.as_str(), t.content.as_str())) } else { None };
+    let term_ctx = m.chat_include_terminal.then(|| m.active_terminal_tail(40));
+    super::chips::attach_prompt_context(&mut llm_messages, &m.editor_selected_text, active_tab_ctx, term_ctx.as_deref(), active_file_cap);
 
     let roles_snapshot = m.active_roles.clone();
     let mut pipeline_mode = m.agent_pipeline_mode && roles_snapshot.len() > 1;

@@ -157,5 +157,6 @@ impl eframe::App for CodeCraftApp {
         crate::editor_actions::capture_line_shortcuts(ctx);
         view::render(&mut self.model, ctx);
         crate::workspace_tools::render_overlays(&mut self.model, ctx);
+        crate::self_test::render_self_test_window(&mut self.model, ctx);
     }
 }

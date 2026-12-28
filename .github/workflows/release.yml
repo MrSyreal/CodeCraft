@@ -10,8 +10,34 @@ permissions:
   contents: write
 
 jobs:
+  verify-version:
+    name: Verify Cargo.toml version & Git tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version matches tag
+        id: check
+        run: |
+          CARGO_VER="$(python3 -c 'import re; t=open("Cargo.toml",encoding="utf-8").read(); m=re.search(r"(?ms)^\[package\].*?^version\s*=\s*\"([^\"]+)\"", t); print(m.group(1) if m else "")')"
+          if [ -z "${CARGO_VER}" ]; then
+            echo "::error::Could not read [package].version from Cargo.toml"
+            exit 1
+          fi
+          echo "Cargo.toml version: ${CARGO_VER}"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            EXPECTED="v${CARGO_VER}"
+            if [[ "${GITHUB_REF_NAME}" != "${EXPECTED}" ]]; then
+              echo "::error::Tag mismatch: Git tag is '${GITHUB_REF_NAME}', expected '${EXPECTED}' (from Cargo.toml)."
+              exit 1
+            fi
+          fi
+          echo "version=${CARGO_VER}" >> "$GITHUB_OUTPUT"
+
   build-linux:
     name: Build Linux (x86_64 tar.gz & .deb)
+    needs: verify-version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +55,7 @@ jobs:
           file target/release/codecraft
       - name: Package .tar.gz and .deb
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          if ! [[ "$VER" =~ ^[0-9] ]]; then VER="0.2.0"; fi
+          VER="${{ needs.verify-version.outputs.version }}"
           mkdir -p dist
           tar -czf "dist/codecraft-linux-x86_64.tar.gz" -C target/release codecraft
 
@@ -72,6 +97,7 @@ jobs:
 
   build-windows:
     name: Build Windows (x86_64 .zip)
+    needs: verify-version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +130,9 @@ jobs:
       - name: Generate SHA256SUMS & release notes
         run: |
           cd release-files
-          sha256sum * > SHA256SUMS.txt
+          mapfile -t FILES < <(find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt*' -printf '%f\n' | LC_ALL=C sort)
+          sha256sum "${FILES[@]}" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
           cat > ../RELEASE_NOTES.md << 'EOF'
           CodeCraft Public Release (no-default-features)
 
@@ -112,6 +140,22 @@ jobs:
           - Excludes maintainer-qa tooling, AI self-optimizer, and Sync-Hub proposal sharing.
           - Verify downloads with SHA256SUMS.txt before installing.
           EOF
+      - name: Optional GPG signature for SHA256SUMS.txt
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -z "${GPG_PRIVATE_KEY}" ]; then
+            echo "GPG_PRIVATE_KEY not configured; skipping signature (SHA256SUMS.txt still published)."
+            exit 0
+          fi
+          printf '%s' "${GPG_PRIVATE_KEY}" | gpg --batch --import
+          if [ -n "${GPG_PASSPHRASE}" ]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "${GPG_PASSPHRASE}" \
+              --detach-sign --armor -o release-files/SHA256SUMS.txt.asc release-files/SHA256SUMS.txt
+          else
+            gpg --batch --yes --detach-sign --armor -o release-files/SHA256SUMS.txt.asc release-files/SHA256SUMS.txt
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md

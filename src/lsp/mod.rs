@@ -30,6 +30,22 @@ pub struct LspCodeAction {
     pub edits: HashMap<PathBuf, Vec<LspTextEdit>>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LspDocumentSymbol {
+    pub name: String,
+    pub kind: &'static str,
+    pub line_1based: usize,
+    pub col_1based: usize,
+    pub depth: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LspInlayHint {
+    pub line_1based: usize,
+    pub col_1based: usize,
+    pub label: String,
+}
+
 #[derive(Default)]
 struct LspSharedState {
     initialized: bool,
@@ -56,6 +72,16 @@ struct LspSharedState {
     implementations_result: Option<Vec<(PathBuf, usize, usize)>>,
     pending_actions_id: u64,
     code_actions_result: Option<Vec<LspCodeAction>>,
+    pending_doc_symbols_id: u64,
+    pending_doc_symbols_uri: String,
+    doc_symbols_uri: String,
+    doc_symbols: Vec<LspDocumentSymbol>,
+    pending_sig_help_id: u64,
+    sig_help: Option<String>,
+    pending_inlay_id: u64,
+    pending_inlay_uri: String,
+    inlay_hints_uri: String,
+    inlay_hints: Vec<LspInlayHint>,
 }
 
 struct LspServerHandle {

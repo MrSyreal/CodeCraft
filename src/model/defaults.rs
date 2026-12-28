@@ -61,6 +61,8 @@ impl Default for CodeCraftModel {
             show_find_bar: false,
             show_about: false,
             show_doctor: false,
+            #[cfg(feature = "maintainer-qa")]
+            show_sync_hub: false,
             pending_close_tab: None,
             find_query: String::new(),
             replace_query: String::new(),
@@ -154,6 +156,8 @@ impl Default for CodeCraftModel {
             project_search_last_query: String::new(),
             project_search_results: Vec::new(),
             pending_jump: None,
+            self_test_visible: false,
+            self_test_report: None,
             ui_zoom_level: 0,
             quick_pick_mode: None,
             quick_pick_query: String::new(),

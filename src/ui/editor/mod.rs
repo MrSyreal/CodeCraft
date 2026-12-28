@@ -1,5 +1,7 @@
 pub mod inline_edit;
+mod lsp_features;
 mod lsp_popups;
+pub mod symbols;
 mod merge_view;
 use eframe::egui::{self, Color32, Margin};
 use crate::model::CodeCraftModel;
@@ -20,29 +22,6 @@ pub(super) const TEXT_BRIGHT: Color32 = Color32::from_rgb(204, 204, 204);
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     egui::CentralPanel::default().frame(egui::Frame::none().fill(crate::ui::theme::current(ctx).bg_editor)).show(ctx, |ui| {
-        let close_idx: Option<usize> = None;
-
-        if let Some(i) = close_idx {
-            let is_unsaved = m.tabs.get(i).map(|tab| {
-                if let Some(p) = tab.path.as_deref() {
-                    std::fs::read_to_string(p)
-                        .map(|disk| disk != tab.content)
-                        .unwrap_or(!tab.content.is_empty())
-                } else {
-                    !tab.content.is_empty()
-                }
-            }).unwrap_or(false);
-
-            if is_unsaved {
-                m.pending_close_tab = Some(i);
-            } else {
-                m.tabs.remove(i);
-                if m.active_tab >= m.tabs.len() && !m.tabs.is_empty() {
-                    m.active_tab = m.tabs.len() - 1;
-                }
-            }
-        }
-
     // Inhalt unterhalb der Tab-Leiste
         if m.tabs.is_empty() || (m.show_welcome_tab && m.welcome_active) {
             m.ensure_groups();

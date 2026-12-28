@@ -300,6 +300,19 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                             m.lsp_code_actions = actions;
                             m.show_lsp_code_actions = true;
                         }
+                        crate::ui::editor::lsp_features::handle_editor_lsp_features(
+                            ui.ctx(),
+                            &mut m.lsp,
+                            &ac_lang,
+                            m.workspace_root.as_deref(),
+                            tab.path.as_deref(),
+                            &tab.content,
+                            m.editor_cursor_line,
+                            m.editor_cursor_col,
+                            te_output.response.has_focus(),
+                            te_output.response.rect,
+                            g_idx,
+                        );
                         if let Some((ref jp, jln, jcol)) = m.pending_jump.clone() {
                             if tab.path.as_ref() == Some(jp) {
                                 let cidx = crate::workspace_tools::line_col_to_char_idx(&tab.content, jln, jcol);
@@ -319,11 +332,6 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                         }
                         if resp.changed() {
                             tab.sync_rope();
-                  let active_line = tab.content.lines().count().min(1);
-                  ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("cc_active_line", g_idx)), active_line.max(1)));
-                  if crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
-                      super::minimap::render_editor_minimap(ui, &tab.content, active_line);
-                  }
                             if let Some(st) = egui::text_edit::TextEditState::load(
                                 ui.ctx(),
                                 egui::Id::new(("group_editor", g_idx, t_idx)),
@@ -332,6 +340,11 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                                     m.last_edit_location = Some((t_idx, r.primary.index));
                                 }
                             }
+                        }
+                        let active_line = m.editor_cursor_line.max(1);
+                        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("cc_active_line", g_idx)), active_line));
+                        if crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
+                            super::minimap::render_editor_minimap(ui, &tab.content, active_line);
                         }
                     });
                 });

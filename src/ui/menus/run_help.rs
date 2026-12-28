@@ -150,6 +150,11 @@ pub(super) fn render_menu_help(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
         m.show_doctor = true;
     }
     if menu_item(ui, m.strings.tr("System Self-Test (Check)...", "System-Self-Test (Prüfung)..."), "Strg+Alt+T") {
+        crate::model::open_self_test(m);
+    }
+    #[cfg(feature = "maintainer-qa")]
+    if menu_item(ui, m.strings.tr("Sync-Hub (LAN & Internet)...", "Sync-Hub (LAN & Internet)..."), "") {
+        m.show_sync_hub = true;
     }
     if menu_item(ui, m.strings.tr("Open Process Explorer", "Prozess-Explorer öffnen"), "") {
         controller::help_open_process_explorer(m);

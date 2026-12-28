@@ -136,6 +136,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     .on_hover_text(m.strings.t("status.open_qa_tooltip"))
                     .clicked()
                 {
+                    crate::model::open_self_test(m);
                 } else {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Problems;

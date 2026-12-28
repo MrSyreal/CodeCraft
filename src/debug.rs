@@ -9,10 +9,12 @@ pub struct DebugState {
     #[allow(dead_code)]
     pub last_command: String,
     pub call_stack: Vec<String>,
+    pub call_stack_locations: Vec<Option<(PathBuf, usize)>>,
     pub variables: Vec<(String, String)>,
     pub current_line: Option<(PathBuf, usize)>,
     pub watch_expr: String,
     pub watch_results: Vec<(String, String)>,
+    pub watches_loaded: bool,
     pub var_refs: HashMap<String, i64>,
     pub expanded_vars: HashMap<i64, Vec<(String, String)>>,
 }
@@ -124,4 +126,34 @@ impl DebugState {
         }
     }
 
+
+    pub fn watches_file_path() -> Option<PathBuf> {
+        std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .map(|h| PathBuf::from(h).join(".config").join("codecraft").join("watches.json"))
+    }
+
+    pub fn load_persisted_watches(&mut self) {
+        self.watches_loaded = true;
+        let Some(path) = Self::watches_file_path() else { return };
+        let Ok(raw) = std::fs::read_to_string(path) else { return };
+        let Ok(exprs) = serde_json::from_str::<Vec<String>>(&raw) else { return };
+        for expr in exprs {
+            let trimmed = expr.trim();
+            if !trimmed.is_empty() && !self.watch_results.iter().any(|(e, _)| e == trimmed) {
+                self.watch_results.push((trimmed.to_string(), "—".into()));
+            }
+        }
+    }
+
+    pub fn save_persisted_watches(&self) {
+        let Some(path) = Self::watches_file_path() else { return };
+        if let Some(parent) = path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let exprs: Vec<&str> = self.watch_results.iter().map(|(e, _)| e.as_str()).collect();
+        if let Ok(json) = serde_json::to_string_pretty(&exprs) {
+            let _ = std::fs::write(path, json);
+        }
+    }
 }

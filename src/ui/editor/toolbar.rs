@@ -104,11 +104,26 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                                     let count = tab.content.matches(&m.find_query).count();
                                     tab.content = tab.content.replace(&m.find_query, &m.replace_query);
                                     tab.sync_rope();
-                                    m.status_message = format!("{} Treffer ersetzt.", count);
+                                    if count > 0 {
+                                        tab.dirty = true;
+                                    }
+                                    m.status_message = format!(
+                                        "{} {}",
+                                        count,
+                                        m.strings.tr("matches replaced.", "Treffer ersetzt.")
+                                    );
                                 }
                                 if !m.find_query.is_empty() {
                                     let hits = tab.content.matches(&m.find_query).count();
-                                    ui.label(RichText::new(format!("({} Treffer)", hits)).size(11.0).color(ACCENT_BLUE));
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "({} {})",
+                                            hits,
+                                            m.strings.tr("matches", "Treffer")
+                                        ))
+                                        .size(11.0)
+                                        .color(ACCENT_BLUE),
+                                    );
                                 }
                                 if ui.small_button("×").clicked() {
                                     m.show_find_bar = false;

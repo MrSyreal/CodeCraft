@@ -102,32 +102,28 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             ui.add_space(6.0);
                             ui.separator();
 
-                            // ── Sektion 2: Gliederung (Outline der aktiven Datei) ──
+                            // ── Sektion 2: Klickbare Gliederung (LSP documentSymbol + Fallback) ──
+                            let mut pending_outline_jump: Option<(usize, usize, usize)> = None;
                             egui::CollapsingHeader::new(RichText::new(m.strings.tr("Outline", "Gliederung")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright))
                                 .default_open(true)
                                 .show(ui, |ui| {
-                                    let active_text = m
-                                        .tabs
-                                        .get(m.active_tab)
-                                        .map(|t| t.content.clone())
-                                        .unwrap_or_default();
-                                    let mut symbols = Vec::new();
-                                    for (idx, line) in active_text.lines().enumerate() {
-                                        let tr = line.trim();
-                                        let is_sym = tr.starts_with("fn ")
-                                            || tr.starts_with("pub fn ")
-                                            || tr.starts_with("struct ")
-                                            || tr.starts_with("pub struct ")
-                                            || tr.starts_with("enum ")
-                                            || tr.starts_with("pub enum ")
-                                            || tr.starts_with("impl ")
-                                            || tr.starts_with("def ")
-                                            || tr.starts_with("class ")
-                                            || tr.starts_with("# ");
-                                        if is_sym {
-                                            symbols.push((idx + 1, tr.chars().take(48).collect::<String>()));
+                                    let active_idx = m.active_tab;
+                                    let active_tab = m.tabs.get(active_idx);
+                                    let symbols = if let Some(tab) = active_tab {
+                                        let lang = crate::completions::detect_language(
+                                            m.status_language_override.as_deref(),
+                                            tab.path.as_deref(),
+                                            &tab.title,
+                                        );
+                                        let lsp_syms = m.lsp.current_document_symbols(&lang, tab.path.as_deref());
+                                        if lsp_syms.is_empty() {
+                                            crate::ui::editor::symbols::extract_symbols(&tab.content, tab.path.as_deref())
+                                        } else {
+                                            lsp_syms
                                         }
-                                    }
+                                    } else {
+                                        Vec::new()
+                                    };
                                     if symbols.is_empty() {
                                         ui.add(
                                             egui::Label::new(
@@ -138,18 +134,28 @@ pub(super) fn render_explorer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             .wrap(),
                                         );
                                     } else {
-                                        for (line_no, sym) in symbols {
-                                            ui.add(
-                                                egui::Label::new(
-                                                    RichText::new(format!("{:>3}: {}", line_no, sym))
-                                                        .size(11.0)
-                                                        .color(crate::ui::theme::current(ui.ctx()).text_bright),
-                                                )
-                                                .truncate(),
-                                            );
+                                        let cur_sym = crate::ui::editor::symbols::active_symbol(&symbols, m.editor_cursor_line);
+                                        let pal = crate::ui::theme::current(ui.ctx());
+                                        for sym in &symbols {
+                                            let indent = "  ".repeat(sym.depth.min(3));
+                                            let selected = cur_sym.is_some_and(|c| c.line_1based == sym.line_1based && c.name == sym.name);
+                                            let text_col = if selected { pal.accent } else { pal.text_bright };
+                                            let lbl = format!("{}{:>3}  {:<6} {}", indent, sym.line_1based, sym.kind, sym.name);
+                                            if ui
+                                                .add(egui::SelectableLabel::new(
+                                                    selected,
+                                                    RichText::new(lbl).monospace().size(10.5).color(text_col),
+                                                ))
+                                                .clicked()
+                                            {
+                                                pending_outline_jump = Some((active_idx, sym.line_1based, sym.col_1based));
+                                            }
                                         }
                                     }
                                 });
+                            if let Some((t_idx, ln, col)) = pending_outline_jump {
+                                crate::ui::editor::symbols::jump_to_symbol(m, ctx, t_idx, ln, col);
+                            }
 
                             ui.add_space(6.0);
                             ui.separator();

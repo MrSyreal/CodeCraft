@@ -218,5 +218,24 @@ pub fn handle_shortcuts(m: &mut CodeCraftModel, ctx: &egui::Context) {
     if wrap {
         m.word_wrap = !m.word_wrap;
     }
+    let editor_focused = super::editor_ops::active_editor_id(m)
+        .is_some_and(|(_, id)| ctx.memory(|mem| mem.has_focus(id)));
+    if editor_focused {
+        let (occ_next, occ_prev, occ_all) = ctx.input(|i| {
+            let base = i.modifiers.ctrl && !i.modifiers.alt;
+            (
+                base && !i.modifiers.shift && i.key_pressed(egui::Key::D),
+                base && i.modifiers.shift && i.key_pressed(egui::Key::D),
+                base && i.modifiers.shift && i.key_pressed(egui::Key::L),
+            )
+        });
+        if occ_next {
+            super::selection_jump_occurrence(m, ctx, true);
+        } else if occ_prev {
+            super::selection_jump_occurrence(m, ctx, false);
+        } else if occ_all {
+            super::selection_prepare_replace_all(m, ctx);
+        }
+    }
 }
 

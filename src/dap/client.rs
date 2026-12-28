@@ -209,6 +209,24 @@ impl DapClient {
         }
     }
 
+
+    pub fn sync_breakpoints(&mut self, path: &std::path::Path, lines: &std::collections::BTreeSet<usize>) {
+        if !self.is_running() {
+            return;
+        }
+        let bps: Vec<Value> = lines
+            .iter()
+            .map(|&ln| super::presets::build_breakpoint_payload(ln, None, None))
+            .collect();
+        let _ = self.send_request(
+            "setBreakpoints",
+            json!({
+                "source": { "path": path.to_string_lossy() },
+                "breakpoints": bps
+            }),
+        );
+    }
+
     pub fn stop(&mut self) {
         if self.stdin.is_some() {
             let _ = self.send_request("disconnect", json!({ "terminateDebuggee": true }));
@@ -239,6 +257,7 @@ impl DapClient {
             }
             if !st.call_stack.is_empty() || !st.running {
                 debug.call_stack = st.call_stack.clone();
+                debug.call_stack_locations = st.call_stack_locations.clone();
             }
             if !st.variables.is_empty() || !st.running {
                 debug.variables = st.variables.clone();

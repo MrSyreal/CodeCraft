@@ -59,3 +59,13 @@ pub fn live_editor_tab_size() -> usize {
 pub fn live_terminal_scrollback() -> usize {
     prefs::live_term_scrollback()
 }
+
+#[allow(dead_code)]
+pub fn editor_inlay_hints_enabled(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("setting_editor_inlay_hints")).unwrap_or(true))
+}
+
+#[allow(dead_code)]
+pub fn editor_signature_help_enabled(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("setting_editor_signature_help")).unwrap_or(true))
+}

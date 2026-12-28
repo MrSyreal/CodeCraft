@@ -207,15 +207,32 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
     let mut do_keep_cs = false;
     let mut do_explain_cs = false;
     let mut do_fix_diag_cs = false;
-{
-    let file = m.tabs.get(m.active_tab).map(|t| t.title.as_str());
-    let diag_cnt = m.build_diagnostics.items.len() + m.lsp.diagnostics.len();
-    let term_tail = m.terminal_lines.iter().rev().take(5).cloned().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" / ");
-    let summary = crate::controller::agent::prompt::chips::build_context_chip_summary(
-        None, file, diag_cnt, Some(term_tail.as_str()), 12000
-    );
-    ui.small(summary);
-}
+    let mut do_revert_unselected = false;
+    let mut cs_toggles: Vec<(usize, bool)> = Vec::new();
+    let ws_for_cs = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
+    let has_tab = m.tabs.get(m.active_tab).is_some();
+    let has_sel = !m.editor_selected_text.trim().is_empty();
+    let chip_summary = {
+        let sel = has_sel.then_some(m.editor_selected_text.as_str());
+        let file = if m.attach_active_tab { m.tabs.get(m.active_tab).map(|tab| tab.title.as_str()) } else { None };
+        let diag_cnt = m.build_diagnostics.items.len() + m.lsp.diagnostics.len();
+        let term_tail = if m.chat_include_terminal { m.terminal_lines.iter().rev().take(5).cloned().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" / ") } else { String::new() };
+        crate::controller::agent::prompt::chips::build_context_chip_summary(
+            sel, file, diag_cnt, (!term_tail.is_empty()).then_some(term_tail.as_str()), 12000,
+        )
+    };
+    ui.horizontal_wrapped(|ui| {
+        ui.small(chip_summary);
+        if has_tab && ui.small_button(if m.attach_active_tab { t("File: ON", "Datei: AN") } else { t("File: OFF", "Datei: AUS") }).clicked() {
+            m.attach_active_tab = !m.attach_active_tab;
+        }
+        if ui.small_button(if m.chat_include_terminal { t("Term: ON", "Term: AN") } else { t("Term: OFF", "Term: AUS") }).clicked() {
+            m.chat_include_terminal = !m.chat_include_terminal;
+        }
+        if has_sel && ui.small_button(t("Clear sel", "Auswahl ×")).clicked() {
+            m.editor_selected_text.clear();
+        }
+    });
     if let Some(cs) = &m.last_agent_changeset {
         let (files, added, removed) = cs.stats();
         egui::Frame::none()
@@ -240,6 +257,11 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     if ui.small_button("Rollback").clicked() {
                         do_rollback_cs = true;
                     }
+                    if cs.changes.iter().any(|c| !c.selected && c.status == crate::diff::ChangeStatus::Applied)
+                        && ui.small_button(t("Revert unchecked", "Abgewählte zurück")).clicked()
+                    {
+                        do_revert_unselected = true;
+                    }
                     if !m.build_diagnostics.items.is_empty()
                         && ui
                             .small_button(t("Send errors to agent", "Fehler an Agent"))
@@ -259,8 +281,32 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                         do_keep_cs = true;
                     }
                 });
+                if cs.changes.len() > 1 {
+                    ui.separator();
+                    for (idx, c) in cs.changes.iter().enumerate() {
+                        let mut checked = c.selected;
+                        let rel = c.path.strip_prefix(&ws_for_cs).unwrap_or(&c.path).display().to_string();
+                        let lbl = if c.status == crate::diff::ChangeStatus::Reverted {
+                            format!("{} ({})", rel, t("reverted", "zurück"))
+                        } else {
+                            format!("{} (+{}/-{})", rel, c.added_lines, c.removed_lines)
+                        };
+                        if ui.checkbox(&mut checked, RichText::new(lbl).size(10.5)).changed() {
+                            cs_toggles.push((idx, checked));
+                        }
+                    }
+                }
             });
         ui.add_space(4.0);
+    }
+    if !cs_toggles.is_empty() {
+        if let Some(cs) = &mut m.last_agent_changeset {
+            for (idx, checked) in cs_toggles {
+                if let Some(c) = cs.changes.get_mut(idx) {
+                    c.selected = checked;
+                }
+            }
+        }
     }
     if do_verify_cs {
         m.show_bottom_panel = true;
@@ -310,6 +356,30 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
             )
         };
         controller::send_agent_message(m, Some(prompt));
+    } else if do_revert_unselected {
+        let reverted = m.last_agent_changeset.as_mut().and_then(|cs| cs.rollback_unselected().ok());
+        if let Some(reverted_paths) = reverted {
+            let count = reverted_paths.len();
+            for (path, orig) in reverted_paths {
+                for tab in &mut m.tabs {
+                    if tab.path.as_deref() == Some(path.as_path()) {
+                        if let Some(old) = &orig {
+                            tab.content = old.clone();
+                            tab.sync_rope();
+                            tab.dirty = false;
+                        }
+                    }
+                }
+            }
+            if m.last_agent_changeset
+                .as_ref()
+                .is_some_and(|cs| !cs.changes.iter().any(|c| c.status == crate::diff::ChangeStatus::Applied))
+            {
+                m.last_agent_changeset = None;
+            }
+            controller::refresh_explorer(m);
+            m.status_message = if is_en { format!("Reverted {} unselected file(s).", count) } else { format!("{} abgewählte Datei(en) zurückgerollt.", count) };
+        }
     } else if do_keep_cs {
         m.last_agent_changeset = None;
     }

@@ -126,6 +126,7 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
                         for tab in &mut m.tabs {
                             if tab.path.as_deref() == Some(target.as_path()) {
                                 tab.content = content.to_string();
+                                tab.sync_rope();
                                 tab.dirty = false;
                             }
                         }
@@ -191,6 +192,7 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
                                         for tab in &mut m.tabs {
                                             if tab.path.as_deref() == Some(target.as_path()) {
                                                 tab.content = updated.clone();
+                                                tab.sync_rope();
                                                 tab.dirty = false;
                                             }
                                         }
@@ -329,6 +331,7 @@ pub fn rollback_last_agent_changeset(m: &mut CodeCraftModel) {
                     if tab.path.as_deref() == Some(change.path.as_path()) {
                         if let Some(old) = &change.original_content {
                             tab.content = old.clone();
+                            tab.sync_rope();
                             tab.dirty = false;
                         }
                     }

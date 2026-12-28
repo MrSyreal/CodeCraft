@@ -6,6 +6,7 @@ use crate::model::{BottomTab, CodeCraftModel};
 
 #[allow(unused_variables)]
 pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+                    if !m.debug.watches_loaded { m.debug.load_persisted_watches(); }
                     ui.set_max_width(ui.available_width());
                     ui.horizontal(|ui| {
                         ui.label(
@@ -15,7 +16,30 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            ui.small_button("•••").on_hover_text("Weitere Aktionen");
+                            ui.menu_button("•••", |ui| {
+                                if ui.button(m.strings.tr("Open/Create launch.json", "launch.json öffnen/anlegen")).clicked() {
+                                    controller::run_open_or_create_launch_json(m, ctx);
+                                    ui.close_menu();
+                                }
+                                if ui.button(m.strings.tr("Remove All Breakpoints", "Alle Haltepunkte entfernen")).clicked() {
+                                    controller::debug_remove_all_breakpoints(m);
+                                    ui.close_menu();
+                                }
+                                if !m.debug.watch_results.is_empty() {
+                                    if ui.button(m.strings.tr("Refresh Watches", "Watches aktualisieren")).clicked() {
+                                        let exprs: Vec<String> = m.debug.watch_results.iter().map(|(e, _)| e.clone()).collect();
+                                        for expr in exprs {
+                                            controller::debug_evaluate_watch(m, &expr);
+                                        }
+                                        ui.close_menu();
+                                    }
+                                    if ui.button(m.strings.tr("Clear Watches", "Watches leeren")).clicked() {
+                                        m.debug.watch_results.clear();
+                                        m.debug.save_persisted_watches();
+                                        ui.close_menu();
+                                    }
+                                }
+                            }).response.on_hover_text(m.strings.tr("More Actions", "Weitere Aktionen"));
                         });
                     });
                     ui.separator();
@@ -126,7 +150,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Variablen").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.tr("Variables", "Variablen")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -191,6 +215,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                         {
                                             let expr = m.debug.watch_expr.trim().to_string();
                                             controller::debug_evaluate_watch(m, &expr);
+                                            m.debug.save_persisted_watches();
                                             m.debug.watch_expr.clear();
                                         }
                                     });
@@ -215,6 +240,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                     }
                                     if let Some(idx) = remove_watch {
                                         m.debug.watch_results.remove(idx);
+                                        m.debug.save_persisted_watches();
                                     }
                                     for expr in refresh_watches {
                                         controller::debug_evaluate_watch(m, &expr);
@@ -223,28 +249,45 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Aufrufliste").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.tr("Call Stack", "Aufrufliste")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     if m.debug.call_stack.is_empty() {
                                         ui.label(
-                                            RichText::new("Kein aktiver Callstack.")
+                                            RichText::new(m.strings.tr("No active call stack.", "Kein aktiver Callstack."))
                                                 .size(11.0)
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
                                     } else {
-                                        for frame in &m.debug.call_stack {
-                                            ui.label(
-                                                RichText::new(frame).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
-                                            );
+                                        let mut jump_frame: Option<(std::path::PathBuf, usize)> = None;
+                                        for (idx, frame) in m.debug.call_stack.iter().enumerate() {
+                                            let loc = m.debug.call_stack_locations.get(idx).and_then(|l| l.clone());
+                                            if let Some((fp, fln)) = loc {
+                                                if ui
+                                                    .selectable_label(
+                                                        false,
+                                                        RichText::new(frame).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    jump_frame = Some((fp, fln));
+                                                }
+                                            } else {
+                                                ui.label(
+                                                    RichText::new(frame).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                                );
+                                            }
+                                        }
+                                        if let Some((fp, fln)) = jump_frame {
+                                            controller::open_file_at_line(m, ctx, &fp, Some(fln));
                                         }
                                     }
                                 });
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new("Haltepunkte").size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.tr("Breakpoints", "Haltepunkte")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -274,6 +317,16 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                                 let btn_lbl = if exists { m.strings.t("sidebar.debug.remove_bp") } else { m.strings.t("sidebar.debug.set_bp") };
                                                 if ui.small_button(btn_lbl).clicked() && line_no > 0 {
                                                     m.debug.toggle_breakpoint(file, line_no);
+                                                    if m.dap.is_running() {
+                                                        let empty = std::collections::BTreeSet::new();
+                                                        let lines = m.debug.breakpoints.get(file).unwrap_or(&empty);
+                                                        m.dap.sync_breakpoints(file, lines);
+                                                    }
+                                                    if m.dap.is_running() {
+                                                        let empty = std::collections::BTreeSet::new();
+                                                        let lines = m.debug.breakpoints.get(file).unwrap_or(&empty);
+                                                        m.dap.sync_breakpoints(file, lines);
+                                                    }
                                                 }
                                             }
                                         });

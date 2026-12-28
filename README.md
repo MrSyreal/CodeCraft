@@ -147,6 +147,7 @@ cargo build --release --no-default-features
 ./target/release/codecraft
 
 [!NOTE]
+Includes the read-only diagnostic self-test (--self-test / Ctrl+Alt+T) in public builds; private AI self-optimizer, QA picker, and Sync-Hub modules are excluded from the public export.
 
 Windows (Cross-Build via mingw-w64)
 rustup target add x86_64-pc-windows-gnu
@@ -176,3 +177,9 @@ Apache License 2.0
 You can choose either license according to its terms.
 
 Created by René Wallburg (MrSyreal) — CodeCraft: native, fast, and local-first.
+
+## v0.2.3 Highlights
+
+- **Minimap & Editor-Komfort:** Cursorzeilen-Markierung in der Minimap, überarbeitetes Suchen & Ersetzen (inkl. Regex) sowie zentrale Einstellungs-Getter für LSP-Features.
+- **Debug- & Test-Workflow:** Live-Steuerung im Run-Menü (*Stop*, *Restart*, *Step Over/Into/Out*, *Continue*), Live-Synchronisation von Breakpoints (`setBreakpoints`) während aktiver DAP-Sitzungen und Multi-Sprach-Test-Discovery (Rust, Python `pytest`/`unittest`, Go `go test -list`, Node/JS-TS `package.json`).
+- **Automatisierung & Packaging:** `run_on_save`-Unterstützung, Release-Skript `scripts/release.sh` (`tar.gz`, `deb`, `SHA256SUMS.txt`) und Public-Export-Gate (`scripts/sync_public.sh`, `scripts/check_public_gate.sh`) mit Read-Only-`--self-test` im öffentlichen Build.

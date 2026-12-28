@@ -86,6 +86,7 @@ pub(super) fn handle_dap_incoming(msg: &Value, st: &mut DapSharedState) {
         if req_seq == st.pending_stack_req && req_seq != 0 {
             if let Some(frames) = msg.pointer("/body/stackFrames").and_then(|v| v.as_array()) {
                 st.call_stack.clear();
+                st.call_stack_locations.clear();
                 for (i, f) in frames.iter().enumerate() {
                     let name = f.get("name").and_then(|v| v.as_str()).unwrap_or("<frame>");
                     let line = f.get("line").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
@@ -95,6 +96,7 @@ pub(super) fn handle_dap_incoming(msg: &Value, st: &mut DapSharedState) {
                         .and_then(|n| n.to_str())
                         .unwrap_or(src);
                     st.call_stack.push(format!("#{} {} ({}:{})", i, name, short, line));
+                    st.call_stack_locations.push((!src.is_empty() && line > 0).then(|| (PathBuf::from(src), line)));
                     if i == 0 {
                         if let Some(fid) = f.get("id").and_then(|v| v.as_i64()) {
                             st.top_frame_id = Some(fid);

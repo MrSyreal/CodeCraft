@@ -46,6 +46,7 @@ pub struct FileChange {
     pub removed_lines: usize,
     /// Optionaler Hook für Phase 4 (Erklär-/Lern-Modus: "Warum diese Änderung?").
     pub rationale: Option<String>,
+    pub selected: bool,
 }
 
 #[allow(dead_code)]
@@ -65,6 +66,7 @@ impl FileChange {
             added_lines,
             removed_lines,
             rationale,
+            selected: true,
         }
     }
 
@@ -146,6 +148,36 @@ impl ChangeSet {
         Ok(applied_indices.len())
     }
 
+    /// Wendet alle ausgewählten, noch ausstehenden Änderungen atomar an.
+    pub fn apply_selected(&mut self) -> std::io::Result<usize> {
+        let mut applied_indices: Vec<usize> = Vec::new();
+        for (idx, change) in self.changes.iter_mut().enumerate() {
+            if !change.selected || change.status == ChangeStatus::Applied {
+                continue;
+            }
+            if let Err(err) = change.apply() {
+                for prev_idx in applied_indices.into_iter().rev() {
+                    let _ = self.changes[prev_idx].rollback();
+                }
+                return Err(err);
+            }
+            applied_indices.push(idx);
+        }
+        Ok(applied_indices.len())
+    }
+
+    /// Rollt nur abgewählte, bereits angewendete Dateien zurück und liefert (Pfad, Originalinhalt).
+    pub fn rollback_unselected(&mut self) -> std::io::Result<Vec<(PathBuf, Option<String>)>> {
+        let mut reverted = Vec::new();
+        for change in self.changes.iter_mut().rev() {
+            if !change.selected && change.status == ChangeStatus::Applied {
+                change.rollback()?;
+                reverted.push((change.path.clone(), change.original_content.clone()));
+            }
+        }
+        Ok(reverted)
+    }
+
     /// Rollt alle angewendeten Änderungen dieses ChangeSets sauber zurück.
     pub fn rollback_all(&mut self) -> std::io::Result<usize> {
         let mut reverted = 0;
@@ -225,6 +257,43 @@ mod tests {
         assert_eq!(cs.rollback_all().unwrap(), 2);
         assert_eq!(std::fs::read_to_string(&existing).unwrap(), "pub fn old() {}\n");
         assert!(!created.exists());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod selective_tests {
+    use super::*;
+
+    #[test]
+    fn selective_apply_and_rollback_unselected_work() {
+        let dir = std::env::temp_dir().join(format!("codecraft_sel_diff_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let a = dir.join("a.txt");
+        let b = dir.join("b.txt");
+        std::fs::write(&a, "old_a").unwrap();
+        std::fs::write(&b, "old_b").unwrap();
+
+        let mut cs = ChangeSet::new("selective");
+        cs.add_file_change(a.clone(), "new_a".into(), None);
+        cs.add_file_change(b.clone(), "new_b".into(), None);
+        cs.changes[1].selected = false;
+
+        assert_eq!(cs.apply_selected().unwrap(), 1);
+        assert_eq!(std::fs::read_to_string(&a).unwrap(), "new_a");
+        assert_eq!(std::fs::read_to_string(&b).unwrap(), "old_b");
+
+        cs.changes[1].selected = true;
+        assert_eq!(cs.apply_selected().unwrap(), 1);
+        assert_eq!(std::fs::read_to_string(&b).unwrap(), "new_b");
+
+        cs.changes[0].selected = false;
+        let reverted = cs.rollback_unselected().unwrap();
+        assert_eq!(reverted.len(), 1);
+        assert_eq!(std::fs::read_to_string(&a).unwrap(), "old_a");
+        assert_eq!(std::fs::read_to_string(&b).unwrap(), "new_b");
 
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -212,6 +212,14 @@ impl LspClient {
                                     st.implementations_result = Some(parse_references_result(result));
                                 } else if id == st.pending_actions_id {
                                     st.code_actions_result = Some(parse_code_actions_result(result));
+                                } else if id == st.pending_doc_symbols_id {
+                                    st.doc_symbols_uri = st.pending_doc_symbols_uri.clone();
+                                    st.doc_symbols = super::features::parse_document_symbols(result);
+                                } else if id == st.pending_sig_help_id {
+                                    st.sig_help = super::features::parse_signature_help(result);
+                                } else if id == st.pending_inlay_id {
+                                    st.inlay_hints_uri = st.pending_inlay_uri.clone();
+                                    st.inlay_hints = super::features::parse_inlay_hints(result);
                                 }
                             }
                             if let Some(c) = &ctx_opt {
@@ -239,7 +247,18 @@ impl LspClient {
                                 "completionItem": {
                                     "snippetSupport": false
                                 }
-                            }
+                            },
+                            "documentSymbol": {
+                                "hierarchicalDocumentSymbolSupport": true
+                            },
+                            "signatureHelp": {
+                                "signatureInformation": {
+                                    "parameterInformation": {
+                                        "labelOffsetSupport": false
+                                    }
+                                }
+                            },
+                            "inlayHint": {}
                         }
                     }
                 }

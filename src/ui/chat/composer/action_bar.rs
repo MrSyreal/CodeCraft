@@ -6,9 +6,15 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
                         // Aufgeräumte Aktionsleiste: Befehle-Dropdown + QA-Dropdown (nur privat) + Kontext-Chip
                         let mut trigger_cmd: Option<&'static str> = None;
+                        #[cfg(feature = "maintainer-qa")]
+                        let mut trigger_qa_focus: Option<crate::self_test::AiAuditFocus> = None;
+                        #[cfg(feature = "maintainer-qa")]
+                        let mut open_qa_win = false;
 
                         let bar_w = ui.available_width();
                         let is_hamburger_bar = bar_w < 205.0;
+                        #[cfg(feature = "maintainer-qa")]
+                        let is_overflow_bar = !is_hamburger_bar && bar_w < 300.0;
 
                         fn show_commands_items(ui: &mut egui::Ui, trigger_cmd: &mut Option<&'static str>, is_en: bool) {
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
@@ -37,6 +43,36 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                             }
                         }
 
+                        #[cfg(feature = "maintainer-qa")]
+                        let mut show_qa_items = |ui: &mut egui::Ui| {
+                            ui.set_min_width(240.0);
+                            if ui.button(t("Open Self-Test window (/qa)", "Self-Test Fenster öffnen (/qa)")).clicked() {
+                                open_qa_win = true;
+                                ui.close_menu();
+                            }
+                            ui.separator();
+                            if ui.button(t("✦ Full AI Analysis", "✦ Vollständige KI-Analyse")).clicked() {
+                                trigger_qa_focus = Some(crate::self_test::AiAuditFocus::Full);
+                                ui.close_menu();
+                            }
+                            if ui.button("Layout- & FPS-Audit").clicked() {
+                                trigger_qa_focus = Some(crate::self_test::AiAuditFocus::Layout);
+                                ui.close_menu();
+                            }
+                            if ui.button(t("Settings & Parity Audit", "Einstellungen & Parity-Audit")).clicked() {
+                                trigger_qa_focus = Some(crate::self_test::AiAuditFocus::SettingsAndGaps);
+                                ui.close_menu();
+                            }
+                            if ui.button("KI-Chat & Agenten-Audit").clicked() {
+                                trigger_qa_focus = Some(crate::self_test::AiAuditFocus::AgentChat);
+                                ui.close_menu();
+                            }
+                            if ui.button("Public-Export-Check (Privat vs. Public)").clicked() {
+                                trigger_qa_focus = Some(crate::self_test::AiAuditFocus::PublicReadiness);
+                                ui.close_menu();
+                            }
+                        };
+
                         ui.horizontal(|ui| {
                             if is_hamburger_bar {
                                 ui.menu_button(
@@ -46,6 +82,8 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                                             m.strings.tr("⚡ Commands", "⚡ Befehle"),
                                             |ui| show_commands_items(ui, &mut trigger_cmd, is_en),
                                         );
+                                        #[cfg(feature = "maintainer-qa")]
+                                        ui.menu_button("🧪 QA & Audit", |ui| show_qa_items(ui));
                                     },
                                 )
                                 .response
@@ -61,6 +99,16 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                                     t("Combines with your input text or the active file", "Kombiniert sich mit deinem Eingabetext oder der aktiven Datei"),
                                 ));
 
+                                #[cfg(feature = "maintainer-qa")]
+                                {
+                                    let qa_label = if is_overflow_bar { "•••" } else { "🧪 QA & Audit" };
+                                    ui.menu_button(
+                                        RichText::new(qa_label).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent),
+                                        |ui| show_qa_items(ui),
+                                    )
+                                    .response
+                                    .on_hover_text("QA & Audit");
+                                }
                             }
 
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -280,4 +328,12 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                             }
                         }
 
+                        #[cfg(feature = "maintainer-qa")]
+                        {
+                            if open_qa_win {
+                                crate::model::open_self_test(m);
+                            } else if let Some(focus) = trigger_qa_focus {
+                                crate::self_test::trigger_ai_audit(m, focus);
+                            }
+                        }
 }

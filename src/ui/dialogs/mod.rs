@@ -7,6 +7,8 @@ mod api_providers;
 mod clone;
 mod docs;
 mod doctor;
+#[cfg(feature = "maintainer-qa")]
+mod sync_hub;
 mod extensions;
 mod goto_line;
 mod palette;
@@ -26,6 +28,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     palette::render(ctx, m);
     about::render(ctx, m);
     doctor::render(ctx, m);
+    #[cfg(feature = "maintainer-qa")]
+    sync_hub::render(ctx, m);
     settings_sync::render(ctx, m);
     unsaved::render(ctx, m);
     goto_line::render(ctx, m);

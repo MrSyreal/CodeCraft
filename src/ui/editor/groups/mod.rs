@@ -67,23 +67,80 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                                     },
                                                 );
 
-                                                // --- Schmale Breadcrumb-Zeile (wie gewohnt) ---
+                                                // --- Breadcrumb-Zeile mit klickbarem Symbol-Menü & aktiven Inlay Hints ---
+                                                let mut pending_sym_jump: Option<(usize, usize, usize)> = None;
                                                 if crate::ui::settings::workbench_show_breadcrumbs(ui.ctx())
                                                     && m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab).is_some()
                                                 {
                                                     let b_idx = m.groups[g_idx].tabs[m.groups[g_idx].active_tab];
-                                                    if let Some(b_path) = m.tabs.get(b_idx).and_then(|t| t.path.as_ref()) {
-                                                        let rel = m.workspace_root.as_ref()
-                                                            .and_then(|root| b_path.strip_prefix(root).ok())
-                                                            .unwrap_or(b_path);
-                                                        let crumbs = rel.to_string_lossy().replace('/', "  ›  ");
+                                                    if let Some(b_tab) = m.tabs.get(b_idx) {
+                                                        let b_lang = crate::completions::detect_language(
+                                                            m.status_language_override.as_deref(),
+                                                            b_tab.path.as_deref(),
+                                                            &b_tab.title,
+                                                        );
+                                                        let mut syms = m.lsp.current_document_symbols(&b_lang, b_tab.path.as_deref());
+                                                        if syms.is_empty() {
+                                                            syms = super::symbols::extract_symbols(&b_tab.content, b_tab.path.as_deref());
+                                                        }
+                                                        let cur_sym = super::symbols::active_symbol(&syms, m.editor_cursor_line);
+                                                        let line_hints: Vec<String> = m
+                                                            .lsp
+                                                            .current_inlay_hints(&b_lang, b_tab.path.as_deref())
+                                                            .into_iter()
+                                                            .filter(|h| h.line_1based == m.editor_cursor_line)
+                                                            .take(4)
+                                                            .map(|h| format!("@{} {}", h.col_1based, h.label))
+                                                            .collect();
+                                                        let crumbs = match b_tab.path.as_ref() {
+                                                            Some(b_path) => m.workspace_root.as_ref()
+                                                                .and_then(|root| b_path.strip_prefix(root).ok())
+                                                                .unwrap_or(b_path)
+                                                                .to_string_lossy()
+                                                                .replace('/', "  ›  "),
+                                                            None => b_tab.title.clone(),
+                                                        };
                                                         egui::Frame::none()
                                                             .fill(BG_EDITOR)
                                                             .inner_margin(Margin::symmetric(12.0, 2.5))
                                                             .show(ui, |ui| {
-                                                                ui.label(RichText::new(crumbs).size(11.0).color(TEXT_MUTED));
+                                                                ui.horizontal(|ui| {
+                                                                    ui.label(RichText::new(crumbs).size(11.0).color(TEXT_MUTED));
+                                                                    if !syms.is_empty() {
+                                                                        let menu_lbl = match cur_sym {
+                                                                            Some(s) => format!("›  {} {}", s.kind, s.name),
+                                                                            None => format!("›  {}", m.strings.tr("Symbols", "Symbole")),
+                                                                        };
+                                                                        ui.menu_button(RichText::new(menu_lbl).size(11.0).color(ACCENT_BLUE), |ui| {
+                                                                            egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+                                                                                for sym in &syms {
+                                                                                    let indent = "  ".repeat(sym.depth.min(3));
+                                                                                    let lbl = format!("{}{:<6} {}  :{}", indent, sym.kind, sym.name, sym.line_1based);
+                                                                                    let selected = cur_sym.is_some_and(|c| c.line_1based == sym.line_1based && c.name == sym.name);
+                                                                                    if ui.selectable_label(selected, RichText::new(lbl).monospace().size(11.0)).clicked() {
+                                                                                        pending_sym_jump = Some((b_idx, sym.line_1based, sym.col_1based));
+                                                                                        ui.close_menu();
+                                                                                    }
+                                                                                }
+                                                                            });
+                                                                        });
+                                                                    }
+                                                                    if !line_hints.is_empty() {
+                                                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                                                            ui.label(
+                                                                                RichText::new(format!("↳ {}", line_hints.join("  ·  ")))
+                                                                                    .monospace()
+                                                                                    .size(10.0)
+                                                                                    .color(TEXT_MUTED),
+                                                                            );
+                                                                        });
+                                                                    }
+                                                                });
                                                             });
                                                     }
+                                                }
+                                                if let Some((t_idx, ln, col)) = pending_sym_jump {
+                                                    super::symbols::jump_to_symbol(m, ctx, t_idx, ln, col);
                                                 }
                                                 // --- Editor-Inhalt dieser Gruppe (Gutter + TextEdit) ---
                                                 if m.groups[g_idx].tabs.is_empty() && !(g_idx == 0 && m.show_welcome_tab) {

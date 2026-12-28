@@ -29,6 +29,7 @@ struct DapSharedState {
     pending_vars_req: u64,
     pending_evals: HashMap<u64, String>,
     call_stack: Vec<String>,
+    call_stack_locations: Vec<Option<(PathBuf, usize)>>,
     variables: Vec<(String, String)>,
     var_refs: HashMap<String, i64>,
     pending_child_vars: HashMap<u64, i64>,

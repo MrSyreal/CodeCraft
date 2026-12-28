@@ -53,6 +53,13 @@ pub(super) fn render(
                 m.status_message = m.strings.tr("Current version: CodeCraft v0.1.0", "Aktuelle Version: CodeCraft v0.1.0").into();
             }
         });
+        #[cfg(feature = "maintainer-qa")]
+        {
+            ui.add_space(8.0);
+            if ui.button(m.strings.t("settings.open_qa_audit")).clicked() {
+                crate::model::open_self_test(m);
+            }
+        }
         ui.add_space(14.0);
     }
 
