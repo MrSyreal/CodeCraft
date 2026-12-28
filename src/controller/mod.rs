@@ -1,5 +1,5 @@
 mod commands;
-mod agent;
+pub mod agent;
 mod extensions;
 mod workspace;
 mod editor_ops;

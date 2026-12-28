@@ -206,6 +206,16 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
     let mut do_rollback_cs = false;
     let mut do_keep_cs = false;
     let mut do_explain_cs = false;
+    let mut do_fix_diag_cs = false;
+{
+    let file = m.tabs.get(m.active_tab).map(|t| t.title.as_str());
+    let diag_cnt = m.build_diagnostics.items.len() + m.lsp.diagnostics.len();
+    let term_tail = m.terminal_lines.iter().rev().take(5).cloned().collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join(" / ");
+    let summary = crate::controller::agent::prompt::chips::build_context_chip_summary(
+        None, file, diag_cnt, Some(term_tail.as_str()), 12000
+    );
+    ui.small(summary);
+}
     if let Some(cs) = &m.last_agent_changeset {
         let (files, added, removed) = cs.stats();
         egui::Frame::none()
@@ -230,14 +240,22 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     if ui.small_button("Rollback").clicked() {
                         do_rollback_cs = true;
                     }
+                    if !m.build_diagnostics.items.is_empty()
+                        && ui
+                            .small_button(t("Send errors to agent", "Fehler an Agent"))
+                            .on_hover_text(t("Send current build diagnostics to the agent for a targeted fix", "Aktuelle Build-Fehler für einen gezielten Fix an den Agenten senden"))
+                            .clicked()
+                    {
+                        do_fix_diag_cs = true;
+                    }
                     if ui
-                        .small_button("Warum?")
+                        .small_button(t("Why?", "Warum?"))
                         .on_hover_text(t("Get a short explanation of why this change was made", "Kurz erklären lassen, warum diese Änderung gemacht wurde"))
                         .clicked()
                     {
                         do_explain_cs = true;
                     }
-                    if ui.small_button("Behalten").clicked() {
+                    if ui.small_button(t("Keep", "Behalten")).clicked() {
                         do_keep_cs = true;
                     }
                 });
@@ -261,6 +279,37 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
             ) };
             controller::send_agent_message(m, Some(prompt));
         }
+    } else if do_fix_diag_cs {
+        let top_diags: Vec<String> = m
+            .build_diagnostics
+            .items
+            .iter()
+            .take(8)
+            .map(|d| format!("{}:{}: {}", d.file.display(), d.line, d.message))
+            .collect();
+        let learn_hint = if m.learning_mode {
+            if is_en {
+                " Also briefly explain the root cause before fixing."
+            } else {
+                " Erkläre außerdem kurz die Ursache, bevor du den Fix anwendest."
+            }
+        } else {
+            ""
+        };
+        let prompt = if is_en {
+            format!(
+                "Verify found build diagnostics after the last ChangeSet. Please fix them minimally:{}\n{}",
+                learn_hint,
+                top_diags.join("\n")
+            )
+        } else {
+            format!(
+                "Verify hat nach dem letzten ChangeSet Build-Fehler gefunden. Bitte behebe sie minimal:{}\n{}",
+                learn_hint,
+                top_diags.join("\n")
+            )
+        };
+        controller::send_agent_message(m, Some(prompt));
     } else if do_keep_cs {
         m.last_agent_changeset = None;
     }

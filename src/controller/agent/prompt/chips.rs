@@ -1,0 +1,105 @@
+use crate::llm::capabilities::{classify_profile, select_model_with_fallback};
+use crate::llm::LlmProviderProfile;
+use crate::model::AgentEvent;
+use std::sync::mpsc::Sender;
+
+/// Prüft, ob das gewünschte Modell in `available_models` vorhanden ist, und wechselt
+/// bei Bedarf per Tier-Fallback auf ein verfügbares Modell (inkl. Statusmeldung).
+pub(crate) fn apply_model_fallback(
+    profile: &mut LlmProviderProfile,
+    available_models: &[String],
+    tx: &Sender<AgentEvent>,
+) {
+    let preferred = profile.model.trim();
+    if preferred.is_empty() || preferred.eq_ignore_ascii_case("auto") || available_models.is_empty() {
+        return;
+    }
+    let caps = classify_profile(profile);
+    if let Some(chosen) = select_model_with_fallback(preferred, available_models, caps.tier) {
+        if chosen != preferred {
+            let _ = tx.send(AgentEvent::Status(format!(
+                "⚠ Fallback: {} → {}",
+                preferred, chosen
+            )));
+            profile.model = chosen;
+        }
+    }
+}
+
+/// Erzeugt eine kompakte Statuszeile für aktive Kontext-Chips & geschätztes Token-Budget.
+pub(crate) fn build_context_chip_summary(
+    selection: Option<&str>,
+    active_file: Option<&str>,
+    diagnostics_count: usize,
+    terminal_tail: Option<&str>,
+    max_chars: usize,
+) -> String {
+    let mut parts = Vec::new();
+    if let Some(s) = selection.filter(|x| !x.trim().is_empty()) {
+        parts.push(format!("selection={}c", s.chars().count()));
+    }
+    if let Some(f) = active_file.filter(|x| !x.trim().is_empty()) {
+        parts.push(format!("file={}", f));
+    }
+    if diagnostics_count > 0 {
+        parts.push(format!("diag={}", diagnostics_count));
+    }
+    if let Some(t) = terminal_tail.filter(|x| !x.trim().is_empty()) {
+        parts.push(format!("term={}c", t.chars().count()));
+    }
+    let joined = if parts.is_empty() {
+        "none".to_string()
+    } else {
+        parts.join(" | ")
+    };
+    let approx_tokens = (joined.len() / 4).max(1);
+    format!("[chips: {} | ~{}tok / {}c]", joined, approx_tokens, max_chars)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc::channel;
+
+    #[test]
+    fn context_chip_summary_formats_active_and_empty_states() {
+        let empty = build_context_chip_summary(None, None, 0, None, 12000);
+        assert!(empty.contains("chips: none"));
+        assert!(empty.contains("/ 12000c]"));
+
+        let full = build_context_chip_summary(
+            Some("let x = 1;"),
+            Some("main.rs"),
+            3,
+            Some("error[E0308]"),
+            8000,
+        );
+        assert!(full.contains("selection=10c"));
+        assert!(full.contains("file=main.rs"));
+        assert!(full.contains("diag=3"));
+        assert!(full.contains("term=12c"));
+    }
+
+    #[test]
+    fn model_fallback_switches_and_emits_status_event() {
+        let mut profile = LlmProviderProfile {
+            name: "Ollama".to_string(),
+            kind: crate::llm::LlmProviderKind::Ollama,
+            base_url: "http://127.0.0.1:11434".to_string(),
+            model: "missing-coder:7b".to_string(),
+            api_key_env: String::new(),
+            api_key: String::new(),
+        };
+        let avail = vec!["qwen2.5-coder:7b".to_string()];
+        let (tx, rx) = channel();
+
+        apply_model_fallback(&mut profile, &avail, &tx);
+
+        assert_eq!(profile.model, "qwen2.5-coder:7b");
+        let ev = rx.try_recv().expect("Fallback status event expected");
+        match ev {
+            AgentEvent::Status(msg) => assert!(msg.contains("Fallback")),
+            other => panic!("Expected Status event, got {:?}", other),
+        }
+    }
+}

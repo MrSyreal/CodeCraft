@@ -1,5 +1,5 @@
 mod discovery;
-mod prompt;
+pub(crate) mod prompt;
 mod runtime;
 
 pub use discovery::{discover_models, reload_agents_config};

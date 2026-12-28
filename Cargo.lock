@@ -692,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "codecraft"
-version = "0.2.1"
+version = "0.2.3"
 dependencies = [
  "ed25519-dalek",
  "eframe",

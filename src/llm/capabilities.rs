@@ -210,6 +210,70 @@ pub fn check_tool_gate(
     GateDecision::Allow
 }
 
+#[allow(dead_code)]
+pub fn select_model_with_fallback(
+    preferred: &str,
+    available: &[String],
+    task_tier: ModelTier,
+) -> Option<String> {
+    if available.is_empty() {
+        return None;
+    }
+
+    let trimmed = preferred.trim();
+    if !trimmed.is_empty() && !trimmed.eq_ignore_ascii_case("auto") {
+        if let Some(exact) = available.iter().find(|m| m.eq_ignore_ascii_case(trimmed)) {
+            return Some(exact.clone());
+        }
+    }
+
+    let rank = |tier: ModelTier| -> u8 {
+        match tier {
+            ModelTier::Small => 0,
+            ModelTier::Medium => 1,
+            ModelTier::Large => 2,
+        }
+    };
+
+    let target_rank = rank(task_tier);
+
+    available
+        .iter()
+        .enumerate()
+        .min_by_key(|(idx, name)| {
+            let candidate_tier = classify_model_name_tier(name);
+            let dist = rank(candidate_tier).abs_diff(target_rank);
+            (dist, *idx)
+        })
+        .map(|(_, name)| name.clone())
+}
+
+#[allow(dead_code)]
+fn classify_model_name_tier(name: &str) -> ModelTier {
+    let lower = name.to_ascii_lowercase();
+    if lower.contains("70b")
+        || lower.contains("72b")
+        || lower.contains("32b")
+        || lower.contains("30b")
+        || lower.contains("opus")
+        || lower.contains("sonnet")
+        || lower.contains("gpt-4o")
+        || lower.contains("o3")
+    {
+        ModelTier::Large
+    } else if lower.contains("14b")
+        || lower.contains("16b")
+        || lower.contains("20b")
+        || lower.contains("24b")
+        || lower.contains("gemma2:9b")
+        || lower.contains("mistral-small")
+    {
+        ModelTier::Medium
+    } else {
+        ModelTier::Small
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,5 +334,33 @@ mod tests {
             GateDecision::BlockWriteLimit { max_writes: 1 }
         );
         assert_eq!(check_tool_gate(&caps, "read_file", 5), GateDecision::Allow);
+    }
+
+    #[test]
+    fn selects_model_with_tier_fallback_when_preferred_missing() {
+        let available = vec![
+            "qwen2.5-coder:7b".to_string(),
+            "Qwen14B-32k:latest".to_string(),
+            "deepseek-r1:32b".to_string(),
+        ];
+
+        assert_eq!(
+            select_model_with_fallback("Qwen14B-32k:latest", &available, ModelTier::Small),
+            Some("Qwen14B-32k:latest".to_string())
+        );
+        assert_eq!(
+            select_model_with_fallback("missing-model:latest", &available, ModelTier::Medium),
+            Some("Qwen14B-32k:latest".to_string())
+        );
+        assert_eq!(
+            select_model_with_fallback("auto", &available, ModelTier::Large),
+            Some("deepseek-r1:32b".to_string())
+        );
+
+        let empty: Vec<String> = Vec::new();
+        assert_eq!(
+            select_model_with_fallback("qwen2.5-coder:7b", &empty, ModelTier::Small),
+            None
+        );
     }
 }

@@ -211,7 +211,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         };
 
         if !pipeline_mode {
-            let (profile, reason) = resolve_profile_for_roles(
+            let (mut profile, reason) = resolve_profile_for_roles(
                 &base_profile,
                 &cfg,
                 &discovery_urls,
@@ -225,6 +225,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
                     profile.model, r
                 )));
             }
+            super::chips::apply_model_fallback(&mut profile, &available_models, &tx);
             let caps = crate::llm::capabilities::classify_profile(&profile);
             if let Some(msg) = crate::llm::capabilities::apply_budget_with_notice(&mut llm_messages, &caps, &budget_tpl) {
                 let _ = tx.send(crate::model::AgentEvent::Status(msg));
@@ -379,4 +380,3 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
         }
     });
 }
-
