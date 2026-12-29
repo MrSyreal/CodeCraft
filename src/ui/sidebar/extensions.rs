@@ -6,21 +6,68 @@ use crate::model::CodeCraftModel;
 #[allow(unused_variables)]
 pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.set_max_width(ui.available_width());
+                    let panel_w = ui.available_width().max(150.0);
                     ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
                         ui.label(
-                            RichText::new("ERWEITERUNGEN")
+                            RichText::new(m.strings.tr("EXTENSIONS", "ERWEITERUNGEN"))
                                 .size(11.5)
                                 .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.small_button("↻").on_hover_text("Aktualisieren").clicked() {
-                                controller::search_openvsx(m);
+                            ui.spacing_mut().item_spacing.x = 2.0;
+                            let ext_menu_id = ui.make_persistent_id("cc_ext_more_menu");
+                            let more_resp = crate::ui::theme::chrome_dots_button(
+                                ui,
+                                m.strings.tr("More Extension Actions", "Weitere Erweiterungs-Aktionen"),
+                            );
+                            if more_resp.clicked() {
+                                ui.memory_mut(|mem| mem.toggle_popup(ext_menu_id));
                             }
-                            if ui.small_button("Plugins").on_hover_text("Eigene installierte Plugins anzeigen").clicked() {
-                                m.ext_search_query = "@installed".to_string();
-                            }
-                            if ui.small_button("+ Neu").on_hover_text("Neues lokales CodeCraft-Plugin anlegen").clicked() {
+                            egui::popup_below_widget(
+                                ui,
+                                ext_menu_id,
+                                &more_resp,
+                                egui::PopupCloseBehavior::CloseOnClickOutside,
+                                |ui| {
+                                    crate::ui::theme::chrome_popup_style(ui);
+                                    ui.set_min_width(210.0);
+                                    if ui.button(m.strings.tr("Installed Plugins (@installed)", "Installierte Plugins (@installed)")).clicked() {
+                                        m.ext_search_query = "@installed".to_string();
+                                        ui.memory_mut(|mem| mem.close_popup());
+                                    }
+                                    if ui.button(m.strings.tr("Browse Open VSX (@popular)", "Open VSX durchsuchen (@popular)")).clicked() {
+                                        if m.ext_search_query.trim().eq_ignore_ascii_case("@installed")
+                                            || m.ext_search_query.trim().is_empty()
+                                        {
+                                            m.ext_search_query = "@popular".to_string();
+                                        }
+                                        controller::search_openvsx(m);
+                                        ui.memory_mut(|mem| mem.close_popup());
+                                    }
+                                    if ui.button(m.strings.t("sidebar.ext.install_vsix")).clicked() {
+                                        if let Some(path) = rfd::FileDialog::new()
+                                            .add_filter("Extension Package", &["vsix"])
+                                            .pick_file()
+                                        {
+                                            controller::install_vsix_from_path(m, &path);
+                                        }
+                                        ui.memory_mut(|mem| mem.close_popup());
+                                    }
+                                    ui.separator();
+                                    if ui.button(m.strings.tr("Open CodeCraft Documentation", "CodeCraft-Dokumentation öffnen")).clicked() {
+                                        m.show_docs_menu = !m.show_docs_menu;
+                                        ui.memory_mut(|mem| mem.close_popup());
+                                    }
+                                },
+                            );
+                            if crate::ui::theme::chrome_plus_button(
+                                ui,
+                                m.strings.tr("Create local CodeCraft plugin", "Neues lokales CodeCraft-Plugin anlegen"),
+                            )
+                            .clicked()
+                            {
                                 let local_count = m.extensions.iter().filter(|e| e.id.starts_with("local.")).count() + 1;
                                 m.new_ext_id = format!("codecraft-plugin-{}", local_count);
                                 m.new_ext_name = format!("CodeCraft Plugin {}", local_count);
@@ -28,23 +75,14 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 m.new_ext_desc = "Lokales CodeCraft-Plugin".to_string();
                                 m.show_new_ext_dialog = true;
                             }
-                            if ui.small_button("?").on_hover_text(m.strings.tr("Open CodeCraft Documentation", "CodeCraft-Dokumentation öffnen")).clicked() {
-                                m.show_docs_menu = !m.show_docs_menu;
-                            }
-                            if ui.small_button(".vsix").on_hover_text(m.strings.t("sidebar.ext.install_vsix")).clicked() {
-                                if let Some(path) = rfd::FileDialog::new()
-                                    .add_filter("Extension Package", &["vsix"])
-                                    .pick_file()
-                                {
-                                    controller::install_vsix_from_path(m, &path);
-                                }
-                            }
-                            if ui.small_button("Open VSX").on_hover_text("Open VSX Registry durchsuchen").clicked() {
-                                if m.ext_search_query.trim().eq_ignore_ascii_case("@installed")
-                                    || m.ext_search_query.trim().is_empty()
-                                {
-                                    m.ext_search_query = "@popular".to_string();
-                                }
+                            if crate::ui::theme::chrome_icon_button(
+                                ui,
+                                "↻",
+                                false,
+                                m.strings.tr("Refresh", "Aktualisieren"),
+                            )
+                            .clicked()
+                            {
                                 controller::search_openvsx(m);
                             }
                         });
@@ -69,11 +107,12 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
 
                     let mut trigger_search = false;
                     let resp = ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 4.0;
                         let r = ui.add(
                             egui::TextEdit::singleline(&mut m.ext_search_query)
                                 .id_source("ext_search_input")
-                                .hint_text(m.strings.tr("Search extensions (@ for filters...)", "Erweiterungen durchsuchen (@ für Filter..."))
-                                .desired_width((ui.available_width() - 62.0).max(80.0)),
+                                .hint_text(m.strings.tr("Search extensions (@...)", "Erweiterungen (@...)"))
+                                .desired_width((panel_w - 98.0).max(40.0)),
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         let btn = ui
@@ -213,65 +252,102 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                     continue;
                                 }
                                 shown += 1;
-                                ui.group(|ui| {
-                                    
-                                    ui.horizontal(|ui| {
-                                        if ui
-                                            .link(
-                                                RichText::new(&ext.name)
-                                                    .size(12.0)
-                                                    .strong()
-                                                    .color(crate::ui::theme::current(ui.ctx()).text_bright),
-                                            )
-                                            .clicked()
-                                        {
-                                            m.active_ext_detail = Some(ext.name.clone());
-                                        }
-                                        ui.with_layout(
-                                            egui::Layout::right_to_left(egui::Align::Center),
-                                            |ui| {
-                                                let lbl = if ext.installed { "Deinstallieren" } else { "Installieren" };
-                                                let fill = if ext.installed {
-                                                    Color32::from_rgb(60, 60, 60)
-                                                } else {
-                                                    crate::ui::theme::current(ui.ctx()).accent
-                                                };
-                                                if ui
-                                                    .add(
-                                                        egui::Button::new(
-                                                            RichText::new(lbl)
-                                                                .size(10.5)
-                                                                .color(Color32::WHITE),
-                                                        )
-                                                        .fill(fill),
+                                let pal = crate::ui::theme::current(ui.ctx());
+                                let border_col = if ext.installed {
+                                    pal.accent.linear_multiply(0.65)
+                                } else {
+                                    pal.border
+                                };
+
+                                egui::Frame::none()
+                                    .fill(Color32::TRANSPARENT)
+                                    .stroke(egui::Stroke::new(1.0_f32, border_col))
+                                    .rounding(egui::Rounding::same(5.0))
+                                    .inner_margin(egui::Margin::symmetric(8.0, 6.0))
+                                    .show(ui, |ui| {
+                                        let lbl = if ext.installed {
+                                            m.strings.tr("Uninstall", "Deinstallieren")
+                                        } else {
+                                            m.strings.tr("Install", "Installieren")
+                                        };
+                                        let btn_fill = if ext.installed {
+                                            Color32::from_rgb(55, 55, 58)
+                                        } else {
+                                            pal.accent
+                                        };
+
+                                        let btn_reserve = if ext.installed { 104.0_f32 } else { 88.0_f32 };
+                                        let title_max_w = (panel_w - btn_reserve - 32.0).max(30.0);
+                                        ui.horizontal(|ui| {
+                                            ui.scope(|ui| {
+                                                ui.set_max_width(title_max_w);
+                                                let title_resp = ui.add(
+                                                    egui::Label::new(
+                                                        RichText::new(&ext.name)
+                                                            .size(12.0)
+                                                            .strong()
+                                                            .color(pal.text_bright),
                                                     )
-                                                    .clicked()
-                                                {
-                                                    if ext.installed {
-                                                        action_uninstall = Some(ext.id.clone());
-                                                    } else {
-                                                        action_install = Some(ext.id.clone());
-                                                    }
+                                                    .truncate()
+                                                    .sense(egui::Sense::click()),
+                                                );
+                                                if title_resp.hovered() {
+                                                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                                                 }
-                                            },
+                                                if title_resp.clicked() {
+                                                    m.active_ext_detail = Some(ext.name.clone());
+                                                }
+                                            });
+
+                                            ui.with_layout(
+                                                egui::Layout::right_to_left(egui::Align::Center),
+                                                |ui| {
+                                                    if ui
+                                                        .add(
+                                                            egui::Button::new(
+                                                                RichText::new(lbl)
+                                                                    .size(10.5)
+                                                                    .color(Color32::WHITE),
+                                                            )
+                                                            .fill(btn_fill)
+                                                            .rounding(egui::Rounding::same(3.0)),
+                                                        )
+                                                        .clicked()
+                                                    {
+                                                        if ext.installed {
+                                                            action_uninstall = Some(ext.id.clone());
+                                                        } else {
+                                                            action_install = Some(ext.id.clone());
+                                                        }
+                                                    }
+                                                },
+                                            );
+                                        });
+
+                                        let meta = if ext.downloads > 0 {
+                                            format!("{} · {} Downloads", ext.id, ext.downloads)
+                                        } else {
+                                            ext.id.clone()
+                                        };
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(meta)
+                                                    .size(10.0)
+                                                    .color(pal.accent),
+                                            )
+                                            .truncate(),
                                         );
+                                        if !ext.description.is_empty() {
+                                            ui.add(
+                                                egui::Label::new(
+                                                    RichText::new(&ext.description)
+                                                        .size(11.0)
+                                                        .color(pal.text_muted),
+                                                )
+                                                .wrap(),
+                                            );
+                                        }
                                     });
-                                    let meta = if ext.downloads > 0 {
-                                        format!("{} · {} Downloads", ext.id, ext.downloads)
-                                    } else {
-                                        ext.id.clone()
-                                    };
-                                    ui.label(
-                                        RichText::new(meta)
-                                            .size(10.0)
-                                            .color(crate::ui::theme::current(ui.ctx()).accent),
-                                    );
-                                    ui.label(
-                                        RichText::new(&ext.description)
-                                            .size(11.0)
-                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
-                                    );
-                                });
                                 ui.add_space(4.0);
                             }
 
@@ -288,6 +364,28 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                         .size(11.0)
                                         .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                 );
+                            }
+                            let key = m.ext_search_query.trim().to_lowercase();
+                            let has_more = !matches!(
+                                key.as_str(),
+                                "@installed" | "@enabled" | "@disabled" | "@builtin" | "@outdated"
+                            ) && ui.ctx().data(|d| {
+                                d.get_temp::<bool>(egui::Id::new(("cc_ext_has_more", key.clone())))
+                                    .unwrap_or(true)
+                            });
+                            if has_more && !m.extensions.is_empty() {
+                                ui.add_space(6.0);
+                                let btn_lbl = if m.ext_searching {
+                                    m.strings.tr("Loading more...", "Lade weitere...")
+                                } else {
+                                    m.strings.tr("Load more", "Mehr laden")
+                                };
+                                if ui
+                                    .add_enabled(!m.ext_searching, egui::Button::new(btn_lbl))
+                                    .clicked()
+                                {
+                                    controller::load_more_openvsx(m, ui.ctx());
+                                }
                             }
                         });
                 

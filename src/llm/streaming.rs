@@ -116,7 +116,7 @@ where
             let body = serde_json::json!({
                 "model": super::client::normalize_openai_compat_model(base, &profile.model),
                 "messages": messages,
-                "temperature": 0.1,
+                "temperature": crate::ui::settings::live::ai_temperature_json(),
                 "stream": true
             });
             let key_opt = profile.resolved_api_key();

@@ -7,6 +7,18 @@ use std::thread;
 use super::*;
 
 pub fn search_openvsx(m: &mut CodeCraftModel) {
+    search_openvsx_with_offset(m, 0);
+}
+
+pub fn load_more_openvsx(m: &mut CodeCraftModel, ctx: &egui::Context) {
+    let key = m.ext_search_query.trim().to_lowercase();
+    let offset_id = egui::Id::new(("cc_ext_offset", key));
+    let next_offset: usize = ctx.data(|d| d.get_temp::<usize>(offset_id).unwrap_or(0)) + 50;
+    ctx.data_mut(|d| d.insert_temp(offset_id, next_offset));
+    search_openvsx_with_offset(m, next_offset);
+}
+
+fn search_openvsx_with_offset(m: &mut CodeCraftModel, offset: usize) {
     let raw = m.ext_search_query.trim().to_string();
     let raw_lc = raw.to_lowercase();
     if matches!(
@@ -21,33 +33,40 @@ pub fn search_openvsx(m: &mut CodeCraftModel) {
     let (tx, rx) = channel();
     m.ext_search_rx = Some(rx);
 
+    let page_size = crate::ui::settings::live::ext_page_size();
+    let reg = crate::ui::settings::live::ext_registry_url();
     thread::spawn(move || {
-        let url = match raw_lc.as_str() {
+        let base = match raw_lc.as_str() {
             "" | "@popular" => {
-                "https://open-vsx.org/api/-/search?sortBy=downloadCount&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?sortBy=downloadCount&sortOrder=desc&size={}", reg, page_size)
             }
             "@new" | "@recentlypublished" | "@recentlyupdated" => {
-                "https://open-vsx.org/api/-/search?sortBy=timestamp&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?sortBy=timestamp&sortOrder=desc&size={}", reg, page_size)
             }
             "@featured" => {
-                "https://open-vsx.org/api/-/search?sortBy=averageRating&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?sortBy=averageRating&sortOrder=desc&size={}", reg, page_size)
             }
             "@mcp" => {
-                "https://open-vsx.org/api/-/search?query=mcp&sortBy=downloadCount&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?query=mcp&sortBy=downloadCount&sortOrder=desc&size={}", reg, page_size)
             }
             "@agentplugins" => {
-                "https://open-vsx.org/api/-/search?query=agent&sortBy=downloadCount&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?query=agent&sortBy=downloadCount&sortOrder=desc&size={}", reg, page_size)
             }
             "@deprecated" => {
-                "https://open-vsx.org/api/-/search?query=deprecated&sortBy=timestamp&sortOrder=desc&size=50".to_string()
+                format!("{}/api/-/search?query=deprecated&sortBy=timestamp&sortOrder=desc&size={}", reg, page_size)
             }
             _ => {
                 let encoded = raw.replace(' ', "%20");
                 format!(
-                    "https://open-vsx.org/api/-/search?query={}&sortBy=downloadCount&sortOrder=desc&size=50",
-                    encoded
+                    "{}/api/-/search?query={}&sortBy=downloadCount&sortOrder=desc&size={}",
+                    reg, encoded, page_size
                 )
             }
+        };
+        let url = if offset > 0 {
+            format!("{}&offset={}", base, offset)
+        } else {
+            base
         };
         let result = match ureq::get(&url).call() {
             Ok(resp) => match resp.into_json::<serde_json::Value>() {

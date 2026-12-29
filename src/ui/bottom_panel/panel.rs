@@ -19,6 +19,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     BottomTab::DebugConsole => super::diagnostics_tabs::render_debug_console(ui),
                     BottomTab::Ports => super::ports_tab::render_ports_tab(ui, m),
                     BottomTab::References => super::references_tab::render_references_tab(ui, ctx, m),
+                    BottomTab::Simulator => super::simulator_tab::render_simulator_tab(ui, ctx, m),
                 }
             });
 

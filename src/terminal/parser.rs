@@ -122,6 +122,19 @@ impl PtyTerminal {
 
         let is_private = params.starts_with('?');
         match cmd {
+            'n' if !is_private => match nums.first().copied().unwrap_or(0) {
+                5 => self.pending_responses.push(b"\x1b[0n".to_vec()),
+                6 => {
+                    let reply = format!("\x1b[{};{}R", self.cur_row + 1, self.cur_col + 1);
+                    self.pending_responses.push(reply.into_bytes());
+                }
+                _ => {}
+            },
+            'c' if !is_private => {
+                if nums.is_empty() || nums.first().copied() == Some(0) {
+                    self.pending_responses.push(b"\x1b[?1;2c".to_vec());
+                }
+            },
             'h' if is_private && nums.contains(&1049) => {
                 self.enter_alt_screen();
             }

@@ -21,13 +21,15 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     ui.separator();
 
                     // Suchen-Zeile mit Aa / ab / .*
+                    let panel_w = ui.available_width();
                     ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 3.0;
                         let toggle = if m.search.show_replace { "⌄" } else { "›" };
                         if ui.small_button(toggle).on_hover_text(m.strings.t("sidebar.search.toggle_replace")).clicked() {
                             m.search.show_replace = !m.search.show_replace;
                         }
                         let resp = ui.add_sized(
-                            [(ui.available_width() - 92.0).max(80.0), 22.0],
+                            [(panel_w - 118.0).max(40.0), 22.0],
                             egui::TextEdit::singleline(&mut m.search.query).hint_text(m.strings.tr("Search", "Suchen")),
                         );
                         if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -50,9 +52,10 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     // Ersetzen-Zeile
                     if m.search.show_replace {
                         ui.horizontal(|ui| {
-                            ui.add_space(20.0);
+                            ui.spacing_mut().item_spacing.x = 3.0;
+                            ui.add_space(16.0);
                             ui.add_sized(
-                                [(ui.available_width() - 36.0).max(80.0), 22.0],
+                                [(panel_w - 58.0).max(40.0), 22.0],
                                 egui::TextEdit::singleline(&mut m.search.replace).hint_text(m.strings.t("sidebar.search.replace_hint")),
                             );
                             if ui.small_button("AB").on_hover_text(m.strings.t("editor.toolbar.replace_all")).clicked() {
@@ -71,13 +74,14 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     });
                     if m.search.show_details {
                         ui.label(RichText::new(m.strings.tr("Files to include:", "Dateien einschließen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                        let glob_w = (panel_w - 4.0).max(40.0);
                         ui.add_sized(
-                            [ui.available_width(), 20.0],
+                            [glob_w, 20.0],
                             egui::TextEdit::singleline(&mut m.search.include_glob).hint_text("z. B. *.rs, *.toml"),
                         );
                         ui.label(RichText::new(m.strings.tr("Files to exclude:", "Dateien ausschließen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         ui.add_sized(
-                            [ui.available_width(), 20.0],
+                            [glob_w, 20.0],
                             egui::TextEdit::singleline(&mut m.search.exclude_glob).hint_text("target, node_modules, .git"),
                         );
                     }

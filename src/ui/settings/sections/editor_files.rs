@@ -12,15 +12,16 @@ pub(super) fn render(
     sc: super::SectionCtx<'_>,
 ) -> usize {
     let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
-    let _ = (ctx, workspace_scope);
+    let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
-    let in_sub = |tag: &str| -> bool { searching || sub.is_empty() || sub == tag };
+    let in_sub = |_tag: &str| -> bool { true };
     let _ = &in_sub;
 
     // --------------------------------------------------------------
     // TEXT EDITOR EXTRAS (cat 1 oder Suche)
     // --------------------------------------------------------------
+    if cat == 1 && !searching { super::maybe_scroll_anchor(ui, ctx, "ed_font"); }
     if (searching || cat == 1) && in_sub("ed_font") && matches_setting(q, "editor.fontFamily", &["editor.fontfamily", "font", "schriftart", "mono", "jetbrains"]) {
         let mut reset = false;
         shown += setting_card(
@@ -38,7 +39,7 @@ pub(super) fn render(
         if reset { p.font_family = def.font_family.clone(); }
     }
 
-    if in_sub("ed_font") && matches_setting(q, "editor.lineHeight", &["editor.lineheight", "line height", "zeilenhöhe", "spacing"]) {
+    if (searching || cat == 1) && in_sub("ed_font") && matches_setting(q, "editor.lineHeight", &["editor.lineheight", "line height", "zeilenhöhe", "spacing"]) {
         let mut reset = false;
         shown += setting_card(
             ui,
@@ -55,7 +56,7 @@ pub(super) fn render(
         if reset { p.line_height = def.line_height; }
     }
 
-    if in_sub("ed_font") && matches_setting(q, "editor.lineNumbers", &["editor.linenumbers", "line numbers", "zeilennummern", "relativ"]) {
+    if (searching || cat == 1) && in_sub("ed_font") && matches_setting(q, "editor.lineNumbers", &["editor.linenumbers", "line numbers", "zeilennummern", "relativ"]) {
         let mut reset = false;
         shown += setting_card(
             ui,
@@ -76,7 +77,8 @@ pub(super) fn render(
         if reset { p.line_numbers = def.line_numbers; }
     }
 
-    if in_sub("ed_cursor") && matches_setting(q, "editor.cursorStyle", &["editor.cursorstyle", "cursor", "blink", "block", "linie"]) {
+    if cat == 1 && !searching { super::maybe_scroll_anchor(ui, ctx, "ed_cursor"); }
+    if (searching || cat == 1) && in_sub("ed_cursor") && matches_setting(q, "editor.cursorStyle", &["editor.cursorstyle", "cursor", "blink", "block", "linie"]) {
         let mut reset = false;
         shown += setting_card(
             ui,
@@ -102,7 +104,8 @@ pub(super) fn render(
         }
     }
 
-    if in_sub("ed_assist") && matches_setting(q, "editor.editingAssist", &["editor.insertspaces", "spaces", "tabs", "einrückung", "bracket", "html", "commit"]) {
+    if cat == 1 && !searching { super::maybe_scroll_anchor(ui, ctx, "ed_assist"); }
+    if (searching || cat == 1) && in_sub("ed_assist") && matches_setting(q, "editor.editingAssist", &["editor.insertspaces", "spaces", "tabs", "einrückung", "bracket", "html", "commit"]) {
         let mut reset = false;
         let modified = p.insert_spaces != def.insert_spaces
             || p.bracket_colorization != def.bracket_colorization
@@ -133,7 +136,8 @@ pub(super) fn render(
         }
     }
 
-    if in_sub("ed_minimap") && matches_setting(q, "editor.minimap.maxColumn", &["editor.minimap", "minimap", "breite", "width"]) {
+    if cat == 1 && !searching { super::maybe_scroll_anchor(ui, ctx, "ed_minimap"); }
+    if (searching || cat == 1) && in_sub("ed_minimap") && matches_setting(q, "editor.minimap.maxColumn", &["editor.minimap", "minimap", "breite", "width"]) {
         let mut reset = false;
         shown += setting_card(
             ui,
@@ -153,6 +157,7 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // FILES & AUTO-SAVE (cat 10, cat 0 oder Suche)
     // --------------------------------------------------------------
+    if (cat == 10 || cat == 0) && !searching { super::maybe_scroll_anchor(ui, ctx, "files_autosave"); }
     if (searching || cat == 10 || cat == 0) && in_sub("files_autosave") && matches_setting(q, "files.autoSave", &["files.autosave", "autosave", "speichern", "delay", "verzögerung"]) {
         let mut reset = false;
         let modified = p.auto_save_mode != def.auto_save_mode || p.auto_save_delay_ms != def.auto_save_delay_ms;
@@ -182,6 +187,7 @@ pub(super) fn render(
         }
     }
 
+    if cat == 10 && !searching { super::maybe_scroll_anchor(ui, ctx, "files_eol"); }
     if (searching || cat == 10) && in_sub("files_eol") && matches_setting(q, "files.eol", &["files.eol", "eol", "lf", "crlf", "zeilenende", "whitespace", "newline"]) {
         let mut reset = false;
         let modified = p.default_eol != def.default_eol
@@ -214,7 +220,8 @@ pub(super) fn render(
         }
     }
 
-    if in_sub("files_exclude") && matches_setting(q, "files.exclude", &["files.exclude", "exclude", "ausschluss", "ignore", "target", "node_modules"]) {
+    if cat == 10 && !searching { super::maybe_scroll_anchor(ui, ctx, "files_exclude"); }
+    if (searching || cat == 10) && in_sub("files_exclude") && matches_setting(q, "files.exclude", &["files.exclude", "exclude", "ausschluss", "ignore", "target", "node_modules"]) {
         let mut reset = false;
         shown += setting_card(
             ui,
@@ -229,6 +236,97 @@ pub(super) fn render(
             },
         );
         if reset { p.files_exclude = def.files_exclude.clone(); }
+    }
+
+    if cat == 1 && !searching { super::maybe_scroll_anchor(ui, ctx, "ed_rendering"); }
+    if (searching || cat == 1) && in_sub("ed_font") && matches_setting(q, "editor.rendering", &["ligature", "smooth", "scroll", "wrap", "spalte", "column"]) {
+        let mut reset = false;
+        let modified = p.font_ligatures != def.font_ligatures
+            || p.smooth_scrolling != def.smooth_scrolling
+            || p.word_wrap_column != def.word_wrap_column;
+        shown += setting_card(
+            ui,
+            "editor.rendering",
+            m.strings.tr("Editor: Rendering & Wrap Column", "Editor: Darstellung & Umbruch-Spalte"),
+            m.strings.tr("Font ligatures, smooth scrolling, and word-wrap guide column.", "Schrift-Ligaturen, sanftes Scrollen und Zielspalte für den Wortumbruch."),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.font_ligatures, m.strings.tr("Font ligatures", "Schrift-Ligaturen"));
+                    ui.checkbox(&mut p.smooth_scrolling, m.strings.tr("Smooth scrolling", "Sanftes Scrollen"));
+                    ui.label(m.strings.tr("Wrap column:", "Umbruch-Spalte:"));
+                    ui.add(egui::Slider::new(&mut p.word_wrap_column, 60..=200));
+                });
+            },
+        );
+        if reset {
+            p.font_ligatures = def.font_ligatures;
+            p.smooth_scrolling = def.smooth_scrolling;
+            p.word_wrap_column = def.word_wrap_column;
+        }
+    }
+
+    if (searching || cat == 1) && in_sub("ed_assist") && matches_setting(q, "editor.whitespaceAndQuotes", &["whitespace", "leerzeichen", "quotes", "anführungszeichen"]) {
+        let mut reset = false;
+        let modified = p.render_whitespace_mode != def.render_whitespace_mode || p.auto_closing_quotes != def.auto_closing_quotes;
+        shown += setting_card(
+            ui,
+            "editor.whitespaceAndQuotes",
+            m.strings.tr("Editor: Whitespace & Auto-Quotes", "Editor: Leerzeichen-Modus & Auto-Quotes"),
+            m.strings.tr("Controls whitespace visibility mode and automatic closing quotes.", "Steuert den Sichtbarkeitsmodus für Leerzeichen und automatische Anführungszeichen."),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.selectable_value(&mut p.render_whitespace_mode, 0, m.strings.tr("Off", "Aus"));
+                    ui.selectable_value(&mut p.render_whitespace_mode, 1, m.strings.tr("Boundary", "Rand/Auswahl"));
+                    ui.selectable_value(&mut p.render_whitespace_mode, 2, m.strings.tr("All", "Alle"));
+                    ui.separator();
+                    ui.checkbox(&mut p.auto_closing_quotes, m.strings.tr("Auto-close quotes", "Anführungszeichen schließen"));
+                });
+            },
+        );
+        if reset {
+            p.render_whitespace_mode = def.render_whitespace_mode;
+            p.auto_closing_quotes = def.auto_closing_quotes;
+        }
+    }
+
+    if cat == 10 && !searching { super::maybe_scroll_anchor(ui, ctx, "files_encoding"); }
+    if (searching || cat == 10) && in_sub("files_exclude") && matches_setting(q, "files.hotExitAndEncoding", &["hot", "exit", "encoding", "utf", "size", "suche"]) {
+        let mut reset = false;
+        let modified = p.files_hot_exit != def.files_hot_exit
+            || p.files_encoding != def.files_encoding
+            || p.files_max_search_kb != def.files_max_search_kb;
+        shown += setting_card(
+            ui,
+            "files.hotExitAndEncoding",
+            m.strings.tr("Files: Hot Exit, Encoding & Search Limit", "Dateien: Hot-Exit, Kodierung & Suchlimit"),
+            m.strings.tr("Remember unsaved tabs on exit, default file encoding, and max file size for workspace search.", "Ungespeicherte Tabs merken, Standard-Kodierung und max. Dateigröße in KB für die Suche."),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.files_hot_exit, m.strings.tr("Hot Exit", "Hot-Exit aktiv"));
+                    ui.separator();
+                    ui.selectable_value(&mut p.files_encoding, 0, "UTF-8");
+                    ui.selectable_value(&mut p.files_encoding, 1, "UTF-8 BOM");
+                    ui.selectable_value(&mut p.files_encoding, 2, "ISO-8859-1");
+                    ui.separator();
+                    ui.label(m.strings.tr("Max search KB:", "Max. KB:"));
+                    ui.add(egui::Slider::new(&mut p.files_max_search_kb, 128..=16384));
+                });
+            },
+        );
+        if reset {
+            p.files_hot_exit = def.files_hot_exit;
+            p.files_encoding = def.files_encoding;
+            p.files_max_search_kb = def.files_max_search_kb;
+        }
     }
 
     shown

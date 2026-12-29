@@ -121,13 +121,14 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     let repo_map_block = m
         .workspace_root
         .as_deref()
-        .map(|ws| crate::workspace_tools::build_repo_map(ws, 4500))
+        .map(|ws| crate::workspace_tools::build_repo_map(ws, crate::ui::settings::live::repo_map_token_budget()))
         .filter(|s| !s.is_empty())
         .map(|s| format!("\n\n{}", s))
         .unwrap_or_default();
     let sys_prompt = format!(
-        "{}{}{}{}\nVerfügbare Tools: {}",
+        "{}{}{}{}{}\nVerfügbare Tools: {}",
         crate::agent::combined_system_prompt(&m.active_roles),
+        crate::ui::settings::live::ai_system_hint_block(),
         learning_addon,
         arch_hint,
         repo_map_block,

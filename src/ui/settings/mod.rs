@@ -1,7 +1,13 @@
 mod editor_tab;
 mod flags;
 mod getters;
+mod info_panel;
+mod info_texts;
+mod info_texts_en;
 mod json_view;
+mod nav;
+mod prefs_io;
+pub mod live;
 mod prefs;
 mod storage;
 mod system_tab;
@@ -23,25 +29,6 @@ use flags::{
 };
 #[allow(unused_imports)]
 use widgets::{matches_query, setting_header, TEXT_MUTED};
-
-fn paint_settings_chevron(ui: &mut egui::Ui, open: bool, color: egui::Color32) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-    let c = rect.center();
-    let pts = if open {
-        vec![
-            egui::pos2(c.x - 3.5, c.y - 1.5),
-            egui::pos2(c.x + 3.5, c.y - 1.5),
-            egui::pos2(c.x, c.y + 3.0),
-        ]
-    } else {
-        vec![
-            egui::pos2(c.x - 1.5, c.y - 3.5),
-            egui::pos2(c.x + 3.0, c.y),
-            egui::pos2(c.x - 1.5, c.y + 3.5),
-        ]
-    };
-    ui.painter().add(egui::Shape::convex_polygon(pts, color, egui::Stroke::NONE));
-}
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if !m.show_settings {
@@ -67,16 +54,22 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     let workspace_scope = scope == 1;
 
     let mut open = m.show_settings;
+    let win_pal = crate::ui::theme::current(ctx);
     egui::Window::new(format!("⚙ {}", m.strings.tr("Settings", "Einstellungen")))
         .id(egui::Id::new("codecraft_settings_window"))
         .open(&mut open)
         .default_size([960.0, 600.0])
+        .frame(
+            egui::Frame::window(&ctx.style())
+                .fill(win_pal.bg_editor)
+                .stroke(egui::Stroke::new(1.0_f32, win_pal.border)),
+        )
         .resizable(true)
         .show(ctx, |ui| {
             ui.add_space(4.0);
             // Suchleiste + Filter-Chips (@modified / @id:)
             ui.horizontal(|ui| {
-                let search_w = (ui.available_width() - 165.0).max(150.0);
+                let search_w = (ui.available_width() - 235.0).max(150.0);
                 ui.add_sized(
                     [search_w, 24.0],
                     egui::TextEdit::singleline(&mut m.settings_search).hint_text(m.strings.tr(
@@ -114,6 +107,16 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             .unwrap_or_else(|_| storage::build_settings_json_string(ctx, m, workspace_scope));
                         json_err.clear();
                     }
+                }
+                let info_toggle_id = egui::Id::new("cc_settings_show_info");
+                let mut show_info: bool = ctx.data(|d| d.get_temp(info_toggle_id).unwrap_or(true));
+                if ui
+                    .selectable_label(show_info, "ⓘ Info")
+                    .on_hover_text(m.strings.tr("Toggle setting details panel", "Info-Seitenfenster ein-/ausblenden"))
+                    .clicked()
+                {
+                    show_info = !show_info;
+                    ctx.data_mut(|d| d.insert_temp(info_toggle_id, show_info));
                 }
             });
 
@@ -181,132 +184,50 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             if json_mode {
                 json_view::render(ui, ctx, m, workspace_scope, &mut json_buf, &mut json_err);
             } else {
-                // Kategoriebaum (Hauptkategorien + Unterpunkte)
-                type SettingsCategory<'a> = (usize, &'a str, &'a [(&'a str, &'a str)]);
-                let categories: [SettingsCategory<'_>; 12] = [
-                    (0, m.strings.tr("Commonly Used", "Am häufigsten verwendet"), &[]),
-                    (
-                        1,
-                        m.strings.tr("Text Editor", "Text-Editor"),
-                        &[
-                            ("ed_font", m.strings.tr("Font & Lines", "Schrift & Zeilen")),
-                            ("ed_cursor", m.strings.tr("Cursor", "Cursor")),
-                            ("ed_assist", m.strings.tr("Indentation & Assist", "Einrückung & Hilfen")),
-                            ("ed_minimap", m.strings.tr("Minimap & View", "Minimap & Ansicht")),
-                        ],
-                    ),
-                    (2, m.strings.tr("Themes & Colors", "Designs & Farben"), &[]),
-                    (
-                        3,
-                        m.strings.tr("Workbench", "Workbench"),
-                        &[
-                            ("wb_tabs", m.strings.tr("Tabs & Grouping", "Tabs & Gruppierung")),
-                            ("wb_chrome", m.strings.tr("Chrome & Bars", "Leisten & Chrome")),
-                        ],
-                    ),
-                    (4, m.strings.tr("Window", "Fenster"), &[]),
-                    (
-                        10,
-                        m.strings.tr("Files", "Dateien"),
-                        &[
-                            ("files_autosave", m.strings.tr("Auto Save", "Auto-Save")),
-                            ("files_eol", m.strings.tr("Line Endings", "Zeilenenden")),
-                            ("files_exclude", m.strings.tr("Exclude Patterns", "Ausschlussmuster")),
-                        ],
-                    ),
-                    (
-                        11,
-                        m.strings.tr("Terminal", "Terminal"),
-                        &[
-                            ("term_profile", m.strings.tr("Profiles", "Profile")),
-                            ("term_behavior", m.strings.tr("Scrollback & Cursor", "Scrollback & Cursor")),
-                        ],
-                    ),
-                    (
-                        5,
-                        m.strings.tr("Chat & AI Agent", "Chat & KI-Agent"),
-                        &[("chat_context", m.strings.tr("Context & Output", "Kontext & Ausgabe"))],
-                    ),
-                    (
-                        6,
-                        m.strings.tr("Features & LSP", "Features & LSP"),
-                        &[("feat_lsp", m.strings.tr("LSP, Search & Git", "LSP, Suche & Git"))],
-                    ),
-                    (7, m.strings.tr("Application", "Anwendung"), &[]),
-                    (8, m.strings.tr("Security", "Sicherheit"), &[]),
-                    (9, m.strings.tr("Extensions", "Erweiterungen"), &[]),
-                ];
-
                 let raw_q = m.settings_search.trim().to_lowercase();
                 let only_modified = raw_q.contains("@modified");
                 let q = raw_q.replace("@modified", "").trim().to_string();
+                let cat_title = nav::render_nav_panel(ui, ctx, m, &mut active_sub);
 
-                egui::SidePanel::left("settings_nav_panel")
-                    .default_width(205.0)
-                    .width_range(160.0..=260.0)
-                    .resizable(true)
+                let show_info: bool = ctx.data(|d| d.get_temp(egui::Id::new("cc_settings_show_info")).unwrap_or(true));
+                if show_info {
+                    let cat_title_info = cat_title.as_str();
+                    egui::SidePanel::right("settings_info_panel")
+                        .default_width(250.0)
+                        .width_range(200.0..=340.0)
+                        .resizable(true)
+                        .frame(
+                            egui::Frame::none()
+                                .fill(win_pal.bg_chrome)
+                                .inner_margin(egui::Margin::symmetric(10.0, 10.0))
+                                .stroke(egui::Stroke::new(1.0_f32, win_pal.border)),
+                        )
+                        .show_inside(ui, |ui| {
+                            info_panel::render_info_panel(ui, ctx, m, cat_title_info, &active_sub);
+                        });
+                }
+
+                egui::CentralPanel::default()
+                    .frame(
+                        egui::Frame::none()
+                            .fill(win_pal.bg_editor)
+                            .inner_margin(egui::Margin {
+                                left: 14.0,
+                                right: 2.0,
+                                top: 10.0,
+                                bottom: 10.0,
+                            }),
+                    )
                     .show_inside(ui, |ui| {
-                        egui::ScrollArea::vertical()
-                            .id_salt("settings_cats")
-                            .show(ui, |ui| {
-                                for &(cat_id, label, subs) in &categories {
-                                    let is_sel = m.settings_category == cat_id;
-                                    let selected = is_sel && active_sub.is_empty();
-                                    let mut clicked = false;
-                                    let row = ui.horizontal(|ui| {
-                                        if subs.is_empty() {
-                                            ui.add_space(14.0);
-                                        } else {
-                                            let col = if selected {
-                                                ui.visuals().selection.stroke.color
-                                            } else {
-                                                ui.visuals().text_color()
-                                            };
-                                            paint_settings_chevron(ui, is_sel, col);
-                                        }
-                                        if ui.selectable_label(selected, label).clicked() {
-                                            clicked = true;
-                                        }
-                                    });
-                                    if row.response.clicked() || clicked {
-                                        m.settings_category = cat_id;
-                                        active_sub.clear();
-                                        m.settings_search.clear();
-                                    }
-                                    if is_sel && !subs.is_empty() {
-                                        for &(sub_tag, sub_lbl) in subs {
-                                            ui.horizontal(|ui| {
-                                                ui.add_space(28.0);
-                                                if ui
-                                                    .selectable_label(
-                                                        active_sub == sub_tag,
-                                                        RichText::new(sub_lbl).size(11.5),
-                                                    )
-                                                    .clicked()
-                                                {
-                                                    active_sub = sub_tag.to_string();
-                                                    m.settings_search.clear();
-                                                }
-                                            });
-                                        }
-                                    }
-                                }
-                            });
-                    });
-
-                egui::CentralPanel::default().show_inside(ui, |ui| {
                     egui::ScrollArea::vertical()
                         .id_salt("settings_body")
+                        .auto_shrink([false, false])
                         .show(ui, |ui| {
                             let cat = m.settings_category;
-                            let cat_title = categories
-                                .iter()
-                                .find(|(id, _, _)| *id == cat)
-                                .map(|(_, l, _)| *l)
-                                .unwrap_or("Settings");
+
 
                             if q.is_empty() && !only_modified {
-                                ui.heading(cat_title);
+                                ui.heading(&cat_title);
                             } else if only_modified && q.is_empty() {
                                 ui.heading(m.strings.tr("Modified Settings", "Geänderte Einstellungen"));
                             } else {
@@ -318,24 +239,20 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             }
                             ui.add_space(10.0);
 
+                            ctx.data_mut(|d| d.insert_temp(egui::Id::new("cc_settings_only_modified"), only_modified));
+                            let searching = !q.is_empty() || only_modified;
                             let mut shown = 0usize;
-                            let show_legacy = !only_modified && active_sub.is_empty() && !q.starts_with("@id:");
-                            if show_legacy {
-                                if !q.is_empty() || cat == 0 || cat == 1 {
-                                    shown += editor_tab::render(ui, ctx, m, cat, &q);
-                                }
-                                if !q.is_empty() || cat == 2 {
-                                    shown += theme_tab::render_custom_palette(ui, ctx, m, cat, &q);
-                                }
-                                if !q.is_empty() || matches!(cat, 3..=5) {
-                                    shown += workbench_tab::render(ui, ctx, m, cat, &q);
-                                }
-                                if !q.is_empty() || matches!(cat, 6..=9) {
-                                    shown += system_tab::render(ui, ctx, m, cat, &q);
-                                }
-                                if cat == 11 && q.is_empty() {
-                                    shown += render_ide_terminal_options(ui, ctx, m, "");
-                                }
+                            if searching || cat == 0 || cat == 1 {
+                                shown += editor_tab::render(ui, ctx, m, cat, &q);
+                            }
+                            if searching || cat == 2 {
+                                shown += theme_tab::render_custom_palette(ui, ctx, m, cat, &q);
+                            }
+                            if searching || matches!(cat, 3..=5) {
+                                shown += workbench_tab::render(ui, ctx, m, cat, &q);
+                            }
+                            if searching || matches!(cat, 6..=9) {
+                                shown += system_tab::render_with_sub(ui, ctx, m, cat, &q, &active_sub);
                             }
                             shown += sections::render_all(ui, ctx, m, sections::SectionCtx { cat, sub: &active_sub, q: &q, only_modified, workspace_scope });
 

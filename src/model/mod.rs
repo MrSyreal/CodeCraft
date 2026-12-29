@@ -60,6 +60,7 @@ pub struct CodeCraftModel {
     pub bottom_panel_height: f32,
     pub sidebar_mode: SidebarMode,
     pub bottom_tab: BottomTab,
+    pub simulator: crate::simulator::SimulatorState,
     pub word_wrap: bool,
     pub disabled_breakpoints: std::collections::HashMap<PathBuf, std::collections::BTreeSet<usize>>,
     pub last_edit_location: Option<(usize, usize)>,

@@ -40,7 +40,7 @@ pub(super) fn render_terminal_pane(
                 egui::Event::Text(text) => {
                     if !text.is_empty() {
                         session.pty.clear_selection();
-                        session.pty.send_bytes(text.as_bytes());
+                        session.pty.send_text_input(&text);
                     }
                 }
                 egui::Event::Paste(text) => {
@@ -133,12 +133,12 @@ pub(super) fn render_terminal_pane(
                                     session.pty.restart(workspace_root);
                                 } else {
                                     session.pty.clear_selection();
-                                    session.pty.send_bytes(b"\r");
+                                    session.pty.send_enter();
                                 }
                             }
                             egui::Key::Backspace => {
                                 session.pty.clear_selection();
-                                session.pty.send_bytes(b"\x7f");
+                                session.pty.send_backspace();
                             }
                             egui::Key::Tab => session.pty.send_bytes(b"\t"),
                             egui::Key::Escape => {
@@ -176,7 +176,7 @@ pub(super) fn render_terminal_pane(
 
     egui::Frame::none()
         .fill(crate::ui::theme::current(ui.ctx()).bg_editor)
-        .stroke(egui::Stroke::new(if has_focus { 1.0_f32 } else { 0.5_f32 }, border_col))
+        .stroke(egui::Stroke::new(1.0_f32, border_col))
         .rounding(egui::Rounding::ZERO)
         .inner_margin(egui::Margin::symmetric(10.0, 6.0))
         .show(ui, |ui| {
@@ -239,7 +239,7 @@ pub(super) fn render_terminal_pane(
             let font_id = egui::FontId::monospace(font_size);
             let char_w = ui.fonts(|f| f.glyph_width(&font_id, 'M')).max(1.0);
             let row_h = ui.fonts(|f| f.row_height(&font_id)).max(1.0);
-            let dyn_cols = ((avail.x - 16.0).max(120.0) / char_w).floor() as u16;
+            let dyn_cols = ((avail.x - 24.0).max(120.0) / char_w).floor() as u16;
             let dyn_rows = ((avail.y - 8.0).max(60.0) / row_h).floor() as u16;
             session.pty.resize(dyn_rows, dyn_cols);
 

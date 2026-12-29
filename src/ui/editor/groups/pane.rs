@@ -17,10 +17,24 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                 ui.fonts(|f| f.layout_job(job))
             };
 
-            egui::ScrollArea::both()
-                .id_salt(("group_scroll", g_idx))
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
+            let map_w = super::minimap::minimap_layout_width(ui, &tab.content);
+            let editor_w = (ui.available_width() - map_w).max(120.0);
+            let editor_h = ui.available_height();
+            let pending_scroll_y = super::minimap::take_scroll_req(ui.ctx(), g_idx);
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                let scroll_out = ui
+                    .allocate_ui_with_layout(
+                        egui::vec2(editor_w, editor_h),
+                        egui::Layout::top_down(egui::Align::Min),
+                        |ui| {
+                            let mut sa = egui::ScrollArea::both()
+                                .id_salt(("group_scroll", g_idx))
+                                .auto_shrink([false, false]);
+                            if let Some(sy) = pending_scroll_y {
+                                sa = sa.vertical_scroll_offset(sy);
+                            }
+                            sa.show(ui, |ui| {
                     ui.horizontal_top(|ui| {
                         let line_count = tab.content.lines().count().max(1);
                         let git_diffs = tab.path.as_ref().map(|p| crate::git::diff_lines(p)).unwrap_or_default();
@@ -343,11 +357,18 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                         }
                         let active_line = m.editor_cursor_line.max(1);
                         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("cc_active_line", g_idx)), active_line));
-                        if crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
-                            super::minimap::render_editor_minimap(ui, &tab.content, active_line);
-                        }
                     });
-                });
+                            })
+                        },
+                    )
+                    .inner;
+                if map_w > 0.0 {
+                    super::minimap::render_editor_minimap(
+                        ui, g_idx, &tab.content, &g_fname, m.editor_cursor_line.max(1),
+                        scroll_out.state.offset.y, scroll_out.content_size.y, scroll_out.inner_rect.height(),
+                    );
+                }
+            });
         }
     }
 }

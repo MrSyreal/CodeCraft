@@ -117,3 +117,148 @@ pub fn blend(a: Color32, b: Color32, t: f32) -> Color32 {
     let mix = |x: u8, y: u8| ((x as f32) * (1.0 - t) + (y as f32) * t).round().clamp(0.0, 255.0) as u8;
     Color32::from_rgb(mix(a.r(), b.r()), mix(a.g(), b.g()), mix(a.b(), b.b()))
 }
+
+fn chrome_button_frame(
+    ui: &mut egui::Ui,
+    size: egui::Vec2,
+    active: bool,
+    tooltip: &str,
+) -> (egui::Rect, egui::Response, Color32) {
+    let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+    let resp = resp
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(tooltip);
+    let pal = current(ui.ctx());
+    if ui.is_rect_visible(rect) {
+        if resp.hovered() {
+            ui.painter()
+                .rect_filled(rect.shrink(1.0), egui::Rounding::same(3.0), pal.hover_bg);
+        } else if active {
+            ui.painter().rect_filled(
+                rect.shrink(1.0),
+                egui::Rounding::same(3.0),
+                pal.accent.linear_multiply(0.18),
+            );
+        }
+    }
+    let fg = if resp.hovered() {
+        pal.text_bright
+    } else if active {
+        pal.accent
+    } else {
+        pal.text_muted
+    };
+    (rect, resp, fg)
+}
+
+pub fn chrome_close_button(ui: &mut egui::Ui, tooltip: &str) -> egui::Response {
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(18.0, 18.0), false, tooltip);
+    if ui.is_rect_visible(rect) {
+        let c = rect.center();
+        let d = 3.4_f32;
+        let stroke = egui::Stroke::new(1.3_f32, fg);
+        ui.painter().line_segment([egui::pos2(c.x - d, c.y - d), egui::pos2(c.x + d, c.y + d)], stroke);
+        ui.painter().line_segment([egui::pos2(c.x - d, c.y + d), egui::pos2(c.x + d, c.y - d)], stroke);
+    }
+    resp
+}
+
+pub fn chrome_plus_button(ui: &mut egui::Ui, tooltip: &str) -> egui::Response {
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(22.0, 22.0), false, tooltip);
+    if ui.is_rect_visible(rect) {
+        let c = rect.center();
+        let d = 4.5_f32;
+        let stroke = egui::Stroke::new(1.4_f32, fg);
+        ui.painter().line_segment([egui::pos2(c.x - d, c.y), egui::pos2(c.x + d, c.y)], stroke);
+        ui.painter().line_segment([egui::pos2(c.x, c.y - d), egui::pos2(c.x, c.y + d)], stroke);
+    }
+    resp
+}
+
+pub fn chrome_dots_button(ui: &mut egui::Ui, tooltip: &str) -> egui::Response {
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(22.0, 22.0), false, tooltip);
+    if ui.is_rect_visible(rect) {
+        let c = rect.center();
+        for dx in [-4.2_f32, 0.0_f32, 4.2_f32] {
+            ui.painter().circle_filled(egui::pos2(c.x + dx, c.y), 1.25_f32, fg);
+        }
+    }
+    resp
+}
+
+pub fn chrome_split_button(ui: &mut egui::Ui, active: bool, tooltip: &str) -> egui::Response {
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(22.0, 22.0), active, tooltip);
+    if ui.is_rect_visible(rect) {
+        let r = rect.shrink2(egui::vec2(4.5, 5.0));
+        let stroke = egui::Stroke::new(1.25_f32, fg);
+        ui.painter().rect_stroke(r, egui::Rounding::same(1.5), stroke);
+        ui.painter().line_segment(
+            [egui::pos2(r.center().x, r.top()), egui::pos2(r.center().x, r.bottom())],
+            stroke,
+        );
+    }
+    resp
+}
+
+pub fn chrome_minimap_button(ui: &mut egui::Ui, active: bool, tooltip: &str) -> egui::Response {
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(22.0, 22.0), active, tooltip);
+    if ui.is_rect_visible(rect) {
+        let r = rect.shrink2(egui::vec2(4.0, 5.0));
+        let stroke = egui::Stroke::new(1.2_f32, fg);
+        ui.painter().rect_stroke(r, egui::Rounding::same(1.5), stroke);
+        let div_x = r.right() - 4.5;
+        ui.painter().line_segment([egui::pos2(div_x, r.top()), egui::pos2(div_x, r.bottom())], stroke);
+        for dy in [3.0_f32, 6.0_f32, 9.0_f32] {
+            let y = r.top() + dy;
+            if y < r.bottom() - 1.0 {
+                ui.painter().line_segment(
+                    [egui::pos2(div_x + 1.5, y), egui::pos2(r.right() - 1.5, y)],
+                    egui::Stroke::new(1.1_f32, fg),
+                );
+            }
+        }
+    }
+    resp
+}
+
+pub fn chrome_icon_button(ui: &mut egui::Ui, label: &str, active: bool, tooltip: &str) -> egui::Response {
+    let w = if label.chars().count() <= 1 {
+        22.0
+    } else {
+        (label.chars().count() as f32 * 7.2 + 10.0).max(24.0)
+    };
+    let (rect, resp, fg) = chrome_button_frame(ui, egui::vec2(w, 22.0), active, tooltip);
+    if ui.is_rect_visible(rect) {
+        let font_sz = if label.chars().count() <= 1 { 13.0 } else { 11.0 };
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            egui::FontId::proportional(font_sz),
+            fg,
+        );
+    }
+    resp
+}
+
+pub fn chrome_popup_style(ui: &mut egui::Ui) {
+    let pal = current(ui.ctx());
+    ui.spacing_mut().button_padding = egui::vec2(8.0, 4.0);
+    ui.spacing_mut().item_spacing.y = 2.0;
+    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+    let v = ui.visuals_mut();
+    v.button_frame = false;
+    v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
+    v.widgets.inactive.bg_fill = Color32::TRANSPARENT;
+    v.widgets.inactive.rounding = egui::Rounding::same(4.0);
+    v.widgets.hovered.weak_bg_fill = pal.hover_bg;
+    v.widgets.hovered.bg_fill = pal.hover_bg;
+    v.widgets.hovered.bg_stroke = egui::Stroke::NONE;
+    v.widgets.hovered.rounding = egui::Rounding::same(4.0);
+    v.widgets.active.weak_bg_fill = pal.hover_bg;
+    v.widgets.active.bg_fill = pal.hover_bg;
+    v.widgets.active.rounding = egui::Rounding::same(4.0);
+    v.widgets.open.weak_bg_fill = pal.hover_bg;
+    v.widgets.open.bg_fill = pal.hover_bg;
+    v.widgets.open.rounding = egui::Rounding::same(4.0);
+}

@@ -79,7 +79,7 @@ pub(super) fn build_anthropic_body(
     let mut body = serde_json::json!({
         "model": model,
         "max_tokens": 8192,
-        "temperature": 0.1,
+        "temperature": crate::ui::settings::live::ai_temperature_json(),
         "messages": user_msgs
     });
     if stream {
@@ -218,7 +218,7 @@ pub fn send_chat_request(
             let body = serde_json::json!({
                 "model": model_name,
                 "messages": messages,
-                "temperature": 0.1
+                "temperature": crate::ui::settings::live::ai_temperature_json()
             });
             let key_opt = profile.resolved_api_key();
             let resp = post_json_with_retry(&url, key_opt.as_deref(), &body, "OpenAI-API-Fehler")?;
@@ -369,7 +369,7 @@ pub(super) fn ollama_options(model: &str) -> serde_json::Value {
         16384
     };
     serde_json::json!({
-        "temperature": 0.1,
+        "temperature": crate::ui::settings::live::ai_temperature_json(),
         "num_ctx": num_ctx
     })
 }

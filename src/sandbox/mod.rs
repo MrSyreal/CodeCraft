@@ -42,7 +42,7 @@ pub fn bwrap_available() -> bool {
 }
 
 pub fn active_backend() -> SandboxBackend {
-    if bwrap_available() {
+    if crate::ui::settings::live::sandbox_bwrap_enabled() && bwrap_available() {
         SandboxBackend::Bubblewrap
     } else {
         SandboxBackend::HostFallback
@@ -59,19 +59,21 @@ pub fn run_shell_command(
 ) -> Result<SandboxedOutput, String> {
     let ws = std::fs::canonicalize(workspace).unwrap_or_else(|_| workspace.to_path_buf());
 
-    if bwrap_available() {
+    if crate::ui::settings::live::sandbox_bwrap_enabled() && bwrap_available() {
         let mut c = Command::new("bwrap");
         c.arg("--die-with-parent")
             .arg("--new-session")
             .arg("--unshare-pid");
-        if !allow_network {
+        if !allow_network && crate::ui::settings::live::sandbox_unshare_net() {
             c.arg("--unshare-net");
         }
 
+        if crate::ui::settings::live::sandbox_readonly_mounts() {
         for ro in ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"] {
             if Path::new(ro).exists() {
                 c.args(["--ro-bind", ro, ro]);
             }
+        }
         }
         c.args(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]);
 

@@ -64,6 +64,7 @@ impl Default for CodeCraftModel {
             bottom_panel_height: 200.0,
             sidebar_mode: SidebarMode::Explorer,
             bottom_tab: BottomTab::Terminal,
+            simulator: crate::simulator::SimulatorState::default(),
             word_wrap: false,
             disabled_breakpoints: std::collections::HashMap::new(),
             last_edit_location: None,

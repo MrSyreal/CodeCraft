@@ -137,7 +137,7 @@ impl PtyTerminal {
         };
 
         let mut last_err: Option<String> = None;
-        let mut spawned = false;
+        let mut spawned_child: Option<Box<dyn portable_pty::Child + Send>> = None;
         for shell in &candidates {
             let mut cmd = CommandBuilder::new(shell);
             if shell.ends_with("python3") || shell == "python3" {
@@ -149,15 +149,15 @@ impl PtyTerminal {
                 cmd.cwd(dir);
             }
             match pair.slave.spawn_command(cmd) {
-                Ok(_) => {
-                    spawned = true;
+                Ok(child) => {
+                    spawned_child = Some(child);
                     break;
                 }
                 Err(e) => last_err = Some(format!("{} ({})", shell, e)),
             }
         }
 
-        if !spawned {
+        if spawned_child.is_none() {
             let reason = last_err.unwrap_or_else(|| "PTY spawn failed".into());
             self.start_pipe_fallback(cwd, &candidates, &reason);
             return;
@@ -171,7 +171,17 @@ impl PtyTerminal {
                 return;
             }
         };
-        let writer = pair.master.take_writer().ok();
+        let writer = match pair.master.take_writer() {
+            Ok(w) => Some(w),
+            Err(e) => {
+                if let Some(mut c) = spawned_child.take() {
+                    let _ = c.kill();
+                    let _ = c.wait();
+                }
+                self.start_pipe_fallback(cwd, &candidates, &format!("PTY writer: {}", e));
+                return;
+            }
+        };
         let (tx, rx) = channel();
 
         thread::spawn(move || {
@@ -188,23 +198,66 @@ impl PtyTerminal {
         self.master = Some(pair.master);
         self.writer = writer;
         self.rx = Some(rx);
+        self.pty_child = spawned_child;
         self.running = true;
         self.exited = false;
         self.pipe_mode = false;
+        self.pipe_line_buf.clear();
     }
 
     pub fn send_bytes(&mut self, bytes: &[u8]) {
         if !self.running {
-            self.start(None);
+            return;
         }
         if let Some(w) = &mut self.writer {
-            let _ = w.write_all(bytes);
-            let _ = w.flush();
+            if w.write_all(bytes).is_err() || w.flush().is_err() {
+                self.running = false;
+                self.exited = true;
+                self.writer = None;
+                self.feed_str("\r\n[Terminal-Eingabe getrennt — Enter zum Neustarten]\r\n");
+            }
+        }
+    }
+
+    pub fn send_text_input(&mut self, text: &str) {
+        if self.pipe_mode {
+            self.pipe_line_buf.push_str(text);
+            self.feed_str(text);
+        } else {
+            self.send_bytes(text.as_bytes());
+        }
+    }
+
+    pub fn send_enter(&mut self) {
+        if self.pipe_mode {
+            let line = std::mem::take(&mut self.pipe_line_buf);
+            self.feed_str("\r\n");
+            let eol = if cfg!(target_os = "windows") { "\r\n" } else { "\n" };
+            self.send_bytes(format!("{}{}", line, eol).as_bytes());
+        } else {
+            self.send_bytes(b"\r");
+        }
+    }
+
+    pub fn send_backspace(&mut self) {
+        if self.pipe_mode {
+            if self.pipe_line_buf.pop().is_some() {
+                self.feed_str("\x08 \x08");
+            }
+        } else {
+            self.send_bytes(b"\x7f");
         }
     }
 
     pub fn send_line(&mut self, line: &str) {
-        let eol = if self.pipe_mode { "\n" } else { "\r" };
+        let eol = if self.pipe_mode {
+            if cfg!(target_os = "windows") { "\r\n" } else { "\n" }
+        } else {
+            "\r"
+        };
+        if self.pipe_mode {
+            self.feed_str(&format!("{}\r\n", line));
+        }
         self.send_bytes(format!("{}{}", line, eol).as_bytes());
     }
 
@@ -227,9 +280,19 @@ impl PtyTerminal {
     }
 
     pub fn restart_with_shell(&mut self, cwd: Option<&std::path::Path>, shell_override: Option<&str>) {
+        if let Some(mut child) = self.pipe_child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        if let Some(mut child) = self.pty_child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
         self.master = None;
         self.writer = None;
         self.rx = None;
+        self.pending_responses.clear();
+        self.pipe_line_buf.clear();
         self.running = false;
         self.exited = false;
         self.clear_selection();
@@ -278,6 +341,12 @@ impl PtyTerminal {
         let had_chunks = !chunks.is_empty();
         for chunk in chunks {
             self.feed_str(&chunk);
+        }
+        if !self.pending_responses.is_empty() {
+            let replies = std::mem::take(&mut self.pending_responses);
+            for r in replies {
+                self.send_bytes(&r);
+            }
         }
         if had_chunks && self.search_open && !self.search_query.is_empty() {
             self.update_search(false);

@@ -7,7 +7,7 @@ use crate::ui::editor::TEXT_MUTED;
 
 use super::{GroupTabActions, TabBarLayout, tab_group_key, group_accent_color};
 
-pub(super) fn render_tab_menus(
+pub(super) fn render_left_tab_controls(
     ui: &mut egui::Ui,
     ctx: &egui::Context, m: &mut CodeCraftModel,
     layout: &TabBarLayout,
@@ -15,7 +15,6 @@ pub(super) fn render_tab_menus(
     actions: &mut GroupTabActions<'_>,
 ) {
     let g_idx = layout.g_idx;
-    let num_groups = layout.num_groups;
     let g_active_pos = layout.g_active_pos;
     let item_count = layout.item_count;
     let group_tabs = &layout.group_tabs;
@@ -23,11 +22,8 @@ pub(super) fn render_tab_menus(
     let has_welcome = layout.has_welcome;
     let show_welcome_inline = layout.show_welcome_inline;
     let is_hamburger_tabs = layout.is_hamburger_tabs;
-    let compact_right = layout.compact_right;
     let group_mode_id = layout.group_mode_id;
-    let pending_split = &mut *actions.pending_split;
     let pending_close_tab = &mut *actions.pending_close_tab;
-    let pending_close_group = &mut *actions.pending_close_group;
     let pending_focus_group = &mut *actions.pending_focus_group;
 
     // Overflow-Button für Tabs (••• oder ☰) + Gruppierungsansicht
@@ -52,6 +48,7 @@ pub(super) fn render_tab_menus(
             &ov_resp,
             egui::PopupCloseBehavior::CloseOnClickOutside,
             |ui| {
+                crate::ui::theme::chrome_popup_style(ui);
                 ui.set_min_width(240.0);
                 // Gruppierungs-Umschalter
                 ui.horizontal(|ui| {
@@ -158,127 +155,223 @@ pub(super) fn render_tab_menus(
 
     ui.add_space(4.0);
     if !is_hamburger_tabs {
-        ui.menu_button(RichText::new("+").size(15.0).color(TEXT_MUTED), |ui| {
-            if ui.button(m.strings.t("editor.new_untitled_file")).clicked() {
-                controller::execute_command(m, Command::NewTab, ctx);
-                m.ensure_groups();
-                ui.close_menu();
-            }
-            if ui.button("Neues Markdowndokument").clicked() {
-                controller::execute_command(m, Command::NewTab, ctx);
-                m.ensure_groups();
-                if let Some(t) = m.tabs.last_mut() {
-                    t.title = "Unbenannt.md".into();
+        let plus_id = ui.make_persistent_id(("cc_editor_new_tab_menu", g_idx));
+        let plus_resp = crate::ui::theme::chrome_plus_button(
+            ui,
+            m.strings.tr("New Tab / File", "Neuer Tab / Neue Datei"),
+        );
+        if plus_resp.clicked() {
+            ui.memory_mut(|mem| mem.toggle_popup(plus_id));
+        }
+        egui::popup_below_widget(
+            ui,
+            plus_id,
+            &plus_resp,
+            egui::PopupCloseBehavior::CloseOnClickOutside,
+            |ui| {
+                crate::ui::theme::chrome_popup_style(ui);
+                ui.set_min_width(210.0);
+                if ui.button(m.strings.t("editor.new_untitled_file")).clicked() {
+                    m.active_group = g_idx;
+                    *pending_focus_group = Some(g_idx);
+                    controller::execute_command(m, Command::NewTab, ctx);
+                    m.ensure_groups();
+                    let new_t = m.tabs.len().saturating_sub(1);
+                    if let Some(g) = m.groups.get_mut(g_idx) {
+                        if !g.tabs.contains(&new_t) {
+                            g.tabs.push(new_t);
+                        }
+                        g.active_tab = g.tabs.iter().position(|&i| i == new_t).unwrap_or(0);
+                    }
+                    m.welcome_active = false;
+                    ui.memory_mut(|mem| mem.close_popup());
                 }
-                ui.close_menu();
-            }
-            if ui.button("Neuer integrierter Browser").clicked() {
-                let _ = crate::platform::open_external("http://localhost:8000");
-                ui.close_menu();
-            }
-        });
+                if ui.button(m.strings.tr("New Markdown Document", "Neues Markdowndokument")).clicked() {
+                    m.active_group = g_idx;
+                    *pending_focus_group = Some(g_idx);
+                    controller::execute_command(m, Command::NewTab, ctx);
+                    m.ensure_groups();
+                    let new_t = m.tabs.len().saturating_sub(1);
+                    if let Some(t) = m.tabs.get_mut(new_t) {
+                        t.title = "Unbenannt.md".into();
+                    }
+                    if let Some(g) = m.groups.get_mut(g_idx) {
+                        if !g.tabs.contains(&new_t) {
+                            g.tabs.push(new_t);
+                        }
+                        g.active_tab = g.tabs.iter().position(|&i| i == new_t).unwrap_or(0);
+                    }
+                    m.welcome_active = false;
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+                if ui.button(m.strings.tr("Open Local Browser", "Neuer integrierter Browser")).clicked() {
+                    let _ = crate::platform::open_external("http://localhost:8000");
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+            },
+        );
     }
 
-    // Rechts: Split-Button (||) + Drei-Punkte-Menü (...) bzw. kompakt in …
-    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        ui.add_space(6.0);
-        ui.menu_button(RichText::new("…").size(16.0).color(TEXT_MUTED), |ui| {
-            if ui.button("Rechts teilen").clicked() {
-                *pending_split = Some(g_idx);
-                ui.close_menu();
-            }
-            ui.separator();
-            ui.menu_button(m.strings.tr("Tab Grouping", "Tab-Gruppierung"), |ui| {
-                for (mode_val, lbl) in [
-                    (0u8, m.strings.tr("None", "Keine")),
-                    (1u8, m.strings.tr("By Folder", "Nach Ordner")),
-                    (2u8, m.strings.tr("By File Type", "Nach Dateityp")),
-                ] {
-                    if ui.selectable_label(group_mode == mode_val, lbl).clicked() {
-                        group_mode = mode_val;
-                        ui.ctx().data_mut(|d| d.insert_persisted(group_mode_id, group_mode));
-                        ui.close_menu();
-                    }
-                }
-            });
-            ui.checkbox(&mut m.auto_save, "Auto-Save");
-            if let Some(&t_idx_m) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
-                let is_web = m
-                    .tabs
-                    .get(t_idx_m)
-                    .and_then(|t| t.path.as_ref())
-                    .and_then(|p| p.extension())
-                    .and_then(|e| e.to_str())
-                    .map(|e| matches!(e.to_ascii_lowercase().as_str(), "html" | "htm" | "php" | "svg"))
-                    .unwrap_or(false);
-                if is_web {
-                    ui.separator();
-                    if ui.button(m.strings.t("editor.view_code")).clicked() {
-                        m.html_preview_mode = 0;
-                        ui.close_menu();
-                    }
-                    if ui.button(m.strings.t("editor.view_split")).clicked() {
-                        m.html_preview_mode = 1;
-                        ui.close_menu();
-                    }
-                    if ui.button(m.strings.t("editor.view_preview")).clicked() {
-                        m.html_preview_mode = 2;
-                        ui.close_menu();
-                    }
-                    if ui.button(m.strings.t("editor.open_in_browser")).clicked() {
-                        if let Some(path) = m.tabs.get(t_idx_m).and_then(|t| t.path.clone()) {
-                            controller::open_in_system_browser(&path);
-                        }
-                        ui.close_menu();
-                    }
-                }
-            }
-            ui.separator();
-            if ui.button(m.strings.close_saved()).clicked() {
-                m.tabs.retain(|t| t.dirty);
-                m.ensure_groups();
-                ui.close_menu();
-            }
-            if ui.button(m.strings.close_all()).clicked() {
-                m.tabs.clear();
-                m.active_tab = 0;
-                m.show_welcome_tab = false;
-                m.welcome_active = false;
-                m.ensure_groups();
-                ui.close_menu();
-            }
-            if ui.button(m.strings.configure_editors()).clicked() {
-                controller::open_doc_file(m, "agents.json");
-                ui.close_menu();
-            }
-            if num_groups > 1 {
-                ui.separator();
-                if ui.button(m.strings.t("editor.close_group")).clicked() {
-                    *pending_close_group = Some(g_idx);
-                    ui.close_menu();
-                }
-            }
-        });
+}
 
-        if !compact_right {
-            if ui.small_button("||").on_hover_text("Editor rechts teilen").clicked() {
-                *pending_split = Some(g_idx);
-            }
-            if let Some(&t_idx_w) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
-                let is_web_w = m
-                    .tabs
-                    .get(t_idx_w)
-                    .and_then(|t| t.path.as_ref())
-                    .and_then(|p| p.extension())
-                    .and_then(|e| e.to_str())
-                    .map(|e| matches!(e.to_ascii_lowercase().as_str(), "html" | "htm" | "php" | "svg"))
-                    .unwrap_or(false);
-                if is_web_w && ui.small_button("🌐").on_hover_text(m.strings.t("editor.open_in_browser")).clicked() {
-                    if let Some(path) = m.tabs.get(t_idx_w).and_then(|t| t.path.clone()) {
-                        controller::open_in_system_browser(&path);
+pub(super) fn render_right_tab_actions(
+    ui: &mut egui::Ui,
+    m: &mut CodeCraftModel,
+    layout: &TabBarLayout,
+    mut group_mode: u8,
+    actions: &mut GroupTabActions<'_>,
+) {
+    let g_idx = layout.g_idx;
+    let num_groups = layout.num_groups;
+    let right_stage = layout.right_stage;
+    let group_mode_id = layout.group_mode_id;
+    let pending_split = &mut *actions.pending_split;
+    let pending_close_group = &mut *actions.pending_close_group;
+
+    ui.spacing_mut().item_spacing.x = 2.0;
+    ui.add_space(4.0);
+    let more_id = ui.make_persistent_id(("cc_editor_more_menu", g_idx));
+    let more_resp = crate::ui::theme::chrome_dots_button(
+        ui,
+        m.strings.tr("More Editor Actions", "Weitere Editor-Aktionen"),
+    );
+    if more_resp.clicked() {
+        ui.memory_mut(|mem| mem.toggle_popup(more_id));
+    }
+    egui::popup_below_widget(
+        ui,
+        more_id,
+        &more_resp,
+        egui::PopupCloseBehavior::CloseOnClickOutside,
+        |ui| {
+            crate::ui::theme::chrome_popup_style(ui);
+            ui.set_min_width(235.0);
+                if ui.button(m.strings.tr("Split Editor Right", "Rechts teilen")).clicked() {
+                    *pending_split = Some(g_idx);
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+                let mut minimap_chk = crate::ui::settings::editor_minimap_enabled(ui.ctx());
+                if ui.checkbox(&mut minimap_chk, m.strings.tr("Minimap", "Minimap")).changed() {
+                    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("cc_minimap"), minimap_chk));
+                }
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(m.strings.tr("Group:", "Gruppieren:"))
+                            .size(11.5)
+                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                    );
+                    for (mode_val, lbl) in [
+                        (0u8, m.strings.tr("None", "Aus")),
+                        (1u8, m.strings.tr("Folder", "Ordner")),
+                        (2u8, m.strings.tr("Type", "Typ")),
+                    ] {
+                        if ui.selectable_label(group_mode == mode_val, lbl).clicked() {
+                            group_mode = mode_val;
+                            ui.ctx().data_mut(|d| d.insert_persisted(group_mode_id, group_mode));
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
                     }
+                });
+                ui.checkbox(&mut m.auto_save, "Auto-Save");
+                if let Some(&t_idx_m) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
+                    let is_web = m
+                        .tabs
+                        .get(t_idx_m)
+                        .and_then(|t| t.path.as_ref())
+                        .and_then(|p| p.extension())
+                        .and_then(|e| e.to_str())
+                        .map(|e| matches!(e.to_ascii_lowercase().as_str(), "html" | "htm" | "php" | "svg"))
+                        .unwrap_or(false);
+                    if is_web {
+                        ui.separator();
+                        if ui.button(m.strings.t("editor.view_code")).clicked() {
+                            m.html_preview_mode = 0;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if ui.button(m.strings.t("editor.view_split")).clicked() {
+                            m.html_preview_mode = 1;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if ui.button(m.strings.t("editor.view_preview")).clicked() {
+                            m.html_preview_mode = 2;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if ui.button(m.strings.t("editor.open_in_browser")).clicked() {
+                            if let Some(path) = m.tabs.get(t_idx_m).and_then(|t| t.path.clone()) {
+                                controller::open_in_system_browser(&path);
+                            }
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                    }
+                }
+                ui.separator();
+                if ui.button(m.strings.close_saved()).clicked() {
+                    m.tabs.retain(|t| t.dirty);
+                    m.ensure_groups();
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+                if ui.button(m.strings.close_all()).clicked() {
+                    m.tabs.clear();
+                    m.active_tab = 0;
+                    m.show_welcome_tab = false;
+                    m.welcome_active = false;
+                    m.ensure_groups();
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+                if ui.button(m.strings.configure_editors()).clicked() {
+                    controller::open_doc_file(m, "agents.json");
+                    ui.memory_mut(|mem| mem.close_popup());
+                }
+                if num_groups > 1 {
+                    ui.separator();
+                    if ui.button(m.strings.t("editor.close_group")).clicked() {
+                        *pending_close_group = Some(g_idx);
+                        ui.memory_mut(|mem| mem.close_popup());
+                    }
+                }
+            },
+        );
+
+    if right_stage >= 1
+        && crate::ui::theme::chrome_split_button(
+            ui,
+            num_groups > 1,
+            m.strings.tr("Split Editor Right", "Editor rechts teilen"),
+        )
+        .clicked()
+    {
+        *pending_split = Some(g_idx);
+    }
+    if right_stage >= 2 {
+        let minimap_on = crate::ui::settings::editor_minimap_enabled(ui.ctx());
+        let minimap_tip = if minimap_on {
+            m.strings.tr("Hide Minimap", "Minimap ausblenden")
+        } else {
+            m.strings.tr("Show Minimap", "Minimap einblenden")
+        };
+        if crate::ui::theme::chrome_minimap_button(ui, minimap_on, minimap_tip).clicked() {
+            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("cc_minimap"), !minimap_on));
+        }
+    }
+    if right_stage >= 3 {
+        if let Some(&t_idx_w) = m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab) {
+            let is_web_w = m
+                .tabs
+                .get(t_idx_w)
+                .and_then(|t| t.path.as_ref())
+                .and_then(|p| p.extension())
+                .and_then(|e| e.to_str())
+                .map(|e| matches!(e.to_ascii_lowercase().as_str(), "html" | "htm" | "php" | "svg"))
+                .unwrap_or(false);
+            if is_web_w
+                && crate::ui::theme::chrome_icon_button(ui, "🌐", false, m.strings.t("editor.open_in_browser"))
+                    .clicked()
+            {
+                if let Some(path) = m.tabs.get(t_idx_w).and_then(|t| t.path.clone()) {
+                    controller::open_in_system_browser(&path);
                 }
             }
         }
-    });
+    }
 }

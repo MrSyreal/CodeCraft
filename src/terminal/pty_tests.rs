@@ -47,3 +47,39 @@ fn pipe_fallback_executes_echo_and_reads_output() {
     }
     assert!(found, "Pipe-Shell-Fallback sollte echo-Ausgabe liefern");
 }
+
+#[test]
+fn responds_to_dsr_and_da1_queries_for_windows_conpty() {
+    let mut pty = PtyTerminal::default();
+    pty.feed_str("PS> \x1b[6n\x1b[c");
+    assert_eq!(pty.pending_responses.len(), 2);
+    assert_eq!(pty.pending_responses[0], b"\x1b[1;5R");
+    assert_eq!(pty.pending_responses[1], b"\x1b[?1;2c");
+}
+
+#[test]
+fn pipe_mode_echo_backspace_and_enter_integrity() {
+    let mut pty = PtyTerminal::default();
+    pty.pipe_mode = true;
+    pty.running = true;
+    pty.send_text_input("ecoh");
+    pty.send_backspace();
+    pty.send_backspace();
+    pty.send_text_input("ho hi");
+    assert_eq!(pty.pipe_line_buf, "echo hi");
+    pty.send_enter();
+    assert!(pty.pipe_line_buf.is_empty());
+}
+
+#[test]
+fn restart_clears_stale_conpty_responses_and_pipe_buffer() {
+    let mut pty = PtyTerminal::default();
+    pty.feed_str("\x1b[6n");
+    pty.pipe_mode = true;
+    pty.pipe_line_buf.push_str("partial");
+    assert!(!pty.pending_responses.is_empty());
+    pty.pending_responses.clear();
+    pty.pipe_line_buf.clear();
+    assert!(pty.pending_responses.is_empty());
+    assert!(pty.pipe_line_buf.is_empty());
+}

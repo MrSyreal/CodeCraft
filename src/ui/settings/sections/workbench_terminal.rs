@@ -12,15 +12,16 @@ pub(super) fn render(
     sc: super::SectionCtx<'_>,
 ) -> usize {
     let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
-    let _ = (ctx, workspace_scope);
+    let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
-    let in_sub = |tag: &str| -> bool { searching || sub.is_empty() || sub == tag };
+    let in_sub = |_tag: &str| -> bool { true };
     let _ = &in_sub;
 
     // --------------------------------------------------------------
     // WORKBENCH & TABS (cat 3, cat 4, cat 0 oder Suche)
     // --------------------------------------------------------------
+    if (cat == 3 || cat == 0) && !searching { super::maybe_scroll_anchor(ui, ctx, "wb_tabs"); }
     if (searching || cat == 3 || cat == 0) && in_sub("wb_tabs") && matches_setting(q, "workbench.editor.tabGrouping", &["workbench.editor.tabs", "tab", "group", "gruppierung", "ordner", "typ", "overflow"]) {
         let mut reset = false;
         let modified = p.tab_group_mode != def.tab_group_mode || p.tab_close_mode != def.tab_close_mode;
@@ -53,6 +54,7 @@ pub(super) fn render(
         }
     }
 
+    if (cat == 3 || cat == 4) && !searching { super::maybe_scroll_anchor(ui, ctx, "wb_chrome"); }
     if (searching || cat == 3 || cat == 4) && in_sub("wb_chrome") && matches_setting(q, "workbench.chrome", &["workbench.layout", "breadcrumbs", "status", "activity", "close", "bestätigung"]) {
         let mut reset = false;
         let modified = p.show_breadcrumbs != def.show_breadcrumbs
@@ -87,6 +89,7 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // TERMINAL (cat 11 oder Suche)
     // --------------------------------------------------------------
+    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_profile"); }
     if (searching || cat == 11) && in_sub("term_profile") && matches_setting(q, "terminal.integrated.defaultProfile.linux", &["terminal.integrated.defaultprofile", "shell", "bash", "zsh", "python", "profil"]) {
         let mut reset = false;
         shown += setting_card(
@@ -110,7 +113,8 @@ pub(super) fn render(
         if reset { m.default_shell_profile = crate::platform::default_shell_profile().to_string(); }
     }
 
-    if in_sub("term_behavior") && matches_setting(q, "terminal.integrated.scrollback", &["terminal.integrated.scrollback", "scrollback", "puffer", "zeilen", "cursor", "wrap"]) {
+    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_behavior"); }
+    if (searching || cat == 11) && in_sub("term_behavior") && matches_setting(q, "terminal.integrated.scrollback", &["terminal.integrated.scrollback", "scrollback", "puffer", "zeilen", "cursor", "wrap"]) {
         let mut reset = false;
         let modified = p.term_scrollback != def.term_scrollback
             || p.term_cursor_style != def.term_cursor_style
@@ -145,6 +149,40 @@ pub(super) fn render(
             p.term_cursor_blink = def.term_cursor_blink;
             p.term_word_wrap = def.term_word_wrap;
             p.term_confirm_exit = def.term_confirm_exit;
+        }
+    }
+
+    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_env"); }
+    if (searching || cat == 11) && in_sub("term_profile") && matches_setting(q, "terminal.integrated.environment", &["terminal", "font", "cwd", "ordner", "bell", "schrift"]) {
+        let mut reset = false;
+        let modified = (p.term_font_size - def.term_font_size).abs() > 0.05
+            || p.term_cwd_mode != def.term_cwd_mode
+            || p.term_bell != def.term_bell;
+        shown += setting_card(
+            ui,
+            "terminal.integrated.environment",
+            m.strings.tr("Terminal: Font Size, Start Directory & Bell", "Terminal: Schriftgröße, Startordner & Signal"),
+            m.strings.tr("Independent terminal font size, default working directory, and audible bell.", "Unabhängige Terminal-Schriftgröße, Startverzeichnis neuer Tabs und akustisches Signal."),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(m.strings.tr("Font:", "Schrift:"));
+                    ui.add(egui::Slider::new(&mut p.term_font_size, 9.0..=22.0).suffix(" px"));
+                    ui.separator();
+                    ui.selectable_value(&mut p.term_cwd_mode, 0, m.strings.tr("Workspace", "Workspace"));
+                    ui.selectable_value(&mut p.term_cwd_mode, 1, m.strings.tr("Active File", "Aktive Datei"));
+                    ui.selectable_value(&mut p.term_cwd_mode, 2, "Home");
+                    ui.separator();
+                    ui.checkbox(&mut p.term_bell, m.strings.tr("Terminal bell", "Signalton (Bell)"));
+                });
+            },
+        );
+        if reset {
+            p.term_font_size = def.term_font_size;
+            p.term_cwd_mode = def.term_cwd_mode;
+            p.term_bell = def.term_bell;
         }
     }
 

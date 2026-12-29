@@ -68,7 +68,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
                 let min_left_w = 58.0_f32;
                 let max_center_w = (total_w - right_w - min_left_w - 16.0).max(40.0);
-                let center_w = (total_w * 0.46).clamp(40.0, 580.0).min(max_center_w);
+                let center_w = (total_w * 0.52).clamp(40.0, 780.0).min(max_center_w);
                 let ideal_cx = (total_w - center_w) * 0.5;
                 let min_cx = min_left_w + 6.0;
                 let max_cx = (total_w - right_w - center_w - 8.0).max(min_cx);
@@ -115,7 +115,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 &resp,
                                 egui::PopupCloseBehavior::CloseOnClickOutside,
                                 |ui| {
-                                    ui.set_min_width(220.0);
+                                    crate::ui::theme::chrome_popup_style(ui);
+                                    ui.set_min_width(230.0);
                                     if right_visible < 1 {
                                         let lbl = format!(
                                             "{} {}",

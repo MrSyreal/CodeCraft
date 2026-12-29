@@ -41,6 +41,7 @@ pub enum BottomTab {
     Terminal,
     Ports,
     References,
+    Simulator,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

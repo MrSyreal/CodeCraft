@@ -104,158 +104,216 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         }
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
             if is_hamburger_hdr || has_overflow_hdr {
-                let menu_icon = if is_hamburger_hdr { "☰" } else { "•••" };
                 let menu_tip = if is_hamburger_hdr {
                     m.strings.tr("Chat menu", "Chat-Menü")
                 } else {
                     m.strings.tr("More chat options", "Weitere Chat-Optionen")
                 };
-                ui.menu_button(menu_icon, |ui| {
-                    ui.set_min_width(210.0);
-                    if !show_new_chat
-                        && ui.button(m.strings.tr("+ New chat session", "+ Neue Chat-Sitzung")).clicked()
-                    {
-                        do_new_session = true;
-                        ui.close_menu();
-                    }
-                    if !show_history {
-                        ui.menu_button(m.strings.tr("🕒 Chat History", "🕒 Chat-Verlauf"), |ui| {
-                            if m.chat_sessions.is_empty() {
-                                ui.label(
-                                    RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
-                                        .size(11.0)
-                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
-                                );
-                            } else {
-                                for sess in &m.chat_sessions {
-                                    let active = sess.id == m.active_chat_session_id;
-                                    ui.horizontal(|ui| {
-                                        let lbl = format!("{} ({})", sess.title, sess.messages.len());
-                                        if ui.selectable_label(active, lbl).clicked() {
-                                            switch_to = Some(sess.id.clone());
-                                            ui.close_menu();
-                                        }
-                                        if ui.small_button("×").on_hover_text(t("Clear session", "Sitzung löschen")).clicked() {
-                                            delete_id = Some(sess.id.clone());
-                                        }
-                                    });
+                let menu_id = ui.make_persistent_id("cc_chat_header_overflow");
+                let menu_resp = if is_hamburger_hdr {
+                    crate::ui::theme::chrome_icon_button(ui, "☰", false, menu_tip)
+                } else {
+                    crate::ui::theme::chrome_dots_button(ui, menu_tip)
+                };
+                if menu_resp.clicked() {
+                    ui.memory_mut(|mem| mem.toggle_popup(menu_id));
+                }
+                egui::popup_below_widget(
+                    ui,
+                    menu_id,
+                    &menu_resp,
+                    egui::PopupCloseBehavior::CloseOnClickOutside,
+                    |ui| {
+                        crate::ui::theme::chrome_popup_style(ui);
+                        ui.set_min_width(220.0);
+                        if !show_new_chat
+                            && ui.button(m.strings.tr("+ New chat session", "+ Neue Chat-Sitzung")).clicked()
+                        {
+                            do_new_session = true;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if !show_history {
+                            ui.menu_button(m.strings.tr("🕒 Chat History", "🕒 Chat-Verlauf"), |ui| {
+                                if m.chat_sessions.is_empty() {
+                                    ui.label(
+                                        RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
+                                            .size(11.0)
+                                            .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                    );
+                                } else {
+                                    for sess in &m.chat_sessions {
+                                        let active = sess.id == m.active_chat_session_id;
+                                        ui.horizontal(|ui| {
+                                            let lbl = format!("{} ({})", sess.title, sess.messages.len());
+                                            if ui.selectable_label(active, lbl).clicked() {
+                                                switch_to = Some(sess.id.clone());
+                                                ui.close_menu();
+                                            }
+                                            if crate::ui::theme::chrome_close_button(ui, t("Clear session", "Sitzung löschen")).clicked() {
+                                                delete_id = Some(sess.id.clone());
+                                            }
+                                        });
+                                    }
                                 }
+                            });
+                        }
+                        if (!show_new_chat || !show_history) && (!show_learn || !show_docs) {
+                            ui.separator();
+                        }
+                        if !show_learn {
+                            let learn_txt = if m.learning_mode {
+                                m.strings.tr("✓ Learning Mode: ON", "✓ Lern-Modus: AN")
+                            } else {
+                                m.strings.tr("Learning Mode: OFF", "Lern-Modus: AUS")
+                            };
+                            if ui.button(learn_txt).clicked() {
+                                toggle_learn = true;
+                                ui.memory_mut(|mem| mem.close_popup());
                             }
-                        });
-                    }
-                    if (!show_new_chat || !show_history) && (!show_learn || !show_docs) {
-                        ui.separator();
-                    }
-                    if !show_learn {
-                        let learn_txt = if m.learning_mode {
-                            m.strings.tr("✓ Learning Mode: ON", "✓ Lern-Modus: AN")
-                        } else {
-                            m.strings.tr("Learning Mode: OFF", "Lern-Modus: AUS")
-                        };
-                        if ui.button(learn_txt).clicked() {
-                            toggle_learn = true;
-                            ui.close_menu();
                         }
-                    }
-                    if !show_docs {
-                        let docs_txt = if m.web_docs_enabled {
-                            m.strings.tr("✓ 🌐 Web Docs: ON", "✓ 🌐 Web-Docs: AN")
-                        } else {
-                            m.strings.tr("🌐 Web Docs: OFF", "🌐 Web-Docs: AUS")
-                        };
-                        if ui.button(docs_txt).clicked() {
-                            toggle_docs = true;
-                            ui.close_menu();
+                        if !show_docs {
+                            let docs_txt = if m.web_docs_enabled {
+                                m.strings.tr("✓ 🌐 Web Docs: ON", "✓ 🌐 Web-Docs: AN")
+                            } else {
+                                m.strings.tr("🌐 Web Docs: OFF", "🌐 Web-Docs: AUS")
+                            };
+                            if ui.button(docs_txt).clicked() {
+                                toggle_docs = true;
+                                ui.memory_mut(|mem| mem.close_popup());
+                            }
                         }
-                    }
-                    if (!show_learn || !show_docs) && (!show_api || !show_qa || !show_cfg || !show_reload) {
-                        ui.separator();
-                    }
-                    if !show_api
-                        && ui.button(m.strings.tr("API Providers & Keys", "API-Provider & Keys")).clicked()
-                    {
-                        do_toggle_api = true;
-                        ui.close_menu();
-                    }
-                    if !show_qa && ui.button("QA & Self-Test (Strg+Alt+T)").clicked() {
-                        do_open_qa = true;
-                        ui.close_menu();
-                    }
-                    if !show_cfg
-                        && ui.button(m.strings.tr("⚙ Open agents.json", "⚙ agents.json öffnen")).clicked()
-                    {
-                        do_open_agents = true;
-                        ui.close_menu();
-                    }
-                    if !show_reload
-                        && ui.button(m.strings.tr("↻ Reload agents.json", "↻ agents.json neu laden")).clicked()
-                    {
-                        do_reload = true;
-                        ui.close_menu();
-                    }
-                })
-                .response
-                .on_hover_text(menu_tip);
+                        if (!show_learn || !show_docs) && (!show_api || !show_qa || !show_cfg || !show_reload) {
+                            ui.separator();
+                        }
+                        if !show_api
+                            && ui.button(m.strings.tr("API Providers & Keys", "API-Provider & Keys")).clicked()
+                        {
+                            do_toggle_api = true;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if !show_qa && ui.button("QA & Self-Test (Strg+Alt+T)").clicked() {
+                            do_open_qa = true;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if !show_cfg
+                            && ui.button(m.strings.tr("⚙ Open agents.json", "⚙ agents.json öffnen")).clicked()
+                        {
+                            do_open_agents = true;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                        if !show_reload
+                            && ui.button(m.strings.tr("↻ Reload agents.json", "↻ agents.json neu laden")).clicked()
+                        {
+                            do_reload = true;
+                            ui.memory_mut(|mem| mem.close_popup());
+                        }
+                    },
+                );
             }
 
             if show_reload
-                && ui.small_button("↻").on_hover_text(m.strings.tr("Reload agents.json", "agents.json neu laden")).clicked()
+                && crate::ui::theme::chrome_icon_button(
+                    ui,
+                    "↻",
+                    false,
+                    m.strings.tr("Reload agents.json", "agents.json neu laden"),
+                )
+                .clicked()
             {
                 do_reload = true;
             }
             if show_cfg
-                && ui.small_button("⚙").on_hover_text(m.strings.tr("Open agents.json in editor", "agents.json im Editor öffnen")).clicked()
+                && crate::ui::theme::chrome_icon_button(
+                    ui,
+                    "⚙",
+                    false,
+                    m.strings.tr("Open agents.json in editor", "agents.json im Editor öffnen"),
+                )
+                .clicked()
             {
                 do_open_agents = true;
             }
             if show_qa
-                && ui.small_button("QA").on_hover_text(t("Open QA & Parity Audit Self-Test (Ctrl+Alt+T)", "QA & Parity-Audit-Self-Test öffnen (Strg+Alt+T)")).clicked()
+                && crate::ui::theme::chrome_icon_button(
+                    ui,
+                    "QA",
+                    false,
+                    t("Open QA & Parity Audit Self-Test (Ctrl+Alt+T)", "QA & Parity-Audit-Self-Test öffnen (Strg+Alt+T)"),
+                )
+                .clicked()
             {
                 do_open_qa = true;
             }
             if show_api
-                && ui.small_button("API").on_hover_text(m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten")).clicked()
+                && crate::ui::theme::chrome_icon_button(
+                    ui,
+                    "API",
+                    false,
+                    m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten"),
+                )
+                .clicked()
             {
                 do_toggle_api = true;
             }
             if show_new_chat
-                && ui.small_button("+").on_hover_text(m.strings.tr("Start new chat session", "Neue Chat-Sitzung starten")).clicked()
+                && crate::ui::theme::chrome_plus_button(
+                    ui,
+                    m.strings.tr("Start new chat session", "Neue Chat-Sitzung starten"),
+                )
+                .clicked()
             {
                 do_new_session = true;
             }
             if show_history {
-                ui.menu_button("🕒", |ui| {
-                    ui.label(
-                        RichText::new(m.strings.tr("Workspace Chat History", "Workspace-Chat-Verlauf"))
-                            .strong()
-                            .size(11.5),
-                    );
-                    ui.separator();
-                    if m.chat_sessions.is_empty() {
+                let hist_id = ui.make_persistent_id("cc_chat_history_popup");
+                let hist_resp = crate::ui::theme::chrome_icon_button(
+                    ui,
+                    "🕒",
+                    false,
+                    m.strings.tr("Saved chat sessions for this workspace", "Gespeicherte Chat-Sitzungen für diesen Workspace"),
+                );
+                if hist_resp.clicked() {
+                    ui.memory_mut(|mem| mem.toggle_popup(hist_id));
+                }
+                egui::popup_below_widget(
+                    ui,
+                    hist_id,
+                    &hist_resp,
+                    egui::PopupCloseBehavior::CloseOnClickOutside,
+                    |ui| {
+                        crate::ui::theme::chrome_popup_style(ui);
+                        ui.set_min_width(225.0);
                         ui.label(
-                            RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
-                                .size(11.0)
-                                .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                            RichText::new(m.strings.tr("Workspace Chat History", "Workspace-Chat-Verlauf"))
+                                .strong()
+                                .size(11.5),
                         );
-                    } else {
-                        for sess in &m.chat_sessions {
-                            let active = sess.id == m.active_chat_session_id;
-                            ui.horizontal(|ui| {
-                                let lbl = format!("{} ({})", sess.title, sess.messages.len());
-                                if ui.selectable_label(active, lbl).clicked() {
-                                    switch_to = Some(sess.id.clone());
-                                    ui.close_menu();
-                                }
-                                if ui.small_button("×").on_hover_text(t("Clear session", "Sitzung löschen")).clicked() {
-                                    delete_id = Some(sess.id.clone());
-                                }
-                            });
+                        ui.separator();
+                        if m.chat_sessions.is_empty() {
+                            ui.label(
+                                RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
+                                    .size(11.0)
+                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                            );
+                        } else {
+                            for sess in &m.chat_sessions {
+                                let active = sess.id == m.active_chat_session_id;
+                                ui.horizontal(|ui| {
+                                    let lbl = format!("{} ({})", sess.title, sess.messages.len());
+                                    if ui.selectable_label(active, lbl).clicked() {
+                                        switch_to = Some(sess.id.clone());
+                                        ui.memory_mut(|mem| mem.close_popup());
+                                    }
+                                    if crate::ui::theme::chrome_close_button(ui, t("Clear session", "Sitzung löschen")).clicked() {
+                                        delete_id = Some(sess.id.clone());
+                                    }
+                                });
+                            }
                         }
-                    }
-                })
-                .response
-                .on_hover_text(m.strings.tr("Saved chat sessions for this workspace", "Gespeicherte Chat-Sitzungen für diesen Workspace"));
+                    },
+                );
             }
         });
     });

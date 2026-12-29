@@ -46,10 +46,12 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                         let gw = (usable_w * (m.groups[g_idx].width_ratio.max(0.1) / sum_ratios)).max(120.0);
                                         let is_active_group = g_idx == m.active_group;
 
-                                        ui.allocate_ui_with_layout(
+                                        let grp_out = ui.allocate_ui_with_layout(
                                             egui::vec2(gw, avail_h),
                                             egui::Layout::top_down(egui::Align::Min),
                                             |ui| {
+                                                ui.set_min_width(gw);
+                                                ui.set_max_width(gw);
                                                 super::group_tabs::render_group_tab_bar(
                                                     ui,
                                                     ctx,
@@ -67,9 +69,14 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                                     },
                                                 );
 
+                                                let show_welcome_here = g_idx == 0
+                                                    && m.show_welcome_tab
+                                                    && (m.welcome_active || m.groups[0].tabs.is_empty());
+
                                                 // --- Breadcrumb-Zeile mit klickbarem Symbol-Menü & aktiven Inlay Hints ---
                                                 let mut pending_sym_jump: Option<(usize, usize, usize)> = None;
-                                                if crate::ui::settings::workbench_show_breadcrumbs(ui.ctx())
+                                                if !show_welcome_here
+                                                    && crate::ui::settings::workbench_show_breadcrumbs(ui.ctx())
                                                     && m.groups[g_idx].tabs.get(m.groups[g_idx].active_tab).is_some()
                                                 {
                                                     let b_idx = m.groups[g_idx].tabs[m.groups[g_idx].active_tab];
@@ -142,32 +149,31 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                                 if let Some((t_idx, ln, col)) = pending_sym_jump {
                                                     super::symbols::jump_to_symbol(m, ctx, t_idx, ln, col);
                                                 }
-                                                // --- Editor-Inhalt dieser Gruppe (Gutter + TextEdit) ---
-                                                if m.groups[g_idx].tabs.is_empty() && !(g_idx == 0 && m.show_welcome_tab) {
+                                                // --- Editor-Inhalt dieser Gruppe (Willkommen, Leerzustand oder Gutter + TextEdit) ---
+                                                if show_welcome_here {
+                                                    crate::ui::welcome::render(ui, m, ctx);
+                                                } else if m.groups[g_idx].tabs.is_empty() {
+                                                    let pal = crate::ui::theme::current(ui.ctx());
                                                     ui.vertical_centered(|ui| {
                                                         ui.add_space(avail_h * 0.28);
-                                                        ui.label(
-                                                            RichText::new("</>")
-                                                                .size(72.0)
-                                                                .strong()
-                                                                .color(Color32::from_rgb(55, 62, 74)),
-                                                        );
+                                                        ui.label(RichText::new("</>").size(72.0).strong().color(pal.border));
                                                         ui.add_space(8.0);
-                                                        ui.label(
-                                                            RichText::new("CodeCraft")
-                                                                .size(22.0)
-                                                                .strong()
-                                                                .color(Color32::from_rgb(90, 98, 112)),
-                                                        );
+                                                        ui.label(RichText::new("CodeCraft").size(22.0).strong().color(pal.text_muted));
                                                         ui.add_space(18.0);
-                                                        ui.label(RichText::new(m.strings.t("editor.empty.new_file")).monospace().size(12.5).color(TEXT_MUTED));
-                                                        ui.label(RichText::new(m.strings.t("editor.empty.all_commands")).monospace().size(12.5).color(TEXT_MUTED));
-                                                        ui.label(RichText::new(m.strings.t("editor.empty.open_chat")).monospace().size(12.5).color(TEXT_MUTED));
+                                                        ui.label(RichText::new(m.strings.t("editor.empty.new_file")).monospace().size(12.5).color(pal.text_muted));
+                                                        ui.label(RichText::new(m.strings.t("editor.empty.all_commands")).monospace().size(12.5).color(pal.text_muted));
+                                                        ui.label(RichText::new(m.strings.t("editor.empty.open_chat")).monospace().size(12.5).color(pal.text_muted));
                                                     });
+                                                } else {
+                                                    pane::render_editor_pane(ui, m, g_idx, gw, avail_h, &mut pending_focus_group);
                                                 }
-                                                pane::render_editor_pane(ui, m, g_idx, gw, avail_h, &mut pending_focus_group);
                                             },
                                         );
+                                        if ui.rect_contains_pointer(grp_out.response.rect)
+                                            && ui.input(|i| i.pointer.any_pressed())
+                                        {
+                                            pending_focus_group = Some(g_idx);
+                                        }
 
                                         // Ziehbare Trennlinie zwischen Gruppe g_idx und g_idx + 1
                                         if g_idx + 1 < num_groups {
@@ -208,7 +214,33 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                     }
                                 }
                                 if let Some(g_idx) = pending_split {
-                                    m.split_group_right(g_idx);
+                                    let splitting_welcome = g_idx == 0
+                                        && m.show_welcome_tab
+                                        && (m.welcome_active || m.groups[0].tabs.is_empty());
+                                    if splitting_welcome || m.groups[g_idx].tabs.is_empty() {
+                                        m.untitled_counter += 1;
+                                        m.tabs.push(crate::editor::EditorTab::new_untitled(m.untitled_counter));
+                                        let new_t = m.tabs.len() - 1;
+                                        let insert_at = (g_idx + 1).min(m.groups.len());
+                                        let old_ratio = m.groups[g_idx].width_ratio.max(0.2);
+                                        m.groups[g_idx].width_ratio = old_ratio * 0.5;
+                                        m.groups.insert(
+                                            insert_at,
+                                            crate::model::EditorGroup {
+                                                tabs: vec![new_t],
+                                                active_tab: 0,
+                                                width_ratio: old_ratio * 0.5,
+                                            },
+                                        );
+                                        m.active_group = insert_at;
+                                        m.active_tab = new_t;
+                                    } else {
+                                        m.split_group_right(g_idx);
+                                    }
+                                }
+                                if m.groups.len() > 1 && m.groups[0].tabs.is_empty() && !m.show_welcome_tab {
+                                    m.groups.remove(0);
+                                    m.ensure_groups();
                                 }
                                 if let Some((g_idx, pos)) = pending_close_tab {
                                     m.close_tab_in_group(g_idx, pos);

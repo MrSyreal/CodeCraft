@@ -47,6 +47,7 @@ pub(super) fn run_ui_matrix_checks(cases: &mut Vec<TestCaseResult>) {
                 BottomTab::Terminal,
                 BottomTab::Ports,
                 BottomTab::References,
+                BottomTab::Simulator,
             ];
 
             for sb in sidebars {

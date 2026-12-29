@@ -48,9 +48,11 @@ pub fn parse_tasks_json_str(raw: &str) -> Vec<BuildProfile> {
 pub fn discover_build_profiles(workspace: &Path) -> Vec<BuildProfile> {
     let mut profiles: Vec<BuildProfile> = Vec::new();
 
-    let tasks_path = workspace.join(".vscode").join("tasks.json");
-    if let Ok(raw) = std::fs::read_to_string(&tasks_path) {
-        profiles.extend(parse_tasks_json_str(&raw));
+    if crate::ui::settings::live::build_tasks_autodiscovery() {
+        let tasks_path = workspace.join(".vscode").join("tasks.json");
+        if let Ok(raw) = std::fs::read_to_string(&tasks_path) {
+            profiles.extend(parse_tasks_json_str(&raw));
+        }
     }
 
     let mut push_unique = |label: &str, command: &str| {

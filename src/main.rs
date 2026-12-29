@@ -1,3 +1,4 @@
+mod crash_log;
 mod platform;
 mod self_test;
 mod workspace_tools;
@@ -6,6 +7,7 @@ mod completions;
 mod ui;
 mod llm;
 mod sandbox;
+mod simulator;
 mod search;
 mod testing;
 mod updater;
@@ -44,6 +46,7 @@ fn load_icon() -> Option<IconData> {
 }
 
 fn main() -> eframe::Result<()> {
+    crash_log::install_panic_hook();
     if std::env::args().any(|a| a == "--self-test") {
         let as_json = std::env::args().any(|a| a == "--json");
         let ok = if as_json {

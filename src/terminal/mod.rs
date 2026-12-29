@@ -95,6 +95,9 @@ pub struct PtyTerminal {
     pub exited: bool,
     pub pipe_mode: bool,
     pipe_child: Option<std::process::Child>,
+    pty_child: Option<Box<dyn portable_pty::Child + Send>>,
+    pub(super) pending_responses: Vec<Vec<u8>>,
+    pipe_line_buf: String,
     last_rows: u16,
     last_cols: u16,
     lines: Vec<Vec<TermCell>>,
@@ -133,6 +136,9 @@ impl Default for PtyTerminal {
             exited: false,
             pipe_mode: false,
             pipe_child: None,
+            pty_child: None,
+            pending_responses: Vec::new(),
+            pipe_line_buf: String::new(),
             last_rows: 30,
             last_cols: 120,
             lines: vec![Vec::new()],
@@ -167,6 +173,10 @@ impl Default for PtyTerminal {
 impl Drop for PtyTerminal {
     fn drop(&mut self) {
         if let Some(mut child) = self.pipe_child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        if let Some(mut child) = self.pty_child.take() {
             let _ = child.kill();
             let _ = child.wait();
         }

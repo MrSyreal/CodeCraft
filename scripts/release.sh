@@ -16,7 +16,7 @@ while [ "$#" -gt 0 ]; do
         --sign) SIGN=1 ;;
         --verify-tag)
             shift
-            VERIFY_TAG="${1:?--verify-tag erwartet einen Tag-Namen, z. B. v0.2.3}"
+            VERIFY_TAG="${1:?--verify-tag erwartet einen Tag-Namen, z. B. v0.2.5}"
             ;;
         -h|--help)
             cat << 'USAGE'

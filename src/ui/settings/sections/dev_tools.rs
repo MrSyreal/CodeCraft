@@ -1,0 +1,195 @@
+use eframe::egui;
+use crate::model::CodeCraftModel;
+use super::super::prefs::IdePrefs;
+use super::super::widgets::{matches_setting, setting_card};
+
+pub(super) fn render(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    p: &mut IdePrefs,
+    def: &IdePrefs,
+    sc: super::SectionCtx<'_>,
+) -> usize {
+    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let _ = (sub, workspace_scope);
+    let mut shown = 0usize;
+    let searching = !q.is_empty() || only_modified;
+
+    // 1. Lern-Layer & UX (cat == 5: Chat & KI-Agent)
+    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_learning"); }
+    if (searching || cat == 5)
+        && matches_setting(q, "chat.learningLayer", &["learn", "lern", "modus", "budget", "explain", "erklär", "chat", "ki"])
+    {
+        let mut reset = false;
+        let modified = p.learning_mode != def.learning_mode
+            || p.learning_context_budget != def.learning_context_budget
+            || p.learning_explain_hooks != def.learning_explain_hooks;
+        shown += setting_card(
+            ui,
+            "chat.learningLayer",
+            m.strings.tr("Learning Mode, Context Budget & Explain Hooks", "Lern-Modus, Kontext-Budget & Erklär-Hooks"),
+            m.strings.tr(
+                "Enable beginner-friendly learning hints, live context budget meter, and inline explain hooks.",
+                "Aktiviert den Lern-Modus (Standard: aus), die Kontext-Budget-Anzeige und Erklär-Hooks.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.learning_mode, m.strings.tr("Enable Learning Mode", "Lern-Modus aktivieren"));
+                    ui.checkbox(&mut p.learning_context_budget, m.strings.tr("Show context budget", "Kontext-Budget anzeigen"));
+                    ui.checkbox(&mut p.learning_explain_hooks, m.strings.tr("Explain hooks", "Erklär-Hooks aktiv"));
+                });
+            },
+        );
+        if reset {
+            p.learning_mode = def.learning_mode;
+            p.learning_context_budget = def.learning_context_budget;
+            p.learning_explain_hooks = def.learning_explain_hooks;
+        }
+    }
+
+    // 2. LSP Auto-Recovery & Auto-Installer (cat == 6: Features & LSP)
+    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_recovery"); }
+    if (searching || cat == 6)
+        && matches_setting(q, "features.lspRecoveryAndInstaller", &["lsp", "recovery", "neustart", "installer", "paket", "resilienz"])
+    {
+        let mut reset = false;
+        let modified = p.lsp_auto_recovery != def.lsp_auto_recovery
+            || p.auto_installer_hints != def.auto_installer_hints;
+        shown += setting_card(
+            ui,
+            "features.lspRecoveryAndInstaller",
+            m.strings.tr("LSP Auto-Recovery & Package Auto-Installer", "LSP Auto-Recovery & Auto-Installer"),
+            m.strings.tr(
+                "Automatically recover crashed language servers and suggest install commands for missing packages.",
+                "Startet abgestürzte Sprachserver automatisch neu und schlägt Installationsbefehle für fehlende Pakete vor.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.lsp_auto_recovery, m.strings.tr("LSP Auto-Recovery", "LSP Auto-Recovery aktiv"));
+                    ui.checkbox(&mut p.auto_installer_hints, m.strings.tr("Auto-Installer hints", "Auto-Installer-Vorschläge"));
+                });
+            },
+        );
+        if reset {
+            p.lsp_auto_recovery = def.lsp_auto_recovery;
+            p.auto_installer_hints = def.auto_installer_hints;
+        }
+    }
+
+    // 3. Build & Tasks (cat == 12: Build, Testing & Debug)
+    if cat == 12 && !searching { super::maybe_scroll_anchor(ui, ctx, "dev_build"); }
+    if (searching || cat == 12)
+        && matches_setting(q, "build.tasksAndDiagnostics", &["build", "tasks", "vscode", "cargo", "compiler", "diagnose", "fehler"])
+    {
+        let mut reset = false;
+        let modified = p.build_tasks_autodiscovery != def.build_tasks_autodiscovery
+            || p.build_jump_first_error != def.build_jump_first_error;
+        shown += setting_card(
+            ui,
+            "build.tasksAndDiagnostics",
+            m.strings.tr("Build Profiles, tasks.json & Error Navigation", "Build-Profile, tasks.json & Fehler-Sprung"),
+            m.strings.tr(
+                "Auto-discover .vscode/tasks.json build profiles and jump directly to the first compiler error.",
+                "Erkennt .vscode/tasks.json-Profile automatisch und springt direkt zum ersten Compiler-Fehler.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(
+                        &mut p.build_tasks_autodiscovery,
+                        m.strings.tr("Auto-discover .vscode/tasks.json", ".vscode/tasks.json automatisch erkennen"),
+                    );
+                    ui.checkbox(
+                        &mut p.build_jump_first_error,
+                        m.strings.tr("Jump to first build error", "Zum ersten Build-Fehler springen"),
+                    );
+                });
+            },
+        );
+        if reset {
+            p.build_tasks_autodiscovery = def.build_tasks_autodiscovery;
+            p.build_jump_first_error = def.build_jump_first_error;
+        }
+    }
+
+    // 4. Testing & DAP (cat == 12: Build, Testing & Debug)
+    if cat == 12 && !searching { super::maybe_scroll_anchor(ui, ctx, "dev_testing"); }
+    if (searching || cat == 12)
+        && matches_setting(q, "testing.discoveryAndDap", &["test", "testing", "dap", "debug", "python", "go", "js", "cargo", "variablen"])
+    {
+        let mut reset = false;
+        let modified = p.test_multi_lang_discovery != def.test_multi_lang_discovery
+            || p.dap_auto_sync_vars != def.dap_auto_sync_vars;
+        shown += setting_card(
+            ui,
+            "testing.discoveryAndDap",
+            m.strings.tr("Multi-Language Test Discovery & DAP Debug", "Multi-Sprach-Test-Discovery & DAP-Debug"),
+            m.strings.tr(
+                "Discover Cargo, Python, Go, and JS tests automatically and sync DAP variable expansion.",
+                "Erkennt Cargo-, Python-, Go- & JS-Tests automatisch und synchronisiert die DAP-Variablen-Expansion.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(
+                        &mut p.test_multi_lang_discovery,
+                        m.strings.tr("Multi-language test discovery", "Multi-Sprach-Test-Discovery"),
+                    );
+                    ui.checkbox(
+                        &mut p.dap_auto_sync_vars,
+                        m.strings.tr("DAP auto-sync & variable expansion", "DAP Auto-Sync & Variablen-Expansion"),
+                    );
+                });
+            },
+        );
+        if reset {
+            p.test_multi_lang_discovery = def.test_multi_lang_discovery;
+            p.dap_auto_sync_vars = def.dap_auto_sync_vars;
+        }
+    }
+
+    // 5. Git Hunks & 3-Wege-Merge (cat == 13: Git & Versionskontrolle)
+    if cat == 13 && !searching { super::maybe_scroll_anchor(ui, ctx, "git_diff"); }
+    if (searching || cat == 13)
+        && matches_setting(q, "git.hunksAndMerge", &["git", "hunk", "diff", "merge", "diff3", "rebase", "reflog", "konflikt"])
+    {
+        let mut reset = false;
+        let modified = p.git_inline_hunks != def.git_inline_hunks
+            || p.git_three_way_merge != def.git_three_way_merge;
+        shown += setting_card(
+            ui,
+            "git.hunksAndMerge",
+            m.strings.tr("Git: Editor Hunks & 3-Way Merge", "Git: Editor-Hunks & 3-Wege-Merge"),
+            m.strings.tr(
+                "Show inline git hunk markers in the editor gutter and use the 3-way merge view for conflicts.",
+                "Zeigt Git-Hunk-Markierungen am Editorrand und nutzt die 3-Wege-Merge-Ansicht bei Konflikten.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.git_inline_hunks, m.strings.tr("Editor hunk markers", "Editor-Hunk-Markierungen"));
+                    ui.checkbox(&mut p.git_three_way_merge, m.strings.tr("3-Way Merge editor (diff3)", "3-Wege-Merge-Editor (diff3)"));
+                });
+            },
+        );
+        if reset {
+            p.git_inline_hunks = def.git_inline_hunks;
+            p.git_three_way_merge = def.git_three_way_merge;
+        }
+    }
+
+    shown
+}
