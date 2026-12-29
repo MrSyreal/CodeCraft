@@ -1,8 +1,8 @@
-use eframe::egui::{self, Color32, RichText, Rounding, Vec2};
+use super::widgets::{matches_setting, setting_card};
 use crate::controller;
 use crate::model::{CodeCraftModel, CustomThemeColors, LogoColorMode, ThemePreset};
 use crate::ui::theme::ThemePalette;
-use super::widgets::{matches_setting, setting_card};
+use eframe::egui::{self, Color32, RichText, Rounding, Vec2};
 
 pub(super) fn render_custom_palette(
     ui: &mut egui::Ui,
@@ -18,8 +18,16 @@ pub(super) fn render_custom_palette(
     let mut shown = 0usize;
 
     // 1. Basis-Design wählen
-    if cat == 2 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "theme_preset"); }
-    if matches_setting(q, "theme.basePreset", &["theme", "design", "dark", "light", "midnight", "contrast", "hell", "palette"]) {
+    if cat == 2 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "theme_preset");
+    }
+    if matches_setting(
+        q,
+        "theme.basePreset",
+        &[
+            "theme", "design", "dark", "light", "midnight", "contrast", "hell", "palette",
+        ],
+    ) {
         let mut reset = false;
         let mut chosen_preset: Option<ThemePreset> = None;
         let mut copy_to_custom = false;
@@ -83,8 +91,14 @@ pub(super) fn render_custom_palette(
     }
 
     // 2. Schnellwahl Akzentfarbe
-    if cat == 2 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "theme_accent"); }
-    if matches_setting(q, "theme.quickAccent", &["accent", "akzent", "color", "farbe", "theme", "design"]) {
+    if cat == 2 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "theme_accent");
+    }
+    if matches_setting(
+        q,
+        "theme.quickAccent",
+        &["accent", "akzent", "color", "farbe", "theme", "design"],
+    ) {
         let mut reset = false;
         let mut picked_accent: Option<[u8; 3]> = None;
         let def_accent = CustomThemeColors::default().accent;
@@ -135,8 +149,23 @@ pub(super) fn render_custom_palette(
     }
 
     // 3. Bereiche einzeln anpassen
-    if cat == 2 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "theme_areas"); }
-    if matches_setting(q, "theme.customAreas", &["theme", "design", "color", "farbe", "palette", "custom", "background", "border"]) {
+    if cat == 2 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "theme_areas");
+    }
+    if matches_setting(
+        q,
+        "theme.customAreas",
+        &[
+            "theme",
+            "design",
+            "color",
+            "farbe",
+            "palette",
+            "custom",
+            "background",
+            "border",
+        ],
+    ) {
         let mut reset = false;
         let mut ct = m.custom_theme;
         let mut changed = false;
@@ -211,8 +240,22 @@ pub(super) fn render_custom_palette(
     }
 
     // 4. Logo-Farbe (Willkommensseite)
-    if cat == 2 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "theme_branding"); }
-    if matches_setting(q, "theme.welcomeLogoColor", &["logo", "farbe", "color", "willkommen", "welcome", "akzent", "accent"]) {
+    if cat == 2 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "theme_branding");
+    }
+    if matches_setting(
+        q,
+        "theme.welcomeLogoColor",
+        &[
+            "logo",
+            "farbe",
+            "color",
+            "willkommen",
+            "welcome",
+            "akzent",
+            "accent",
+        ],
+    ) {
         let mut reset = false;
         let mut mode_cur = m.logo_color_mode;
         let mut sec_col = m.logo_secondary_color;
@@ -274,7 +317,13 @@ pub(super) fn render_custom_palette(
     }
 
     // 5. App-Icon-Farbe (Titelleiste)
-    if matches_setting(q, "theme.appIconColor", &["icon", "logo", "farbe", "color", "titel", "title", "akzent", "accent"]) {
+    if matches_setting(
+        q,
+        "theme.appIconColor",
+        &[
+            "icon", "logo", "farbe", "color", "titel", "title", "akzent", "accent",
+        ],
+    ) {
         let mut reset = false;
         let mut mode_cur = m.icon_color_mode;
         let mut acc_col = m.icon_custom_color;

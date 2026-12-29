@@ -1,7 +1,7 @@
-use eframe::egui::{self, RichText};
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui::{self, RichText};
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,7 +11,13 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
@@ -21,8 +27,27 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // CHAT & AI AGENT (cat 5 oder Suche)
     // --------------------------------------------------------------
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_context"); }
-    if (searching || cat == 5) && in_sub("chat_context") && matches_setting(q, "chat.agent.context", &["chat.agent", "ki", "ai", "kontext", "context", "stream", "tool", "diagnose", "terminal"]) {
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_context");
+    }
+    if (searching || cat == 5)
+        && in_sub("chat_context")
+        && matches_setting(
+            q,
+            "chat.agent.context",
+            &[
+                "chat.agent",
+                "ki",
+                "ai",
+                "kontext",
+                "context",
+                "stream",
+                "tool",
+                "diagnose",
+                "terminal",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.ai_include_diagnostics != def.ai_include_diagnostics
             || p.ai_include_terminal != def.ai_include_terminal
@@ -63,8 +88,26 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // FEATURES, LSP, SEARCH, GIT (cat 6 oder Suche)
     // --------------------------------------------------------------
-    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_lsp"); }
-    if (searching || cat == 6) && in_sub("feat_lsp") && matches_setting(q, "features.lspSearchGit", &["lsp", "hover", "autocomplete", "delay", "search", "regex", "git", "suche"]) {
+    if cat == 6 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "feat_lsp");
+    }
+    if (searching || cat == 6)
+        && in_sub("feat_lsp")
+        && matches_setting(
+            q,
+            "features.lspSearchGit",
+            &[
+                "lsp",
+                "hover",
+                "autocomplete",
+                "delay",
+                "search",
+                "regex",
+                "git",
+                "suche",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.lsp_hover_popups != def.lsp_hover_popups
             || p.lsp_autocomplete_delay_ms != def.lsp_autocomplete_delay_ms
@@ -106,8 +149,23 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // SECURITY & EXTENSIONS (cat 8, cat 9 oder Suche)
     // --------------------------------------------------------------
-    if cat == 8 && !searching { super::maybe_scroll_anchor(ui, ctx, "sec_trust"); }
-    if (searching || cat == 8) && matches_setting(q, "security.workspace.trust", &["security.workspace.trust", "trust", "offline", "local", "sicherheit", "datenschutz"]) {
+    if cat == 8 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "sec_trust");
+    }
+    if (searching || cat == 8)
+        && matches_setting(
+            q,
+            "security.workspace.trust",
+            &[
+                "security.workspace.trust",
+                "trust",
+                "offline",
+                "local",
+                "sicherheit",
+                "datenschutz",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.security_workspace_trust != def.security_workspace_trust
             || p.security_local_only_ai != def.security_local_only_ai;
@@ -138,28 +196,72 @@ pub(super) fn render(
         }
     }
 
-    if cat == 9 && !searching { super::maybe_scroll_anchor(ui, ctx, "ext_settings"); }
-    if (searching || cat == 9) && matches_setting(q, "extensions.autoUpdate", &["extensions.autoupdate", "extension", "erweiterung", "update"]) {
+    if cat == 9 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "ext_settings");
+    }
+    if (searching || cat == 9)
+        && matches_setting(
+            q,
+            "extensions.autoUpdate",
+            &[
+                "extensions.autoupdate",
+                "extension",
+                "erweiterung",
+                "update",
+            ],
+        )
+    {
         let mut reset = false;
         shown += setting_card(
             ui,
             "extensions.autoUpdate",
-            m.strings.tr("Extensions: Auto Update", "Erweiterungen: Automatisch aktualisieren"),
-            m.strings.tr("Automatically check Open VSX for updates to installed extensions.", "Prüft Open VSX automatisch auf Updates für installierte Erweiterungen."),
+            m.strings.tr(
+                "Extensions: Auto Update",
+                "Erweiterungen: Automatisch aktualisieren",
+            ),
+            m.strings.tr(
+                "Automatically check Open VSX for updates to installed extensions.",
+                "Prüft Open VSX automatisch auf Updates für installierte Erweiterungen.",
+            ),
             p.ext_auto_update != def.ext_auto_update,
             only_modified,
             &mut reset,
             |ui| {
                 ui.add_enabled_ui(!workspace_scope, |ui| {
-                    ui.checkbox(&mut p.ext_auto_update, m.strings.tr("Auto-check extension updates", "Erweiterungs-Updates automatisch prüfen"));
+                    ui.checkbox(
+                        &mut p.ext_auto_update,
+                        m.strings.tr(
+                            "Auto-check extension updates",
+                            "Erweiterungs-Updates automatisch prüfen",
+                        ),
+                    );
                 });
             },
         );
-        if reset { p.ext_auto_update = def.ext_auto_update; }
+        if reset {
+            p.ext_auto_update = def.ext_auto_update;
+        }
     }
 
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_behavior"); }
-    if (searching || cat == 5) && in_sub("chat_context") && matches_setting(q, "chat.agent.behavior", &["temperature", "temperatur", "approval", "policy", "autopilot", "system", "prompt"]) {
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_behavior");
+    }
+    if (searching || cat == 5)
+        && in_sub("chat_context")
+        && matches_setting(
+            q,
+            "chat.agent.behavior",
+            &[
+                "temperature",
+                "temperatur",
+                "approval",
+                "policy",
+                "autopilot",
+                "system",
+                "prompt",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = (p.ai_temperature - def.ai_temperature).abs() > 0.01
             || p.ai_approval_policy != def.ai_approval_policy
@@ -196,14 +298,34 @@ pub(super) fn render(
         }
     }
 
-    if (searching || cat == 9) && matches_setting(q, "extensions.catalog", &["openvsx", "registry", "page", "katalog", "extension", "erweiterung"]) {
+    if (searching || cat == 9)
+        && matches_setting(
+            q,
+            "extensions.catalog",
+            &[
+                "openvsx",
+                "registry",
+                "page",
+                "katalog",
+                "extension",
+                "erweiterung",
+            ],
+        )
+    {
         let mut reset = false;
-        let modified = p.ext_page_size != def.ext_page_size || p.ext_registry_url != def.ext_registry_url;
+        let modified =
+            p.ext_page_size != def.ext_page_size || p.ext_registry_url != def.ext_registry_url;
         shown += setting_card(
             ui,
             "extensions.catalog",
-            m.strings.tr("Extensions: Catalog Page Size & Registry", "Erweiterungen: Katalog-Seitengröße & Registry"),
-            m.strings.tr("Number of extensions loaded per page and Open VSX registry base URL.", "Anzahl geladener Erweiterungen pro Seite und Basis-URL der Open-VSX-Registry."),
+            m.strings.tr(
+                "Extensions: Catalog Page Size & Registry",
+                "Erweiterungen: Katalog-Seitengröße & Registry",
+            ),
+            m.strings.tr(
+                "Number of extensions loaded per page and Open VSX registry base URL.",
+                "Anzahl geladener Erweiterungen pro Seite und Basis-URL der Open-VSX-Registry.",
+            ),
             modified,
             only_modified,
             &mut reset,
@@ -215,7 +337,9 @@ pub(super) fn render(
                     ui.selectable_value(&mut p.ext_page_size, 100, "100");
                     ui.separator();
                     ui.label("Registry:");
-                    ui.add(egui::TextEdit::singleline(&mut p.ext_registry_url).desired_width(240.0));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut p.ext_registry_url).desired_width(240.0),
+                    );
                 });
             },
         );

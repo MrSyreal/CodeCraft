@@ -1,7 +1,7 @@
-use eframe::egui;
+use super::widgets::{matches_query, matches_setting, setting_card, setting_header};
 use crate::controller;
 use crate::model::{CodeCraftModel, SidebarMode};
-use super::widgets::{matches_query, matches_setting, setting_card, setting_header};
+use eframe::egui;
 
 pub(super) fn render_with_sub(
     ui: &mut egui::Ui,
@@ -15,17 +15,25 @@ pub(super) fn render_with_sub(
     let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
 
     // Features (cat == 6): Inline Error Lens & Snippets
-    if cat == 6 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "feat_diag"); }
+    if cat == 6 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "feat_diag");
+    }
     if (searching || cat == 6)
-        && matches_setting(q, "features.diagnosticsAndSnippets", &["feature", "lsp", "error", "snippet", "diagnose"])
+        && matches_setting(
+            q,
+            "features.diagnosticsAndSnippets",
+            &["feature", "lsp", "error", "snippet", "diagnose"],
+        )
     {
         let mut reset = false;
-        let mut inline_err: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_inline_err"), true));
+        let mut inline_err: bool =
+            ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_inline_err"), true));
         let mut open_snippets = false;
         shown += setting_card(
             ui,
             "features.diagnosticsAndSnippets",
-            m.strings.tr("Diagnostics & Snippets", "Diagnose & Codeausschnitte"),
+            m.strings
+                .tr("Diagnostics & Snippets", "Diagnose & Codeausschnitte"),
             m.strings.tr(
                 "Control inline error hints and edit your user snippets.",
                 "Steuert Inline-Fehlerhinweise und öffnet deine Benutzer-Snippets.",
@@ -34,10 +42,16 @@ pub(super) fn render_with_sub(
             false,
             &mut reset,
             |ui| {
-                ui.checkbox(&mut inline_err, m.strings.tr("Inline Error Lens", "Inline-Fehleranzeige"));
+                ui.checkbox(
+                    &mut inline_err,
+                    m.strings.tr("Inline Error Lens", "Inline-Fehleranzeige"),
+                );
                 ui.add_space(6.0);
                 if ui
-                    .button(m.strings.tr("Open User Snippets (snippets.json)", "Benutzer-Snippets öffnen (snippets.json)"))
+                    .button(m.strings.tr(
+                        "Open User Snippets (snippets.json)",
+                        "Benutzer-Snippets öffnen (snippets.json)",
+                    ))
                     .clicked()
                 {
                     open_snippets = true;
@@ -54,9 +68,15 @@ pub(super) fn render_with_sub(
     }
 
     // Application (cat == 7): Settings Sync & Updates
-    if cat == 7 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "app_general"); }
+    if cat == 7 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "app_general");
+    }
     if (searching || cat == 7)
-        && matches_setting(q, "application.syncAndUpdates", &["application", "anwendung", "sync", "update", "version"])
+        && matches_setting(
+            q,
+            "application.syncAndUpdates",
+            &["application", "anwendung", "sync", "update", "version"],
+        )
     {
         let mut reset = false;
         let mut open_sync = false;
@@ -97,7 +117,13 @@ pub(super) fn render_with_sub(
         }
         if check_updates {
             controller::open_url_in_browser(m, "https://github.com/MrSyreal/CodeCraft/releases");
-            m.status_message = m.strings.tr("Current version: CodeCraft v0.2.4", "Aktuelle Version: CodeCraft v0.2.4").into();
+            m.status_message = m
+                .strings
+                .tr(
+                    "Current version: CodeCraft v0.2.4",
+                    "Aktuelle Version: CodeCraft v0.2.4",
+                )
+                .into();
         }
         #[cfg(feature = "maintainer-qa")]
         if open_qa {
@@ -106,9 +132,15 @@ pub(super) fn render_with_sub(
     }
 
     // Security (cat == 8): Local-first privacy info
-    if cat == 8 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "sec_privacy"); }
+    if cat == 8 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "sec_privacy");
+    }
     if (searching || cat == 8)
-        && matches_setting(q, "security.privacyInfo", &["security", "sicherheit", "privacy", "datenschutz", "local"])
+        && matches_setting(
+            q,
+            "security.privacyInfo",
+            &["security", "sicherheit", "privacy", "datenschutz", "local"],
+        )
     {
         let mut reset = false;
         let mut open_privacy = false;
@@ -135,7 +167,20 @@ pub(super) fn render_with_sub(
     }
 
     // Extensions (cat == 9): alle Abschnitte sichtbar, Unterpunkte springen per scroll_to_me()
-    if (!q.is_empty() || cat == 9) && !super::widgets::is_only_modified(ctx) && matches_query(q, &["extension", "erweiterung", "plugin", "openvsx", "autoupdate", "update"]) {
+    if (!q.is_empty() || cat == 9)
+        && !super::widgets::is_only_modified(ctx)
+        && matches_query(
+            q,
+            &[
+                "extension",
+                "erweiterung",
+                "plugin",
+                "openvsx",
+                "autoupdate",
+                "update",
+            ],
+        )
+    {
         let pal = crate::ui::theme::current(ui.ctx());
         let scroll_target_id = egui::Id::new("cc_ext_settings_scroll_target");
         let last_sub_id = egui::Id::new("cc_ext_settings_last_sub");
@@ -152,7 +197,9 @@ pub(super) fn render_with_sub(
 
         let maybe_scroll_anchor = |ui: &mut egui::Ui, anchor: &str| {
             if pending_scroll.as_deref() == Some(anchor) {
-                let r = ui.allocate_exact_size(egui::vec2(1.0, 1.0), egui::Sense::hover()).1;
+                let r = ui
+                    .allocate_exact_size(egui::vec2(1.0, 1.0), egui::Sense::hover())
+                    .1;
                 r.scroll_to_me(Some(egui::Align::TOP));
                 ctx.data_mut(|d| d.remove::<String>(scroll_target_id));
             }
@@ -195,7 +242,13 @@ pub(super) fn render_with_sub(
         }
         if reload_local {
             controller::load_local_themes_and_snippets(m);
-            m.status_message = m.strings.tr("Local extensions reloaded.", "Lokale Erweiterungen neu geladen.").into();
+            m.status_message = m
+                .strings
+                .tr(
+                    "Local extensions reloaded.",
+                    "Lokale Erweiterungen neu geladen.",
+                )
+                .into();
         }
         ui.add_space(6.0);
 
@@ -213,7 +266,8 @@ pub(super) fn render_with_sub(
         maybe_scroll_anchor(ui, "ext_installed");
         setting_header(
             ui,
-            m.strings.tr("Installed Extensions", "Installierte Erweiterungen"),
+            m.strings
+                .tr("Installed Extensions", "Installierte Erweiterungen"),
             m.strings.tr(
                 "Manage extensions currently installed locally or via Open VSX.",
                 "Verwalte lokal oder über Open VSX installierte Erweiterungen.",
@@ -221,9 +275,12 @@ pub(super) fn render_with_sub(
         );
         if installed_idx.is_empty() {
             ui.label(
-                egui::RichText::new(m.strings.tr("No installed extensions loaded yet.", "Noch keine installierten Erweiterungen geladen."))
-                    .size(11.5)
-                    .color(pal.text_muted),
+                egui::RichText::new(m.strings.tr(
+                    "No installed extensions loaded yet.",
+                    "Noch keine installierten Erweiterungen geladen.",
+                ))
+                .size(11.5)
+                .color(pal.text_muted),
             );
         } else {
             for idx in installed_idx {
@@ -237,28 +294,45 @@ pub(super) fn render_with_sub(
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             ui.vertical(|ui| {
-                                ui.label(egui::RichText::new(&ext.name).strong().size(12.5).color(pal.text_bright));
+                                ui.label(
+                                    egui::RichText::new(&ext.name)
+                                        .strong()
+                                        .size(12.5)
+                                        .color(pal.text_bright),
+                                );
                                 ui.label(egui::RichText::new(&ext.id).size(10.5).color(pal.accent));
                                 if !ext.description.is_empty() {
-                                    ui.add(egui::Label::new(egui::RichText::new(&ext.description).size(11.0).color(pal.text_muted)).wrap());
+                                    ui.add(
+                                        egui::Label::new(
+                                            egui::RichText::new(&ext.description)
+                                                .size(11.0)
+                                                .color(pal.text_muted),
+                                        )
+                                        .wrap(),
+                                    );
                                 }
                             });
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui
-                                    .add(
-                                        egui::Button::new(
-                                            egui::RichText::new(m.strings.tr("Uninstall", "Deinstallieren"))
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .add(
+                                            egui::Button::new(
+                                                egui::RichText::new(
+                                                    m.strings.tr("Uninstall", "Deinstallieren"),
+                                                )
                                                 .size(10.5)
                                                 .color(egui::Color32::WHITE),
+                                            )
+                                            .fill(egui::Color32::from_rgb(55, 55, 58))
+                                            .rounding(egui::Rounding::same(3.0)),
                                         )
-                                        .fill(egui::Color32::from_rgb(55, 55, 58))
-                                        .rounding(egui::Rounding::same(3.0)),
-                                    )
-                                    .clicked()
-                                {
-                                    action_uninstall = Some(ext.id.clone());
-                                }
-                            });
+                                        .clicked()
+                                    {
+                                        action_uninstall = Some(ext.id.clone());
+                                    }
+                                },
+                            );
                         });
                     });
                 ui.add_space(6.0);
@@ -279,10 +353,15 @@ pub(super) fn render_with_sub(
         );
         ui.horizontal(|ui| {
             ui.add(
-                egui::TextEdit::singleline(&mut m.ext_search_query)
-                    .hint_text(m.strings.tr("Filter extensions...", "Erweiterungen filtern...")),
+                egui::TextEdit::singleline(&mut m.ext_search_query).hint_text(
+                    m.strings
+                        .tr("Filter extensions...", "Erweiterungen filtern..."),
+                ),
             );
-            if ui.button(m.strings.tr("Search Open VSX", "Open VSX suchen")).clicked() {
+            if ui
+                .button(m.strings.tr("Search Open VSX", "Open VSX suchen"))
+                .clicked()
+            {
                 controller::search_openvsx(m);
             }
         });
@@ -323,48 +402,66 @@ pub(super) fn render_with_sub(
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
                             ui.vertical(|ui| {
-                                ui.label(egui::RichText::new(&ext.name).strong().size(12.5).color(pal.text_bright));
+                                ui.label(
+                                    egui::RichText::new(&ext.name)
+                                        .strong()
+                                        .size(12.5)
+                                        .color(pal.text_bright),
+                                );
                                 ui.label(egui::RichText::new(&ext.id).size(10.5).color(pal.accent));
                                 if !ext.description.is_empty() {
-                                    ui.add(egui::Label::new(egui::RichText::new(&ext.description).size(11.0).color(pal.text_muted)).wrap());
-                                }
-                            });
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                let lbl = if ext.installed {
-                                    m.strings.tr("Uninstall", "Deinstallieren")
-                                } else {
-                                    m.strings.tr("Install", "Installieren")
-                                };
-                                let fill = if ext.installed {
-                                    egui::Color32::from_rgb(55, 55, 58)
-                                } else {
-                                    pal.accent
-                                };
-                                if ui
-                                    .add(
-                                        egui::Button::new(
-                                            egui::RichText::new(lbl)
-                                                .size(10.5)
-                                                .color(egui::Color32::WHITE),
+                                    ui.add(
+                                        egui::Label::new(
+                                            egui::RichText::new(&ext.description)
+                                                .size(11.0)
+                                                .color(pal.text_muted),
                                         )
-                                        .fill(fill)
-                                        .rounding(egui::Rounding::same(3.0)),
-                                    )
-                                    .clicked()
-                                {
-                                    if ext.installed {
-                                        action_uninstall = Some(ext.id.clone());
-                                    } else {
-                                        action_install = Some(ext.id.clone());
-                                    }
+                                        .wrap(),
+                                    );
                                 }
                             });
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    let lbl = if ext.installed {
+                                        m.strings.tr("Uninstall", "Deinstallieren")
+                                    } else {
+                                        m.strings.tr("Install", "Installieren")
+                                    };
+                                    let fill = if ext.installed {
+                                        egui::Color32::from_rgb(55, 55, 58)
+                                    } else {
+                                        pal.accent
+                                    };
+                                    if ui
+                                        .add(
+                                            egui::Button::new(
+                                                egui::RichText::new(lbl)
+                                                    .size(10.5)
+                                                    .color(egui::Color32::WHITE),
+                                            )
+                                            .fill(fill)
+                                            .rounding(egui::Rounding::same(3.0)),
+                                        )
+                                        .clicked()
+                                    {
+                                        if ext.installed {
+                                            action_uninstall = Some(ext.id.clone());
+                                        } else {
+                                            action_install = Some(ext.id.clone());
+                                        }
+                                    }
+                                },
+                            );
                         });
                     });
                 ui.add_space(6.0);
             }
             if ui
-                .add_enabled(!m.ext_searching, egui::Button::new(m.strings.tr("Load more", "Mehr laden")))
+                .add_enabled(
+                    !m.ext_searching,
+                    egui::Button::new(m.strings.tr("Load more", "Mehr laden")),
+                )
                 .clicked()
             {
                 controller::load_more_openvsx(m, ctx);

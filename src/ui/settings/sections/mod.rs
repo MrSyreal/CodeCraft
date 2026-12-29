@@ -4,9 +4,9 @@ mod editor_files;
 mod window_app;
 mod workbench_terminal;
 
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::prefs::IdePrefs;
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 #[derive(Clone, Copy)]
 pub(super) struct SectionCtx<'a> {

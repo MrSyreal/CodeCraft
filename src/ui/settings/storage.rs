@@ -1,6 +1,6 @@
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::prefs;
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 pub(super) fn user_settings_path() -> std::path::PathBuf {
     crate::platform::config_dir().join("settings.json")
@@ -27,9 +27,18 @@ fn parse_rgb3(v: &serde_json::Value, default: [u8; 3]) -> [u8; 3] {
     if arr.len() != 3 {
         return default;
     }
-    let r = arr[0].as_u64().and_then(|n| u8::try_from(n).ok()).unwrap_or(default[0]);
-    let g = arr[1].as_u64().and_then(|n| u8::try_from(n).ok()).unwrap_or(default[1]);
-    let b = arr[2].as_u64().and_then(|n| u8::try_from(n).ok()).unwrap_or(default[2]);
+    let r = arr[0]
+        .as_u64()
+        .and_then(|n| u8::try_from(n).ok())
+        .unwrap_or(default[0]);
+    let g = arr[1]
+        .as_u64()
+        .and_then(|n| u8::try_from(n).ok())
+        .unwrap_or(default[1]);
+    let b = arr[2]
+        .as_u64()
+        .and_then(|n| u8::try_from(n).ok())
+        .unwrap_or(default[2]);
     [r, g, b]
 }
 
@@ -149,18 +158,31 @@ pub fn load_settings_json(ctx: &egui::Context, m: &mut CodeCraftModel) {
         _ => crate::model::ProfilePreset::Default,
     };
     crate::controller::apply_profile(m, ctx, profile);
-    if let Some(v_sb) = v["show_left_sidebar"].as_bool() { m.show_left_sidebar = v_sb; }
-    if let Some(v_ch) = v["show_right_chat"].as_bool() { m.show_right_chat = v_ch; }
+    if let Some(v_sb) = v["show_left_sidebar"].as_bool() {
+        m.show_left_sidebar = v_sb;
+    }
+    if let Some(v_ch) = v["show_right_chat"].as_bool() {
+        m.show_right_chat = v_ch;
+    }
     prefs::IdePrefs::load_from_json(&v, ctx, m);
     prefs::IdePrefs::apply_workspace_overlay(ctx, m);
 }
 
-pub(super) fn build_settings_json_string(ctx: &egui::Context, m: &CodeCraftModel, workspace_scope: bool) -> String {
-    let tab_size: usize = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_tab_size"), 4usize));
-    let font_size: f32 = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
-    let auto_pairs: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_auto_pairs"), true));
-    let smart_indent: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_smart_indent"), true));
-    let inline_err: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_inline_err"), true));
+pub(super) fn build_settings_json_string(
+    ctx: &egui::Context,
+    m: &CodeCraftModel,
+    workspace_scope: bool,
+) -> String {
+    let tab_size: usize =
+        ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_tab_size"), 4usize));
+    let font_size: f32 =
+        ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
+    let auto_pairs: bool =
+        ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_auto_pairs"), true));
+    let smart_indent: bool =
+        ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_smart_indent"), true));
+    let inline_err: bool =
+        ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_inline_err"), true));
 
     let mut json_val = if workspace_scope {
         serde_json::json!({
@@ -237,10 +259,20 @@ pub(super) fn build_settings_json_string(ctx: &egui::Context, m: &CodeCraftModel
     serde_json::to_string_pretty(&json_val).unwrap_or_default()
 }
 
-pub(super) fn save_settings_for_scope(ctx: &egui::Context, m: &mut CodeCraftModel, workspace_scope: bool) {
+pub(super) fn save_settings_for_scope(
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    workspace_scope: bool,
+) {
     let target = if workspace_scope {
         let Some(p) = workspace_settings_path(m) else {
-            m.status_message = m.strings.tr("No workspace folder open.", "Kein Workspace-Ordner geöffnet.").into();
+            m.status_message = m
+                .strings
+                .tr(
+                    "No workspace folder open.",
+                    "Kein Workspace-Ordner geöffnet.",
+                )
+                .into();
             return;
         };
         p
@@ -254,7 +286,8 @@ pub(super) fn save_settings_for_scope(ctx: &egui::Context, m: &mut CodeCraftMode
     let _ = std::fs::write(&target, json_txt);
     m.status_message = format!(
         "{} {}",
-        m.strings.tr("Settings saved to", "Einstellungen gespeichert in"),
+        m.strings
+            .tr("Settings saved to", "Einstellungen gespeichert in"),
         target.display()
     );
 }

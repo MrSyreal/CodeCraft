@@ -1,7 +1,7 @@
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,15 +11,35 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
 
     // 1. Live-Web-Preview & Repo-Map (cat == 10: Dateien)
-    if cat == 10 && !searching { super::maybe_scroll_anchor(ui, ctx, "files_preview_repomap"); }
+    if cat == 10 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "files_preview_repomap");
+    }
     if (searching || cat == 10)
-        && matches_setting(q, "files.previewAndRepoMap", &["preview", "web", "reload", "repomap", "gitignore", "token", "budget"])
+        && matches_setting(
+            q,
+            "files.previewAndRepoMap",
+            &[
+                "preview",
+                "web",
+                "reload",
+                "repomap",
+                "gitignore",
+                "token",
+                "budget",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.web_preview_auto_reload != def.web_preview_auto_reload
@@ -53,9 +73,25 @@ pub(super) fn render(
     }
 
     // 2. Multi-Role-Agent, Auto-Router & Capability-Gates (cat == 5: Chat & KI-Agent)
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_routing"); }
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_routing");
+    }
     if (searching || cat == 5)
-        && matches_setting(q, "chat.agent.routingAndGates", &["router", "pipeline", "planner", "coder", "reviewer", "capability", "gate", "write", "limit"])
+        && matches_setting(
+            q,
+            "chat.agent.routingAndGates",
+            &[
+                "router",
+                "pipeline",
+                "planner",
+                "coder",
+                "reviewer",
+                "capability",
+                "gate",
+                "write",
+                "limit",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.ai_auto_router != def.ai_auto_router
@@ -92,9 +128,15 @@ pub(super) fn render(
     }
 
     // 3. Remote-SSH-LSP (cat == 6: Features & LSP)
-    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_ssh_lsp"); }
+    if cat == 6 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "feat_ssh_lsp");
+    }
     if (searching || cat == 6)
-        && matches_setting(q, "features.remoteSshLsp", &["ssh", "remote", "lsp", "stdio", "host", "timeout"])
+        && matches_setting(
+            q,
+            "features.remoteSshLsp",
+            &["ssh", "remote", "lsp", "stdio", "host", "timeout"],
+        )
     {
         let mut reset = false;
         let modified = p.lsp_ssh_enabled != def.lsp_ssh_enabled
@@ -133,9 +175,15 @@ pub(super) fn render(
     }
 
     // 4. Hybrid-Sync-Hub (cat == 7: Anwendung)
-    if cat == 7 && !searching { super::maybe_scroll_anchor(ui, ctx, "app_sync_hub"); }
+    if cat == 7 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "app_sync_hub");
+    }
     if (searching || cat == 7)
-        && matches_setting(q, "application.hybridSyncHub", &["sync", "hub", "lan", "port", "token", "remote", "github"])
+        && matches_setting(
+            q,
+            "application.hybridSyncHub",
+            &["sync", "hub", "lan", "port", "token", "remote", "github"],
+        )
     {
         let mut reset = false;
         let modified = p.sync_lan_hub_enabled != def.sync_lan_hub_enabled
@@ -180,9 +228,17 @@ pub(super) fn render(
     }
 
     // 5. Sandbox & Signaturprüfung (cat == 8: Sicherheit)
-    if cat == 8 && !searching { super::maybe_scroll_anchor(ui, ctx, "sec_sandbox"); }
+    if cat == 8 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "sec_sandbox");
+    }
     if (searching || cat == 8)
-        && matches_setting(q, "security.sandboxAndSignatures", &["sandbox", "bwrap", "unshare", "net", "readonly", "signatur", "manifest", "ed25519"])
+        && matches_setting(
+            q,
+            "security.sandboxAndSignatures",
+            &[
+                "sandbox", "bwrap", "unshare", "net", "readonly", "signatur", "manifest", "ed25519",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.sandbox_bwrap_enabled != def.sandbox_bwrap_enabled
@@ -218,9 +274,23 @@ pub(super) fn render(
     }
 
     // 6. Tastenkürzel / Keybindings (cat == 14)
-    if cat == 14 && !searching { super::maybe_scroll_anchor(ui, ctx, "keys_editor"); }
+    if cat == 14 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "keys_editor");
+    }
     if (searching || cat == 14)
-        && matches_setting(q, "keybindings.editor", &["key", "shortcut", "tastenkürzel", "keybinding", "ctrl+k", "comment", "quick open"])
+        && matches_setting(
+            q,
+            "keybindings.editor",
+            &[
+                "key",
+                "shortcut",
+                "tastenkürzel",
+                "keybinding",
+                "ctrl+k",
+                "comment",
+                "quick open",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.kb_inline_ai != def.kb_inline_ai
@@ -263,9 +333,23 @@ pub(super) fn render(
         }
     }
 
-    if cat == 14 && !searching { super::maybe_scroll_anchor(ui, ctx, "keys_tools"); }
+    if cat == 14 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "keys_tools");
+    }
     if (searching || cat == 14)
-        && matches_setting(q, "keybindings.tools", &["key", "shortcut", "tastenkürzel", "build", "symbol", "terminal", "settings"])
+        && matches_setting(
+            q,
+            "keybindings.tools",
+            &[
+                "key",
+                "shortcut",
+                "tastenkürzel",
+                "build",
+                "symbol",
+                "terminal",
+                "settings",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.kb_run_build != def.kb_run_build

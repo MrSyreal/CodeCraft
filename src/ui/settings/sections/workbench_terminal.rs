@@ -1,7 +1,7 @@
-use eframe::egui::{self, RichText};
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui::{self, RichText};
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,7 +11,13 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
@@ -21,10 +27,28 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // WORKBENCH & TABS (cat 3, cat 4, cat 0 oder Suche)
     // --------------------------------------------------------------
-    if (cat == 3 || cat == 0) && !searching { super::maybe_scroll_anchor(ui, ctx, "wb_tabs"); }
-    if (searching || cat == 3 || cat == 0) && in_sub("wb_tabs") && matches_setting(q, "workbench.editor.tabGrouping", &["workbench.editor.tabs", "tab", "group", "gruppierung", "ordner", "typ", "overflow"]) {
+    if (cat == 3 || cat == 0) && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "wb_tabs");
+    }
+    if (searching || cat == 3 || cat == 0)
+        && in_sub("wb_tabs")
+        && matches_setting(
+            q,
+            "workbench.editor.tabGrouping",
+            &[
+                "workbench.editor.tabs",
+                "tab",
+                "group",
+                "gruppierung",
+                "ordner",
+                "typ",
+                "overflow",
+            ],
+        )
+    {
         let mut reset = false;
-        let modified = p.tab_group_mode != def.tab_group_mode || p.tab_close_mode != def.tab_close_mode;
+        let modified =
+            p.tab_group_mode != def.tab_group_mode || p.tab_close_mode != def.tab_close_mode;
         shown += setting_card(
             ui,
             "workbench.editor.tabGrouping",
@@ -54,8 +78,24 @@ pub(super) fn render(
         }
     }
 
-    if (cat == 3 || cat == 4) && !searching { super::maybe_scroll_anchor(ui, ctx, "wb_chrome"); }
-    if (searching || cat == 3 || cat == 4) && in_sub("wb_chrome") && matches_setting(q, "workbench.chrome", &["workbench.layout", "breadcrumbs", "status", "activity", "close", "bestätigung"]) {
+    if (cat == 3 || cat == 4) && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "wb_chrome");
+    }
+    if (searching || cat == 3 || cat == 4)
+        && in_sub("wb_chrome")
+        && matches_setting(
+            q,
+            "workbench.chrome",
+            &[
+                "workbench.layout",
+                "breadcrumbs",
+                "status",
+                "activity",
+                "close",
+                "bestätigung",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.show_breadcrumbs != def.show_breadcrumbs
             || p.show_status_bar != def.show_status_bar
@@ -89,32 +129,75 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // TERMINAL (cat 11 oder Suche)
     // --------------------------------------------------------------
-    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_profile"); }
-    if (searching || cat == 11) && in_sub("term_profile") && matches_setting(q, "terminal.integrated.defaultProfile.linux", &["terminal.integrated.defaultprofile", "shell", "bash", "zsh", "python", "profil"]) {
+    if cat == 11 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "term_profile");
+    }
+    if (searching || cat == 11)
+        && in_sub("term_profile")
+        && matches_setting(
+            q,
+            "terminal.integrated.defaultProfile.linux",
+            &[
+                "terminal.integrated.defaultprofile",
+                "shell",
+                "bash",
+                "zsh",
+                "python",
+                "profil",
+            ],
+        )
+    {
         let mut reset = false;
         shown += setting_card(
             ui,
             "terminal.integrated.defaultProfile.linux",
-            m.strings.tr("Terminal: Default Shell Profile", "Terminal: Standard-Shell-Profil"),
-            m.strings.tr("Default shell launched when creating a new integrated terminal.", "Standard-Shell für neue integrierte Terminals."),
+            m.strings.tr(
+                "Terminal: Default Shell Profile",
+                "Terminal: Standard-Shell-Profil",
+            ),
+            m.strings.tr(
+                "Default shell launched when creating a new integrated terminal.",
+                "Standard-Shell für neue integrierte Terminals.",
+            ),
             m.default_shell_profile != crate::platform::default_shell_profile(),
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal(|ui| {
                     for &prof in crate::platform::default_shell_profile_names() {
-                        if ui.selectable_label(m.default_shell_profile == prof, prof).clicked() {
+                        if ui
+                            .selectable_label(m.default_shell_profile == prof, prof)
+                            .clicked()
+                        {
                             m.default_shell_profile = prof.to_string();
                         }
                     }
                 });
             },
         );
-        if reset { m.default_shell_profile = crate::platform::default_shell_profile().to_string(); }
+        if reset {
+            m.default_shell_profile = crate::platform::default_shell_profile().to_string();
+        }
     }
 
-    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_behavior"); }
-    if (searching || cat == 11) && in_sub("term_behavior") && matches_setting(q, "terminal.integrated.scrollback", &["terminal.integrated.scrollback", "scrollback", "puffer", "zeilen", "cursor", "wrap"]) {
+    if cat == 11 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "term_behavior");
+    }
+    if (searching || cat == 11)
+        && in_sub("term_behavior")
+        && matches_setting(
+            q,
+            "terminal.integrated.scrollback",
+            &[
+                "terminal.integrated.scrollback",
+                "scrollback",
+                "puffer",
+                "zeilen",
+                "cursor",
+                "wrap",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.term_scrollback != def.term_scrollback
             || p.term_cursor_style != def.term_cursor_style
@@ -152,8 +235,17 @@ pub(super) fn render(
         }
     }
 
-    if cat == 11 && !searching { super::maybe_scroll_anchor(ui, ctx, "term_env"); }
-    if (searching || cat == 11) && in_sub("term_profile") && matches_setting(q, "terminal.integrated.environment", &["terminal", "font", "cwd", "ordner", "bell", "schrift"]) {
+    if cat == 11 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "term_env");
+    }
+    if (searching || cat == 11)
+        && in_sub("term_profile")
+        && matches_setting(
+            q,
+            "terminal.integrated.environment",
+            &["terminal", "font", "cwd", "ordner", "bell", "schrift"],
+        )
+    {
         let mut reset = false;
         let modified = (p.term_font_size - def.term_font_size).abs() > 0.05
             || p.term_cwd_mode != def.term_cwd_mode

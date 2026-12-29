@@ -1,6 +1,6 @@
+use super::prefs::IdePrefs;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{OnceLock, RwLock};
-use super::prefs::IdePrefs;
 
 static LIVE_AI_TEMP_BITS: AtomicU32 = AtomicU32::new(0x3e4c_cccd); // 0.2f32
 static LIVE_SANDBOX_BWRAP: AtomicBool = AtomicBool::new(true);
@@ -31,20 +31,33 @@ fn gui_marker_lock() -> &'static RwLock<String> {
 }
 
 pub(super) fn sync_from_prefs(p: &IdePrefs) {
-    LIVE_AI_TEMP_BITS.store(p.ai_temperature.clamp(0.0, 1.2).to_bits(), Ordering::Relaxed);
+    LIVE_AI_TEMP_BITS.store(
+        p.ai_temperature.clamp(0.0, 1.2).to_bits(),
+        Ordering::Relaxed,
+    );
     LIVE_SANDBOX_BWRAP.store(p.sandbox_bwrap_enabled, Ordering::Relaxed);
     LIVE_SANDBOX_UNSHARE_NET.store(p.sandbox_unshare_net, Ordering::Relaxed);
     LIVE_SANDBOX_RO_MOUNTS.store(p.sandbox_readonly_mounts, Ordering::Relaxed);
     LIVE_BUILD_TASKS_AUTO.store(p.build_tasks_autodiscovery, Ordering::Relaxed);
     LIVE_EXT_PAGE_SIZE.store((p.ext_page_size as usize).clamp(10, 100), Ordering::Relaxed);
-    LIVE_REPO_MAP_BUDGET.store((p.repo_map_token_budget as usize).clamp(500, 32000), Ordering::Relaxed);
-    LIVE_AI_MAX_WRITES.store((p.ai_max_write_files as usize).clamp(1, 50), Ordering::Relaxed);
+    LIVE_REPO_MAP_BUDGET.store(
+        (p.repo_map_token_budget as usize).clamp(500, 32000),
+        Ordering::Relaxed,
+    );
+    LIVE_AI_MAX_WRITES.store(
+        (p.ai_max_write_files as usize).clamp(1, 50),
+        Ordering::Relaxed,
+    );
     LIVE_LEARNING_MODE.store(p.learning_mode, Ordering::Relaxed);
     LIVE_GUI_DESIGNER_LIVE_PREVIEW.store(p.gui_designer_live_preview, Ordering::Relaxed);
     LIVE_GUI_DESIGNER_WRAP_FN.store(p.gui_designer_wrap_fn, Ordering::Relaxed);
     if let Ok(mut g) = gui_marker_lock().write() {
         let tag = p.gui_designer_marker_tag.trim();
-        *g = if tag.is_empty() { "CODECRAFT-GUI".to_string() } else { tag.to_string() };
+        *g = if tag.is_empty() {
+            "CODECRAFT-GUI".to_string()
+        } else {
+            tag.to_string()
+        };
     }
     if let Ok(mut g) = hint_lock().write() {
         *g = p.ai_system_hint.trim().to_string();
@@ -73,24 +86,52 @@ pub fn ai_system_hint_block() -> String {
     }
 }
 
-pub fn sandbox_bwrap_enabled() -> bool { LIVE_SANDBOX_BWRAP.load(Ordering::Relaxed) }
-pub fn sandbox_unshare_net() -> bool { LIVE_SANDBOX_UNSHARE_NET.load(Ordering::Relaxed) }
-pub fn sandbox_readonly_mounts() -> bool { LIVE_SANDBOX_RO_MOUNTS.load(Ordering::Relaxed) }
-pub fn build_tasks_autodiscovery() -> bool { LIVE_BUILD_TASKS_AUTO.load(Ordering::Relaxed) }
-pub fn ext_page_size() -> usize { LIVE_EXT_PAGE_SIZE.load(Ordering::Relaxed).clamp(10, 100) }
-pub fn repo_map_token_budget() -> usize { LIVE_REPO_MAP_BUDGET.load(Ordering::Relaxed).clamp(500, 32000) }
-
-#[allow(dead_code)]
-pub fn ai_max_write_files() -> usize { LIVE_AI_MAX_WRITES.load(Ordering::Relaxed).clamp(1, 50) }
-#[allow(dead_code)]
-pub fn learning_mode_enabled() -> bool { LIVE_LEARNING_MODE.load(Ordering::Relaxed) }
-
-pub fn ext_registry_url() -> String {
-    reg_lock().read().map(|g| g.clone()).unwrap_or_else(|_| "https://open-vsx.org".to_string())
+pub fn sandbox_bwrap_enabled() -> bool {
+    LIVE_SANDBOX_BWRAP.load(Ordering::Relaxed)
+}
+pub fn sandbox_unshare_net() -> bool {
+    LIVE_SANDBOX_UNSHARE_NET.load(Ordering::Relaxed)
+}
+pub fn sandbox_readonly_mounts() -> bool {
+    LIVE_SANDBOX_RO_MOUNTS.load(Ordering::Relaxed)
+}
+pub fn build_tasks_autodiscovery() -> bool {
+    LIVE_BUILD_TASKS_AUTO.load(Ordering::Relaxed)
+}
+pub fn ext_page_size() -> usize {
+    LIVE_EXT_PAGE_SIZE.load(Ordering::Relaxed).clamp(10, 100)
+}
+pub fn repo_map_token_budget() -> usize {
+    LIVE_REPO_MAP_BUDGET
+        .load(Ordering::Relaxed)
+        .clamp(500, 32000)
 }
 
-pub fn gui_designer_live_preview() -> bool { LIVE_GUI_DESIGNER_LIVE_PREVIEW.load(Ordering::Relaxed) }
-pub fn gui_designer_wrap_fn() -> bool { LIVE_GUI_DESIGNER_WRAP_FN.load(Ordering::Relaxed) }
+#[allow(dead_code)]
+pub fn ai_max_write_files() -> usize {
+    LIVE_AI_MAX_WRITES.load(Ordering::Relaxed).clamp(1, 50)
+}
+#[allow(dead_code)]
+pub fn learning_mode_enabled() -> bool {
+    LIVE_LEARNING_MODE.load(Ordering::Relaxed)
+}
+
+pub fn ext_registry_url() -> String {
+    reg_lock()
+        .read()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| "https://open-vsx.org".to_string())
+}
+
+pub fn gui_designer_live_preview() -> bool {
+    LIVE_GUI_DESIGNER_LIVE_PREVIEW.load(Ordering::Relaxed)
+}
+pub fn gui_designer_wrap_fn() -> bool {
+    LIVE_GUI_DESIGNER_WRAP_FN.load(Ordering::Relaxed)
+}
 pub fn gui_designer_marker_tag() -> String {
-    gui_marker_lock().read().map(|g| g.clone()).unwrap_or_else(|_| "CODECRAFT-GUI".to_string())
+    gui_marker_lock()
+        .read()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| "CODECRAFT-GUI".to_string())
 }

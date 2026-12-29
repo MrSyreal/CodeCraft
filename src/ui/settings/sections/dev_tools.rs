@@ -1,7 +1,7 @@
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,15 +11,29 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
 
     // 1. Lern-Layer & UX (cat == 5: Chat & KI-Agent)
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_learning"); }
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_learning");
+    }
     if (searching || cat == 5)
-        && matches_setting(q, "chat.learningLayer", &["learn", "lern", "modus", "budget", "explain", "erklär", "chat", "ki"])
+        && matches_setting(
+            q,
+            "chat.learningLayer",
+            &[
+                "learn", "lern", "modus", "budget", "explain", "erklär", "chat", "ki",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.learning_mode != def.learning_mode
@@ -52,9 +66,22 @@ pub(super) fn render(
     }
 
     // 2. LSP Auto-Recovery & Auto-Installer (cat == 6: Features & LSP)
-    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_recovery"); }
+    if cat == 6 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "feat_recovery");
+    }
     if (searching || cat == 6)
-        && matches_setting(q, "features.lspRecoveryAndInstaller", &["lsp", "recovery", "neustart", "installer", "paket", "resilienz"])
+        && matches_setting(
+            q,
+            "features.lspRecoveryAndInstaller",
+            &[
+                "lsp",
+                "recovery",
+                "neustart",
+                "installer",
+                "paket",
+                "resilienz",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.lsp_auto_recovery != def.lsp_auto_recovery
@@ -84,9 +111,17 @@ pub(super) fn render(
     }
 
     // 3. Build & Tasks (cat == 12: Build, Testing & Debug)
-    if cat == 12 && !searching { super::maybe_scroll_anchor(ui, ctx, "dev_build"); }
+    if cat == 12 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "dev_build");
+    }
     if (searching || cat == 12)
-        && matches_setting(q, "build.tasksAndDiagnostics", &["build", "tasks", "vscode", "cargo", "compiler", "diagnose", "fehler"])
+        && matches_setting(
+            q,
+            "build.tasksAndDiagnostics",
+            &[
+                "build", "tasks", "vscode", "cargo", "compiler", "diagnose", "fehler",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.build_tasks_autodiscovery != def.build_tasks_autodiscovery
@@ -122,9 +157,25 @@ pub(super) fn render(
     }
 
     // 4. Testing & DAP (cat == 12: Build, Testing & Debug)
-    if cat == 12 && !searching { super::maybe_scroll_anchor(ui, ctx, "dev_testing"); }
+    if cat == 12 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "dev_testing");
+    }
     if (searching || cat == 12)
-        && matches_setting(q, "testing.discoveryAndDap", &["test", "testing", "dap", "debug", "python", "go", "js", "cargo", "variablen"])
+        && matches_setting(
+            q,
+            "testing.discoveryAndDap",
+            &[
+                "test",
+                "testing",
+                "dap",
+                "debug",
+                "python",
+                "go",
+                "js",
+                "cargo",
+                "variablen",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.test_multi_lang_discovery != def.test_multi_lang_discovery
@@ -160,9 +211,17 @@ pub(super) fn render(
     }
 
     // 5. Git Hunks & 3-Wege-Merge (cat == 13: Git & Versionskontrolle)
-    if cat == 13 && !searching { super::maybe_scroll_anchor(ui, ctx, "git_diff"); }
+    if cat == 13 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "git_diff");
+    }
     if (searching || cat == 13)
-        && matches_setting(q, "git.hunksAndMerge", &["git", "hunk", "diff", "merge", "diff3", "rebase", "reflog", "konflikt"])
+        && matches_setting(
+            q,
+            "git.hunksAndMerge",
+            &[
+                "git", "hunk", "diff", "merge", "diff3", "rebase", "reflog", "konflikt",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.git_inline_hunks != def.git_inline_hunks
@@ -191,10 +250,15 @@ pub(super) fn render(
         }
     }
 
-    
     // 6. GUI Designer (cat == 12: Build, Testing & Tools)
     if (searching || cat == 12)
-        && matches_setting(q, "guiDesigner.options", &["gui", "designer", "egui", "preview", "marker", "codegen", "layout"])
+        && matches_setting(
+            q,
+            "guiDesigner.options",
+            &[
+                "gui", "designer", "egui", "preview", "marker", "codegen", "layout",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.gui_designer_live_preview != def.gui_designer_live_preview

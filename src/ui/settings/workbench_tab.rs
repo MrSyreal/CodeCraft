@@ -1,7 +1,7 @@
-use eframe::egui;
+use super::widgets::{matches_setting, setting_card};
 use crate::controller;
 use crate::model::{CodeCraftModel, ProfilePreset};
-use super::widgets::{matches_setting, setting_card};
+use eframe::egui;
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -14,9 +14,15 @@ pub(super) fn render(
     let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
 
     // Workbench (cat == 3): Profile & Panels
-    if cat == 3 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "wb_profile"); }
+    if cat == 3 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "wb_profile");
+    }
     if (searching || cat == 3)
-        && matches_setting(q, "workbench.profile", &["profile", "profil", "workbench", "focus", "ai"])
+        && matches_setting(
+            q,
+            "workbench.profile",
+            &["profile", "profil", "workbench", "focus", "ai"],
+        )
     {
         let mut reset = false;
         let modified = m.active_profile != ProfilePreset::Default;
@@ -36,10 +42,16 @@ pub(super) fn render(
                 ui.horizontal(|ui| {
                     for (preset, label) in [
                         (ProfilePreset::Default, m.strings.tr("Default", "Standard")),
-                        (ProfilePreset::Focus, m.strings.tr("Focus (Minimal)", "Fokus (Minimal)")),
+                        (
+                            ProfilePreset::Focus,
+                            m.strings.tr("Focus (Minimal)", "Fokus (Minimal)"),
+                        ),
                         (ProfilePreset::AiFirst, m.strings.tr("AI-First", "KI-Fokus")),
                     ] {
-                        if ui.selectable_label(m.active_profile == preset, label).clicked() {
+                        if ui
+                            .selectable_label(m.active_profile == preset, label)
+                            .clicked()
+                        {
                             chosen_profile = Some(preset);
                         }
                     }
@@ -54,15 +66,30 @@ pub(super) fn render(
     }
 
     // Window (cat == 4): Panel visibility
-    if cat == 4 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "win_panels"); }
+    if cat == 4 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "win_panels");
+    }
     if (searching || cat == 4)
-        && matches_setting(q, "window.panelVisibility", &["window", "fenster", "sidebar", "panel", "terminal", "chat"])
+        && matches_setting(
+            q,
+            "window.panelVisibility",
+            &["window", "fenster", "sidebar", "panel", "terminal", "chat"],
+        )
     {
         let mut reset = false;
         let modified = !m.show_left_sidebar || !m.show_right_chat || !m.show_bottom_panel;
-        let l1 = m.strings.tr("Show Primary Sidebar (Left)", "Primäre Sidebar anzeigen (Links)");
-        let l2 = m.strings.tr("Show AI Chat Panel (Right)", "KI-Chat-Panel anzeigen (Rechts)");
-        let l3 = m.strings.tr("Show Bottom Panel (Terminal)", "Unteres Panel anzeigen (Terminal)");
+        let l1 = m.strings.tr(
+            "Show Primary Sidebar (Left)",
+            "Primäre Sidebar anzeigen (Links)",
+        );
+        let l2 = m.strings.tr(
+            "Show AI Chat Panel (Right)",
+            "KI-Chat-Panel anzeigen (Rechts)",
+        );
+        let l3 = m.strings.tr(
+            "Show Bottom Panel (Terminal)",
+            "Unteres Panel anzeigen (Terminal)",
+        );
         shown += setting_card(
             ui,
             "window.panelVisibility",
@@ -88,12 +115,16 @@ pub(super) fn render(
     }
 
     // Chat (cat == 5): AI Chat & Providers
-    if cat == 5 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "chat_provider"); }
+    if cat == 5 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "chat_provider");
+    }
     if (searching || cat == 5)
         && matches_setting(
             q,
             "chat.context.attachActiveTab",
-            &["chat", "ai", "ki", "llm", "provider", "api", "context", "agent"],
+            &[
+                "chat", "ai", "ki", "llm", "provider", "api", "context", "agent",
+            ],
         )
     {
         let mut reset = false;
@@ -102,7 +133,10 @@ pub(super) fn render(
             "Automatically attach active editor tab to chat",
             "Aktive Editor-Datei automatisch an Chat anhängen",
         );
-        let api_lbl = m.strings.tr("Configure LLM / API Providers...", "LLM- / API-Anbieter konfigurieren...");
+        let api_lbl = m.strings.tr(
+            "Configure LLM / API Providers...",
+            "LLM- / API-Anbieter konfigurieren...",
+        );
         shown += setting_card(
             ui,
             "chat.context.attachActiveTab",
@@ -127,12 +161,24 @@ pub(super) fn render(
         }
     }
 
-    if cat == 5 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "chat_safety"); }
-        if (searching || cat == 5)
+    if cat == 5 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "chat_safety");
+    }
+    if (searching || cat == 5)
         && matches_setting(
             q,
             "chat.agent.safetyAndLimits",
-            &["agent", "steps", "loop", "safety", "shell", "guard", "sicherheit", "schritte", "schleife"],
+            &[
+                "agent",
+                "steps",
+                "loop",
+                "safety",
+                "shell",
+                "guard",
+                "sicherheit",
+                "schritte",
+                "schleife",
+            ],
         )
     {
         let mut reset = false;

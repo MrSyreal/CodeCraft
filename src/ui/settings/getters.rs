@@ -1,15 +1,20 @@
-use eframe::egui;
 use super::prefs;
+use eframe::egui;
 
 pub fn editor_minimap_enabled(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_minimap")).unwrap_or(true))
+    ctx.data(|d| {
+        d.get_temp::<bool>(egui::Id::new("cc_minimap"))
+            .unwrap_or(true)
+    })
 }
 
 pub fn terminal_font_size(ctx: &egui::Context) -> f32 {
-    ctx.data(|d| d.get_temp::<f32>(egui::Id::new("cc_term_font_size")).unwrap_or(13.0))
-        .clamp(10.0, 22.0)
+    ctx.data(|d| {
+        d.get_temp::<f32>(egui::Id::new("cc_term_font_size"))
+            .unwrap_or(13.0)
+    })
+    .clamp(10.0, 22.0)
 }
-
 
 pub fn workbench_show_status_bar(ctx: &egui::Context) -> bool {
     prefs::IdePrefs::get(ctx).show_status_bar
@@ -34,7 +39,6 @@ pub fn editor_line_numbers_mode(ctx: &egui::Context) -> u8 {
 pub fn editor_minimap_width(ctx: &egui::Context) -> f32 {
     prefs::IdePrefs::get(ctx).minimap_width.clamp(40.0, 110.0)
 }
-
 
 pub fn live_files_trim_trailing_ws() -> bool {
     prefs::live_trim_trailing_ws()
@@ -62,12 +66,18 @@ pub fn live_terminal_scrollback() -> usize {
 
 #[allow(dead_code)]
 pub fn editor_inlay_hints_enabled(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("setting_editor_inlay_hints")).unwrap_or(true))
+    ctx.data(|d| {
+        d.get_temp::<bool>(egui::Id::new("setting_editor_inlay_hints"))
+            .unwrap_or(true)
+    })
 }
 
 #[allow(dead_code)]
 pub fn editor_signature_help_enabled(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("setting_editor_signature_help")).unwrap_or(true))
+    ctx.data(|d| {
+        d.get_temp::<bool>(egui::Id::new("setting_editor_signature_help"))
+            .unwrap_or(true)
+    })
 }
 
 #[allow(dead_code)]
@@ -142,7 +152,9 @@ pub fn sandbox_bwrap_enabled(ctx: &egui::Context) -> bool {
 
 #[allow(dead_code)]
 pub fn repo_map_token_budget(ctx: &egui::Context) -> usize {
-    prefs::IdePrefs::get(ctx).repo_map_token_budget.clamp(500, 32000) as usize
+    prefs::IdePrefs::get(ctx)
+        .repo_map_token_budget
+        .clamp(500, 32000) as usize
 }
 
 #[allow(dead_code)]

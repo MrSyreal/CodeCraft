@@ -1,6 +1,6 @@
-use eframe::egui::{self, Color32, RichText, Stroke};
-use crate::model::CodeCraftModel;
 use super::info_texts::setting_help_details;
+use crate::model::CodeCraftModel;
+use eframe::egui::{self, Color32, RichText, Stroke};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct SettingInfo {

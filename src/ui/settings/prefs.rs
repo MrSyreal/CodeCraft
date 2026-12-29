@@ -1,6 +1,6 @@
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
-use eframe::egui;
 use crate::model::CodeCraftModel;
+use eframe::egui;
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 
 static LIVE_TRIM_TRAILING_WS: AtomicBool = AtomicBool::new(false);
 static LIVE_INSERT_FINAL_NEWLINE: AtomicBool = AtomicBool::new(true);
@@ -9,13 +9,29 @@ static LIVE_INSERT_SPACES: AtomicBool = AtomicBool::new(true);
 static LIVE_TAB_SIZE: AtomicUsize = AtomicUsize::new(4);
 static LIVE_TERM_SCROLLBACK: AtomicUsize = AtomicUsize::new(2000);
 
-pub(super) fn live_trim_trailing_ws() -> bool { LIVE_TRIM_TRAILING_WS.load(Ordering::Relaxed) }
-pub(super) fn live_insert_final_newline() -> bool { LIVE_INSERT_FINAL_NEWLINE.load(Ordering::Relaxed) }
-pub(super) fn live_default_eol() -> u8 { LIVE_DEFAULT_EOL.load(Ordering::Relaxed) }
-pub(super) fn live_insert_spaces() -> bool { LIVE_INSERT_SPACES.load(Ordering::Relaxed) }
-pub(super) fn live_tab_size() -> usize { LIVE_TAB_SIZE.load(Ordering::Relaxed).clamp(1, 16) }
-pub(super) fn set_live_tab_size(sz: usize) { LIVE_TAB_SIZE.store(sz.clamp(1, 16), Ordering::Relaxed); }
-pub(super) fn live_term_scrollback() -> usize { LIVE_TERM_SCROLLBACK.load(Ordering::Relaxed).clamp(200, 50000) }
+pub(super) fn live_trim_trailing_ws() -> bool {
+    LIVE_TRIM_TRAILING_WS.load(Ordering::Relaxed)
+}
+pub(super) fn live_insert_final_newline() -> bool {
+    LIVE_INSERT_FINAL_NEWLINE.load(Ordering::Relaxed)
+}
+pub(super) fn live_default_eol() -> u8 {
+    LIVE_DEFAULT_EOL.load(Ordering::Relaxed)
+}
+pub(super) fn live_insert_spaces() -> bool {
+    LIVE_INSERT_SPACES.load(Ordering::Relaxed)
+}
+pub(super) fn live_tab_size() -> usize {
+    LIVE_TAB_SIZE.load(Ordering::Relaxed).clamp(1, 16)
+}
+pub(super) fn set_live_tab_size(sz: usize) {
+    LIVE_TAB_SIZE.store(sz.clamp(1, 16), Ordering::Relaxed);
+}
+pub(super) fn live_term_scrollback() -> usize {
+    LIVE_TERM_SCROLLBACK
+        .load(Ordering::Relaxed)
+        .clamp(200, 50000)
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct IdePrefs {
@@ -23,8 +39,8 @@ pub(super) struct IdePrefs {
     pub font_family: String,
     pub line_height: f32,
     pub insert_spaces: bool,
-    pub line_numbers: u8,         // 0 = On, 1 = Relative, 2 = Off
-    pub cursor_style: u8,         // 0 = Line, 1 = Block, 2 = Underline
+    pub line_numbers: u8, // 0 = On, 1 = Relative, 2 = Off
+    pub cursor_style: u8, // 0 = Line, 1 = Block, 2 = Underline
     pub cursor_blinking: bool,
     pub bracket_colorization: bool,
     pub html_auto_close: bool,
@@ -37,19 +53,19 @@ pub(super) struct IdePrefs {
     pub auto_closing_quotes: bool,
 
     // Files & Auto-Save
-    pub auto_save_mode: u8,       // 0 = Off, 1 = AfterDelay, 2 = OnFocusChange
+    pub auto_save_mode: u8, // 0 = Off, 1 = AfterDelay, 2 = OnFocusChange
     pub auto_save_delay_ms: u32,
-    pub default_eol: u8,          // 0 = LF, 1 = CRLF
+    pub default_eol: u8, // 0 = LF, 1 = CRLF
     pub trim_trailing_ws: bool,
     pub insert_final_newline: bool,
     pub files_exclude: String,
     pub files_hot_exit: bool,
-    pub files_encoding: u8,       // 0 = UTF-8, 1 = UTF-8 BOM, 2 = ISO-8859-1
+    pub files_encoding: u8, // 0 = UTF-8, 1 = UTF-8 BOM, 2 = ISO-8859-1
     pub files_max_search_kb: u32,
 
     // Workbench & Tabs
-    pub tab_group_mode: u8,       // 0 = None, 1 = Folder, 2 = Type
-    pub tab_close_mode: u8,       // 0 = Always, 1 = ActiveOnly
+    pub tab_group_mode: u8, // 0 = None, 1 = Folder, 2 = Type
+    pub tab_close_mode: u8, // 0 = Always, 1 = ActiveOnly
     pub show_breadcrumbs: bool,
     pub show_status_bar: bool,
     pub show_activity_bar: bool,
@@ -57,12 +73,12 @@ pub(super) struct IdePrefs {
 
     // Terminal
     pub term_scrollback: u32,
-    pub term_cursor_style: u8,    // 0 = Block, 1 = Line, 2 = Underline
+    pub term_cursor_style: u8, // 0 = Block, 1 = Line, 2 = Underline
     pub term_cursor_blink: bool,
     pub term_word_wrap: bool,
     pub term_confirm_exit: bool,
     pub term_font_size: f32,
-    pub term_cwd_mode: u8,        // 0 = Workspace, 1 = ActiveFile, 2 = Home
+    pub term_cwd_mode: u8, // 0 = Workspace, 1 = ActiveFile, 2 = Home
     pub term_bell: bool,
 
     // Chat & AI Agent
@@ -72,7 +88,7 @@ pub(super) struct IdePrefs {
     pub ai_stream_responses: bool,
     pub ai_max_context_lines: u32,
     pub ai_temperature: f32,
-    pub ai_approval_policy: u8,   // 0 = AlwaysAsk, 1 = WriteAndShell, 2 = AutoPilot
+    pub ai_approval_policy: u8, // 0 = AlwaysAsk, 1 = WriteAndShell, 2 = AutoPilot
     pub ai_system_hint: String,
 
     // LSP, Search, Git, Security, Extensions
@@ -257,21 +273,36 @@ impl IdePrefs {
     }
 
     pub(super) fn set(&self, ctx: &egui::Context, m: &mut CodeCraftModel) {
-        let tab_sz: usize = ctx.data(|d| d.get_temp::<usize>(egui::Id::new("cc_tab_size")).unwrap_or(4));
+        let tab_sz: usize = ctx.data(|d| {
+            d.get_temp::<usize>(egui::Id::new("cc_tab_size"))
+                .unwrap_or(4)
+        });
         LIVE_TRIM_TRAILING_WS.store(self.trim_trailing_ws, Ordering::Relaxed);
         LIVE_INSERT_FINAL_NEWLINE.store(self.insert_final_newline, Ordering::Relaxed);
         LIVE_DEFAULT_EOL.store(self.default_eol, Ordering::Relaxed);
         LIVE_INSERT_SPACES.store(self.insert_spaces, Ordering::Relaxed);
         LIVE_TAB_SIZE.store(tab_sz.clamp(1, 16), Ordering::Relaxed);
-        LIVE_TERM_SCROLLBACK.store((self.term_scrollback as usize).clamp(200, 50000), Ordering::Relaxed);
+        LIVE_TERM_SCROLLBACK.store(
+            (self.term_scrollback as usize).clamp(200, 50000),
+            Ordering::Relaxed,
+        );
         super::live::sync_from_prefs(self);
         m.learning_mode = self.learning_mode;
         ctx.data_mut(|d| {
             d.insert_temp(Self::id(), self.clone());
             d.insert_persisted(egui::Id::new("cc_tab_group_mode"), self.tab_group_mode);
-            d.insert_temp(egui::Id::new("cc_term_font_size"), self.term_font_size.clamp(9.0, 22.0));
-            d.insert_temp(egui::Id::new("cc_render_whitespace"), self.render_whitespace_mode != 0);
-            d.insert_temp(egui::Id::new("cc_ext_page_size"), self.ext_page_size.clamp(10, 100));
+            d.insert_temp(
+                egui::Id::new("cc_term_font_size"),
+                self.term_font_size.clamp(9.0, 22.0),
+            );
+            d.insert_temp(
+                egui::Id::new("cc_render_whitespace"),
+                self.render_whitespace_mode != 0,
+            );
+            d.insert_temp(
+                egui::Id::new("cc_ext_page_size"),
+                self.ext_page_size.clamp(10, 100),
+            );
         });
         m.auto_save = self.auto_save_mode != 0;
         m.agent_mode = self.ai_approval_policy.min(2);

@@ -1,7 +1,7 @@
-use eframe::egui;
+use super::widgets::{matches_setting, setting_card};
 use crate::controller;
 use crate::model::{CodeCraftModel, LayoutDensity, ThemePreset};
-use super::widgets::{matches_setting, setting_card};
+use eframe::egui;
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -14,9 +14,15 @@ pub(super) fn render(
     let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
 
     // 1. Display Language (Commonly Used / Search)
-    if cat == 0 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "common_ui"); }
+    if cat == 0 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "common_ui");
+    }
     if (searching || cat == 0)
-        && matches_setting(q, "workbench.language", &["language", "sprache", "english", "deutsch"])
+        && matches_setting(
+            q,
+            "workbench.language",
+            &["language", "sprache", "english", "deutsch"],
+        )
     {
         let mut reset = false;
         let locales = crate::i18n::Strings::available_locales();
@@ -61,7 +67,11 @@ pub(super) fn render(
 
     // 2. Color Theme (Commonly Used / Search)
     if (searching || cat == 0)
-        && matches_setting(q, "workbench.colorTheme", &["theme", "design", "dark", "light", "midnight", "contrast"])
+        && matches_setting(
+            q,
+            "workbench.colorTheme",
+            &["theme", "design", "dark", "light", "midnight", "contrast"],
+        )
     {
         let mut reset = false;
         let modified = m.theme_preset != ThemePreset::Dark;
@@ -91,11 +101,20 @@ pub(super) fn render(
                         for (preset, label) in [
                             (ThemePreset::Dark, "CodeCraft Dark"),
                             (ThemePreset::Midnight, "Midnight Blue"),
-                            (ThemePreset::HighContrast, m.strings.tr("High Contrast", "Hoher Kontrast")),
+                            (
+                                ThemePreset::HighContrast,
+                                m.strings.tr("High Contrast", "Hoher Kontrast"),
+                            ),
                             (ThemePreset::Light, m.strings.tr("Light", "Hell")),
-                            (ThemePreset::Custom, m.strings.tr("Custom Palette", "Eigene Farbpalette")),
+                            (
+                                ThemePreset::Custom,
+                                m.strings.tr("Custom Palette", "Eigene Farbpalette"),
+                            ),
                         ] {
-                            if ui.selectable_label(m.theme_preset == preset, label).clicked() {
+                            if ui
+                                .selectable_label(m.theme_preset == preset, label)
+                                .clicked()
+                            {
                                 chosen_preset = Some(preset);
                             }
                         }
@@ -111,7 +130,11 @@ pub(super) fn render(
 
     // 3. Layout Density (Commonly Used / Search)
     if (searching || cat == 0)
-        && matches_setting(q, "workbench.layoutDensity", &["density", "layout", "compact", "dichte", "kompakt"])
+        && matches_setting(
+            q,
+            "workbench.layoutDensity",
+            &["density", "layout", "compact", "dichte", "kompakt"],
+        )
     {
         let mut reset = false;
         let modified = m.layout_density != LayoutDensity::Default;
@@ -130,13 +153,19 @@ pub(super) fn render(
             |ui| {
                 ui.horizontal(|ui| {
                     if ui
-                        .selectable_label(m.layout_density == LayoutDensity::Default, m.strings.tr("Default", "Standard"))
+                        .selectable_label(
+                            m.layout_density == LayoutDensity::Default,
+                            m.strings.tr("Default", "Standard"),
+                        )
                         .clicked()
                     {
                         chosen_density = Some(LayoutDensity::Default);
                     }
                     if ui
-                        .selectable_label(m.layout_density == LayoutDensity::Compact, m.strings.tr("Compact", "Kompakt"))
+                        .selectable_label(
+                            m.layout_density == LayoutDensity::Compact,
+                            m.strings.tr("Compact", "Kompakt"),
+                        )
                         .clicked()
                     {
                         chosen_density = Some(LayoutDensity::Compact);
@@ -152,11 +181,19 @@ pub(super) fn render(
     }
 
     // 4. Autocomplete (Commonly Used & Text Editor)
-    if cat == 0 && q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "common_editor"); }
-    if matches_setting(q, "editor.autocompletePopup", &["autocomplete", "completion", "intellisense", "vorschläge"]) {
+    if cat == 0 && q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "common_editor");
+    }
+    if matches_setting(
+        q,
+        "editor.autocompletePopup",
+        &["autocomplete", "completion", "intellisense", "vorschläge"],
+    ) {
         let mut reset = false;
         let modified = !m.status_autocomplete;
-        let lbl = m.strings.tr("Enable autocomplete popup", "Autocomplete-Popup aktivieren");
+        let lbl = m
+            .strings
+            .tr("Enable autocomplete popup", "Autocomplete-Popup aktivieren");
         shown += setting_card(
             ui,
             "editor.autocompletePopup",
@@ -178,17 +215,26 @@ pub(super) fn render(
     }
 
     // 5. Tab Size & Font Size (Text Editor / Commonly Used)
-    if matches_setting(q, "editor.tabAndFontSize", &["tab", "indent", "font", "size", "schrift", "größe", "editor"]) {
+    if matches_setting(
+        q,
+        "editor.tabAndFontSize",
+        &[
+            "tab", "indent", "font", "size", "schrift", "größe", "editor",
+        ],
+    ) {
         let mut reset = false;
-        let mut tab_size: usize = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_tab_size"), 4usize));
-        let mut font_size: f32 = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
+        let mut tab_size: usize =
+            ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_tab_size"), 4usize));
+        let mut font_size: f32 =
+            ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
         let modified = tab_size != 4 || (font_size - 13.5).abs() > 0.05;
         let tab_lbl = m.strings.tr("Tab Size:", "Tab-Breite:");
         let font_lbl = m.strings.tr("Font Size:", "Schriftgröße:");
         shown += setting_card(
             ui,
             "editor.tabAndFontSize",
-            m.strings.tr("Tab Size & Font Size", "Tab-Breite & Schriftgröße"),
+            m.strings
+                .tr("Tab Size & Font Size", "Tab-Breite & Schriftgröße"),
             m.strings.tr(
                 "Number of spaces per tab and editor font size in pixels.",
                 "Anzahl Leerzeichen pro Tab sowie Schriftgröße im Editor in Pixeln.",
@@ -220,13 +266,21 @@ pub(super) fn render(
 
     // 6. Auto Closing Brackets & Smart Indent (Text Editor)
     if (searching || cat == 1)
-        && matches_setting(q, "editor.autoPairsAndIndent", &["bracket", "pairs", "klammer", "indent", "einrückung"])
+        && matches_setting(
+            q,
+            "editor.autoPairsAndIndent",
+            &["bracket", "pairs", "klammer", "indent", "einrückung"],
+        )
     {
         let mut reset = false;
-        let mut auto_pairs: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_auto_pairs"), true));
-        let mut smart_indent: bool = ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_smart_indent"), true));
+        let mut auto_pairs: bool =
+            ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_auto_pairs"), true));
+        let mut smart_indent: bool =
+            ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_smart_indent"), true));
         let modified = !auto_pairs || !smart_indent;
-        let ap_lbl = m.strings.tr("Auto Closing Brackets", "Klammern automatisch schließen");
+        let ap_lbl = m
+            .strings
+            .tr("Auto Closing Brackets", "Klammern automatisch schließen");
         let si_lbl = m.strings.tr("Smart Indent", "Intelligentes Einrücken");
         shown += setting_card(
             ui,

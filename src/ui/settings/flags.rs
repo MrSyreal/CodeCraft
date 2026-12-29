@@ -1,6 +1,6 @@
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 pub(super) fn apply_ui_zoom(ctx: &egui::Context, level: i32) {
     let clamped = level.clamp(-4, 10);
@@ -11,14 +11,21 @@ pub(super) fn apply_ui_zoom(ctx: &egui::Context, level: i32) {
 #[allow(dead_code)]
 pub(super) fn render_editor_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: &str) -> usize {
     let mut shown = 0usize;
-    if matches_setting(q, "files.autoSave.toggle", &["autosave", "auto save", "files.autosave", "speichern"]) {
+    if matches_setting(
+        q,
+        "files.autoSave.toggle",
+        &["autosave", "auto save", "files.autosave", "speichern"],
+    ) {
         let mut reset = false;
         let modified = m.auto_save;
-        let lbl = m.strings.tr("Enable Auto Save", "Automatisch speichern aktivieren");
+        let lbl = m
+            .strings
+            .tr("Enable Auto Save", "Automatisch speichern aktivieren");
         shown += setting_card(
             ui,
             "files.autoSave.toggle",
-            m.strings.tr("Files: Auto Save", "Dateien: Automatisch speichern"),
+            m.strings
+                .tr("Files: Auto Save", "Dateien: Automatisch speichern"),
             m.strings.tr(
                 "Automatically save dirty files when changes are made.",
                 "Speichert geänderte Dateien automatisch bei Änderungen.",
@@ -37,10 +44,21 @@ pub(super) fn render_editor_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: 
     shown
 }
 
-pub(super) fn render_workbench_flags(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, q: &str) -> usize {
+pub(super) fn render_workbench_flags(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    q: &str,
+) -> usize {
     let mut shown = 0usize;
-    if q.is_empty() { super::sections::maybe_scroll_anchor(ui, ctx, "win_zoom"); }
-    if matches_setting(q, "window.zoomLevel", &["zoom", "window.zoomlevel", "scale", "skalierung"]) {
+    if q.is_empty() {
+        super::sections::maybe_scroll_anchor(ui, ctx, "win_zoom");
+    }
+    if matches_setting(
+        q,
+        "window.zoomLevel",
+        &["zoom", "window.zoomlevel", "scale", "skalierung"],
+    ) {
         let mut reset = false;
         let prev = m.ui_zoom_level;
         let modified = m.ui_zoom_level != 0;
@@ -71,13 +89,26 @@ pub(super) fn render_workbench_flags(ui: &mut egui::Ui, ctx: &egui::Context, m: 
             apply_ui_zoom(ctx, m.ui_zoom_level);
         }
     }
-    if matches_setting(q, "workbench.panelsAndStartup", &["sidebar", "panels", "welcome", "seitenleiste", "willkommen", "chat"]) {
+    if matches_setting(
+        q,
+        "workbench.panelsAndStartup",
+        &[
+            "sidebar",
+            "panels",
+            "welcome",
+            "seitenleiste",
+            "willkommen",
+            "chat",
+        ],
+    ) {
         let mut reset = false;
         let modified = !m.show_left_sidebar || !m.show_right_chat || !m.show_bottom_panel;
         let l1 = m.strings.tr("Explorer Sidebar", "Explorer-Seitenleiste");
         let l2 = m.strings.tr("Agent Chat Panel", "Agenten-Chat-Panel");
         let l3 = m.strings.tr("Bottom Panel", "Unteres Panel");
-        let l4 = m.strings.tr("Show Welcome Page", "Willkommensseite anzeigen");
+        let l4 = m
+            .strings
+            .tr("Show Welcome Page", "Willkommensseite anzeigen");
         shown += setting_card(
             ui,
             "workbench.panelsAndStartup",
@@ -110,16 +141,36 @@ pub(super) fn render_workbench_flags(ui: &mut egui::Ui, ctx: &egui::Context, m: 
 #[allow(dead_code)]
 pub(super) fn render_chat_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: &str) -> usize {
     let mut shown = 0usize;
-    if matches_setting(q, "chat.agent.quickFlags", &["autocomplete", "context", "autopilot", "agent", "ki", "rollen"]) {
+    if matches_setting(
+        q,
+        "chat.agent.quickFlags",
+        &[
+            "autocomplete",
+            "context",
+            "autopilot",
+            "agent",
+            "ki",
+            "rollen",
+        ],
+    ) {
         let mut reset = false;
         let modified = !m.status_autocomplete || !m.attach_active_tab || m.auto_pilot;
-        let l1 = m.strings.tr("Status Bar Autocomplete", "Autocomplete in Statusleiste");
-        let l2 = m.strings.tr("Attach Active File to Chat", "Aktive Datei an Chat anhängen");
-        let l3 = m.strings.tr("Agent Autopilot (Auto-Approve)", "Agenten-Autopilot (Auto-Freigabe)");
+        let l1 = m
+            .strings
+            .tr("Status Bar Autocomplete", "Autocomplete in Statusleiste");
+        let l2 = m.strings.tr(
+            "Attach Active File to Chat",
+            "Aktive Datei an Chat anhängen",
+        );
+        let l3 = m.strings.tr(
+            "Agent Autopilot (Auto-Approve)",
+            "Agenten-Autopilot (Auto-Freigabe)",
+        );
         shown += setting_card(
             ui,
             "chat.agent.quickFlags",
-            m.strings.tr("Chat & Agent Behavior", "Chat- & Agentenverhalten"),
+            m.strings
+                .tr("Chat & Agent Behavior", "Chat- & Agentenverhalten"),
             m.strings.tr(
                 "Control completion popups, context attachment, and autonomous execution.",
                 "Steuert Autocomplete-Popups, Dateikontext und autonome Ausführung.",
@@ -145,18 +196,44 @@ pub(super) fn render_chat_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: &s
     shown
 }
 
-pub(super) fn render_ide_editor_options(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, q: &str) -> usize {
+pub(super) fn render_ide_editor_options(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    q: &str,
+) -> usize {
     let mut shown = 0usize;
     if matches_setting(
         q,
         "editor.formattingAndView",
-        &["wordwrap", "word wrap", "wrap", "whitespace", "minimap", "format", "umbruch", "formatieren"],
+        &[
+            "wordwrap",
+            "word wrap",
+            "wrap",
+            "whitespace",
+            "minimap",
+            "format",
+            "umbruch",
+            "formatieren",
+        ],
     ) {
         let mut reset = false;
-        let mut word_wrap = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_word_wrap")).unwrap_or(true));
-        let mut render_ws = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_render_whitespace")).unwrap_or(false));
-        let mut minimap = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_minimap")).unwrap_or(true));
-        let mut format_on_save = ctx.data(|d| d.get_temp::<bool>(egui::Id::new("cc_format_on_save")).unwrap_or(false));
+        let mut word_wrap = ctx.data(|d| {
+            d.get_temp::<bool>(egui::Id::new("cc_word_wrap"))
+                .unwrap_or(true)
+        });
+        let mut render_ws = ctx.data(|d| {
+            d.get_temp::<bool>(egui::Id::new("cc_render_whitespace"))
+                .unwrap_or(false)
+        });
+        let mut minimap = ctx.data(|d| {
+            d.get_temp::<bool>(egui::Id::new("cc_minimap"))
+                .unwrap_or(true)
+        });
+        let mut format_on_save = ctx.data(|d| {
+            d.get_temp::<bool>(egui::Id::new("cc_format_on_save"))
+                .unwrap_or(false)
+        });
         let modified = !word_wrap || render_ws || !minimap || format_on_save;
         let mut changed = false;
         let l1 = m.strings.tr("Word Wrap", "Zeilenumbruch");
@@ -166,7 +243,10 @@ pub(super) fn render_ide_editor_options(ui: &mut egui::Ui, ctx: &egui::Context, 
         shown += setting_card(
             ui,
             "editor.formattingAndView",
-            m.strings.tr("Editor: Formatting & View", "Editor: Formatierung & Ansicht"),
+            m.strings.tr(
+                "Editor: Formatting & View",
+                "Editor: Formatierung & Ansicht",
+            ),
             m.strings.tr(
                 "Editor preferences (persisted in settings.json).",
                 "Editor-Optionen (gespeichert in settings.json).",
@@ -204,23 +284,41 @@ pub(super) fn render_ide_editor_options(ui: &mut egui::Ui, ctx: &egui::Context, 
 }
 
 #[allow(dead_code)]
-pub(super) fn render_ide_terminal_options(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, q: &str) -> usize {
+pub(super) fn render_ide_terminal_options(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    q: &str,
+) -> usize {
     let mut shown = 0usize;
-    if matches_setting(q, "terminal.integrated.fontSize", &["terminal", "font", "schrift", "shell"]) {
+    if matches_setting(
+        q,
+        "terminal.integrated.fontSize",
+        &["terminal", "font", "schrift", "shell"],
+    ) {
         let mut reset = false;
-        let mut term_font = ctx.data(|d| d.get_temp::<f32>(egui::Id::new("cc_term_font_size")).unwrap_or(13.0));
+        let mut term_font = ctx.data(|d| {
+            d.get_temp::<f32>(egui::Id::new("cc_term_font_size"))
+                .unwrap_or(13.0)
+        });
         let modified = (term_font - 13.0).abs() > 0.05;
         let mut changed = false;
         shown += setting_card(
             ui,
             "terminal.integrated.fontSize",
-            m.strings.tr("Terminal: Font Size", "Terminal: Schriftgröße"),
-            m.strings.tr("Integrated terminal font size in pixels.", "Schriftgröße des integrierten Terminals in Pixeln."),
+            m.strings
+                .tr("Terminal: Font Size", "Terminal: Schriftgröße"),
+            m.strings.tr(
+                "Integrated terminal font size in pixels.",
+                "Schriftgröße des integrierten Terminals in Pixeln.",
+            ),
             modified,
             false,
             &mut reset,
             |ui| {
-                changed = ui.add(egui::Slider::new(&mut term_font, 10.0..=22.0).suffix(" px")).changed();
+                changed = ui
+                    .add(egui::Slider::new(&mut term_font, 10.0..=22.0).suffix(" px"))
+                    .changed();
             },
         );
         if reset {
