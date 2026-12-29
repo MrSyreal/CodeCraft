@@ -205,7 +205,7 @@ pub(super) fn render_left_tab_controls(
                     ui.memory_mut(|mem| mem.close_popup());
                 }
                 if ui.button(m.strings.tr("Open Local Browser", "Neuer integrierter Browser")).clicked() {
-                    let _ = crate::platform::open_external("http://localhost:8000");
+                    m.show_bottom_panel = true; m.bottom_tab = crate::model::BottomTab::Browser;
                     ui.memory_mut(|mem| mem.close_popup());
                 }
             },
@@ -364,6 +364,7 @@ pub(super) fn render_right_tab_actions(
                 .and_then(|e| e.to_str())
                 .map(|e| matches!(e.to_ascii_lowercase().as_str(), "html" | "htm" | "php" | "svg"))
                 .unwrap_or(false);
+            crate::ui::bottom_panel::render_live_stage_trigger(ui, m);
             if is_web_w
                 && crate::ui::theme::chrome_icon_button(ui, "🌐", false, m.strings.t("editor.open_in_browser"))
                     .clicked()

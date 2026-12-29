@@ -1,3 +1,5 @@
+pub mod gui_designer;
+pub mod panel_dock;
 pub mod clipboard_menu;
 pub mod theme;
 pub mod settings;

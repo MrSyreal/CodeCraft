@@ -4,6 +4,8 @@ use crate::model::{BottomTab, CodeCraftModel};
 use super::widgets::*;
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    m.live_stage.poll();
+    super::browser_tab::render_floating_browser(ctx, m);
     if m.show_bottom_panel {
         egui::TopBottomPanel::bottom("bottom_panel")
             .resizable(false)
@@ -20,6 +22,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     BottomTab::Ports => super::ports_tab::render_ports_tab(ui, m),
                     BottomTab::References => super::references_tab::render_references_tab(ui, ctx, m),
                     BottomTab::Simulator => super::simulator_tab::render_simulator_tab(ui, ctx, m),
+                    BottomTab::GuiDesigner => super::gui_designer::render_gui_designer_tab(ui, ctx, m),
+                    BottomTab::Browser => super::browser_tab::render_browser_tab(ui, ctx, m),
                 }
             });
 

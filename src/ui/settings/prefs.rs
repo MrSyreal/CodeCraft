@@ -97,6 +97,9 @@ pub(super) struct IdePrefs {
     pub dap_auto_sync_vars: bool,
     pub git_inline_hunks: bool,
     pub git_three_way_merge: bool,
+    pub gui_designer_live_preview: bool,
+    pub gui_designer_wrap_fn: bool,
+    pub gui_designer_marker_tag: String,
     pub lsp_auto_recovery: bool,
     pub auto_installer_hints: bool,
 
@@ -203,6 +206,9 @@ impl Default for IdePrefs {
             dap_auto_sync_vars: true,
             git_inline_hunks: true,
             git_three_way_merge: true,
+            gui_designer_live_preview: true,
+            gui_designer_wrap_fn: true,
+            gui_designer_marker_tag: "CODECRAFT-GUI".to_string(),
             lsp_auto_recovery: true,
             auto_installer_hints: true,
 

@@ -203,12 +203,16 @@ pub(super) fn render_tab_strip(
                                 ui.output_mut(|o| o.copied_text = path.display().to_string());
                                 ui.close_menu();
                             }
-                            if is_web_tab {
-                                ui.separator();
-                                if ui.button(m.strings.t("editor.open_in_browser_icon")).clicked() {
-                                    controller::open_in_system_browser(&path);
-                                    ui.close_menu();
-                                }
+                            ui.separator();
+                            if ui.button(m.strings.t("editor.open_in_internal_browser")).clicked() {
+                                crate::ui::bottom_panel::open_path_in_internal_browser(m, &path);
+                                ui.close_menu();
+                            }
+                            if is_web_tab
+                                && ui.button(m.strings.t("editor.open_in_browser_icon")).clicked()
+                            {
+                                controller::open_in_system_browser(&path);
+                                ui.close_menu();
                             }
                             if ui.button(m.strings.tr("Open Parent Folder", "Übergeordneten Ordner öffnen")).clicked() {
                                 if let Some(parent) = path.parent() {

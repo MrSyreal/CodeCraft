@@ -236,6 +236,10 @@ fn setting_help_details_de(setting_id: &str) -> (&'static str, &'static str) {
             "Definiert Tastenkürzel für Build-Tasks, Symbol-Sprung, integriertes Terminal und das Einstellungsfenster.",
             "Gespeichert in settings.json · Standard: Ctrl+Shift+B, Ctrl+T, Ctrl+`, Ctrl+,",
         ),
+        "guiDesigner.options" => (
+            "Steuert die Live-Vorschau, ob generierter egui-Code in pub fn render_generated_ui(...) eingebettet wird und welchen Marker-Tag (// BEGIN <TAG>) CodeCraft nutzt.",
+            "Wirkt sofort im GUI-Designer-Tab · Standard-Tag: CODECRAFT-GUI",
+        ),
         _ => (
             "Diese Einstellung wird in settings.json gespeichert und steuert das entsprechende Verhalten in CodeCraft.",
             "Änderungen werden live übernommen und über „settings.json speichern“ dauerhaft gesichert.",

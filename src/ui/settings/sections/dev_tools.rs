@@ -191,5 +191,43 @@ pub(super) fn render(
         }
     }
 
+    
+    // 6. GUI Designer (cat == 12: Build, Testing & Tools)
+    if (searching || cat == 12)
+        && matches_setting(q, "guiDesigner.options", &["gui", "designer", "egui", "preview", "marker", "codegen", "layout"])
+    {
+        let mut reset = false;
+        let modified = p.gui_designer_live_preview != def.gui_designer_live_preview
+            || p.gui_designer_wrap_fn != def.gui_designer_wrap_fn
+            || p.gui_designer_marker_tag != def.gui_designer_marker_tag;
+        shown += setting_card(
+            ui,
+            "guiDesigner.options",
+            m.strings.tr("GUI Designer: Preview & Codegen", "GUI-Designer: Vorschau & Code-Generator"),
+            m.strings.tr(
+                "Configure live preview, function wrapper, and marker tag for generated egui blocks.",
+                "Steuert Live-Vorschau, Funktions-Wrapper und Marker-Tag für generierte egui-Blöcke.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.gui_designer_live_preview, m.strings.tr("Live preview", "Live-Vorschau"));
+                    ui.checkbox(&mut p.gui_designer_wrap_fn, m.strings.tr("Wrap in pub fn", "In pub fn einbetten"));
+                });
+                ui.horizontal(|ui| {
+                    ui.label(m.strings.tr("Marker tag:", "Marker-Tag:"));
+                    ui.add(egui::TextEdit::singleline(&mut p.gui_designer_marker_tag).desired_width(180.0));
+                });
+            },
+        );
+        if reset {
+            p.gui_designer_live_preview = def.gui_designer_live_preview;
+            p.gui_designer_wrap_fn = def.gui_designer_wrap_fn;
+            p.gui_designer_marker_tag = def.gui_designer_marker_tag.clone();
+        }
+    }
+
     shown
 }

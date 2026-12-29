@@ -145,6 +145,7 @@ pub fn execute_command(m: &mut CodeCraftModel, cmd: Command, ctx: &egui::Context
                     &content,
                 );
             }
+            crate::ui::bottom_panel::on_file_saved(m);
         }
         Command::CloseActiveTab => {
             if !m.tabs.is_empty() {

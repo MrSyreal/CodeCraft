@@ -22,7 +22,7 @@ pub(super) fn run_ui_matrix_checks(cases: &mut Vec<TestCaseResult>) {
     record(
         cases,
         "UI / Matrix",
-        "Alle 6 Sidebars & 6 Bottom-Tabs panikfrei rendern",
+        "Alle 6 Sidebars & 9 Bottom-Tabs panikfrei rendern",
         || {
             let ctx = egui::Context::default();
             let mut m = CodeCraftModel {
@@ -48,6 +48,8 @@ pub(super) fn run_ui_matrix_checks(cases: &mut Vec<TestCaseResult>) {
                 BottomTab::Ports,
                 BottomTab::References,
                 BottomTab::Simulator,
+                BottomTab::GuiDesigner,
+                BottomTab::Browser,
             ];
 
             for sb in sidebars {

@@ -37,7 +37,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
         }
     };
 
-    let tabs: [(BottomTab, &str, f32); 7] = [
+    let tabs: [(BottomTab, &str, f32); 9] = [
         (BottomTab::Problems, m.strings.tr("Problems", "Probleme"), 76.0),
         (BottomTab::Output, m.strings.tr("Output", "Ausgabe"), 72.0),
         (BottomTab::DebugConsole, m.strings.tr("Debug Console", "Debugging-Konsole"), 136.0),
@@ -45,6 +45,8 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
         (BottomTab::Ports, "Ports", 54.0),
         (BottomTab::References, m.strings.tr("References", "Referenzen"), 86.0),
         (BottomTab::Simulator, "▶ Simulator", 92.0),
+        (BottomTab::GuiDesigner, "🎨 GUI-Designer", 112.0),
+        (BottomTab::Browser, "🌐 Browser", 88.0),
     ];
 
     let left_avail = (row_w - right_reserve - 38.0).max(0.0);

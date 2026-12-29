@@ -1,3 +1,4 @@
+mod browser_live_stage;
 use std::path::Path;
 use std::time::Instant;
 
@@ -148,6 +149,7 @@ pub fn run_full_self_test() -> SelfTestReport {
         audits::run_parity_and_ux_audits(&mut cases);
     workflow::run_workflow_checks(&mut cases);
     integrity::run_integrity_checks(&mut cases);
+    browser_live_stage::run_browser_live_stage_checks(&mut cases);
     ui_matrix::run_ui_matrix_checks(&mut cases);
     subsystems::run_subsystem_checks(&mut cases);
     ide_depth::run_ide_depth_checks(&mut cases);

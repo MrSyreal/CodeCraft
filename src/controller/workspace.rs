@@ -98,6 +98,17 @@ pub fn rename_or_move_path(m: &mut CodeCraftModel, target: &PathBuf, new_rel: &s
 
 
 pub fn open_in_system_browser(path: &std::path::Path) {
+    let raw = path.to_string_lossy();
+    if raw.starts_with("http://") || raw.starts_with("https://") || raw.starts_with("file://") {
+        let _ = crate::platform::open_external(raw.as_ref());
+        return;
+    }
+    if path.is_file() {
+        let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let url = format!("file://{}", abs.to_string_lossy());
+        let _ = crate::platform::open_external(&url);
+        return;
+    }
     let _ = crate::platform::open_external(path);
 }
 

@@ -228,6 +228,10 @@ pub(super) fn setting_help_details_en(setting_id: &str) -> (&'static str, &'stat
             "Defines shortcuts for build tasks, go-to-symbol, integrated terminal, and the settings window.",
             "Saved in settings.json · Default: Ctrl+Shift+B, Ctrl+T, Ctrl+`, Ctrl+,",
         ),
+        "guiDesigner.options" => (
+            "Controls live preview, whether generated egui code is wrapped in pub fn render_generated_ui(...), and which marker tag (// BEGIN <TAG>) CodeCraft uses.",
+            "Applies immediately in the GUI Designer tab · Default tag: CODECRAFT-GUI",
+        ),
         _ => (
             "This setting is stored in settings.json and controls the corresponding behavior in CodeCraft.",
             "Changes apply live and persist once you save settings.json.",

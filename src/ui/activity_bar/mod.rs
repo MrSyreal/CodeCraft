@@ -68,6 +68,7 @@ fn activity_icon(ui: &mut egui::Ui, mode: SidebarMode, active: bool, tip: &str) 
 }
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    crate::ui::panel_dock::render_floating_extensions_window(ctx, m);
     egui::SidePanel::left("activity_bar")
         .exact_width(48.0)
         .resizable(false)
