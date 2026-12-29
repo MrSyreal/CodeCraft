@@ -20,7 +20,7 @@ No Electron · Local-first · Bilingual (English / German)
 </div>
 
 > [!NOTE]
-> CodeCraft combines a native desktop UI, 91 language completion libraries, LSP, DAP, Git with 3-way merge, a real PTY terminal (with pipe-shell fallback), compiler diagnostics, and local as well as cloud AI agents in a single open-source Rust application.
+> CodeCraft combines a native desktop UI, 91 language completion libraries, a 3-stage universal code simulator, LSP, DAP, Git with 3-way merge, a real PTY terminal (with pipe-shell fallback), compiler diagnostics, and local as well as cloud AI agents in a single open-source Rust application.
 
 ## 🆕 What's New in v0.2.5
 
@@ -36,6 +36,12 @@ No Electron · Local-first · Bilingual (English / German)
 - **Hardened Agent Parser & Bilingual Toolchain Feedback** — Handles `<think>` / `<tool_call>` wrappers and stringified arguments (e.g., for local Qwen models), with bilingual (DE/EN) status and error messages across LSP, DAP, and Git.
 - **Clippy & Regression Hygiene** — Clean `cargo clippy --all-targets -- -D warnings` across both default (`maintainer-qa`) and `--no-default-features` builds, plus dedicated regression test modules.
 
+### Earlier Highlights (v0.2.3)
+
+- **Minimap & Editor Ergonomics** — Cursor-line highlight in the minimap, improved Find & Replace (with Regex), and centralized settings getters for LSP features.
+- **Debug & Test Workflow** — Live Run-menu controls (*Stop*, *Restart*, *Step Over/Into/Out*, *Continue*), live breakpoint synchronization (`setBreakpoints`) during active DAP sessions, and multi-language test discovery (Rust, Python `pytest`/`unittest`, Go `go test -list`, Node/JS-TS `package.json`).
+- **Automation & Packaging** — `run_on_save` support and `scripts/release.sh` (`.tar.gz`, `.deb`, `SHA256SUMS.txt`) with read-only `--self-test` in public builds.
+
 ## ✨ Features
 
 ### 📝 Editor & Workspace
@@ -49,13 +55,14 @@ No Electron · Local-first · Bilingual (English / German)
 - **Themes, Profiles, Snippets & Settings Export/Import** — Built-in themes (*CodeCraft Dark*, *Midnight Blue*, *High Contrast*, *Light*), layout densities (*Default*, *Compact*), workspace profiles (*Default*, *Focus*, *AI-First*), custom snippets (`~/.config/codecraft/snippets.json`), and JSON settings export/import (`~/.config/codecraft/sync-bundle.json`).
 - **Auto-Save & Undo/Redo** — Per-tab undo/redo stacks, toggleable auto-save, file revert, and persistent UI settings.
 
-### 🧩 LSP, DAP, Build Diagnostics, Git & Integrated Terminal
+### 🧩 LSP, DAP, Simulator, Build Diagnostics, Git & Terminal
 
+- **Universal 3-Stage Code Simulator (`▶ Simulator`)** — Sandbox execution (temp/`bwrap --unshare-net`, `stdin`, timeout), structural validators (JSON/HTML/SVG/XML/CSS/YAML/TOML/Markdown), and direct AI dry-run traces for all 91 languages.
 - **LSP Power-Ups, Auto-Recovery & Remote SSH** — Live `publishDiagnostics` with clickable Problems panel, format-on-save, rename (`F2`), references (`Shift+F12`), code actions (`Ctrl+.`), automatic server restart/recovery notices, bilingual fallback messages, and Remote SSH LSP over `stdio`.
 - **Build Profiles & Compiler Diagnostics** — Auto-discovery of `.vscode/tasks.json` and Cargo toolchains, async build runner, structured parsers for Rust (`cargo`), GCC/Clang, and Python diagnostics, and direct jump-to-error in the editor.
 - **Native DAP Client** — Debugger presets for `codelldb`, `debugpy`, `delve`, `gdb`, and `lldb`, including conditional breakpoints, hit conditions, call stack, and expandable variable/watch inspection.
 - **Integrated Git Workflows & History** — Branch switching and creation, stash push/pop, staging and unstaging, side-by-side and unified diffs, hunk staging, Git history (including reflog, cherry-pick, and rebase status), commits, sync, and repository cloning from the sidebar.
-- **Resilient Terminal & Test Explorer** — Integrated shell (`portable-pty`) with automatic pipe-shell fallback, ANSI parser, and terminal view in the resizable bottom panel alongside *Problems*, *Output*, *Debug Console*, *References*, and *Ports*, plus a module-grouped Test Explorer tree with Cargo test output parsing.
+- **Resilient Terminal & Test Explorer** — Integrated shell (`portable-pty`) with Windows ConPTY DSR/DA1 support and automatic pipe-shell fallback, ANSI parser, and terminal view in the resizable bottom panel alongside *Problems*, *Output*, *Debug Console*, *References*, *Ports*, and *▶ Simulator*, plus a module-grouped Test Explorer tree with Cargo test output parsing.
 
 ### 🤖 Local & Multi-Provider AI Agents
 
@@ -89,15 +96,17 @@ No Electron · Local-first · Bilingual (English / German)
 | Path | Description |
 |---|---|
 | `src/main.rs` | Entry point and CLI flags |
+| `src/crash_log.rs` | Local crash/panic logging helper |
 | `src/model/` | Shared IDE state, types, defaults, and methods |
 | `src/controller/` | Actions, commands, workspace/manage logic, and agent runtime (`agent/prompt/chips.rs`, `dispatch.rs`, `slash.rs`, `runtime/parse.rs`) |
 | `src/llm/` | Streaming clients (OpenAI, Anthropic, Ollama), provider profiles, capability tiers, budgets, and fallback (`capabilities.rs`) |
+| `src/simulator/` | Universal 3-stage code simulator (`runners.rs`, `structural.rs`, AI trace via `LlmClient`) |
 | `src/diff.rs` | Multi-file atomic `ChangeSet` apply, diff stats, and rollback |
 | `src/diagnostics/` | Build profiles, `.vscode/tasks.json` discovery, compiler parsers, and async build runner |
 | `src/lsp/` | LSP client, protocol, auto-recovery lifecycle, remote SSH LSP (`remote.rs`), and actions (`F2`, `Shift+F12`, `Ctrl+.`) |
 | `src/dap/` | Native Debug Adapter Protocol client and language presets (`presets.rs`) |
 | `src/git/` | Git status, branches, stash, diff parser, hunk staging, history (`history.rs`), and 3-way merge (`merge.rs`) |
-| `src/terminal/` | PTY terminal (`portable-pty`), pipe-shell fallback, ANSI parser, and terminal view |
+| `src/terminal/` | PTY terminal (`portable-pty`), ConPTY DSR/DA1 support, pipe-shell fallback, ANSI parser, and terminal view |
 | `src/testing.rs` | Module-grouped Test Explorer tree and Cargo test output parser |
 | `src/sandbox/` | `bwrap` sandbox isolation and persistent workspace trust store |
 | `src/self_test/` | Self-test runner, parity audit, scanner, read-only audit report, and bug-report diagnostics |
@@ -110,10 +119,10 @@ No Electron · Local-first · Bilingual (English / German)
 | `src/ui/editor/` | Multi-group editor, tabs, 3-way merge view (`merge_view.rs`), web preview, image viewer, and `Ctrl+K` inline edit |
 | `src/ui/chat/` | Agent chat header, composer, ChangeSet/verify banners (`banners.rs`), and message rendering |
 | `src/ui/sidebar/` | Explorer, search, Git, Git history (`git_history.rs`), debugging, testing, and extensions |
-| `src/ui/settings/` | Settings for language, editor, workbench, system, and accessibility |
+| `src/ui/settings/` | 15-category settings UI, live backend sync (`live.rs`), and bilingual info panel (`info_panel.rs`) |
 | `src/ui/dialogs/` | Modal dialogs, Doctor, provider presets, Settings Sync, docs, and plugin scaffolding |
 | `src/ui/menus/` | Main menu bar, command center, quick pick, and help actions |
-| `src/ui/bottom_panel/` | Resizable panel for terminal, problems, output, debug console, references (`references_tab.rs`), and ports |
+| `src/ui/bottom_panel/` | Resizable panel for terminal, problems, output, debug console, references, ports, and `▶ Simulator` (`simulator_tab.rs`) |
 | `src/ui/status_bar/` | Bottom status bar and quick pickers |
 | `src/ui/welcome/` | Welcome page and interactive walkthroughs |
 
@@ -184,8 +193,3 @@ Apache License 2.0
 You can choose either license according to its terms.
 
 Created by René Wallburg (MrSyreal) — CodeCraft: native, fast, and local-first.
-
-v0.2.3 Highlights
-Minimap & Editor-Komfort: Cursorzeilen-Markierung in der Minimap, überarbeitetes Suchen & Ersetzen (inkl. Regex) sowie zentrale Einstellungs-Getter für LSP-Features.
-Debug- & Test-Workflow: Live-Steuerung im Run-Menü (Stop, Restart, Step Over/Into/Out, Continue), Live-Synchronisation von Breakpoints (setBreakpoints) während aktiver DAP-Sitzungen und Multi-Sprach-Test-Discovery (Rust, Python pytest/unittest, Go go test -list, Node/JS-TS package.json).
-Automatisierung & Packaging: run_on_save-Unterstützung, Release-Skript scripts/release.sh (tar.gz, deb, SHA256SUMS.txt) und Public-Export-Gate (scripts/sync_public.sh, scripts/check_public_gate.sh) mit Read-Only---self-test im öffentlichen Build.
