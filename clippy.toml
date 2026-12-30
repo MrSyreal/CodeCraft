@@ -1,7 +1,5 @@
-# CodeCraft Qualitätsgrenzen: pro Funktion statt pro Datei.
-# Werte entsprechen den Clippy-Standardwerten (100 Zeilen, Komplexität 25).
-# Aktivierung als Warnung:  cargo clippy -- -W clippy::too_many_lines -W clippy::cognitive_complexity
-# Erzwingen erst nach Abbau der bestehenden Verletzungen.
-
+# CodeCraft Qualitätsgrenzen
+# Funktionen: max. 100 Zeilen, kognitive Komplexität 25 (Clippy-Standard).
+# Dateien: nur Richtwert 600 Zeilen (Warnung im Self-Test), kein Blocker.
 too-many-lines-threshold = 100
 cognitive-complexity-threshold = 25
