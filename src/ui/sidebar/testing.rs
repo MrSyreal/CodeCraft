@@ -4,6 +4,9 @@ use crate::model::CodeCraftModel;
 
 #[allow(unused_variables)]
 pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+    if ui.button(format!("🧪 {}", m.strings.t("qa_win.open_btn"))).clicked() {
+        m.show_workspace_qa = true;
+    }
     ui.set_max_width(ui.available_width());
     ui.horizontal(|ui| {
         ui.label(

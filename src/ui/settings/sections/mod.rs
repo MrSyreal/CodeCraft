@@ -1,6 +1,7 @@
 mod advanced;
 mod dev_tools;
 mod editor_files;
+mod multi_ai;
 mod window_app;
 mod workbench_terminal;
 
@@ -32,6 +33,7 @@ pub(super) fn render_all(
     shown += workbench_terminal::render(ui, ctx, m, &mut p, &def, sc);
     shown += window_app::render(ui, ctx, m, &mut p, &def, sc);
     shown += dev_tools::render(ui, ctx, m, &mut p, &def, sc);
+    shown += multi_ai::render(ui, ctx, m, &mut p, &def, sc);
     shown += advanced::render(ui, ctx, m, &mut p, &def, sc);
 
     if p != before {

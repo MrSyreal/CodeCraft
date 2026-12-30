@@ -337,10 +337,31 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     let zoom_id = ui.make_persistent_id("status_zoom_popup");
                     let zoom_tip = format!("Zoom: {}%", (100 + m.ui_zoom_level * 10).clamp(60, 200));
                     let sbx = crate::sandbox::active_backend();
+                    let has_ws = m.workspace_root.is_some();
                     let trusted = m.workspace_root.as_deref().map(crate::sandbox::trust::is_workspace_trusted).unwrap_or(false);
-                    let sbx_lbl = format!("{} {} {}", if sbx == crate::sandbox::SandboxBackend::Bubblewrap { "🛡" } else { "⚠" }, sbx.label(), if trusted { "✓" } else { "🔒" });
-                    let sbx_tip = m.strings.tf(if trusted { "sandbox.status.trusted_tip" } else { "sandbox.status.restricted_tip" }, &[("backend", sbx.label())]);
-                    let sbx_col = if trusted { egui::Color32::from_rgb(130, 210, 150) } else { egui::Color32::from_rgb(235, 190, 100) };
+                    let state_txt = if !has_ws {
+                        m.strings.tr("No Folder", "Kein Ordner")
+                    } else if trusted {
+                        m.strings.tr("Trusted", "Vertraut")
+                    } else {
+                        m.strings.tr("Restricted", "Gesperrt")
+                    };
+                    let sbx_lbl = format!("Sandbox: {} ({})", sbx.label(), state_txt);
+                    let sbx_tip = if !has_ws {
+                        m.strings.tr(
+                            "Open a workspace folder first to toggle Workspace Trust.",
+                            "Öffne zuerst einen Ordner, um das Workspace-Vertrauen umzuschalten.",
+                        ).to_string()
+                    } else {
+                        m.strings.tf(if trusted { "sandbox.status.trusted_tip" } else { "sandbox.status.restricted_tip" }, &[("backend", sbx.label())])
+                    };
+                    let sbx_col = if trusted {
+                        egui::Color32::from_rgb(130, 210, 150)
+                    } else if has_ws {
+                        egui::Color32::from_rgb(235, 190, 100)
+                    } else {
+                        crate::ui::theme::current(ui.ctx()).text_muted
+                    };
                     if ui.add(egui::Button::new(RichText::new(sbx_lbl).size(11.0).color(sbx_col)).frame(false)).on_hover_text(sbx_tip).clicked() {
                         if let Some(ws) = m.workspace_root.clone() {
                             let ws_s = ws.display().to_string();
@@ -350,6 +371,11 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 crate::sandbox::trust::trust_workspace(&ws).map(|_| m.strings.tf("sandbox.trust.granted", &[("path", &ws_s)]))
                             };
                             if let Ok(msg) = r { m.status_message = msg; }
+                        } else {
+                            m.status_message = m.strings.tr(
+                                "No workspace open — open a folder first to set trust.",
+                                "Kein Ordner geöffnet — bitte zuerst einen Ordner öffnen, um Vertrauen zu setzen.",
+                            ).to_string();
                         }
                     }
                     let zoom_resp = paint_zoom_badge(ui, m.ui_zoom_level, &zoom_tip);

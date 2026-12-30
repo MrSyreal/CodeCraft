@@ -362,4 +362,6 @@ pub(super) fn render_ai_tab(
                 }
             });
         });
+    #[cfg(feature = "maintainer-qa")]
+    super::snippet_audit_ui::render_snippet_audit_section(ui, m);
 }

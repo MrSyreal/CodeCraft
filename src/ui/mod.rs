@@ -12,3 +12,5 @@ pub mod status_bar;
 pub mod activity_bar;
 pub mod sidebar;
 pub mod editor;
+
+pub mod workspace_qa_window;

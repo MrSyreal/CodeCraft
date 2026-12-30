@@ -185,7 +185,7 @@ pub(super) fn setting_help_details_en(setting_id: &str) -> (&'static str, &'stat
             "Takes effect immediately · Zero telemetry.",
         ),
         "security.sandboxAndSignatures" => (
-            "Controls bwrap process sandboxing (--unshare-net, read-only mounts) and strict Ed25519 manifest signature checks.",
+            "Controls bwrap (Linux) / Seatbelt (macOS) / win-safe (Windows) process sandboxing (--unshare-net, read-only mounts) and strict Ed25519 manifest signature checks.",
             "Recommended: Keep all protections enabled.",
         ),
         "extensions.general" => (
@@ -231,6 +231,18 @@ pub(super) fn setting_help_details_en(setting_id: &str) -> (&'static str, &'stat
         "guiDesigner.options" => (
             "Controls live preview, whether generated egui code is wrapped in pub fn render_generated_ui(...), and which marker tag (// BEGIN <TAG>) CodeCraft uses.",
             "Applies immediately in the GUI Designer tab · Default tag: CODECRAFT-GUI",
+        ),
+        "databases.options" => (
+            "Configures automatic discovery of local SQLite/DuckDB files in the workspace and the default engine (SQLite, PostgreSQL, MySQL, Redis, DuckDB, MongoDB) for the Databases sidebar.",
+            "Accessible via the left Activity Bar, File → Open Database, or the DB button in GUI Designer",
+        ),
+        "variables.options" => (
+            "Controls the global project variable system (.codecraft/vars.json) for {{key}} template resolution in GUI widgets, colors, and DB connections, plus ENV export.",
+            "Editable in the GUI Designer Vars tab · Secrets stay local to your workspace",
+        ),
+        "multiAi.options" => (
+            "Controls whether CodeCraft runs a single AI, a linear Planner → Coder → Reviewer pipeline, or a multi-model team discourse with configurable rounds, auto-verification, and write limits.",
+            "Takes effect immediately · Presets also configure matching roles and mode in Agent Chat",
         ),
         _ => (
             "This setting is stored in settings.json and controls the corresponding behavior in CodeCraft.",

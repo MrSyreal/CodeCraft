@@ -9,6 +9,7 @@ mod llm;
 mod sandbox;
 mod simulator;
 mod gui_designer;
+mod variables;
 mod browser;
 mod live_stage;
 mod wizards;

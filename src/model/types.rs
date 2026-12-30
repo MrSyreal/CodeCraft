@@ -10,6 +10,7 @@ pub enum SidebarMode {
     Debug,
     Extensions,
     Testing,
+    Database,
     #[allow(dead_code)]
     Extension(usize),
 }

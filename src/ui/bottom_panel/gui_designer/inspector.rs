@@ -1,6 +1,24 @@
-use eframe::egui::{self, RichText};
-use crate::gui_designer::{suggest_improvements, GuiWidgetKind};
+use crate::gui_designer::{parse_hex_color, suggest_improvements, GuiWidgetKind};
 use crate::model::CodeCraftModel;
+use eframe::egui::{self, RichText};
+
+fn color_row(ui: &mut egui::Ui, label: &str, hex: &mut String, fallback: [u8; 3], hint: &str) {
+    ui.horizontal(|ui| {
+        ui.label(label);
+        let mut rgb = parse_hex_color(hex).unwrap_or(fallback);
+        if ui.color_edit_button_srgb(&mut rgb).changed() {
+            *hex = format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]);
+        }
+        ui.add(
+            egui::TextEdit::singleline(hex)
+                .hint_text(hint)
+                .desired_width(78.0),
+        );
+        if !hex.is_empty() && ui.small_button("x").on_hover_text("Farbe zurücksetzen").clicked() {
+            hex.clear();
+        }
+    });
+}
 
 pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     let t_typo = m.strings.t("gui_designer.tab_typo");
@@ -19,104 +37,212 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     let t_json_ok = m.strings.t("gui_designer.status_json_applied");
     let t_tips = m.strings.t("gui_designer.suggestions");
 
-    ui.horizontal(|ui| {
-        if ui.selectable_label(m.gui_designer.inspector_tab == 0, "Aa").on_hover_text(t_typo).clicked() {
+    ui.horizontal_wrapped(|ui| {
+        if ui.selectable_label(m.gui_designer.inspector_tab == 0, "Typo").on_hover_text(t_typo).clicked() {
             m.gui_designer.inspector_tab = 0;
         }
-        if ui.selectable_label(m.gui_designer.inspector_tab == 1, "🎨").on_hover_text(t_style).clicked() {
+        if ui.selectable_label(m.gui_designer.inspector_tab == 1, "Style").on_hover_text(t_style).clicked() {
             m.gui_designer.inspector_tab = 1;
         }
-        if ui.selectable_label(m.gui_designer.inspector_tab == 2, "⚡").on_hover_text(t_lang).clicked() {
+        if ui.selectable_label(m.gui_designer.inspector_tab == 2, "Attr").on_hover_text(t_lang).clicked() {
             m.gui_designer.inspector_tab = 2;
+        }
+        if ui.selectable_label(m.gui_designer.inspector_tab == 3, "Ausgabe").on_hover_text("Code / JSON / Hinweise").clicked() {
+            m.gui_designer.inspector_tab = 3;
+        }
+        if ui.selectable_label(m.gui_designer.inspector_tab == 4, "Vars").on_hover_text("Globale Projekt-Variablen ({{key}})").clicked() {
+            m.gui_designer.inspector_tab = 4;
         }
     });
     ui.separator();
 
     let sel_id = m.gui_designer.selected_id;
     let tab = m.gui_designer.inspector_tab;
-    if let Some(node) = m.gui_designer.root.find_mut(sel_id) {
-        if tab == 0 {
+
+    if tab == 4 {
+        let ws = m.workspace_root.clone();
+        m.vars.ensure_loaded(ws.as_deref());
+        let mut changed = false;
+        let mut remove_idx: Option<usize> = None;
+        ui.label(RichText::new("Nutze {{key}} in Texten & Farben").small().weak());
+        for (idx, item) in m.vars.items.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                ui.label(t_lbl);
-                ui.text_edit_singleline(&mut node.label);
+                ui.label(RichText::new(format!("{{{{{}}}}}", item.key)).monospace().small());
+                if item.kind == crate::variables::VarKind::Color {
+                    let mut rgb = parse_hex_color(&item.value).unwrap_or([59, 130, 246]);
+                    if ui.color_edit_button_srgb(&mut rgb).changed() {
+                        item.value = format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]);
+                        changed = true;
+                    }
+                }
+                if ui.add(egui::TextEdit::singleline(&mut item.value).desired_width(92.0)).changed() {
+                    changed = true;
+                }
+                if ui.small_button("x").clicked() {
+                    remove_idx = Some(idx);
+                }
             });
-            ui.horizontal(|ui| {
-                ui.label(t_size);
-                ui.add(egui::DragValue::new(&mut node.style.font_size).range(0.0..=64.0).speed(0.5));
-                ui.checkbox(&mut node.style.bold, t_bold);
-            });
-            if let GuiWidgetKind::Table { headers, rows } = &mut node.kind {
+        }
+        if let Some(i) = remove_idx {
+            m.vars.items.remove(i);
+            changed = true;
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut m.vars.draft_key).hint_text("name").desired_width(68.0));
+            ui.add(egui::TextEdit::singleline(&mut m.vars.draft_val).hint_text("wert").desired_width(72.0));
+            egui::ComboBox::from_id_salt("var_kind_add")
+                .selected_text(m.vars.draft_kind.label())
+                .width(64.0)
+                .show_ui(ui, |ui| {
+                    for k in crate::variables::VarKind::ALL {
+                        ui.selectable_value(&mut m.vars.draft_kind, k, k.label());
+                    }
+                });
+            if ui.small_button("+").clicked() && !m.vars.draft_key.trim().is_empty() {
+                let k = m.vars.draft_key.clone();
+                let v = m.vars.draft_val.clone();
+                let kind = m.vars.draft_kind;
+                m.vars.set(k, v, kind);
+                m.vars.draft_key.clear();
+                m.vars.draft_val.clear();
+                changed = true;
+            }
+        });
+        if changed {
+            m.vars.save(ws.as_deref());
+        }
+        return;
+    }
+
+    if tab < 3 {
+        if let Some(node) = m.gui_designer.root.find_mut(sel_id) {
+            ui.label(
+                RichText::new(format!("{} (#{} · {})", node.label, node.id, node.kind.display_name()))
+                    .small()
+                    .weak(),
+            );
+            ui.add_space(2.0);
+
+            if tab == 0 {
                 ui.horizontal(|ui| {
-                    if ui.small_button("+ Col").clicked() {
-                        headers.push(format!("Col {}", headers.len() + 1));
-                        for r in rows.iter_mut() {
-                            r.push("-".into());
+                    ui.label(t_lbl);
+                    ui.text_edit_singleline(&mut node.label);
+                });
+                ui.horizontal(|ui| {
+                    ui.label(t_size);
+                    ui.add(
+                        egui::DragValue::new(&mut node.style.font_size)
+                            .range(0.0..=64.0)
+                            .speed(0.5)
+                            .custom_formatter(|v, _| {
+                                if v <= 0.5 {
+                                    "Auto".into()
+                                } else {
+                                    format!("{v:.1} pt")
+                                }
+                            }),
+                    );
+                    if node.style.font_size <= 0.5 {
+                        if ui.small_button("14").on_hover_text("Auf 14 pt setzen").clicked() {
+                            node.style.font_size = 14.0;
                         }
+                    } else if ui.small_button("Auto").on_hover_text("Auf Auto zurücksetzen").clicked() {
+                        node.style.font_size = 0.0;
                     }
-                    if ui.small_button("+ Row").clicked() {
-                        rows.push(vec!["Value".into(); headers.len().max(1)]);
-                    }
+                    ui.checkbox(&mut node.style.bold, t_bold);
                 });
-            }
-        } else if tab == 1 {
-            ui.horizontal(|ui| {
-                ui.label(t_fg);
-                ui.add(egui::TextEdit::singleline(&mut node.style.text_color).hint_text("#ffffff").desired_width(86.0));
-            });
-            ui.horizontal(|ui| {
-                ui.label(t_bg);
-                ui.add(egui::TextEdit::singleline(&mut node.style.bg_color).hint_text("#1e293b").desired_width(86.0));
-            });
-            ui.horizontal(|ui| {
-                ui.label(t_bd);
-                ui.add(egui::TextEdit::singleline(&mut node.style.border_color).hint_text("#3b82f6").desired_width(86.0));
-            });
-            ui.horizontal(|ui| {
-                ui.label(t_pad);
-                ui.add(egui::DragValue::new(&mut node.style.padding).range(0.0..=48.0).speed(1.0));
-            });
-        } else {
-            ui.horizontal(|ui| {
-                ui.label(t_var);
-                ui.text_edit_singleline(&mut node.var_name);
-            });
-            ui.horizontal(|ui| {
-                ui.label(t_attr);
-                ui.add(egui::TextEdit::singleline(&mut node.extra_attr).hint_text("/submit.php / #id"));
-            });
-            if let GuiWidgetKind::Slider { min, max, value } = &mut node.kind {
+                if let GuiWidgetKind::Table { headers, rows } = &mut node.kind {
+                    ui.horizontal(|ui| {
+                        if ui.small_button("+ Spalte").clicked() {
+                            headers.push(format!("Col {}", headers.len() + 1));
+                            for r in rows.iter_mut() {
+                                r.push("-".into());
+                            }
+                        }
+                        if ui.small_button("+ Zeile").clicked() {
+                            rows.push(vec!["Value".into(); headers.len().max(1)]);
+                        }
+                    });
+                }
+            } else if tab == 1 {
+                color_row(ui, t_fg, &mut node.style.text_color, [255, 255, 255], "#ffffff");
+                color_row(ui, t_bg, &mut node.style.bg_color, [30, 41, 59], "#1e293b");
+                color_row(ui, t_bd, &mut node.style.border_color, [59, 130, 246], "#3b82f6");
                 ui.horizontal(|ui| {
-                    ui.label("Min/Max/Val:");
-                    ui.add(egui::DragValue::new(min).speed(1.0));
-                    ui.add(egui::DragValue::new(max).speed(1.0));
-                    ui.add(egui::DragValue::new(value).speed(1.0));
+                    ui.label(t_pad);
+                    ui.add(
+                        egui::DragValue::new(&mut node.style.padding)
+                            .range(0.0..=48.0)
+                            .speed(1.0)
+                            .suffix(" px"),
+                    );
                 });
-            }
-            if let GuiWidgetKind::Image { src } = &mut node.kind {
+            } else {
                 ui.horizontal(|ui| {
-                    ui.label("Src:");
-                    ui.text_edit_singleline(src);
+                    ui.label(t_var);
+                    ui.text_edit_singleline(&mut node.var_name);
                 });
+                ui.horizontal(|ui| {
+                    ui.label(t_attr);
+                    ui.add(egui::TextEdit::singleline(&mut node.extra_attr).hint_text("/submit.php / #id"));
+                });
+                if let GuiWidgetKind::Slider { min, max, value } = &mut node.kind {
+                    ui.horizontal(|ui| {
+                        ui.label("Min/Max/Val:");
+                        ui.add(egui::DragValue::new(min).speed(1.0));
+                        ui.add(egui::DragValue::new(max).speed(1.0));
+                        ui.add(egui::DragValue::new(value).speed(1.0));
+                    });
+                }
+                if let GuiWidgetKind::Image { src } = &mut node.kind {
+                    ui.horizontal(|ui| {
+                        ui.label("Src:");
+                        ui.text_edit_singleline(src);
+                    });
+                }
             }
         }
+        return;
     }
 
     let is_de = m.strings.t("gui_designer.title") == "GUI-Designer";
     let tips = suggest_improvements(&m.gui_designer.root, m.gui_designer.target, is_de);
     if !tips.is_empty() {
+        egui::CollapsingHeader::new(format!("{t_tips} ({})", tips.len()))
+            .default_open(false)
+            .show(ui, |ui| {
+                for tip in tips.iter().take(5) {
+                    ui.label(RichText::new(format!("- {tip}")).small().weak());
+                }
+            });
         ui.separator();
-        ui.label(RichText::new(format!("💡 {t_tips} ({})", tips.len())).small().strong());
-        for tip in tips.iter().take(3) {
-            ui.label(RichText::new(format!("• {tip}")).small().weak());
-        }
     }
 
-    ui.separator();
+    ui.horizontal(|ui| {
+        if ui.selectable_label(!m.gui_designer.show_json, "Code").clicked() {
+            m.gui_designer.show_json = false;
+        }
+        if ui.selectable_label(m.gui_designer.show_json, "JSON").clicked() {
+            m.gui_designer.show_json = true;
+            m.gui_designer.sync_json_draft();
+        }
+        if ui.small_button("Kopieren").clicked() {
+            let txt = if m.gui_designer.show_json {
+                m.gui_designer.json_draft.clone()
+            } else {
+                m.gui_designer.generated_code()
+            };
+            ui.ctx().copy_text(txt);
+            m.gui_designer.status_hint = "In Zwischenablage kopiert".into();
+        }
+    });
+
     if m.gui_designer.show_json {
         ui.add(
             egui::TextEdit::multiline(&mut m.gui_designer.json_draft)
                 .font(egui::TextStyle::Monospace)
-                .desired_rows(5)
+                .desired_rows(10)
                 .desired_width(f32::INFINITY),
         );
         if ui.small_button(t_apply).clicked() {
@@ -130,7 +256,7 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         ui.add(
             egui::TextEdit::multiline(&mut preview)
                 .font(egui::TextStyle::Monospace)
-                .desired_rows(5)
+                .desired_rows(10)
                 .desired_width(f32::INFINITY),
         );
     }

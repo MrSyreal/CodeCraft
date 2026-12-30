@@ -20,3 +20,5 @@ pub use prompt::*;
 #[cfg(feature = "maintainer-qa")]
 pub use scanner::*;
 pub use ui::*;
+#[cfg(feature = "maintainer-qa")]
+pub mod snippet_audit;

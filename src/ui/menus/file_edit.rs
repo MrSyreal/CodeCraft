@@ -31,6 +31,9 @@ pub(super) fn render_menu_file(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
     if menu_item(ui, m.strings.tr("Open Workspace from File...", "Arbeitsbereich aus Datei öffnen..."), "") {
         controller::open_workspace_from_file(m);
     }
+    if menu_item(ui, m.strings.tr("Open Database...", "Datenbank öffnen..."), "") {
+        crate::ui::sidebar::database::open_db_file_dialog(m);
+    }
     vs_submenu_item(ui, "sub_file_recent", m.strings.tr("Open Recent", "Zuletzt verwendete Dateien öffnen"), |ui| {
         if m.tabs.is_empty() {
             let _ = menu_item_enabled(ui, m.strings.tr("No recent files", "Keine zuletzt verwendeten Dateien"), "", false);

@@ -62,6 +62,13 @@ fn activity_icon(ui: &mut egui::Ui, mode: SidebarMode, active: bool, tip: &str) 
             ];
             p.add(egui::Shape::closed_line(pts, stroke));
         }
+        SidebarMode::Database => {
+            p.rect_stroke(Rect::from_center_size(c + Vec2::new(0.0, -5.0), Vec2::new(13.0, 4.5)), Rounding::same(2.2), stroke);
+            p.line_segment([c + Vec2::new(-6.5, -5.0), c + Vec2::new(-6.5, 5.5)], stroke);
+            p.line_segment([c + Vec2::new(6.5, -5.0), c + Vec2::new(6.5, 5.5)], stroke);
+            p.line_segment([c + Vec2::new(-6.5, 0.5), c + Vec2::new(6.5, 0.5)], stroke);
+            p.line_segment([c + Vec2::new(-6.5, 5.5), c + Vec2::new(6.5, 5.5)], stroke);
+        }
         SidebarMode::Extension(_) => {}
     }
     resp.clicked()
@@ -87,6 +94,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     (SidebarMode::Debug, m.strings.tr("Debug", "Debuggen")),
                     (SidebarMode::Extensions, m.strings.tr("Extensions (Open VSX)", "Erweiterungen (Open VSX)")),
                     (SidebarMode::Testing, m.strings.tr("Testing", "Testen")),
+                    (SidebarMode::Database, m.strings.tr("Databases", "Datenbanken")),
                 ] {
                     let active = m.show_left_sidebar && m.sidebar_mode == mode;
                     if activity_icon(ui, mode, active, tip) {

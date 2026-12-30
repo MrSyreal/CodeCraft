@@ -24,7 +24,7 @@ pub(super) fn live_insert_spaces() -> bool {
 pub(super) fn live_tab_size() -> usize {
     LIVE_TAB_SIZE.load(Ordering::Relaxed).clamp(1, 16)
 }
-pub(super) fn set_live_tab_size(sz: usize) {
+pub(crate) fn set_live_tab_size(sz: usize) {
     LIVE_TAB_SIZE.store(sz.clamp(1, 16), Ordering::Relaxed);
 }
 pub(super) fn live_term_scrollback() -> usize {
@@ -34,7 +34,7 @@ pub(super) fn live_term_scrollback() -> usize {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct IdePrefs {
+pub(crate) struct IdePrefs {
     // Text Editor
     pub font_family: String,
     pub line_height: f32,
@@ -116,6 +116,31 @@ pub(super) struct IdePrefs {
     pub gui_designer_live_preview: bool,
     pub gui_designer_wrap_fn: bool,
     pub gui_designer_marker_tag: String,
+    pub gui_designer_auto_sync: bool,
+    pub gui_designer_hot_reload: bool,
+    pub gui_designer_live_edit: bool,
+    pub db_auto_discover: bool,
+    pub db_default_engine: String,
+    pub vars_resolve_templates: bool,
+    pub vars_export_env: bool,
+    pub multi_ai_preset: String,
+    pub multi_ai_debate_rounds: usize,
+    pub multi_ai_use_all_models: bool,
+    pub multi_ai_auto_verify: bool,
+    pub multi_ai_max_write_ops: usize,
+    pub multi_ai_roles: String,
+    pub multi_ai_discourse_prompt: String,
+    pub multi_ai_consensus_prompt: String,
+    pub multi_ai_custom_role_prompt: String,
+    pub qa_fail_fast: bool,
+    pub qa_write_report: String,
+    pub qa_check_hygiene: bool,
+    pub qa_check_build: bool,
+    pub qa_check_tests: bool,
+    pub qa_max_file_lines: usize,
+    pub qa_custom_build_cmd: String,
+    pub qa_custom_test_cmd: String,
+    pub qa_worktree_isolation: bool,
     pub lsp_auto_recovery: bool,
     pub auto_installer_hints: bool,
 
@@ -225,6 +250,31 @@ impl Default for IdePrefs {
             gui_designer_live_preview: true,
             gui_designer_wrap_fn: true,
             gui_designer_marker_tag: "CODECRAFT-GUI".to_string(),
+            gui_designer_auto_sync: true,
+            gui_designer_hot_reload: true,
+            gui_designer_live_edit: true,
+            db_auto_discover: true,
+            db_default_engine: "sqlite".to_string(),
+            vars_resolve_templates: true,
+            vars_export_env: true,
+            multi_ai_preset: "fast".to_string(),
+            multi_ai_debate_rounds: 2,
+            multi_ai_use_all_models: true,
+            multi_ai_auto_verify: true,
+            multi_ai_max_write_ops: 50,
+            multi_ai_roles: "Architect,Reviewer,Coder".to_string(),
+            multi_ai_discourse_prompt: String::new(),
+            multi_ai_consensus_prompt: String::new(),
+            multi_ai_custom_role_prompt: String::new(),
+            qa_fail_fast: true,
+            qa_write_report: "on_fail".to_string(),
+            qa_check_hygiene: true,
+            qa_check_build: true,
+            qa_check_tests: true,
+            qa_max_file_lines: 0,
+            qa_custom_build_cmd: String::new(),
+            qa_custom_test_cmd: String::new(),
+            qa_worktree_isolation: false,
             lsp_auto_recovery: true,
             auto_installer_hints: true,
 
@@ -263,7 +313,7 @@ impl IdePrefs {
         egui::Id::new("cc_ide_prefs")
     }
 
-    pub(super) fn get(ctx: &egui::Context) -> Self {
+    pub(crate) fn get(ctx: &egui::Context) -> Self {
         let mut prefs = ctx.data(|d| d.get_temp::<Self>(Self::id()).unwrap_or_default());
         let live_gm = ctx.data_mut(|d| d.get_persisted::<u8>(egui::Id::new("cc_tab_group_mode")));
         if let Some(gm) = live_gm {
@@ -272,7 +322,7 @@ impl IdePrefs {
         prefs
     }
 
-    pub(super) fn set(&self, ctx: &egui::Context, m: &mut CodeCraftModel) {
+    pub(crate) fn set(&self, ctx: &egui::Context, m: &mut CodeCraftModel) {
         let tab_sz: usize = ctx.data(|d| {
             d.get_temp::<usize>(egui::Id::new("cc_tab_size"))
                 .unwrap_or(4)

@@ -233,6 +233,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
             m.editor_selected_text.clear();
         }
     });
+    crate::ui::workspace_qa_window::render_chat_banner(ui, m);
     if let Some(cs) = &m.last_agent_changeset {
         let (files, added, removed) = cs.stats();
         egui::Frame::none()

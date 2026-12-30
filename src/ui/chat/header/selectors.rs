@@ -199,7 +199,9 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         m.active_role = AgentRole::Planner;
                         m.agent_pipeline_mode = true;
                         if let Some(prof) = m.llm_profiles.get_mut(m.active_llm_profile) {
-                            prof.model = "auto".to_string();
+                            if prof.kind == crate::llm::LlmProviderKind::Ollama {
+                                prof.model = "auto".to_string();
+                            }
                         }
                         ui.close_menu();
                     }

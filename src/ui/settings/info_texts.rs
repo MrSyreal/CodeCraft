@@ -193,7 +193,7 @@ fn setting_help_details_de(setting_id: &str) -> (&'static str, &'static str) {
             "Wirkt sofort · Keine Telemetrie.",
         ),
         "security.sandboxAndSignatures" => (
-            "Steuert die bwrap-Prozess-Sandbox (Netzwerk-Isolation via --unshare-net, Read-Only-Mounts) sowie die strikte Ed25519-Manifest-Signaturprüfung.",
+            "Steuert die bwrap (Linux) / Seatbelt (macOS) / win-safe (Windows)-Prozess-Sandbox (Netzwerk-Isolation via --unshare-net, Read-Only-Mounts) sowie die strikte Ed25519-Manifest-Signaturprüfung.",
             "Empfohlen: Alle Schutzmechanismen aktiv lassen.",
         ),
         "extensions.general" => (
@@ -239,6 +239,18 @@ fn setting_help_details_de(setting_id: &str) -> (&'static str, &'static str) {
         "guiDesigner.options" => (
             "Steuert die Live-Vorschau, ob generierter egui-Code in pub fn render_generated_ui(...) eingebettet wird und welchen Marker-Tag (// BEGIN <TAG>) CodeCraft nutzt.",
             "Wirkt sofort im GUI-Designer-Tab · Standard-Tag: CODECRAFT-GUI",
+        ),
+        "databases.options" => (
+            "Konfiguriert die automatische Erkennung lokaler SQLite-/DuckDB-Dateien im Workspace sowie die Standard-Engine (SQLite, PostgreSQL, MySQL, Redis, DuckDB, MongoDB) für die linke Datenbank-Seitenleiste.",
+            "Aufrufbar über die linke Symbolleiste, Datei → Datenbank öffnen oder den DB-Button im GUI-Designer",
+        ),
+        "variables.options" => (
+            "Steuert das globale Variablen-System (.codecraft/vars.json) für {{key}}-Platzhalter in GUI-Widgets, Farben und DB-Verbindungen sowie den ENV-Export.",
+            "Bearbeitbar im Vars-Tab des GUI-Designers · Passwörter/Secrets bleiben lokal im Projekt",
+        ),
+        "multiAi.options" => (
+            "Steuert, ob CodeCraft eine einzelne KI, eine lineare Planner → Coder → Reviewer-Pipeline oder einen Multi-Modell-Diskurs mit einstellbaren Runden, Auto-Verifikation und Schreiblimit ausführt.",
+            "Wirkt sofort · Presets setzen auch passende Rollen und den Modus im Agenten-Chat",
         ),
         _ => (
             "Diese Einstellung wird in settings.json gespeichert und steuert das entsprechende Verhalten in CodeCraft.",

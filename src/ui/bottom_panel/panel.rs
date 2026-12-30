@@ -38,7 +38,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.painter().line_segment([rect.left_center(), rect.right_center()], Stroke::new(2.0_f32, ACCENT_BLUE));
                 }
                 if resp.dragged() {
-                    m.bottom_panel_height = (m.bottom_panel_height - resp.drag_delta().y).clamp(80.0, 600.0);
+                    let max_h = (ctx.screen_rect().height() - 68.0).max(240.0);
+                    m.bottom_panel_height = (m.bottom_panel_height - resp.drag_delta().y).clamp(80.0, max_h);
                 }
             });
     }

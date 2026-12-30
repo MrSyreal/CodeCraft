@@ -263,6 +263,9 @@ pub(super) fn render(
         let mut reset = false;
         let modified = p.gui_designer_live_preview != def.gui_designer_live_preview
             || p.gui_designer_wrap_fn != def.gui_designer_wrap_fn
+            || p.gui_designer_auto_sync != def.gui_designer_auto_sync
+            || p.gui_designer_hot_reload != def.gui_designer_hot_reload
+            || p.gui_designer_live_edit != def.gui_designer_live_edit
             || p.gui_designer_marker_tag != def.gui_designer_marker_tag;
         shown += setting_card(
             ui,
@@ -279,6 +282,9 @@ pub(super) fn render(
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut p.gui_designer_live_preview, m.strings.tr("Live preview", "Live-Vorschau"));
                     ui.checkbox(&mut p.gui_designer_wrap_fn, m.strings.tr("Wrap in pub fn", "In pub fn einbetten"));
+                    ui.checkbox(&mut p.gui_designer_auto_sync, m.strings.tr("Auto-Sync to Editor", "Auto-Sync in Editor"));
+                    ui.checkbox(&mut p.gui_designer_hot_reload, m.strings.tr("Browser Hot-Reload", "Browser-Live-Reload"));
+                    ui.checkbox(&mut p.gui_designer_live_edit, m.strings.tr("Inline Live-Edit", "Live-Edit (Doppelklick)"));
                 });
                 ui.horizontal(|ui| {
                     ui.label(m.strings.tr("Marker tag:", "Marker-Tag:"));
@@ -290,6 +296,80 @@ pub(super) fn render(
             p.gui_designer_live_preview = def.gui_designer_live_preview;
             p.gui_designer_wrap_fn = def.gui_designer_wrap_fn;
             p.gui_designer_marker_tag = def.gui_designer_marker_tag.clone();
+            p.gui_designer_auto_sync = def.gui_designer_auto_sync;
+            p.gui_designer_hot_reload = def.gui_designer_hot_reload;
+            p.gui_designer_live_edit = def.gui_designer_live_edit;
+        }
+    }
+
+
+    if matches_setting(
+        q,
+        m.strings.tr("Databases: Discovery & Engine", "Datenbanken: Erkennung & Engine"),
+        &["db", "database", "datenbank", "sqlite", "postgres", "mysql", "redis", "duckdb", "mongodb"],
+    ) {
+        let mut reset = false;
+        let modified = p.db_auto_discover != def.db_auto_discover || p.db_default_engine != def.db_default_engine;
+        shown += setting_card(
+            ui,
+            "databases.options",
+            m.strings.tr("Databases: Discovery & Engine", "Datenbanken: Erkennung & Engine"),
+            m.strings.tr(
+                "Auto-discover local SQLite/DuckDB files and select the default engine for new profiles.",
+                "Erkennt lokale SQLite-/DuckDB-Dateien automatisch und legt die Standard-Engine für neue Profile fest.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.checkbox(&mut p.db_auto_discover, m.strings.tr("Auto-discover workspace databases", "Workspace-Datenbanken automatisch erkennen"));
+                ui.horizontal(|ui| {
+                    ui.label(m.strings.tr("Default engine:", "Standard-Engine:"));
+                    egui::ComboBox::from_id_salt("set_db_def_engine")
+                        .selected_text(p.db_default_engine.as_str())
+                        .width(130.0)
+                        .show_ui(ui, |ui| {
+                            for eng in ["sqlite", "postgres", "mysql", "redis", "duckdb", "mongodb"] {
+                                ui.selectable_value(&mut p.db_default_engine, eng.to_string(), eng);
+                            }
+                        });
+                });
+            },
+        );
+        if reset {
+            p.db_auto_discover = def.db_auto_discover;
+            p.db_default_engine = def.db_default_engine.clone();
+        }
+    }
+
+    if matches_setting(
+        q,
+        m.strings.tr("Project Variables ({{key}})", "Projekt-Variablen ({{key}})"),
+        &["vars", "variables", "variablen", "env", "template", "secrets"],
+    ) {
+        let mut reset = false;
+        let modified = p.vars_resolve_templates != def.vars_resolve_templates || p.vars_export_env != def.vars_export_env;
+        shown += setting_card(
+            ui,
+            "variables.options",
+            m.strings.tr("Project Variables ({{key}})", "Projekt-Variablen ({{key}})"),
+            m.strings.tr(
+                "Control {{key}} template resolution in GUI/DB and automatic ENV export from .codecraft/vars.json.",
+                "Steuert die {{key}}-Auflösung in GUI/DB sowie den automatischen ENV-Export aus .codecraft/vars.json.",
+            ),
+            modified,
+            only_modified,
+            &mut reset,
+            |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut p.vars_resolve_templates, m.strings.tr("Resolve {{key}} templates", "{{key}}-Platzhalter auflösen"));
+                    ui.checkbox(&mut p.vars_export_env, m.strings.tr("Export as ENV variables", "Als ENV-Variablen exportieren"));
+                });
+            },
+        );
+        if reset {
+            p.vars_resolve_templates = def.vars_resolve_templates;
+            p.vars_export_env = def.vars_export_env;
         }
     }
 

@@ -264,6 +264,34 @@ impl IdePrefs {
         if let Some(b) = v["auto_installer_hints"].as_bool() {
             p.auto_installer_hints = b;
         }
+        if let Some(b) = v["gui_designer_live_preview"].as_bool() { p.gui_designer_live_preview = b; }
+        if let Some(b) = v["gui_designer_wrap_fn"].as_bool() { p.gui_designer_wrap_fn = b; }
+        if let Some(s) = v["gui_designer_marker_tag"].as_str() { p.gui_designer_marker_tag = s.to_string(); }
+        if let Some(b) = v["gui_designer_auto_sync"].as_bool() { p.gui_designer_auto_sync = b; }
+        if let Some(b) = v["gui_designer_hot_reload"].as_bool() { p.gui_designer_hot_reload = b; }
+        if let Some(b) = v["gui_designer_live_edit"].as_bool() { p.gui_designer_live_edit = b; }
+        if let Some(b) = v["db_auto_discover"].as_bool() { p.db_auto_discover = b; }
+        if let Some(s) = v["db_default_engine"].as_str() { p.db_default_engine = s.to_string(); }
+        if let Some(b) = v["vars_resolve_templates"].as_bool() { p.vars_resolve_templates = b; }
+        if let Some(b) = v["vars_export_env"].as_bool() { p.vars_export_env = b; }
+        if let Some(s) = v["multi_ai_preset"].as_str() { p.multi_ai_preset = s.to_string(); }
+        if let Some(n) = v["multi_ai_debate_rounds"].as_u64() { p.multi_ai_debate_rounds = (n as usize).clamp(1, 4); }
+        if let Some(b) = v["multi_ai_use_all_models"].as_bool() { p.multi_ai_use_all_models = b; }
+        if let Some(b) = v["multi_ai_auto_verify"].as_bool() { p.multi_ai_auto_verify = b; }
+        if let Some(n) = v["multi_ai_max_write_ops"].as_u64() { p.multi_ai_max_write_ops = (n as usize).clamp(1, 100); }
+        if let Some(s) = v["multi_ai_roles"].as_str() { p.multi_ai_roles = s.to_string(); }
+        if let Some(s) = v["multi_ai_discourse_prompt"].as_str() { p.multi_ai_discourse_prompt = s.to_string(); }
+        if let Some(s) = v["multi_ai_consensus_prompt"].as_str() { p.multi_ai_consensus_prompt = s.to_string(); }
+        if let Some(s) = v["multi_ai_custom_role_prompt"].as_str() { p.multi_ai_custom_role_prompt = s.to_string(); }
+        if let Some(b) = v["qa_fail_fast"].as_bool() { p.qa_fail_fast = b; }
+        if let Some(s) = v["qa_write_report"].as_str() { p.qa_write_report = s.to_string(); }
+        if let Some(b) = v["qa_check_hygiene"].as_bool() { p.qa_check_hygiene = b; }
+        if let Some(b) = v["qa_check_build"].as_bool() { p.qa_check_build = b; }
+        if let Some(b) = v["qa_check_tests"].as_bool() { p.qa_check_tests = b; }
+        if let Some(n) = v["qa_max_file_lines"].as_u64() { p.qa_max_file_lines = (n as usize).min(5000); }
+        if let Some(s) = v["qa_custom_build_cmd"].as_str() { p.qa_custom_build_cmd = s.to_string(); }
+        if let Some(s) = v["qa_custom_test_cmd"].as_str() { p.qa_custom_test_cmd = s.to_string(); }
+        if let Some(b) = v["qa_worktree_isolation"].as_bool() { p.qa_worktree_isolation = b; }
         if let Some(b) = v["sandbox_bwrap_enabled"].as_bool() {
             p.sandbox_bwrap_enabled = b;
         }
@@ -546,6 +574,34 @@ impl IdePrefs {
             "auto_installer_hints".into(),
             json!(self.auto_installer_hints),
         );
+        map.insert("gui_designer_live_preview".into(), json!(self.gui_designer_live_preview));
+        map.insert("gui_designer_wrap_fn".into(), json!(self.gui_designer_wrap_fn));
+        map.insert("gui_designer_marker_tag".into(), json!(self.gui_designer_marker_tag));
+        map.insert("gui_designer_auto_sync".into(), json!(self.gui_designer_auto_sync));
+        map.insert("gui_designer_hot_reload".into(), json!(self.gui_designer_hot_reload));
+        map.insert("gui_designer_live_edit".into(), json!(self.gui_designer_live_edit));
+        map.insert("db_auto_discover".into(), json!(self.db_auto_discover));
+        map.insert("db_default_engine".into(), json!(self.db_default_engine));
+        map.insert("vars_resolve_templates".into(), json!(self.vars_resolve_templates));
+        map.insert("vars_export_env".into(), json!(self.vars_export_env));
+        map.insert("multi_ai_preset".into(), json!(self.multi_ai_preset));
+        map.insert("multi_ai_debate_rounds".into(), json!(self.multi_ai_debate_rounds));
+        map.insert("multi_ai_use_all_models".into(), json!(self.multi_ai_use_all_models));
+        map.insert("multi_ai_auto_verify".into(), json!(self.multi_ai_auto_verify));
+        map.insert("multi_ai_max_write_ops".into(), json!(self.multi_ai_max_write_ops));
+        map.insert("multi_ai_roles".into(), json!(self.multi_ai_roles));
+        map.insert("multi_ai_discourse_prompt".into(), json!(self.multi_ai_discourse_prompt));
+        map.insert("multi_ai_consensus_prompt".into(), json!(self.multi_ai_consensus_prompt));
+        map.insert("multi_ai_custom_role_prompt".into(), json!(self.multi_ai_custom_role_prompt));
+        map.insert("qa_fail_fast".into(), json!(self.qa_fail_fast));
+        map.insert("qa_write_report".into(), json!(self.qa_write_report));
+        map.insert("qa_check_hygiene".into(), json!(self.qa_check_hygiene));
+        map.insert("qa_check_build".into(), json!(self.qa_check_build));
+        map.insert("qa_check_tests".into(), json!(self.qa_check_tests));
+        map.insert("qa_max_file_lines".into(), json!(self.qa_max_file_lines));
+        map.insert("qa_custom_build_cmd".into(), json!(self.qa_custom_build_cmd));
+        map.insert("qa_custom_test_cmd".into(), json!(self.qa_custom_test_cmd));
+        map.insert("qa_worktree_isolation".into(), json!(self.qa_worktree_isolation));
         map.insert(
             "sandbox_bwrap_enabled".into(),
             json!(self.sandbox_bwrap_enabled),

@@ -258,7 +258,7 @@ pub(super) fn render(
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.sandbox_bwrap_enabled, "bwrap Sandbox");
+                    ui.checkbox(&mut p.sandbox_bwrap_enabled, m.strings.tr("Process Sandbox (bwrap / Seatbelt / Win)", "Prozess-Sandbox (bwrap / Seatbelt / Win)"));
                     ui.checkbox(&mut p.sandbox_unshare_net, "--unshare-net");
                     ui.checkbox(&mut p.sandbox_readonly_mounts, m.strings.tr("Read-only system mounts", "Read-Only-Mounts"));
                     ui.checkbox(&mut p.security_strict_manifest_sig, m.strings.tr("Strict Ed25519 signatures", "Strikte Ed25519-Signaturprüfung"));

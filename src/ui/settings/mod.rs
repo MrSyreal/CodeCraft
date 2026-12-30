@@ -7,7 +7,7 @@ mod info_texts_en;
 mod json_view;
 pub mod live;
 mod nav;
-mod prefs;
+pub(crate) mod prefs;
 mod prefs_io;
 mod sections;
 mod storage;

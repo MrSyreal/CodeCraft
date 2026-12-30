@@ -90,10 +90,36 @@ fn write_ops_in_current_turn(m: &CodeCraftModel) -> usize {
 }
 
 pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) {
-    let ws = m
+    let base_ws = m
         .workspace_root
         .clone()
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    let is_isolated_tool = matches!(
+        call.tool.as_str(),
+        "write_file" | "edit_file" | "run_command" | "workspace_qa" | "patch_file" | "create_file" | "delete_file"
+    );
+    let ws = if is_isolated_tool && crate::ui::settings::live::qa_worktree_isolation() {
+        let need_new = m
+            .active_worktree
+            .as_ref()
+            .is_none_or(|s| s.original_workspace != base_ws || !s.sandbox_path.exists());
+        if need_new {
+            if let Ok(sess) = crate::sandbox::worktree::create_worktree_session(&base_ws, "agent") {
+                m.status_message = format!(
+                    "🛡 Worktree-Sandbox ({}): {}",
+                    sess.backend.label(),
+                    sess.sandbox_path.display()
+                );
+                m.active_worktree = Some(sess);
+            }
+        }
+        m.active_worktree
+            .as_ref()
+            .map(|s| s.sandbox_path.clone())
+            .unwrap_or_else(|| base_ws.clone())
+    } else {
+        base_ws.clone()
+    };
     let gate_err = m.llm_profiles.get(m.active_llm_profile).and_then(|prof| {
         let caps = crate::llm::capabilities::classify_profile(prof);
         match crate::llm::capabilities::check_tool_gate(&caps, &call.tool, write_ops_in_current_turn(m)) {
@@ -106,11 +132,18 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
             ),
         }
     });
-    let trust_err = (call.tool == "run_command" && !crate::sandbox::trust::is_workspace_trusted(&ws))
+    let trust_err = (call.tool == "run_command" && !crate::sandbox::trust::is_workspace_trusted(&base_ws))
         .then(|| m.strings.get("sandbox.trust.blocked_run_command").to_string());
     let out = match call.tool.as_str() {
         _ if gate_err.is_some() => gate_err.unwrap_or_default(),
         _ if trust_err.is_some() => trust_err.unwrap_or_default(),
+        "gui_tree_mutate" => super::ide_tools::handle_gui_tree_mutate(m, &call.args),
+        "ide_action" => super::ide_tools::handle_ide_action(m, &ws, &call.args),
+        "arch_audit" => super::code_assist::handle_arch_audit(&ws, &call.args),
+        "git_inspect" => super::code_assist::handle_git_inspect(&ws, &call.args),
+        "db_schema_read" => super::db_tools::handle_db_schema_read(m, &ws, &call.args),
+        "db_query" => super::db_tools::handle_db_query(m, &ws, &call.args),
+        "project_vars" => super::db_tools::handle_project_vars(m, &ws, &call.args),
         "write_file" => {
             let rel = call.args["path"].as_str().unwrap_or("");
             let content = call.args["content"].as_str().unwrap_or("");

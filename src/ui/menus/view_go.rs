@@ -60,6 +60,10 @@ pub(super) fn render_menu_view(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut C
         m.show_left_sidebar = true;
         m.sidebar_mode = SidebarMode::Testing;
     }
+    if menu_item(ui, m.strings.tr("Databases", "Datenbanken"), "") {
+        m.show_left_sidebar = true;
+        m.sidebar_mode = SidebarMode::Database;
+    }
     ui.separator();
     if menu_item(ui, "Chat", m.strings.tr("CTRL+ALT+I", "STRG+ALT+I")) {
         m.show_right_chat = !m.show_right_chat;
