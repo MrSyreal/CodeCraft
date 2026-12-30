@@ -1,21 +1,39 @@
+#[path = "tabs/editor_tab.rs"]
 mod editor_tab;
+#[path = "state/flags.rs"]
 mod flags;
+#[path = "state/getters.rs"]
 mod getters;
+#[path = "chrome/info_panel.rs"]
 mod info_panel;
+#[path = "chrome/info_texts.rs"]
 mod info_texts;
+#[path = "chrome/info_texts_en.rs"]
 mod info_texts_en;
+#[path = "chrome/json_view.rs"]
 mod json_view;
+#[path = "state/live.rs"]
 pub mod live;
+#[path = "chrome/nav.rs"]
 mod nav;
+#[path = "state/prefs.rs"]
 pub(crate) mod prefs;
+#[path = "state/prefs_io.rs"]
 mod prefs_io;
+#[path = "state/prefs_io_overlay.rs"]
 mod prefs_io_overlay;
+#[path = "state/prefs_io_write.rs"]
 mod prefs_io_write;
 mod sections;
+#[path = "state/storage.rs"]
 mod storage;
+#[path = "tabs/system_tab.rs"]
 mod system_tab;
+#[path = "tabs/theme_tab.rs"]
 mod theme_tab;
+#[path = "chrome/widgets.rs"]
 mod widgets;
+#[path = "tabs/workbench_tab.rs"]
 mod workbench_tab;
 
 use crate::model::CodeCraftModel;
