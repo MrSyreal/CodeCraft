@@ -12,8 +12,26 @@ pub(super) fn render_with_sub(
     sub: &str,
 ) -> usize {
     let mut shown = 0;
-    let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
+    shown += render_features(ui, ctx, m, cat, q);
+    shown += render_application(ui, ctx, m, cat, q);
+    shown += render_security(ui, ctx, m, cat, q);
+    shown += render_extensions(ui, ctx, m, cat, q, sub);
+    if !q.is_empty() || cat == 5 {
+        shown += super::render_chat_flags(ui, m, q);
+    }
+    shown
+}
 
+/// Features (cat 6): Inline Error Lens & Snippets.
+fn render_features(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    cat: usize,
+    q: &str,
+) -> usize {
+    let mut shown = 0;
+    let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
     // Features (cat == 6): Inline Error Lens & Snippets
     if cat == 6 && q.is_empty() {
         super::sections::maybe_scroll_anchor(ui, ctx, "feat_diag");
@@ -67,6 +85,19 @@ pub(super) fn render_with_sub(
         }
     }
 
+    shown
+}
+
+/// Application (cat 7): Settings Sync & Updates.
+fn render_application(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    cat: usize,
+    q: &str,
+) -> usize {
+    let mut shown = 0;
+    let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
     // Application (cat == 7): Settings Sync & Updates
     if cat == 7 && q.is_empty() {
         super::sections::maybe_scroll_anchor(ui, ctx, "app_general");
@@ -131,6 +162,19 @@ pub(super) fn render_with_sub(
         }
     }
 
+    shown
+}
+
+/// Security (cat 8): Local-first Datenschutzhinweise.
+fn render_security(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    cat: usize,
+    q: &str,
+) -> usize {
+    let mut shown = 0;
+    let searching = !q.is_empty() || super::widgets::is_only_modified(ctx);
     // Security (cat == 8): Local-first privacy info
     if cat == 8 && q.is_empty() {
         super::sections::maybe_scroll_anchor(ui, ctx, "sec_privacy");
@@ -166,6 +210,19 @@ pub(super) fn render_with_sub(
         }
     }
 
+    shown
+}
+
+/// Extensions (cat 9): OpenVSX-Suche und Installation.
+fn render_extensions(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    cat: usize,
+    q: &str,
+    sub: &str,
+) -> usize {
+    let mut shown = 0;
     // Extensions (cat == 9): alle Abschnitte sichtbar, Unterpunkte springen per scroll_to_me()
     if (!q.is_empty() || cat == 9)
         && !super::widgets::is_only_modified(ctx)
@@ -475,10 +532,6 @@ pub(super) fn render_with_sub(
         if let Some(id) = action_uninstall {
             controller::uninstall_extension(m, &id);
         }
-    }
-
-    if !q.is_empty() || cat == 5 {
-        shown += super::render_chat_flags(ui, m, q);
     }
 
     shown
