@@ -9,7 +9,34 @@ impl IdePrefs {
         m: &mut CodeCraftModel,
     ) {
         let mut p = Self::default();
-        if let Some(s) = v["editor_font_family"].as_str() {
+        Self::load_editor_prefs(v, &mut p);
+        Self::load_files_prefs(v, &mut p, m);
+        Self::load_workbench_prefs(v, &mut p);
+        Self::load_terminal_prefs(v, &mut p, m);
+        Self::load_ai_build_git_prefs(v, &mut p, m);
+        Self::load_services_prefs(v, &mut p);
+        Self::load_sync_keybind_prefs(v, &mut p);
+
+        ctx.data_mut(|d| {
+            if let Some(b) = v["editor_word_wrap"].as_bool() {
+                d.insert_temp(egui::Id::new("cc_word_wrap"), b);
+                m.word_wrap = b;
+            }
+            if let Some(b) = v["editor_render_whitespace"].as_bool() {
+                d.insert_temp(egui::Id::new("cc_render_whitespace"), b);
+            }
+            if let Some(b) = v["editor_minimap"].as_bool() {
+                d.insert_temp(egui::Id::new("cc_minimap"), b);
+            }
+            if let Some(b) = v["editor_format_on_save"].as_bool() {
+                d.insert_temp(egui::Id::new("cc_format_on_save"), b);
+            }
+        });
+
+        p.set(ctx, m);
+    }
+    fn load_editor_prefs(v: &serde_json::Value, p: &mut IdePrefs) {
+            if let Some(s) = v["editor_font_family"].as_str() {
             p.font_family = s.to_string();
         }
         if let Some(n) = v["editor_line_height"].as_f64() {
@@ -54,8 +81,10 @@ impl IdePrefs {
         if let Some(b) = v["editor_auto_closing_quotes"].as_bool() {
             p.auto_closing_quotes = b;
         }
+    }
 
-        if let Some(n) = v["files_auto_save_mode"].as_u64() {
+    fn load_files_prefs(v: &serde_json::Value, p: &mut IdePrefs, m: &mut CodeCraftModel) {
+            if let Some(n) = v["files_auto_save_mode"].as_u64() {
             p.auto_save_mode = (n as u8).min(2);
         } else if m.auto_save {
             p.auto_save_mode = 1;
@@ -84,8 +113,10 @@ impl IdePrefs {
         if let Some(n) = v["files_max_search_kb"].as_u64() {
             p.files_max_search_kb = (n as u32).clamp(128, 16384);
         }
+    }
 
-        if let Some(n) = v["workbench_tab_group_mode"].as_u64() {
+    fn load_workbench_prefs(v: &serde_json::Value, p: &mut IdePrefs) {
+            if let Some(n) = v["workbench_tab_group_mode"].as_u64() {
             p.tab_group_mode = (n as u8).min(2);
         }
         if let Some(n) = v["workbench_tab_close_mode"].as_u64() {
@@ -103,8 +134,10 @@ impl IdePrefs {
         if let Some(b) = v["window_confirm_before_close"].as_bool() {
             p.confirm_before_close = b;
         }
+    }
 
-        if let Some(s) = v["terminal_default_profile"].as_str() {
+    fn load_terminal_prefs(v: &serde_json::Value, p: &mut IdePrefs, m: &mut CodeCraftModel) {
+            if let Some(s) = v["terminal_default_profile"].as_str() {
             m.default_shell_profile = s.to_string();
         }
         if let Some(n) = v["terminal_scrollback"].as_u64() {
@@ -131,8 +164,10 @@ impl IdePrefs {
         if let Some(b) = v["terminal_bell"].as_bool() {
             p.term_bell = b;
         }
+    }
 
-        if let Some(b) = v["ai_include_diagnostics"].as_bool() {
+    fn load_ai_build_git_prefs(v: &serde_json::Value, p: &mut IdePrefs, m: &mut CodeCraftModel) {
+            if let Some(b) = v["ai_include_diagnostics"].as_bool() {
             p.ai_include_diagnostics = b;
         }
         if let Some(b) = v["ai_include_terminal"].as_bool() {
@@ -197,11 +232,10 @@ impl IdePrefs {
         } else {
             p.ai_approval_policy = m.agent_mode.min(2);
         }
-        if let Some(s) = v["ai_system_hint"].as_str() {
-            p.ai_system_hint = s.to_string();
-        }
+    }
 
-        if let Some(b) = v["lsp_hover_popups"].as_bool() {
+    fn load_services_prefs(v: &serde_json::Value, p: &mut IdePrefs) {
+            if let Some(b) = v["lsp_hover_popups"].as_bool() {
             p.lsp_hover_popups = b;
         }
         if let Some(n) = v["lsp_autocomplete_delay_ms"].as_u64() {
@@ -240,23 +274,8 @@ impl IdePrefs {
         if let Some(b) = v["learning_explain_hooks"].as_bool() {
             p.learning_explain_hooks = b;
         }
-        if let Some(b) = v["build_tasks_autodiscovery"].as_bool() {
-            p.build_tasks_autodiscovery = b;
-        }
-        if let Some(b) = v["build_jump_first_error"].as_bool() {
-            p.build_jump_first_error = b;
-        }
-        if let Some(b) = v["test_multi_lang_discovery"].as_bool() {
-            p.test_multi_lang_discovery = b;
-        }
         if let Some(b) = v["dap_auto_sync_vars"].as_bool() {
             p.dap_auto_sync_vars = b;
-        }
-        if let Some(b) = v["git_inline_hunks"].as_bool() {
-            p.git_inline_hunks = b;
-        }
-        if let Some(b) = v["git_three_way_merge"].as_bool() {
-            p.git_three_way_merge = b;
         }
         if let Some(b) = v["lsp_auto_recovery"].as_bool() {
             p.lsp_auto_recovery = b;
@@ -304,28 +323,13 @@ impl IdePrefs {
         if let Some(b) = v["security_strict_manifest_sig"].as_bool() {
             p.security_strict_manifest_sig = b;
         }
-        if let Some(b) = v["ai_auto_router"].as_bool() {
-            p.ai_auto_router = b;
-        }
-        if let Some(b) = v["ai_pipeline_enabled"].as_bool() {
-            p.ai_pipeline_enabled = b;
-        }
-        if let Some(b) = v["ai_capability_gates"].as_bool() {
-            p.ai_capability_gates = b;
-        }
-        if let Some(n) = v["ai_max_write_files"].as_u64() {
-            p.ai_max_write_files = (n as u32).clamp(1, 50);
-        }
-        if let Some(b) = v["lsp_ssh_enabled"].as_bool() {
-            p.lsp_ssh_enabled = b;
-        }
-        if let Some(s) = v["lsp_ssh_host"].as_str() {
-            p.lsp_ssh_host = s.to_string();
-        }
         if let Some(n) = v["lsp_ssh_timeout_ms"].as_u64() {
             p.lsp_ssh_timeout_ms = (n as u32).clamp(1000, 30000);
         }
-        if let Some(b) = v["sync_lan_hub_enabled"].as_bool() {
+    }
+
+    fn load_sync_keybind_prefs(v: &serde_json::Value, p: &mut IdePrefs) {
+            if let Some(b) = v["sync_lan_hub_enabled"].as_bool() {
             p.sync_lan_hub_enabled = b;
         }
         if let Some(n) = v["sync_lan_port"].as_u64() {
@@ -337,14 +341,8 @@ impl IdePrefs {
         if let Some(s) = v["sync_remote_url"].as_str() {
             p.sync_remote_url = s.to_string();
         }
-        if let Some(b) = v["web_preview_auto_reload"].as_bool() {
-            p.web_preview_auto_reload = b;
-        }
         if let Some(b) = v["repo_map_respect_gitignore"].as_bool() {
             p.repo_map_respect_gitignore = b;
-        }
-        if let Some(n) = v["repo_map_token_budget"].as_u64() {
-            p.repo_map_token_budget = (n as u32).clamp(500, 32000);
         }
         if let Some(s) = v["kb_inline_ai"].as_str() {
             p.kb_inline_ai = s.to_string();
@@ -370,23 +368,6 @@ impl IdePrefs {
         if let Some(s) = v["kb_open_settings"].as_str() {
             p.kb_open_settings = s.to_string();
         }
-
-        ctx.data_mut(|d| {
-            if let Some(b) = v["editor_word_wrap"].as_bool() {
-                d.insert_temp(egui::Id::new("cc_word_wrap"), b);
-                m.word_wrap = b;
-            }
-            if let Some(b) = v["editor_render_whitespace"].as_bool() {
-                d.insert_temp(egui::Id::new("cc_render_whitespace"), b);
-            }
-            if let Some(b) = v["editor_minimap"].as_bool() {
-                d.insert_temp(egui::Id::new("cc_minimap"), b);
-            }
-            if let Some(b) = v["editor_format_on_save"].as_bool() {
-                d.insert_temp(egui::Id::new("cc_format_on_save"), b);
-            }
-        });
-
-        p.set(ctx, m);
     }
+
 }
