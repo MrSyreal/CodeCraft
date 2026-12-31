@@ -11,6 +11,18 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
+    render_text_editor(ui, ctx, m, p, def, sc) + render_files_autosave(ui, ctx, m, p, def, sc)
+}
+
+/// Texteditor-Optionen: Schrift, Cursor, Whitespace, Quotes.
+fn render_text_editor(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    p: &mut IdePrefs,
+    def: &IdePrefs,
+    sc: super::SectionCtx<'_>,
+) -> usize {
     let super::SectionCtx {
         cat,
         sub,
@@ -23,7 +35,6 @@ pub(super) fn render(
     let searching = !q.is_empty() || only_modified;
     let in_sub = |_tag: &str| -> bool { true };
     let _ = &in_sub;
-
     // --------------------------------------------------------------
     // TEXT EDITOR EXTRAS (cat 1 oder Suche)
     // --------------------------------------------------------------
@@ -265,6 +276,30 @@ pub(super) fn render(
         }
     }
 
+    shown
+}
+
+/// Dateien: Auto-Save, Zeilenenden, Kodierung, Hot-Exit, Suchlimit.
+fn render_files_autosave(
+    ui: &mut egui::Ui,
+    ctx: &egui::Context,
+    m: &mut CodeCraftModel,
+    p: &mut IdePrefs,
+    def: &IdePrefs,
+    sc: super::SectionCtx<'_>,
+) -> usize {
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
+    let _ = (sub, workspace_scope);
+    let mut shown = 0usize;
+    let searching = !q.is_empty() || only_modified;
+    let in_sub = |_tag: &str| -> bool { true };
+    let _ = &in_sub;
     // --------------------------------------------------------------
     // FILES & AUTO-SAVE (cat 10, cat 0 oder Suche)
     // --------------------------------------------------------------
