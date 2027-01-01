@@ -160,6 +160,56 @@
       "label": "json.dumps",
       "insert": "json.dumps(obj, indent=2)",
       "detail": "Objekt als JSON"
+    },
+    {
+      "label": "tk.Tk",
+      "insert": "tk.Tk()",
+      "detail": "Tkinter: Hauptfenster"
+    },
+    {
+      "label": "tk.Frame",
+      "insert": "tk.Frame(parent)",
+      "detail": "Tkinter: Container"
+    },
+    {
+      "label": "tk.Label",
+      "insert": "tk.Label(parent, text=\"\")",
+      "detail": "Tkinter: Textanzeige"
+    },
+    {
+      "label": "tk.Button",
+      "insert": "tk.Button(parent, text=\"\", command=None)",
+      "detail": "Tkinter: Schaltfläche"
+    },
+    {
+      "label": "tk.Entry",
+      "insert": "tk.Entry(parent)",
+      "detail": "Tkinter: Eingabefeld"
+    },
+    {
+      "label": "tk.Checkbutton",
+      "insert": "tk.Checkbutton(parent, text=\"\", variable=None)",
+      "detail": "Tkinter: Kontrollkästchen"
+    },
+    {
+      "label": "tk.BooleanVar",
+      "insert": "tk.BooleanVar()",
+      "detail": "Tkinter: boolescher Wert"
+    },
+    {
+      "label": "tk.Scale",
+      "insert": "tk.Scale(parent, from_=0, to=100, orient='horizontal')",
+      "detail": "Tkinter: Schieberegler"
+    },
+    {
+      "label": "ttk.Treeview",
+      "insert": "ttk.Treeview(parent, columns=(), show='headings')",
+      "detail": "ttk: Tabelle"
+    },
+    {
+      "label": "ttk.Separator",
+      "insert": "ttk.Separator(parent, orient='horizontal')",
+      "detail": "ttk: Trennlinie"
     }
   ],
   "snippets": [

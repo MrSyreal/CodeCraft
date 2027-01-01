@@ -98,3 +98,50 @@ pub(super) fn embedded_json(slug: &str) -> Option<&'static str> {
     })
 }
 
+
+#[cfg(test)]
+mod gui_target_coverage_tests {
+    use super::embedded_json;
+    use crate::gui_designer::model::GuiTarget;
+
+    /// Slugs der GUI-Ziele ohne Vervollständigungsdatei. Bewusst hier gelistet,
+    /// damit die Lücke sichtbar bleibt: Beim Hinzufügen einer Datei diesen Eintrag entfernen.
+    const KNOWN_MISSING: &[&str] = &["qml", "svg", "rtf"];
+
+    #[test]
+    fn every_gui_target_slug_has_completion_asset_or_is_known_gap() {
+        for t in GuiTarget::ALL {
+            let slug = t.language_slug();
+            if KNOWN_MISSING.contains(&slug) {
+                continue;
+            }
+            assert!(embedded_json(slug).is_some(), "{:?} -> '{}' fehlt in embedded.rs", t, slug);
+        }
+    }
+
+    #[test]
+    fn known_gaps_are_really_missing() {
+        for slug in KNOWN_MISSING {
+            assert!(embedded_json(slug).is_none(), "'{}' existiert jetzt – aus KNOWN_MISSING entfernen", slug);
+        }
+    }
+}
+
+#[cfg(test)]
+mod generator_vocab_tests {
+    use super::embedded_json;
+
+    /// Prüft, dass jeder Namensbezug (tk.X / ttk.X) aus dem Python/Tk-Generator
+    /// in den Vervollständigungsdaten vorkommt.
+    #[test]
+    fn python_tk_generator_names_exist_in_completions() {
+        let raw = embedded_json("python").expect("python.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("python.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["tk.Tk","tk.Frame","tk.Label","tk.Button","tk.Entry",
+                       "tk.Checkbutton","tk.BooleanVar","tk.Scale","ttk.Treeview","ttk.Separator"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in python.json", needed);
+        }
+    }
+}

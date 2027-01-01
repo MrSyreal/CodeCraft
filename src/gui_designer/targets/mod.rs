@@ -1,10 +1,27 @@
 mod desktop;
+mod python_tk;
+mod cpp_imgui;
+mod rtf;
 mod java;
 mod js;
 mod powershell;
 mod egui_rust;
 pub mod extended;
+mod ratatui;
+mod textual;
+mod bubbletea;
+mod markdown;
+mod svg;
+mod latex;
+mod universal;
 mod modern;
+mod react;
+mod flutter;
+mod swiftui;
+mod compose;
+mod wpf;
+mod qml;
+mod fyne;
 mod web;
 
 use super::model::{GuiNode, GuiTarget};
@@ -59,25 +76,25 @@ pub fn generate_marked_block(root: &GuiNode, target: GuiTarget, wrap_fn: bool, m
     let body = match target {
         GuiTarget::RustEgui => egui_rust::generate(root, wrap_fn),
         GuiTarget::HtmlCss => web::generate_html(root),
-        GuiTarget::ReactTsx => modern::generate_react_tsx(root),
-        GuiTarget::VueSfc => modern::generate_vue_sfc(root),
+        GuiTarget::ReactTsx => react::generate_react_tsx(root),
+        GuiTarget::VueSfc => react::generate_vue_sfc(root),
         GuiTarget::PhpCgi => web::generate_php_cgi(root),
-        GuiTarget::PythonTk => desktop::generate_python_tk(root),
-        GuiTarget::CppImGui => desktop::generate_cpp_imgui(root),
-        GuiTarget::FlutterDart => modern::generate_flutter(root),
-        GuiTarget::SwiftUi => modern::generate_swiftui(root),
-        GuiTarget::KotlinCompose => modern::generate_kotlin_compose(root),
-        GuiTarget::CSharpWpf => modern::generate_csharp_wpf(root),
-        GuiTarget::QtQml => modern::generate_qt_qml(root),
-        GuiTarget::GoFyne => modern::generate_go_fyne(root),
-        GuiTarget::RustRatatui => extended::generate_rust_ratatui(root),
-        GuiTarget::PythonTextual => extended::generate_python_textual(root),
-        GuiTarget::GoBubbleTea => extended::generate_go_bubbletea(root),
-        GuiTarget::Markdown => extended::generate_markdown(root),
-        GuiTarget::SvgMarkup => extended::generate_svg(root),
-        GuiTarget::LaTeX => extended::generate_latex(root),
-        GuiTarget::Universal => extended::generate_universal(root, "Universal"),
-        GuiTarget::DocRtf => return desktop::generate_doc_rtf(root),
+        GuiTarget::PythonTk => python_tk::generate_python_tk(root),
+        GuiTarget::CppImGui => cpp_imgui::generate_cpp_imgui(root),
+        GuiTarget::FlutterDart => flutter::generate_flutter(root),
+        GuiTarget::SwiftUi => swiftui::generate_swiftui(root),
+        GuiTarget::KotlinCompose => compose::generate_kotlin_compose(root),
+        GuiTarget::CSharpWpf => wpf::generate_csharp_wpf(root),
+        GuiTarget::QtQml => qml::generate_qt_qml(root),
+        GuiTarget::GoFyne => fyne::generate_go_fyne(root),
+        GuiTarget::RustRatatui => ratatui::generate_rust_ratatui(root),
+        GuiTarget::PythonTextual => textual::generate_python_textual(root),
+        GuiTarget::GoBubbleTea => bubbletea::generate_go_bubbletea(root),
+        GuiTarget::Markdown => markdown::generate_markdown(root),
+        GuiTarget::SvgMarkup => svg::generate_svg(root),
+        GuiTarget::LaTeX => latex::generate_latex(root),
+        GuiTarget::Universal => universal::generate_universal(root, "Universal"),
+        GuiTarget::DocRtf => return rtf::generate_doc_rtf(root),
     };
     let state_line = super::sync::embed_state_comment(root, target);
     let (begin, end) = marker_pair(target, marker_tag);
@@ -115,7 +132,7 @@ pub fn generate_marked_block_for_lang(root: &GuiNode, target: GuiTarget, custom_
         "JavaScript (DOM)" => js::generate_dom(root, false),
         "TypeScript (DOM)" => js::generate_dom(root, true),
         "PowerShell (WinForms)" => powershell::generate_winforms(root),
-        _ => extended::generate_universal(root, custom_lang),
+        _ => universal::generate_universal(root, custom_lang),
     };
     let state_line = super::sync::embed_state_comment(root, target);
     let (begin, end) = marker_pair(target, marker_tag);

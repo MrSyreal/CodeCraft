@@ -348,3 +348,42 @@ pub fn parse_hex_color(hex: &str) -> Option<[u8; 3]> {
     let b = u8::from_str_radix(&s[4..6], 16).ok()?;
     Some([r, g, b])
 }
+
+impl GuiTarget {
+    /// Sprach-ID (Slug), die zu den Vervollständigungsdaten in
+    /// `assets/completions/<slug>.json` passt.
+    pub fn language_slug(self) -> &'static str {
+        match self {
+            GuiTarget::RustEgui | GuiTarget::RustRatatui => "rust",
+            GuiTarget::HtmlCss => "html",
+            GuiTarget::ReactTsx => "tsx",
+            GuiTarget::VueSfc => "vue",
+            GuiTarget::PhpCgi => "php",
+            GuiTarget::PythonTk | GuiTarget::PythonTextual => "python",
+            GuiTarget::CppImGui => "cpp",
+            GuiTarget::FlutterDart => "dart",
+            GuiTarget::SwiftUi => "swift",
+            GuiTarget::KotlinCompose => "kotlin",
+            GuiTarget::CSharpWpf => "csharp",
+            GuiTarget::QtQml => "qml",
+            GuiTarget::GoFyne | GuiTarget::GoBubbleTea => "go",
+            GuiTarget::Markdown => "markdown",
+            GuiTarget::SvgMarkup => "svg",
+            GuiTarget::LaTeX => "latex",
+            GuiTarget::DocRtf => "rtf",
+            GuiTarget::Universal => "plaintext",
+        }
+    }
+}
+
+#[cfg(test)]
+mod language_slug_tests {
+    use super::GuiTarget;
+
+    #[test]
+    fn every_target_has_a_language_slug() {
+        for t in GuiTarget::ALL {
+            assert!(!t.language_slug().is_empty(), "{:?} ohne Slug", t);
+        }
+    }
+}
