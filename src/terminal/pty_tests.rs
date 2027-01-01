@@ -83,3 +83,25 @@ fn restart_clears_stale_conpty_responses_and_pipe_buffer() {
     assert!(pty.pending_responses.is_empty());
     assert!(pty.pipe_line_buf.is_empty());
 }
+
+#[test]
+fn conpty_cup_redraw_after_echo_overwrites_instead_of_duplicating() {
+    let mut term = PtyTerminal::default();
+    term.last_rows = 10;
+    term.last_cols = 80;
+    // Simuliert vorherige echo-Ausgabe + Scrollback ueber den Viewport hinaus
+    for i in 1..=14 {
+        term.feed_str(&format!("echo line {i}\r\n"));
+    }
+    term.feed_str("PS> ");
+    // Viewport hat 10 Zeilen (Index 5..=14); aktuelle Prompt-Zeile ist Viewport-Zeile 10
+    term.feed_str("\x1b[6n");
+    assert_eq!(term.pending_responses.pop(), Some(b"\x1b[10;5R".to_vec()));
+
+    // ConPTY / PSReadLine zeichnet jeden Tastendruck per CSI 10;5H neu
+    for redraw in ["c", "ca", "car", "carg", "cargo", "cargo run"] {
+        term.feed_str(&format!("\x1b[10;5H{redraw}"));
+    }
+    let line: String = term.lines[term.cur_row].iter().map(|c| c.ch).collect();
+    assert_eq!(line.trim_end(), "PS> cargo run");
+}
