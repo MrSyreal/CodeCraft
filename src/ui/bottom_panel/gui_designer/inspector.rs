@@ -2,9 +2,29 @@ use crate::gui_designer::{parse_hex_color, suggest_improvements, GuiWidgetKind};
 use crate::model::CodeCraftModel;
 use eframe::egui::{self, RichText};
 
-fn color_row(ui: &mut egui::Ui, label: &str, hex: &mut String, fallback: [u8; 3], hint: &str) {
+/// Farbzeile: Projekt-Farbvariablen (`{{key}}`) als Auswahl, dazu Picker und Hex-Feld.
+/// `fallback` dient nur als Startwert des Pickers, solange kein Wert gesetzt ist.
+fn color_row(ui: &mut egui::Ui, label: &str, hex: &mut String, fallback: [u8; 3], hint: &str, project_colors: &[(String, String)]) {
     ui.horizontal(|ui| {
         ui.label(label);
+        if !project_colors.is_empty() {
+            let current = project_colors
+                .iter()
+                .find(|(key, _)| *hex == format!("{{{{{key}}}}}"))
+                .map(|(key, _)| format!("{{{{{key}}}}}"))
+                .unwrap_or_else(|| "—".to_string());
+            egui::ComboBox::from_id_salt(label)
+                .selected_text(current)
+                .width(78.0)
+                .show_ui(ui, |ui| {
+                    for (key, value) in project_colors {
+                        let tag = format!("{{{{{key}}}}}");
+                        if ui.selectable_label(*hex == tag, format!("{tag} {value}")).clicked() {
+                            *hex = tag;
+                        }
+                    }
+                });
+        }
         let mut rgb = parse_hex_color(hex).unwrap_or(fallback);
         if ui.color_edit_button_srgb(&mut rgb).changed() {
             *hex = format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]);
@@ -58,6 +78,15 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
 
     let sel_id = m.gui_designer.selected_id;
     let tab = m.gui_designer.inspector_tab;
+    let ws_root = m.workspace_root.clone();
+    m.vars.ensure_loaded(ws_root.as_deref());
+    let project_colors: Vec<(String, String)> = m
+        .vars
+        .items
+        .iter()
+        .filter(|i| i.kind == crate::variables::VarKind::Color)
+        .map(|i| (i.key.clone(), i.value.clone()))
+        .collect();
 
     if tab == 4 {
         let ws = m.workspace_root.clone();
@@ -166,9 +195,9 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     });
                 }
             } else if tab == 1 {
-                color_row(ui, t_fg, &mut node.style.text_color, [255, 255, 255], "#ffffff");
-                color_row(ui, t_bg, &mut node.style.bg_color, [30, 41, 59], "#1e293b");
-                color_row(ui, t_bd, &mut node.style.border_color, [59, 130, 246], "#3b82f6");
+                color_row(ui, t_fg, &mut node.style.text_color, [255, 255, 255], "#ffffff", &project_colors);
+                color_row(ui, t_bg, &mut node.style.bg_color, [30, 41, 59], "#1e293b", &project_colors);
+                color_row(ui, t_bd, &mut node.style.border_color, [59, 130, 246], "#3b82f6", &project_colors);
                 ui.horizontal(|ui| {
                     ui.label(t_pad);
                     ui.add(

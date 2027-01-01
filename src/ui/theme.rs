@@ -14,22 +14,6 @@ pub struct ThemePalette {
     pub is_light: bool,
 }
 
-/// Löst einen Theme-Token (z.B. "accent", "bg_chrome") gegen die Palette auf.
-/// Unbekannte Namen liefern `None`.
-pub fn palette_color(name: &str, palette: &ThemePalette) -> Option<Color32> {
-    match name.trim().to_ascii_lowercase().as_str() {
-        "bg_chrome" => Some(palette.bg_chrome),
-        "bg_editor" => Some(palette.bg_editor),
-        "bg_input" => Some(palette.bg_input),
-        "border" => Some(palette.border),
-        "hover_bg" => Some(palette.hover_bg),
-        "text_bright" => Some(palette.text_bright),
-        "text_muted" => Some(palette.text_muted),
-        "accent" => Some(palette.accent),
-        _ => None,
-    }
-}
-
 fn rgb(c: [u8; 3]) -> Color32 {
     Color32::from_rgb(c[0], c[1], c[2])
 }
@@ -277,24 +261,4 @@ pub fn chrome_popup_style(ui: &mut egui::Ui) {
     v.widgets.open.weak_bg_fill = pal.hover_bg;
     v.widgets.open.bg_fill = pal.hover_bg;
     v.widgets.open.rounding = egui::Rounding::same(4.0);
-}
-
-#[cfg(test)]
-mod token_tests {
-    use super::*;
-
-    #[test]
-    fn known_tokens_resolve_to_palette_colors() {
-        let p = ThemePalette::for_preset(ThemePreset::Dark, &CustomThemeColors::default());
-        assert_eq!(palette_color("accent", &p), Some(p.accent));
-        assert_eq!(palette_color(" Accent ", &p), Some(p.accent));
-        assert_eq!(palette_color("bg_chrome", &p), Some(p.bg_chrome));
-    }
-
-    #[test]
-    fn unknown_tokens_return_none() {
-        let p = ThemePalette::for_preset(ThemePreset::Dark, &CustomThemeColors::default());
-        assert_eq!(palette_color("nope", &p), None);
-        assert_eq!(palette_color("", &p), None);
-    }
 }

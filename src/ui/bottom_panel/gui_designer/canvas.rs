@@ -20,7 +20,6 @@ pub(super) struct PreviewCtx<'a> {
     pub editing_id: Option<u64>,
     pub drag_source: Option<u64>,
     pub multi_selected: &'a [u64],
-    pub theme: crate::ui::theme::ThemePalette,
     pub live_edit: bool,
     pub strings: &'a crate::i18n::Strings,
 }
@@ -36,17 +35,13 @@ pub(super) fn snap_to_grid(v: f32, step: f32) -> f32 {
     (v / step).round() * step
 }
 
-/// Farbe aus Theme-Token (`theme:accent`) oder Hex/Variable.
-/// Token werden vor der Variablen-Auflösung gegen die aktive Palette geprüft.
-fn to_color(value: &str, vars: &ProjectVars, theme: &crate::ui::theme::ThemePalette) -> Option<Color32> {
-    if let Some(name) = value.trim().strip_prefix("theme:") {
-        return crate::ui::theme::palette_color(name, theme);
-    }
+/// Farbe aus Hex oder Projekt-Variable (`{{key}}`).
+fn to_color(value: &str, vars: &ProjectVars) -> Option<Color32> {
     let resolved = vars.resolve_template(value);
     parse_hex_color(&resolved).map(|[r, g, b]| Color32::from_rgb(r, g, b))
 }
 
-fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, theme: &crate::ui::theme::ThemePalette, default_size: Option<f32>) -> RichText {
+fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, default_size: Option<f32>) -> RichText {
     let mut rt = RichText::new(vars.resolve_template(text));
     if style.font_size > 0.5 {
         rt = rt.size(style.font_size);
@@ -56,7 +51,7 @@ fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, theme: &crate::ui
     if style.bold {
         rt = rt.strong();
     }
-    if let Some(col) = to_color(&style.text_color, vars, theme) {
+    if let Some(col) = to_color(&style.text_color, vars) {
         rt = rt.color(col);
     }
     rt
@@ -168,12 +163,12 @@ pub(super) fn render_preview_node(
     let accent = pal.accent;
 
     let mut frame = egui::Frame::default().rounding(Rounding::same(3.0));
-    if let Some(bg) = to_color(&node.style.bg_color, pctx.vars, &pctx.theme) {
+    if let Some(bg) = to_color(&node.style.bg_color, pctx.vars) {
         frame = frame.fill(bg);
     }
     if is_selected {
         frame = frame.stroke(Stroke::new(1.5_f32, accent));
-    } else if let Some(border) = to_color(&node.style.border_color, pctx.vars, &pctx.theme) {
+    } else if let Some(border) = to_color(&node.style.border_color, pctx.vars) {
         frame = frame.stroke(Stroke::new(1.0_f32, border));
     }
 
@@ -226,7 +221,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, Some(17.0)).strong()).sense(Sense::click()))
+                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, Some(17.0)).strong()).sense(Sense::click()))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -238,7 +233,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None)).sense(Sense::click()))
+                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, None)).sense(Sense::click()))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -250,7 +245,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.button(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None))
+                    ui.button(styled_rt(&node.label, &node.style, pctx.vars, None))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -263,7 +258,7 @@ pub(super) fn render_preview_node(
             }
             GuiWidgetKind::Checkbox => {
                 let mut checked = node.style.bold;
-                let resp = ui.checkbox(&mut checked, styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None));
+                let resp = ui.checkbox(&mut checked, styled_rt(&node.label, &node.style, pctx.vars, None));
                 if resp.clicked() { *selected_id = node_id; if pctx.live_edit { node.style.bold = checked; } }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
                 attach_canvas_menu(&resp, node_id, is_root, pctx.strings, canvas_act);

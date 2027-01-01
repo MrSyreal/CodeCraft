@@ -95,7 +95,6 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, strings: &crat
                 editing_id: m.gui_designer.editing_id,
                 drag_source: drag_src,
                 multi_selected: &m.gui_designer.multi_selected,
-                theme: crate::ui::theme::current(ui.ctx()),
                 live_edit,
                 strings,
             };
