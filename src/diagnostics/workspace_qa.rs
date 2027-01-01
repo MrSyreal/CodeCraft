@@ -183,7 +183,13 @@ fn run_static_hygiene(workspace: &Path, max_lines: Option<usize>) -> QaStageResu
     let t0 = Instant::now();
     let mut findings = Vec::new();
     let mut checked_files = 0usize;
-    let secret_markers = ["sk-ant-", "sk-proj-", "AIzaSy", "ghp_", "-----BEGIN PRIVATE KEY-----"];
+    let secret_markers = [
+        concat!("sk-", "ant-"),
+        concat!("sk-", "proj-"),
+        concat!("AIza", "Sy"),
+        concat!("gh", "p_"),
+        concat!("-----BEGIN ", "PRIVATE KEY-----"),
+    ];
 
     for entry in WalkDir::new(workspace)
         .max_depth(5)
