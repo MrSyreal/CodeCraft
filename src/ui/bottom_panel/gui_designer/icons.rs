@@ -37,7 +37,10 @@ pub(super) fn action_button(
             let fill = if resp.hovered() && enabled { vis.bg_fill } else { Color32::TRANSPARENT };
             ui.painter().rect(rect, Rounding::same(3.0), fill, Stroke::NONE);
             let fg = if !enabled {
-                Color32::from_rgba_unmultiplied(150, 150, 150, 90)
+                {
+                    let m = crate::ui::theme::current(ui.ctx()).text_muted;
+                    Color32::from_rgba_unmultiplied(m.r(), m.g(), m.b(), 90)
+                }
             } else if resp.hovered() {
                 accent
             } else {

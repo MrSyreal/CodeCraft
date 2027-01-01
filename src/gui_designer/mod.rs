@@ -12,6 +12,8 @@ const MAX_HISTORY: usize = 40;
 pub struct GuiDesignerState {
     pub root: GuiNode,
     pub selected_id: u64,
+    /// Weitere gewählte Knoten neben `selected_id` (Mehrfachauswahl).
+    pub multi_selected: Vec<u64>,
     pub next_id: u64,
     pub target: GuiTarget,
     pub custom_lang: String,
@@ -48,6 +50,7 @@ impl Default for GuiDesignerState {
         let next_id = root.max_id() + 1;
         Self {
             selected_id: root.id,
+            multi_selected: Vec::new(),
             next_id,
             root,
             target: GuiTarget::RustEgui,
@@ -163,20 +166,126 @@ impl GuiDesignerState {
         self.sync_json_draft();
     }
 
-    pub fn duplicate_selected(&mut self) {
-        if self.selected_id == self.root.id {
+    /// Alle aktuell gewählten Knoten (ohne Root, nur existierende IDs, ohne Duplikate).
+    pub fn selection_ids(&self) -> Vec<u64> {
+        let mut ids: Vec<u64> = Vec::new();
+        for id in std::iter::once(self.selected_id).chain(self.multi_selected.iter().copied()) {
+            if id != self.root.id && self.root.find(id).is_some() && !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+        ids
+    }
+
+    /// Schaltet einen Knoten in die Mehrfachauswahl um (Strg+Klick).
+    pub fn toggle_multi_select(&mut self, id: u64) {
+        if id == self.root.id || self.root.find(id).is_none() {
             return;
         }
-        let Some(orig) = self.root.find(self.selected_id).cloned() else {
+        if id == self.selected_id {
+            // Primäre Auswahl aufheben: nächster gewählter Knoten wird primär
+            if self.multi_selected.is_empty() {
+                self.selected_id = self.root.id;
+            } else {
+                self.selected_id = self.multi_selected.remove(0);
+            }
+        } else if let Some(pos) = self.multi_selected.iter().position(|&x| x == id) {
+            self.multi_selected.remove(pos);
+        } else {
+            self.multi_selected.push(id);
+        }
+    }
+
+    pub fn clear_multi_select(&mut self) {
+        self.multi_selected.clear();
+    }
+
+    /// Alle Knoten-IDs (ohne Root) in Baum-Reihenfolge (Tiefe zuerst, vor Geschwistern).
+    fn ids_in_tree_order(&self) -> Vec<u64> {
+        fn walk(node: &GuiNode, out: &mut Vec<u64>, root_id: u64) {
+            if node.id != root_id {
+                out.push(node.id);
+            }
+            for c in &node.children {
+                walk(c, out, root_id);
+            }
+        }
+        let mut out = Vec::new();
+        walk(&self.root, &mut out, self.root.id);
+        out
+    }
+
+    /// Verschiebt die Auswahl um `delta` Schritte in Baum-Reihenfolge (Pfeiltasten).
+    /// Ohne Auswahl wird der erste bzw. letzte Knoten gewählt.
+    pub fn select_neighbor(&mut self, delta: isize) {
+        let ids = self.ids_in_tree_order();
+        if ids.is_empty() {
             return;
+        }
+        let current = ids.iter().position(|&id| id == self.selected_id);
+        let next = match current {
+            Some(pos) => (pos as isize + delta).clamp(0, ids.len() as isize - 1) as usize,
+            None if delta >= 0 => 0,
+            None => ids.len() - 1,
         };
+        self.selected_id = ids[next];
+        self.multi_selected.clear();
+    }
+
+    /// Serialisiert die aktuelle Auswahl als JSON-Liste (für Strg+C).
+    pub fn selection_as_json(&self) -> Option<String> {
+        let nodes: Vec<GuiNode> = self
+            .selection_ids()
+            .into_iter()
+            .filter_map(|id| self.root.find(id).cloned())
+            .collect();
+        if nodes.is_empty() {
+            return None;
+        }
+        serde_json::to_string(&nodes).ok()
+    }
+
+    /// Fügt Knoten aus JSON (für Strg+V) als Kinder des Roots ein.
+    /// Gibt `false` zurück, wenn der Text kein gültiges Knoten-Array ist.
+    pub fn paste_from_json(&mut self, text: &str) -> bool {
+        let Ok(mut nodes) = serde_json::from_str::<Vec<GuiNode>>(text) else {
+            return false;
+        };
+        if nodes.is_empty() {
+            return false;
+        }
         self.push_undo();
-        let mut cloned = orig;
-        self.reassign_ids(&mut cloned);
-        cloned.label = format!("{} (Copy)", cloned.label);
-        let new_id = cloned.id;
-        self.root.children.push(cloned);
-        self.selected_id = new_id;
+        let mut new_ids = Vec::new();
+        for node in &mut nodes {
+            self.reassign_ids(node);
+            new_ids.push(node.id);
+            self.root.children.push(node.clone());
+        }
+        self.selected_id = new_ids[0];
+        self.multi_selected = new_ids[1..].to_vec();
+        self.sync_json_draft();
+        true
+    }
+
+    pub fn duplicate_selected(&mut self) {
+        let ids = self.selection_ids();
+        if ids.is_empty() {
+            return;
+        }
+        self.push_undo();
+        let mut new_ids: Vec<u64> = Vec::new();
+        for id in ids {
+            let Some(orig) = self.root.find(id).cloned() else { continue };
+            let mut cloned = orig;
+            self.reassign_ids(&mut cloned);
+            cloned.label = format!("{} (Copy)", cloned.label);
+            new_ids.push(cloned.id);
+            self.root.children.push(cloned);
+        }
+        if let Some((first, rest)) = new_ids.split_first() {
+            self.selected_id = *first;
+            self.multi_selected = rest.to_vec();
+        }
         self.sync_json_draft();
     }
 
@@ -190,13 +299,21 @@ impl GuiDesignerState {
     }
 
     pub fn delete_selected(&mut self) {
-        if self.selected_id == self.root.id {
+        let ids = self.selection_ids();
+        if ids.is_empty() {
             return;
         }
         self.push_undo();
-        if self.root.remove_child_recursive(self.selected_id) {
-            self.selected_id = self.root.id;
+        let mut removed_any = false;
+        for id in ids {
+            removed_any |= self.root.remove_child_recursive(id);
+        }
+        self.selected_id = self.root.id;
+        self.multi_selected.clear();
+        if removed_any {
             self.sync_json_draft();
+        } else {
+            self.undo_stack.pop();
         }
     }
 
@@ -378,5 +495,80 @@ mod tests {
         assert_eq!(state.root, snap);
         assert_eq!(parse_hex_color("#2563eb"), Some([37, 99, 235]));
         assert_eq!(parse_hex_color("invalid"), None);
+    }
+
+    #[test]
+    fn multi_select_delete_and_duplicate_cover_all_selected() {
+        let mut state = GuiDesignerState::default();
+        state.add_widget(GuiWidgetKind::Button);
+        let a = state.selected_id;
+        state.add_widget(GuiWidgetKind::Button);
+        let b = state.selected_id;
+        assert_eq!(state.root.children.len(), 2);
+
+        // Beide gewählt: Duplizieren erzeugt zwei Kopien
+        state.toggle_multi_select(a);
+        assert_eq!(state.selection_ids().len(), 2);
+        state.duplicate_selected();
+        assert_eq!(state.root.children.len(), 4);
+        assert_eq!(state.selection_ids().len(), 2);
+
+        // Beide Kopien gewählt: Löschen entfernt genau diese
+        state.delete_selected();
+        assert_eq!(state.root.children.len(), 2);
+        assert!(state.root.find(a).is_some());
+        assert!(state.root.find(b).is_some());
+        assert!(state.selection_ids().is_empty());
+    }
+
+    #[test]
+    fn copy_then_paste_roundtrips_selection() {
+        let mut state = GuiDesignerState::default();
+        state.add_widget(GuiWidgetKind::Button);
+        let a = state.selected_id;
+        let json = state.selection_as_json().expect("Auswahl vorhanden");
+
+        assert!(state.paste_from_json(&json));
+        assert_eq!(state.root.children.len(), 2);
+        // Eingefügter Knoten bekommt neue ID, Original bleibt unverändert
+        assert_ne!(state.selected_id, a);
+        assert!(state.root.find(a).is_some());
+    }
+
+    #[test]
+    fn paste_rejects_invalid_text_without_changes() {
+        let mut state = GuiDesignerState::default();
+        let before = state.root.clone();
+        assert!(!state.paste_from_json("kein json"));
+        assert!(!state.paste_from_json("[]"));
+        assert_eq!(state.root, before);
+    }
+
+    #[test]
+    fn select_neighbor_walks_tree_order_and_clamps() {
+        let mut state = GuiDesignerState::default();
+        state.add_widget(GuiWidgetKind::Button);
+        let a = state.selected_id;
+        state.add_widget(GuiWidgetKind::Button);
+        let b = state.selected_id;
+
+        state.select_neighbor(-1);
+        assert_eq!(state.selected_id, a);
+        state.select_neighbor(-1);
+        assert_eq!(state.selected_id, a, "am Anfang bleibt die Auswahl stehen");
+        state.select_neighbor(1);
+        assert_eq!(state.selected_id, b);
+        state.select_neighbor(1);
+        assert_eq!(state.selected_id, b, "am Ende bleibt die Auswahl stehen");
+    }
+
+    #[test]
+    fn toggle_multi_select_ignores_root_and_unknown_ids() {
+        let mut state = GuiDesignerState::default();
+        let root_id = state.root.id;
+        state.toggle_multi_select(root_id);
+        state.toggle_multi_select(999_999);
+        assert!(state.selection_ids().is_empty());
+        assert!(state.multi_selected.is_empty());
     }
 }

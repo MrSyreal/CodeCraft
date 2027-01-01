@@ -19,16 +19,34 @@ pub(super) struct PreviewCtx<'a> {
     pub vars: &'a ProjectVars,
     pub editing_id: Option<u64>,
     pub drag_source: Option<u64>,
+    pub multi_selected: &'a [u64],
+    pub theme: crate::ui::theme::ThemePalette,
     pub live_edit: bool,
     pub strings: &'a crate::i18n::Strings,
 }
 
-fn to_color(hex: &str, vars: &ProjectVars) -> Option<Color32> {
-    let resolved = vars.resolve_template(hex);
+/// Rastergröße für Snap beim Größenziehen (px).
+pub(super) const SNAP_GRID: f32 = 8.0;
+
+/// Rundet `v` auf das Raster `step`. Bei `step <= 0` wird `v` unverändert zurückgegeben.
+pub(super) fn snap_to_grid(v: f32, step: f32) -> f32 {
+    if step <= 0.0 {
+        return v;
+    }
+    (v / step).round() * step
+}
+
+/// Farbe aus Theme-Token (`theme:accent`) oder Hex/Variable.
+/// Token werden vor der Variablen-Auflösung gegen die aktive Palette geprüft.
+fn to_color(value: &str, vars: &ProjectVars, theme: &crate::ui::theme::ThemePalette) -> Option<Color32> {
+    if let Some(name) = value.trim().strip_prefix("theme:") {
+        return crate::ui::theme::palette_color(name, theme);
+    }
+    let resolved = vars.resolve_template(value);
     parse_hex_color(&resolved).map(|[r, g, b]| Color32::from_rgb(r, g, b))
 }
 
-fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, default_size: Option<f32>) -> RichText {
+fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, theme: &crate::ui::theme::ThemePalette, default_size: Option<f32>) -> RichText {
     let mut rt = RichText::new(vars.resolve_template(text));
     if style.font_size > 0.5 {
         rt = rt.size(style.font_size);
@@ -38,7 +56,7 @@ fn styled_rt(text: &str, style: &GuiStyle, vars: &ProjectVars, default_size: Opt
     if style.bold {
         rt = rt.strong();
     }
-    if let Some(col) = to_color(&style.text_color, vars) {
+    if let Some(col) = to_color(&style.text_color, vars, theme) {
         rt = rt.color(col);
     }
     rt
@@ -116,18 +134,6 @@ pub(super) fn render_format_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, strin
                 node.style.font_size = (cur + 2.0).min(48.0);
             }
 
-            let mut fg = parse_hex_color(&m.vars.resolve_template(&node.style.text_color)).unwrap_or([240, 240, 240]);
-            if ui.color_edit_button_srgb(&mut fg).on_hover_text(strings.t("gui_designer.ui.text_color")).changed() {
-                node.style.text_color = format!("#{:02x}{:02x}{:02x}", fg[0], fg[1], fg[2]);
-            }
-            let mut bg = parse_hex_color(&m.vars.resolve_template(&node.style.bg_color)).unwrap_or([30, 41, 59]);
-            if ui.color_edit_button_srgb(&mut bg).on_hover_text(strings.t("gui_designer.ui.background_color")).changed() {
-                node.style.bg_color = format!("#{:02x}{:02x}{:02x}", bg[0], bg[1], bg[2]);
-            }
-            let mut bd = parse_hex_color(&m.vars.resolve_template(&node.style.border_color)).unwrap_or([59, 130, 246]);
-            if ui.color_edit_button_srgb(&mut bd).on_hover_text(strings.t("gui_designer.ui.border_color")).changed() {
-                node.style.border_color = format!("#{:02x}{:02x}{:02x}", bd[0], bd[1], bd[2]);
-            }
             if (node.style.width > 1.0 || node.style.height > 1.0)
                 && ui.small_button("Auto-Size").on_hover_text(strings.t("gui_designer.ui.reset_manual_size")).clicked()
             {
@@ -155,19 +161,19 @@ pub(super) fn render_preview_node(
     pctx: &PreviewCtx<'_>,
     canvas_act: &mut Option<CanvasAction>,
 ) {
-    let is_selected = *selected_id == node.id;
+    let is_selected = *selected_id == node.id || pctx.multi_selected.contains(&node.id);
     let is_root = node.id == pctx.root_id;
     let is_editing = pctx.live_edit && pctx.editing_id == Some(node.id);
     let pal = crate::ui::theme::current(ui.ctx());
     let accent = pal.accent;
 
     let mut frame = egui::Frame::default().rounding(Rounding::same(3.0));
-    if let Some(bg) = to_color(&node.style.bg_color, pctx.vars) {
+    if let Some(bg) = to_color(&node.style.bg_color, pctx.vars, &pctx.theme) {
         frame = frame.fill(bg);
     }
     if is_selected {
         frame = frame.stroke(Stroke::new(1.5_f32, accent));
-    } else if let Some(border) = to_color(&node.style.border_color, pctx.vars) {
+    } else if let Some(border) = to_color(&node.style.border_color, pctx.vars, &pctx.theme) {
         frame = frame.stroke(Stroke::new(1.0_f32, border));
     }
 
@@ -220,7 +226,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, Some(17.0)).strong()).sense(Sense::click()))
+                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, Some(17.0)).strong()).sense(Sense::click()))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -232,7 +238,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, None)).sense(Sense::click()))
+                    ui.add(egui::Label::new(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None)).sense(Sense::click()))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -244,7 +250,7 @@ pub(super) fn render_preview_node(
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Escape)) { *canvas_act = Some(CanvasAction::StopEdit); }
                     r
                 } else {
-                    ui.button(styled_rt(&node.label, &node.style, pctx.vars, None))
+                    ui.button(styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None))
                 };
                 if resp.clicked() { *selected_id = node_id; }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
@@ -257,7 +263,7 @@ pub(super) fn render_preview_node(
             }
             GuiWidgetKind::Checkbox => {
                 let mut checked = node.style.bold;
-                let resp = ui.checkbox(&mut checked, styled_rt(&node.label, &node.style, pctx.vars, None));
+                let resp = ui.checkbox(&mut checked, styled_rt(&node.label, &node.style, pctx.vars, &pctx.theme, None));
                 if resp.clicked() { *selected_id = node_id; if pctx.live_edit { node.style.bold = checked; } }
                 if resp.double_clicked() { *selected_id = node_id; *canvas_act = Some(CanvasAction::StartEdit(node_id)); }
                 attach_canvas_menu(&resp, node_id, is_root, pctx.strings, canvas_act);
@@ -337,8 +343,27 @@ pub(super) fn render_preview_node(
         if hresp.dragged() {
             let base_w = if node.style.width > 20.0 { node.style.width } else { rect.width() };
             let base_h = if node.style.height > 16.0 { node.style.height } else { rect.height() };
-            node.style.width = (base_w + hresp.drag_delta().x).clamp(40.0, 900.0);
-            node.style.height = (base_h + hresp.drag_delta().y).clamp(24.0, 600.0);
+            // Shift hebt den Raster-Snap temporär auf
+            let snap = if ui.input(|i| i.modifiers.shift) { 0.0 } else { SNAP_GRID };
+            node.style.width = snap_to_grid(base_w + hresp.drag_delta().x, snap).clamp(40.0, 900.0);
+            node.style.height = snap_to_grid(base_h + hresp.drag_delta().y, snap).clamp(24.0, 600.0);
         }
+    }
+}
+
+#[cfg(test)]
+mod snap_tests {
+    use super::snap_to_grid;
+
+    #[test]
+    fn snaps_to_nearest_grid_step() {
+        assert_eq!(snap_to_grid(13.0, 8.0), 16.0);
+        assert_eq!(snap_to_grid(11.0, 8.0), 8.0);
+        assert_eq!(snap_to_grid(-3.0, 8.0), 0.0);
+    }
+
+    #[test]
+    fn zero_step_keeps_value() {
+        assert_eq!(snap_to_grid(13.7, 0.0), 13.7);
     }
 }

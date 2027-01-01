@@ -94,6 +94,8 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, strings: &crat
                 vars: &m.vars,
                 editing_id: m.gui_designer.editing_id,
                 drag_source: drag_src,
+                multi_selected: &m.gui_designer.multi_selected,
+                theme: crate::ui::theme::current(ui.ctx()),
                 live_edit,
                 strings,
             };
@@ -136,10 +138,24 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
         if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Z)) { m.gui_designer.undo(); }
         else if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Y)) { m.gui_designer.redo(); }
         else if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::D)) { m.gui_designer.duplicate_selected(); }
+        else if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::C)) {
+            if let Some(json) = m.gui_designer.selection_as_json() { ctx.copy_text(json); }
+        }
+        else if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::V)) {
+            let pasted = ctx.input(|i| {
+                i.events.iter().find_map(|e| match e {
+                    egui::Event::Paste(t) => Some(t.clone()),
+                    _ => None,
+                })
+            });
+            if let Some(text) = pasted { m.gui_designer.paste_from_json(&text); }
+        }
         else if ctx.input(|i| i.key_pressed(egui::Key::Delete)) { m.gui_designer.delete_selected(); m.gui_designer.editing_id = None; }
         else if ctx.input(|i| i.key_pressed(egui::Key::Enter)) { m.gui_designer.editing_id = Some(m.gui_designer.selected_id); }
         else if ctx.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::ArrowUp)) { m.gui_designer.move_selected(-1); }
+        else if ctx.input(|i| i.key_pressed(egui::Key::ArrowUp)) { m.gui_designer.select_neighbor(-1); }
         else if ctx.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::ArrowDown)) { m.gui_designer.move_selected(1); }
+        else if ctx.input(|i| i.key_pressed(egui::Key::ArrowDown)) { m.gui_designer.select_neighbor(1); }
     }
     if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
         m.gui_designer.editing_id = None;
@@ -195,7 +211,7 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 panel_header(ui, t_tree, pal.accent, Some((tip_detach, &mut m.gui_designer.tree_detached)), Some((tip_hide, &mut m.gui_designer.tree_hidden)));
                 ui.add(egui::TextEdit::singleline(&mut m.gui_designer.tree_filter).hint_text("Filter...").desired_width(f32::INFINITY));
                 egui::ScrollArea::vertical().id_salt("gui_des_tree").show(ui, |ui| {
-                    render_tree_node(ui, &m.gui_designer.root, sel_id, 0, &filter_low, &mut pending_action);
+                    render_tree_node(ui, &m.gui_designer.root, sel_id, &m.gui_designer.multi_selected, 0, &filter_low, &mut pending_action);
                 });
             });
         m.gui_designer.tree_width = tree_resp.response.rect.width();
@@ -238,7 +254,7 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
             .show(ctx, |ui| {
                 let mut float_action: Option<TreeAction> = None;
                 egui::ScrollArea::vertical().id_salt("gui_des_float_tree_scroll").show(ui, |ui| {
-                    render_tree_node(ui, &m.gui_designer.root, m.gui_designer.selected_id, 0, &filter_low, &mut float_action);
+                    render_tree_node(ui, &m.gui_designer.root, m.gui_designer.selected_id, &m.gui_designer.multi_selected, 0, &filter_low, &mut float_action);
                 });
                 if let Some(act) = float_action { apply_tree_action(m, act); }
             });

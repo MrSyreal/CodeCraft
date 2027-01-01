@@ -4,6 +4,7 @@ use eframe::egui::{self, RichText};
 
 pub(super) enum TreeAction {
     Select(u64),
+    ToggleMulti(u64),
     AddWidget(u64, GuiWidgetKind),
     AddCard(u64),
     Duplicate(u64),
@@ -35,6 +36,7 @@ pub(super) fn render_tree_node(
     ui: &mut egui::Ui,
     node: &GuiNode,
     selected_id: u64,
+    multi: &[u64],
     depth: usize,
     filter: &str,
     action: &mut Option<TreeAction>,
@@ -46,9 +48,15 @@ pub(super) fn render_tree_node(
     if matches_self {
         let prefix = "  ".repeat(depth);
         let text = format!("{prefix}{} {}", kind_tag(&node.kind), node.label);
-        let resp = ui.selectable_label(selected_id == node.id, RichText::new(text).size(12.0));
+        let resp = ui.selectable_label(selected_id == node.id || multi.contains(&node.id), RichText::new(text).size(12.0));
         if resp.clicked() {
-            *action = Some(TreeAction::Select(node.id));
+            // Strg+Klick ergänzt/entfernt aus der Mehrfachauswahl, normaler Klick wählt einzeln
+            let additive = ui.input(|i| i.modifiers.command);
+            *action = Some(if additive {
+                TreeAction::ToggleMulti(node.id)
+            } else {
+                TreeAction::Select(node.id)
+            });
         }
         resp.context_menu(|ui| {
             ui.label(RichText::new(&node.label).strong());
@@ -111,13 +119,17 @@ pub(super) fn render_tree_node(
     }
 
     for child in &node.children {
-        render_tree_node(ui, child, selected_id, depth + 1, filter, action);
+        render_tree_node(ui, child, selected_id, multi, depth + 1, filter, action);
     }
 }
 
 pub(super) fn apply_tree_action(m: &mut CodeCraftModel, action: TreeAction) {
     match action {
-        TreeAction::Select(id) => m.gui_designer.selected_id = id,
+        TreeAction::Select(id) => {
+            m.gui_designer.clear_multi_select();
+            m.gui_designer.selected_id = id;
+        }
+        TreeAction::ToggleMulti(id) => m.gui_designer.toggle_multi_select(id),
         TreeAction::AddWidget(target_id, kind) => {
             m.gui_designer.selected_id = target_id;
             m.gui_designer.add_widget(kind);
