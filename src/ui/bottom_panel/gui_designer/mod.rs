@@ -42,6 +42,7 @@ fn sync_designer_to_editor(m: &mut CodeCraftModel, force_create_tab: bool) {
         tab.dirty = true;
     }
     m.gui_designer.last_synced_fingerprint = m.gui_designer.state_fingerprint();
+    m.gui_designer.last_seen_content_hash = active_content_hash(m);
 }
 
 fn apply_canvas_action(m: &mut CodeCraftModel, act: CanvasAction) {
@@ -129,6 +130,17 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
     }
     if m.gui_designer.last_synced_fingerprint.is_empty() {
         m.gui_designer.last_synced_fingerprint = m.gui_designer.state_fingerprint();
+    }
+    // Editor-Änderung am Marker-Block -> Designer übernimmt sie (Zwei-Wege-Sync).
+    // Nur wenn sich der Inhalt seit dem letzten Sehen geändert hat und ein Zustand enthalten ist.
+    let content_hash = active_content_hash(m);
+    if content_hash != m.gui_designer.last_seen_content_hash {
+        m.gui_designer.last_seen_content_hash = content_hash;
+        let content = m.tabs.get(m.active_tab).map(|t| t.content.clone()).unwrap_or_default();
+        let fname = m.tabs.get(m.active_tab).and_then(|t| t.path.as_deref()).and_then(|p| p.file_name()).and_then(|n| n.to_str()).unwrap_or_default().to_string();
+        if crate::gui_designer::sync::extract_state_from_source(&content).is_some() {
+            m.gui_designer.try_load_from_editor_content(&fname, &content);
+        }
     }
 
     let ws_now = m.workspace_root.clone();
@@ -283,4 +295,14 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
             }
         }
     }
+}
+
+/// Hash des aktiven Tab-Inhalts, um Editor-Änderungen ohne Vollvergleich zu erkennen.
+fn active_content_hash(m: &CodeCraftModel) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    if let Some(tab) = m.tabs.get(m.active_tab) {
+        tab.content.hash(&mut h);
+    }
+    h.finish()
 }

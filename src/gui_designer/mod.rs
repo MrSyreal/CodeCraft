@@ -24,6 +24,8 @@ pub struct GuiDesignerState {
     pub auto_sync_editor: bool,
     pub last_editor_tab_key: String,
     pub last_synced_fingerprint: String,
+    /// Hash des aktiven Editor-Inhalts beim letzten Sehen (für Editor→Designer-Sync).
+    pub last_seen_content_hash: u64,
     pub inspector_detached: bool,
     pub inspector_hidden: bool,
     pub inspector_width: f32,
@@ -62,6 +64,7 @@ impl Default for GuiDesignerState {
             auto_sync_editor: crate::ui::settings::live::gui_designer_auto_sync(),
             last_editor_tab_key: String::new(),
             last_synced_fingerprint: String::new(),
+            last_seen_content_hash: 0,
             inspector_detached: false,
             inspector_hidden: false,
             inspector_width: 260.0,
