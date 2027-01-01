@@ -164,3 +164,21 @@ mod fyne_vocab_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod ratatui_vocab_tests {
+    use super::embedded_json;
+
+    /// Jeder Ratatui-Bezug aus dem Generator muss in rust.json stehen.
+    #[test]
+    fn rust_ratatui_generator_names_exist_in_completions() {
+        let raw = embedded_json("rust").expect("rust.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("rust.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["ratatui::Frame","ratatui::layout::Rect",
+                       "ratatui::widgets::Paragraph::new","frame.render_widget"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in rust.json", needed);
+        }
+    }
+}

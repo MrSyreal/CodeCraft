@@ -161,6 +161,26 @@
       "label": "filter_map",
       "insert": "filter_map(|x| )",
       "detail": "Filtern und Transformieren"
+    },
+    {
+      "label": "ratatui::Frame",
+      "insert": "ratatui::Frame",
+      "detail": "Ratatui: Zeichenfläche pro Frame"
+    },
+    {
+      "label": "ratatui::layout::Rect",
+      "insert": "ratatui::layout::Rect",
+      "detail": "Ratatui: rechteckiger Bereich"
+    },
+    {
+      "label": "ratatui::widgets::Paragraph::new",
+      "insert": "ratatui::widgets::Paragraph::new(text)",
+      "detail": "Ratatui: Textabsatz-Widget"
+    },
+    {
+      "label": "frame.render_widget",
+      "insert": "frame.render_widget(widget, area)",
+      "detail": "Ratatui: Widget zeichnen"
     }
   ],
   "snippets": [
