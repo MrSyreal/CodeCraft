@@ -124,8 +124,35 @@ impl GuiTarget {
         } else if low.ends_with(".rtf") || low.ends_with(".doc") || low.ends_with(".docx") {
             Some(Self::DocRtf)
         } else {
-            None
+            // Alle übrigen der 91 Sprachen: gleiche Erkennung wie der Editor.
+            // Unbekannte Endungen (Plain Text) bleiben ohne Target.
+            let lang = crate::completions::detect_language(None, Some(std::path::Path::new(name)), name);
+            if lang == "Plain Text" { None } else { Some(Self::Universal) }
         }
+    }
+}
+
+#[cfg(test)]
+mod from_filename_tests {
+    use super::GuiTarget;
+
+    #[test]
+    fn known_extensions_keep_their_target() {
+        assert_eq!(GuiTarget::from_filename("app.rs"), Some(GuiTarget::RustEgui));
+        assert_eq!(GuiTarget::from_filename("main.py"), Some(GuiTarget::PythonTk));
+        assert_eq!(GuiTarget::from_filename("index.html"), Some(GuiTarget::HtmlCss));
+        assert_eq!(GuiTarget::from_filename("Form.cs"), Some(GuiTarget::CSharpWpf));
+    }
+
+    #[test]
+    fn other_languages_fall_back_to_universal() {
+        assert_eq!(GuiTarget::from_filename("prog.cbl"), Some(GuiTarget::Universal));
+        assert_eq!(GuiTarget::from_filename("query.gql"), Some(GuiTarget::Universal));
+    }
+
+    #[test]
+    fn unknown_extension_has_no_target() {
+        assert_eq!(GuiTarget::from_filename("notes.zzzunknown"), None);
     }
 }
 
