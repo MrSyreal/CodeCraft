@@ -42,6 +42,7 @@ pub enum Language {
     De,
 }
 
+#[derive(Clone)]
 pub struct Strings {
     pub lang: Language,
     pub locale_code: String,
@@ -111,18 +112,6 @@ impl Strings {
         out
     }
 
-    /// Übergangs-Helfer für bestehende Inline-EN/DE-Aufrufe (unterstützt auch Custom-JSON-Overrides).
-    pub fn tr<'a>(&self, en: &'a str, de: &'a str) -> &'a str {
-        if let Some(custom) = self.custom_catalog {
-            if let Some(val) = custom.get(en) {
-                return val.as_str();
-            }
-        }
-        match self.lang {
-            Language::En => en,
-            Language::De => de,
-        }
-    }
 
     // --- File Tree & Explorer ---
     pub fn new_file_here(&self) -> &'static str { self.get("explorer.new_file_here") }

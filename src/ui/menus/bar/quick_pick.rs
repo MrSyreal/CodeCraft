@@ -24,7 +24,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel, search_rect: e
 
                                         // Modus "@": Symbole im aktuellen Editor auflisten
                                         if let Some(sym_filter) = q.strip_prefix('@') {
-                                            ui.label(RichText::new(m.strings.tr("Symbols in Active Editor", "Symbole im aktiven Editor")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                            ui.label(RichText::new(m.strings.t("tr.symbols_in_active_editor_fd02ed")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                             if let Some(tab) = m.tabs.get(current_tab) {
                                                 let sf = sym_filter.trim().to_lowercase();
                                                 let mut found = 0usize;
@@ -40,9 +40,9 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel, search_rect: e
                                                         || t.starts_with("function ");
                                                     if is_sym && (sf.is_empty() || t.to_lowercase().contains(&sf)) {
                                                         found += 1;
-                                                        let label = format!("{}:{}  {}", m.strings.tr("Line", "Zeile"), idx + 1, t);
+                                                        let label = format!("{}:{}  {}", m.strings.t("tr.line_4803e6"), idx + 1, t);
                                                         if ui.selectable_label(false, label).clicked() {
-                                                            m.status_message = format!("{} {}", m.strings.tr("Symbol at line", "Symbol in Zeile"), idx + 1);
+                                                            m.status_message = format!("{} {}", m.strings.t("tr.symbol_at_line_06afb7"), idx + 1);
                                                             m.command_center_open = false;
                                                         }
                                                         if found >= 15 {
@@ -51,18 +51,18 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel, search_rect: e
                                                     }
                                                 }
                                                 if found == 0 {
-                                                    ui.label(RichText::new(m.strings.tr("No matching symbols", "Keine passenden Symbole")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                                    ui.label(RichText::new(m.strings.t("tr.no_matching_symbols_673a9a")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                                 }
                                             }
                                         } else {
                                             let items: Vec<(&str, &str, &str)> = vec![
-                                                (m.strings.tr("Go to File", "Zu Datei wechseln"), "Ctrl+P", "file"),
-                                                (m.strings.tr("Show and Run Commands  >", "Befehle anzeigen und ausführen  >"), "Ctrl+Shift+P", "cmd"),
-                                                (m.strings.tr("Search for Text  %", "Nach Text suchen  %"), "", "text"),
-                                                (m.strings.tr("Open Quick Chat", "Schnellchat öffnen"), "Ctrl+Shift+Alt+L", "chat"),
-                                                (m.strings.tr("Go to Symbol in Editor  @", "Gehe zu Symbol im Editor  @"), "Ctrl+Shift+O", "symbol"),
-                                                (m.strings.tr("Start Debugging  debug", "Debuggen starten  debug"), "F5", "debug"),
-                                                (m.strings.tr("Close Menu", "Schließen"), "Esc", "close"),
+                                                (m.strings.t("tr.go_to_file_1dc839"), "Ctrl+P", "file"),
+                                                (m.strings.t("tr.show_and_run_commands_294b06"), "Ctrl+Shift+P", "cmd"),
+                                                (m.strings.t("tr.search_for_text_0c31c4"), "", "text"),
+                                                (m.strings.t("tr.open_quick_chat_a6b8b7"), "Ctrl+Shift+Alt+L", "chat"),
+                                                (m.strings.t("tr.go_to_symbol_in_editor_7ea48f"), "Ctrl+Shift+O", "symbol"),
+                                                (m.strings.t("tr.start_debugging_debug_a95b20"), "F5", "debug"),
+                                                (m.strings.t("tr.close_menu_129aec"), "Esc", "close"),
                                             ];
 
                                             for (label, shortcut, action) in items {
@@ -106,7 +106,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel, search_rect: e
 
                                             if !m.tabs.is_empty() {
                                                 ui.separator();
-                                                ui.label(RichText::new(m.strings.tr("Recently Opened", "Zuletzt geöffnet")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                                ui.label(RichText::new(m.strings.t("tr.recently_opened_4ad884")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                                 let ql = q.to_lowercase();
                                                 let mut pick_tab: Option<usize> = None;
                                                 for (idx, t) in m.tabs.iter().enumerate() {

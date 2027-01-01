@@ -170,7 +170,7 @@ pub(super) fn render_group_tab_bar(
                         .unwrap_or_else(|| "Tab".into())
                 })
                 .collect();
-            let welcome_title = m.strings.tr("Welcome", "Willkommen");
+            let welcome_title = m.strings.t("tr.welcome_83218a");
 
             let measure_w = |text: &str, font: &egui::FontId| -> f32 {
                 ui.fonts(|f| f.layout_no_wrap(text.to_string(), font.clone(), Color32::WHITE).size().x)

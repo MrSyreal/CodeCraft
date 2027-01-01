@@ -12,7 +12,7 @@ pub(super) fn render_qa_picker(
     open_file_path: &mut Option<std::path::PathBuf>,
     rescan_root: &mut Option<std::path::PathBuf>,
 ) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     let Ok(mut guard) = qa_picker().lock() else {
         return;

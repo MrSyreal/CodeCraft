@@ -108,7 +108,7 @@ pub fn render_floating_extensions_window(
 
     egui::Window::new(format!("{} / {} / {}",
         m.strings.t("events.panel_title"),
-        m.strings.tr("Wizards", "Assistenten"),
+        m.strings.t("tr.wizards_f135d4"),
         m.strings.t("db.panel_title"),
     ))
     .id(egui::Id::new("cc_floating_extensions_win"))

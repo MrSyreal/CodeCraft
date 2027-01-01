@@ -102,7 +102,7 @@ pub(super) fn render_split_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, ac
 
 pub(super) fn render_full_preview(ui: &mut egui::Ui, m: &mut CodeCraftModel, active_idx: usize) {
                                 egui::ScrollArea::vertical().id_salt("full_prev").show(ui, |ui| {
-                                    ui.label(RichText::new(m.strings.tr("Preview (use 'Open in Browser' for CSS/JS)", "Vorschau (für CSS/JS 'Im Browser öffnen' nutzen)")).color(TEXT_MUTED).size(11.5));
+                                    ui.label(RichText::new(m.strings.t("tr.preview_use_open_in_browser_for_css_js_16694d")).color(TEXT_MUTED).size(11.5));
                                     ui.separator();
                                     let mut in_tag = false;
                                     let mut plain = String::new();

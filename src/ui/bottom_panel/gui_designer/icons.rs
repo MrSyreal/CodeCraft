@@ -14,7 +14,7 @@ pub(super) fn icon_button(ui: &mut egui::Ui, icon: ToolIcon, hover: &str, accent
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(28.0, 24.0), Sense::click());
     if ui.is_rect_visible(rect) {
         let vis = ui.style().interact(&resp);
-        let fill = if resp.hovered() { vis.bg_fill } else { Color32::from_rgba_unmultiplied(255, 255, 255, 8) };
+        let fill = if resp.hovered() { vis.bg_fill } else { crate::ui::theme::current(ui.ctx()).hover_bg };
         let border = if resp.hovered() { accent } else { vis.bg_stroke.color };
         ui.painter().rect(rect, Rounding::same(4.0), fill, Stroke::new(1.0_f32, border));
         let fg = if resp.hovered() { accent } else { vis.text_color() };
@@ -66,16 +66,16 @@ pub(super) fn panel_header(
         .stroke(Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 95)))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(egui::RichText::new(title).strong().size(11.5).color(Color32::WHITE));
+                ui.label(egui::RichText::new(title).strong().size(11.5).color(crate::ui::theme::current(ui.ctx()).text_bright));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 2.0;
                     if let Some((tip, hidden)) = on_hide {
-                        if action_button(ui, ActionIcon::Hide, tip, true, Color32::WHITE).clicked() {
+                        if action_button(ui, ActionIcon::Hide, tip, true, crate::ui::theme::current(ui.ctx()).text_bright).clicked() {
                             *hidden = true;
                         }
                     }
                     if let Some((tip, detached)) = on_detach {
-                        if action_button(ui, ActionIcon::Detach, tip, true, Color32::WHITE).clicked() {
+                        if action_button(ui, ActionIcon::Detach, tip, true, crate::ui::theme::current(ui.ctx()).text_bright).clicked() {
                             *detached = true;
                         }
                     }

@@ -26,7 +26,7 @@ pub(super) fn render(
             if ui
                 .button(
                     m.strings
-                        .tr("💾 Apply & Save JSON", "💾 JSON anwenden & speichern"),
+                        .t("tr.apply_save_json_6ec239"),
                 )
                 .clicked()
             {
@@ -40,7 +40,7 @@ pub(super) fn render(
                             json_err.clear();
                             m.status_message = m
                                 .strings
-                                .tr("JSON settings applied.", "JSON-Einstellungen übernommen.")
+                                .t("tr.json_settings_applied_4c58f7")
                                 .into();
                         }
                     }
@@ -50,7 +50,7 @@ pub(super) fn render(
                 }
             }
             if ui
-                .button(m.strings.tr("↻ Regenerate from UI", "↻ Aus UI erzeugen"))
+                .button(m.strings.t("tr.regenerate_from_ui_b59315"))
                 .clicked()
             {
                 *json_buf = storage::build_settings_json_string(ctx, m, workspace_scope);

@@ -7,7 +7,7 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel, content_w:
     ui.separator();
     ui.add_space(16.0);
     ui.label(
-        RichText::new(m.strings.tr("Walkthroughs", "Exemplarische Vorgehensweisen"))
+        RichText::new(m.strings.t("tr.walkthroughs_5f77b5"))
             .size(18.0)
             .strong()
             .color(pal.text_bright),
@@ -19,56 +19,38 @@ pub(super) fn render_cards(ui: &mut egui::Ui, m: &mut CodeCraftModel, content_w:
         for (page_id, title, sub, badge) in [
             (
                 1u8,
-                m.strings.tr("Getting Started with CodeCraft", "Erste Schritte mit CodeCraft"),
-                m.strings.tr(
-                    "Open project folders, use the explorer, create files and set up your workflow",
-                    "Projektordner öffnen, Explorer nutzen, Dateien anlegen und den Workflow einrichten",
-                ),
+                m.strings.t("tr.getting_started_with_codecraft_e5cf1c"),
+                m.strings.t("tr.open_project_folders_use_the_explorer_create_files_214210"),
                 None,
             ),
             (
                 2u8,
-                m.strings.tr("Learn the Fundamentals", "Grundlagen erlernen"),
-                m.strings.tr(
-                    "Tabs, context menus, global search and key shortcuts",
-                    "Registerkarten, Kontextmenüs, globale Suche und die wichtigsten Tastenkürzel",
-                ),
+                m.strings.t("tr.learn_the_fundamentals_cf8136"),
+                m.strings.t("tr.tabs_context_menus_global_search_and_key_shortcuts_28582c"),
                 None,
             ),
             (
                 3u8,
-                m.strings.tr("Local AI & APIs (Ollama)", "Lokale KI & APIs (Ollama)"),
-                m.strings.tr(
-                    "Auto-detect Ollama, download models and manage cloud providers",
-                    "Ollama automatisch erkennen, Modelle herunterladen und Cloud-Anbieter verwalten",
-                ),
-                Some(m.strings.tr("New", "Neu")),
+                m.strings.t("tr.local_ai_apis_ollama_866357"),
+                m.strings.t("tr.auto_detect_ollama_download_models_and_manage_clou_cbb03a"),
+                Some(m.strings.t("tr.new_03c2e7")),
             ),
             (
                 4u8,
-                m.strings.tr("AI Agents & Autopilot", "KI-Agenten & Autopilot"),
-                m.strings.tr(
-                    "Ask, Smart and Auto modes as well as Planner, Coder and Reviewer roles",
-                    "Arbeitsmodi Fragen, Smart und Auto sowie die Rollen Planner, Coder und Reviewer",
-                ),
+                m.strings.t("tr.ai_agents_autopilot_31d570"),
+                m.strings.t("tr.ask_smart_and_auto_modes_as_well_as_planner_coder__ed1fbb"),
                 None,
             ),
             (
                 5u8,
-                m.strings.tr("Terminal & Build Workflows", "Terminal & Build-Workflows"),
-                m.strings.tr(
-                    "Integrated PTY terminal, Cargo builds, Git and background downloads",
-                    "Integriertes PTY-Terminal, Cargo-Builds, Git und Hintergrund-Downloads",
-                ),
+                m.strings.t("tr.terminal_build_workflows_a7e7e1"),
+                m.strings.t("tr.integrated_pty_terminal_cargo_builds_git_and_backg_dba038"),
                 None,
             ),
             (
                 6u8,
-                m.strings.tr("Debug & Tests", "Debuggen & Tests"),
-                m.strings.tr(
-                    "Set breakpoints, step with F5/F10/F11 and locate bugs",
-                    "Breakpoints setzen, Schritt-für-Schritt-Steuerung mit F5/F10/F11 und Fehler finden",
-                ),
+                m.strings.t("tr.debug_tests_173261"),
+                m.strings.t("tr.set_breakpoints_step_with_f5_f10_f11_and_locate_bu_892a4c"),
                 None,
             ),
         ] {

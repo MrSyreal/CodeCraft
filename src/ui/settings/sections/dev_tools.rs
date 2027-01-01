@@ -42,19 +42,16 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "chat.learningLayer",
-            m.strings.tr("Learning Mode, Context Budget & Explain Hooks", "Lern-Modus, Kontext-Budget & Erklär-Hooks"),
-            m.strings.tr(
-                "Enable beginner-friendly learning hints, live context budget meter, and inline explain hooks.",
-                "Aktiviert den Lern-Modus (Standard: aus), die Kontext-Budget-Anzeige und Erklär-Hooks.",
-            ),
+            m.strings.t("tr.learning_mode_context_budget_explain_hooks_e54003"),
+            m.strings.t("tr.enable_beginner_friendly_learning_hints_live_conte_d946dd"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.learning_mode, m.strings.tr("Enable Learning Mode", "Lern-Modus aktivieren"));
-                    ui.checkbox(&mut p.learning_context_budget, m.strings.tr("Show context budget", "Kontext-Budget anzeigen"));
-                    ui.checkbox(&mut p.learning_explain_hooks, m.strings.tr("Explain hooks", "Erklär-Hooks aktiv"));
+                    ui.checkbox(&mut p.learning_mode, m.strings.t("tr.enable_learning_mode_0152a3"));
+                    ui.checkbox(&mut p.learning_context_budget, m.strings.t("tr.show_context_budget_d9ccc9"));
+                    ui.checkbox(&mut p.learning_explain_hooks, m.strings.t("tr.explain_hooks_824679"));
                 });
             },
         );
@@ -89,18 +86,15 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "features.lspRecoveryAndInstaller",
-            m.strings.tr("LSP Auto-Recovery & Package Auto-Installer", "LSP Auto-Recovery & Auto-Installer"),
-            m.strings.tr(
-                "Automatically recover crashed language servers and suggest install commands for missing packages.",
-                "Startet abgestürzte Sprachserver automatisch neu und schlägt Installationsbefehle für fehlende Pakete vor.",
-            ),
+            m.strings.t("tr.lsp_auto_recovery_package_auto_installer_7ebd31"),
+            m.strings.t("tr.automatically_recover_crashed_language_servers_and_659dee"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.lsp_auto_recovery, m.strings.tr("LSP Auto-Recovery", "LSP Auto-Recovery aktiv"));
-                    ui.checkbox(&mut p.auto_installer_hints, m.strings.tr("Auto-Installer hints", "Auto-Installer-Vorschläge"));
+                    ui.checkbox(&mut p.lsp_auto_recovery, m.strings.t("tr.lsp_auto_recovery_17776d"));
+                    ui.checkbox(&mut p.auto_installer_hints, m.strings.t("tr.auto_installer_hints_317276"));
                 });
             },
         );
@@ -129,11 +123,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "build.tasksAndDiagnostics",
-            m.strings.tr("Build Profiles, tasks.json & Error Navigation", "Build-Profile, tasks.json & Fehler-Sprung"),
-            m.strings.tr(
-                "Auto-discover .vscode/tasks.json build profiles and jump directly to the first compiler error.",
-                "Erkennt .vscode/tasks.json-Profile automatisch und springt direkt zum ersten Compiler-Fehler.",
-            ),
+            m.strings.t("tr.build_profiles_tasks_json_error_navigation_5cbbef"),
+            m.strings.t("tr.auto_discover_vscode_tasks_json_build_profiles_and_b59c57"),
             modified,
             only_modified,
             &mut reset,
@@ -141,11 +132,11 @@ pub(super) fn render(
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(
                         &mut p.build_tasks_autodiscovery,
-                        m.strings.tr("Auto-discover .vscode/tasks.json", ".vscode/tasks.json automatisch erkennen"),
+                        m.strings.t("tr.auto_discover_vscode_tasks_json_8c8ef7"),
                     );
                     ui.checkbox(
                         &mut p.build_jump_first_error,
-                        m.strings.tr("Jump to first build error", "Zum ersten Build-Fehler springen"),
+                        m.strings.t("tr.jump_to_first_build_error_938421"),
                     );
                 });
             },
@@ -183,11 +174,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "testing.discoveryAndDap",
-            m.strings.tr("Multi-Language Test Discovery & DAP Debug", "Multi-Sprach-Test-Discovery & DAP-Debug"),
-            m.strings.tr(
-                "Discover Cargo, Python, Go, and JS tests automatically and sync DAP variable expansion.",
-                "Erkennt Cargo-, Python-, Go- & JS-Tests automatisch und synchronisiert die DAP-Variablen-Expansion.",
-            ),
+            m.strings.t("tr.multi_language_test_discovery_dap_debug_ffd7f3"),
+            m.strings.t("tr.discover_cargo_python_go_and_js_tests_automaticall_7d036a"),
             modified,
             only_modified,
             &mut reset,
@@ -195,11 +183,11 @@ pub(super) fn render(
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(
                         &mut p.test_multi_lang_discovery,
-                        m.strings.tr("Multi-language test discovery", "Multi-Sprach-Test-Discovery"),
+                        m.strings.t("tr.multi_language_test_discovery_c1167c"),
                     );
                     ui.checkbox(
                         &mut p.dap_auto_sync_vars,
-                        m.strings.tr("DAP auto-sync & variable expansion", "DAP Auto-Sync & Variablen-Expansion"),
+                        m.strings.t("tr.dap_auto_sync_variable_expansion_b67edd"),
                     );
                 });
             },
@@ -229,18 +217,15 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "git.hunksAndMerge",
-            m.strings.tr("Git: Editor Hunks & 3-Way Merge", "Git: Editor-Hunks & 3-Wege-Merge"),
-            m.strings.tr(
-                "Show inline git hunk markers in the editor gutter and use the 3-way merge view for conflicts.",
-                "Zeigt Git-Hunk-Markierungen am Editorrand und nutzt die 3-Wege-Merge-Ansicht bei Konflikten.",
-            ),
+            m.strings.t("tr.git_editor_hunks_3_way_merge_960880"),
+            m.strings.t("tr.show_inline_git_hunk_markers_in_the_editor_gutter__afe129"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.git_inline_hunks, m.strings.tr("Editor hunk markers", "Editor-Hunk-Markierungen"));
-                    ui.checkbox(&mut p.git_three_way_merge, m.strings.tr("3-Way Merge editor (diff3)", "3-Wege-Merge-Editor (diff3)"));
+                    ui.checkbox(&mut p.git_inline_hunks, m.strings.t("tr.editor_hunk_markers_c0b67e"));
+                    ui.checkbox(&mut p.git_three_way_merge, m.strings.t("tr.3_way_merge_editor_diff3_615f46"));
                 });
             },
         );
@@ -270,24 +255,21 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "guiDesigner.options",
-            m.strings.tr("GUI Designer: Preview & Codegen", "GUI-Designer: Vorschau & Code-Generator"),
-            m.strings.tr(
-                "Configure live preview, function wrapper, and marker tag for generated egui blocks.",
-                "Steuert Live-Vorschau, Funktions-Wrapper und Marker-Tag für generierte egui-Blöcke.",
-            ),
+            m.strings.t("tr.gui_designer_preview_codegen_166cd5"),
+            m.strings.t("tr.configure_live_preview_function_wrapper_and_marker_0f1545"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.gui_designer_live_preview, m.strings.tr("Live preview", "Live-Vorschau"));
-                    ui.checkbox(&mut p.gui_designer_wrap_fn, m.strings.tr("Wrap in pub fn", "In pub fn einbetten"));
-                    ui.checkbox(&mut p.gui_designer_auto_sync, m.strings.tr("Auto-Sync to Editor", "Auto-Sync in Editor"));
-                    ui.checkbox(&mut p.gui_designer_hot_reload, m.strings.tr("Browser Hot-Reload", "Browser-Live-Reload"));
-                    ui.checkbox(&mut p.gui_designer_live_edit, m.strings.tr("Inline Live-Edit", "Live-Edit (Doppelklick)"));
+                    ui.checkbox(&mut p.gui_designer_live_preview, m.strings.t("tr.live_preview_7d0b61"));
+                    ui.checkbox(&mut p.gui_designer_wrap_fn, m.strings.t("tr.wrap_in_pub_fn_129bbc"));
+                    ui.checkbox(&mut p.gui_designer_auto_sync, m.strings.t("tr.auto_sync_to_editor_49f9ee"));
+                    ui.checkbox(&mut p.gui_designer_hot_reload, m.strings.t("tr.browser_hot_reload_c6970c"));
+                    ui.checkbox(&mut p.gui_designer_live_edit, m.strings.t("tr.inline_live_edit_294a8a"));
                 });
                 ui.horizontal(|ui| {
-                    ui.label(m.strings.tr("Marker tag:", "Marker-Tag:"));
+                    ui.label(m.strings.t("tr.marker_tag_4da293"));
                     ui.add(egui::TextEdit::singleline(&mut p.gui_designer_marker_tag).desired_width(180.0));
                 });
             },
@@ -305,7 +287,7 @@ pub(super) fn render(
 
     if matches_setting(
         q,
-        m.strings.tr("Databases: Discovery & Engine", "Datenbanken: Erkennung & Engine"),
+        m.strings.t("tr.databases_discovery_engine_673a7e"),
         &["db", "database", "datenbank", "sqlite", "postgres", "mysql", "redis", "duckdb", "mongodb"],
     ) {
         let mut reset = false;
@@ -313,18 +295,15 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "databases.options",
-            m.strings.tr("Databases: Discovery & Engine", "Datenbanken: Erkennung & Engine"),
-            m.strings.tr(
-                "Auto-discover local SQLite/DuckDB files and select the default engine for new profiles.",
-                "Erkennt lokale SQLite-/DuckDB-Dateien automatisch und legt die Standard-Engine für neue Profile fest.",
-            ),
+            m.strings.t("tr.databases_discovery_engine_673a7e"),
+            m.strings.t("tr.auto_discover_local_sqlite_duckdb_files_and_select_c754ec"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
-                ui.checkbox(&mut p.db_auto_discover, m.strings.tr("Auto-discover workspace databases", "Workspace-Datenbanken automatisch erkennen"));
+                ui.checkbox(&mut p.db_auto_discover, m.strings.t("tr.auto_discover_workspace_databases_9c5eb0"));
                 ui.horizontal(|ui| {
-                    ui.label(m.strings.tr("Default engine:", "Standard-Engine:"));
+                    ui.label(m.strings.t("tr.default_engine_0a969c"));
                     egui::ComboBox::from_id_salt("set_db_def_engine")
                         .selected_text(p.db_default_engine.as_str())
                         .width(130.0)
@@ -344,7 +323,7 @@ pub(super) fn render(
 
     if matches_setting(
         q,
-        m.strings.tr("Project Variables ({{key}})", "Projekt-Variablen ({{key}})"),
+        m.strings.t("tr.project_variables_key_a130be"),
         &["vars", "variables", "variablen", "env", "template", "secrets"],
     ) {
         let mut reset = false;
@@ -352,18 +331,15 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "variables.options",
-            m.strings.tr("Project Variables ({{key}})", "Projekt-Variablen ({{key}})"),
-            m.strings.tr(
-                "Control {{key}} template resolution in GUI/DB and automatic ENV export from .codecraft/vars.json.",
-                "Steuert die {{key}}-Auflösung in GUI/DB sowie den automatischen ENV-Export aus .codecraft/vars.json.",
-            ),
+            m.strings.t("tr.project_variables_key_a130be"),
+            m.strings.t("tr.control_key_template_resolution_in_gui_db_and_auto_8b2229"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.vars_resolve_templates, m.strings.tr("Resolve {{key}} templates", "{{key}}-Platzhalter auflösen"));
-                    ui.checkbox(&mut p.vars_export_env, m.strings.tr("Export as ENV variables", "Als ENV-Variablen exportieren"));
+                    ui.checkbox(&mut p.vars_resolve_templates, m.strings.t("tr.resolve_key_templates_7e002a"));
+                    ui.checkbox(&mut p.vars_export_env, m.strings.t("tr.export_as_env_variables_e8eb7a"));
                 });
             },
         );

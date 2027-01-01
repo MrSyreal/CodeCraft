@@ -7,13 +7,10 @@ impl Default for CodeCraftModel {
         let agents_config = AgentsConfig::load_or_default();
         let strings = crate::i18n::Strings::load_or_default();
         let active_endpoint_info = strings
-            .tr("Auto-discovery active", "Auto-Discovery aktiv")
+            .t("tr.auto_discovery_active_743b1f")
             .to_string();
         let initial_system_msg = strings
-            .tr(
-                "Auto-discovery active: CodeCraft automatically finds reachable Ollama/Bonsai servers and models.",
-                "Auto-Discovery aktiv: CodeCraft findet automatisch erreichbare Ollama-/Bonsai-Server und Modelle.",
-            )
+            .t("tr.auto_discovery_active_codecraft_automatically_find_b6817d")
             .to_string();
         Self {
             available_models: Vec::new(),

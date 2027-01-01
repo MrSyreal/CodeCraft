@@ -36,7 +36,7 @@ pub(super) fn render_image_widget(
     ui: &mut egui::Ui,
     src: &mut String,
     workspace: Option<&Path>,
-    is_de: bool,
+    strings: &crate::i18n::Strings,
 ) -> egui::Response {
     let path = resolve_path(src, workspace);
     let tex_opt = IMG_CACHE.with(|cache| {
@@ -75,7 +75,7 @@ pub(super) fn render_image_widget(
                 *src = picked;
             }
         }
-        resp.on_hover_text(if is_de { "Doppelklick: Bild aus Datei wählen" } else { "Double-click: Pick image file" })
+        resp.on_hover_text(strings.t("gui_designer.ui.double_click_pick_image_file"))
     })
     .inner
 }

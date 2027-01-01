@@ -20,7 +20,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     let new_content = pa.call.args["content"].as_str().unwrap_or("");
                     let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
                     let old_content = std::fs::read_to_string(ws.join(rel)).unwrap_or_default();
-                    ui.label(RichText::new(format!("{}: {}", m.strings.tr("Diff for", "Diff für"), rel)).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
+                    ui.label(RichText::new(format!("{}: {}", m.strings.t("tr.diff_for_201cb4"), rel)).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
                     egui::ScrollArea::vertical().id_salt("diff_card").max_height(130.0).show(ui, |ui| {
                         for d in crate::diff::compute_diff(&old_content, new_content) {
                             let col = match d.sign {
@@ -60,7 +60,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     ui.label(
                         RichText::new(format!(
                             "{}: {}{}",
-                            m.strings.tr("Patch for", "Patch für"),
+                            m.strings.t("tr.patch_for_da9928"),
                             rel,
                             status_suffix
                         ))
@@ -82,7 +82,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new(m.strings.tr("Run", "Ausführen")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(m.strings.t("tr.run_c53016")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                         do_approve = true;
                     }
                     if ui.button(m.strings.reject()).clicked() {
@@ -151,7 +151,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(
-                                RichText::new(m.strings.tr("Proposal confirmation:", "Vorschlag bestätigen:"))
+                                RichText::new(m.strings.t("tr.proposal_confirmation_7f2306"))
                                     .size(11.0)
                                     .strong()
                                     .color(Color32::WHITE),
@@ -159,7 +159,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                             if ui
                                 .add(
                                     egui::Button::new(
-                                        RichText::new(m.strings.tr("✓ Apply Step 1", "✓ Schritt 1 umsetzen"))
+                                        RichText::new(m.strings.t("tr.apply_step_1_1689d7"))
                                             .size(11.0)
                                             .color(Color32::WHITE),
                                     )
@@ -173,7 +173,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                             }
                             if has_step2
                                 && ui
-                                    .small_button(m.strings.tr("Step 2", "Schritt 2"))
+                                    .small_button(m.strings.t("tr.step_2_e31ad1"))
                                     .clicked()
                             {
                                 quick_confirm_reply = Some(
@@ -181,7 +181,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                                 );
                             }
                             if ui
-                                .small_button(m.strings.tr("✗ Reject", "✗ Ablehnen"))
+                                .small_button(m.strings.t("tr.reject_a1c943"))
                                 .clicked()
                             {
                                 quick_confirm_reject = true;
@@ -197,9 +197,9 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
     } else if quick_confirm_reject {
         m.chat_history.push(crate::model::ChatMessage {
             role: "System".into(),
-            text: m.strings.tr("Proposal rejected by user.", "Vorschlag vom Nutzer abgelehnt.").into(),
+            text: m.strings.t("tr.proposal_rejected_by_user_fb717a").into(),
         });
-        m.status_message = m.strings.tr("Proposal rejected.", "Vorschlag abgelehnt.").into();
+        m.status_message = m.strings.t("tr.proposal_rejected_f58121").into();
     }
 
     let has_tab = m.tabs.get(m.active_tab).is_some();

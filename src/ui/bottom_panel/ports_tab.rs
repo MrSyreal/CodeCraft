@@ -9,7 +9,7 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                             ui.add_space(6.0);
                             ui.label(
                                 RichText::new(
-                                    m.strings.tr("No forwarded ports. Forward a port to access your locally running services over the internet.", "Keine weitergeleiteten Ports. Leiten Sie einen Port weiter, um über das Internet auf Ihre lokal ausgeführten Dienste zuzugreifen."),
+                                    m.strings.t("tr.no_forwarded_ports_forward_a_port_to_access_your_l_964823"),
                                 )
                                 .size(12.0)
                                 .color(crate::ui::theme::current(ui.ctx()).text_bright),
@@ -39,7 +39,7 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                 {
                                     m.show_port_dialog = true;
                                 }
-                                if ui.small_button(m.strings.tr("↻ Check Status", "↻ Status prüfen")).clicked() {
+                                if ui.small_button(m.strings.t("tr.check_status_5913fd")).clicked() {
                                     for p in &mut m.forwarded_ports {
                                         let addr = std::net::SocketAddr::from(([127, 0, 0, 1], p.port));
                                         p.active = std::net::TcpStream::connect_timeout(
@@ -72,7 +72,7 @@ pub(super) fn render_ports_tab(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                                         };
                                         ui.label(RichText::new(st_txt).color(st_col));
                                         ui.horizontal(|ui| {
-                                            if ui.small_button(m.strings.tr("Open", "Öffnen")).on_hover_text(m.strings.tr("Open in browser", "Im Browser öffnen")).clicked() {
+                                            if ui.small_button(m.strings.t("tr.open_c3bf44")).on_hover_text(m.strings.t("tr.open_in_browser_6175d7")).clicked() {
                                                 let url = format!("http://127.0.0.1:{}", p.port);
                                                 let _ = crate::platform::open_external(&url);
                                             }

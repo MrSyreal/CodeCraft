@@ -16,11 +16,11 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                     // DATEI
                     type MenuRenderer = fn(&mut egui::Ui, &egui::Context, &mut CodeCraftModel);
                     let menu_defs: [(&str, MenuRenderer); 5] = [
-                        (m.strings.tr("File", "Datei"), render_menu_file),
-                        (m.strings.tr("Edit", "Bearbeiten"), render_menu_edit),
-                        (m.strings.tr("Selection", "Auswahl"), render_menu_selection),
-                        (m.strings.tr("View", "Anzeigen"), render_menu_view),
-                        (m.strings.tr("Go", "Gehe zu"), render_menu_go),
+                        (m.strings.t("tr.file_0b2791"), render_menu_file),
+                        (m.strings.t("tr.edit_7dce12"), render_menu_edit),
+                        (m.strings.t("tr.selection_6ff9dd"), render_menu_selection),
+                        (m.strings.t("tr.view_4351cf"), render_menu_view),
+                        (m.strings.t("tr.go_5f075a"), render_menu_go),
                     ];
 
                     // Verfügbaren Platz in cols[0] abzüglich Overflow-Icon (`...` / `≡`) berechnen
@@ -55,9 +55,9 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                     // Overflow-Button: `...` solange mind. 1 Menü sichtbar ist, sonst `≡` (3 Linien)
                     let is_hamburger = visible_count == 0;
                     let overflow_tip = if is_hamburger {
-                        m.strings.tr("Application Menu", "Anwendungsmenü")
+                        m.strings.t("tr.application_menu_9ebb15")
                     } else {
-                        m.strings.tr("More...", "Mehr...")
+                        m.strings.t("tr.more_0658f6")
                     };
                     let overflow_resp = vs_overflow_icon(ui, is_hamburger, overflow_tip);
                     let overflow_open = ui.memory(|mem| mem.is_popup_open(overflow_popup_id));

@@ -49,7 +49,7 @@ pub fn open_view_browser(m: &mut CodeCraftModel) {
 
 pub fn go_last_edit_location(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let Some((target_tab, char_idx)) = m.last_edit_location else {
-        m.status_message = m.strings.tr("No recent edit location.", "Keine letzte Bearbeitungsposition vorhanden.").to_string();
+        m.status_message = m.strings.t("tr.no_recent_edit_location_c5465d").to_string();
         return;
     };
     if target_tab >= m.tabs.len() {
@@ -89,7 +89,7 @@ pub fn go_to_matching_bracket(m: &mut CodeCraftModel, ctx: &egui::Context) {
     };
 
     let Some(pos) = check_idx else {
-        m.status_message = m.strings.tr("Place cursor next to a bracket.", "Cursor direkt neben eine Klammer setzen.").to_string();
+        m.status_message = m.strings.t("tr.place_cursor_next_to_a_bracket_baa4b1").to_string();
         return;
     };
 
@@ -121,7 +121,7 @@ pub fn go_to_matching_bracket(m: &mut CodeCraftModel, ctx: &egui::Context) {
             }
         }
     }
-    m.status_message = m.strings.tr("No matching bracket found.", "Keine passende Klammer gefunden.").to_string();
+    m.status_message = m.strings.t("tr.no_matching_bracket_found_1c5858").to_string();
 }
 
 fn find_symbol_def_byte(content: &str, sym: &str) -> Option<usize> {
@@ -153,14 +153,14 @@ pub fn go_to_definition(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let (sc, _) = get_editor_char_range(ctx, id, &text);
     let sb = char_to_byte_idx(&text, sc);
     let Some(sym) = word_under_cursor(&text, sb) else {
-        m.status_message = m.strings.tr("No symbol under cursor.", "Kein Symbol unter dem Cursor.").to_string();
+        m.status_message = m.strings.t("tr.no_symbol_under_cursor_227d45").to_string();
         return;
     };
 
     if let Some(def_b) = find_symbol_def_byte(&text, &sym) {
         let c = byte_to_char_idx(&text, def_b);
         set_editor_char_range(ctx, id, c, c);
-        m.status_message = format!("{} {}", m.strings.tr("Definition found:", "Definition gefunden:"), sym);
+        m.status_message = format!("{} {}", m.strings.t("tr.definition_found_c20ec7"), sym);
         return;
     }
 
@@ -179,7 +179,7 @@ pub fn go_to_definition(m: &mut CodeCraftModel, ctx: &egui::Context) {
                 jump_to_line_1based(m, ctx, line_1);
                 m.status_message = format!(
                     "{} {}:{}",
-                    m.strings.tr("Definition:", "Definition:"),
+                    m.strings.t("tr.definition_994fa0"),
                     path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
                     line_1
                 );
@@ -187,7 +187,7 @@ pub fn go_to_definition(m: &mut CodeCraftModel, ctx: &egui::Context) {
             }
         }
     }
-    m.status_message = format!("{} {}", m.strings.tr("Definition not found:", "Definition nicht gefunden:"), sym);
+    m.status_message = format!("{} {}", m.strings.t("tr.definition_not_found_6fa12a"), sym);
 }
 
 pub fn go_to_references(m: &mut CodeCraftModel, ctx: &egui::Context) {
@@ -196,17 +196,17 @@ pub fn go_to_references(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let (sc, _) = get_editor_char_range(ctx, id, &text);
     let sb = char_to_byte_idx(&text, sc);
     let Some(sym) = word_under_cursor(&text, sb) else {
-        m.status_message = m.strings.tr("No symbol under cursor.", "Kein Symbol unter dem Cursor.").to_string();
+        m.status_message = m.strings.t("tr.no_symbol_under_cursor_227d45").to_string();
         return;
     };
     let in_file = text.matches(&sym).count();
     selection_jump_occurrence(m, ctx, true);
     m.status_message = format!(
         "{} '{}' ({} {})",
-        m.strings.tr("References for", "Verweise für"),
+        m.strings.t("tr.references_for_8548f4"),
         sym,
         in_file,
-        m.strings.tr("in current file", "in aktueller Datei")
+        m.strings.t("tr.in_current_file_928f26")
     );
 }
 
@@ -299,7 +299,7 @@ pub fn go_to_problem(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool)
 pub fn go_to_git_change(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bool) {
     let Some((t_idx, id)) = active_editor_id(m) else { return };
     let Some(path) = m.tabs[t_idx].path.clone() else {
-        m.status_message = m.strings.tr("File is not saved in a Git repository.", "Datei ist nicht in einem Git-Repository gespeichert.").to_string();
+        m.status_message = m.strings.t("tr.file_is_not_saved_in_a_git_repository_bddab9").to_string();
         return;
     };
     let workdir = m.workspace_root.clone().or_else(|| path.parent().map(|p| p.to_path_buf()));
@@ -326,7 +326,7 @@ pub fn go_to_git_change(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bo
         }
     }
     if hunk_lines.is_empty() {
-        m.status_message = m.strings.tr("No uncommitted Git changes in this file.", "Keine ungesicherten Git-Änderungen in dieser Datei.").to_string();
+        m.status_message = m.strings.t("tr.no_uncommitted_git_changes_in_this_file_bf5a85").to_string();
         return;
     }
 
@@ -343,7 +343,7 @@ pub fn go_to_git_change(m: &mut CodeCraftModel, ctx: &egui::Context, forward: bo
         hunk_lines.iter().copied().rev().find(|&l| l < cur_line).unwrap_or(last_hunk)
     };
     jump_to_line_1based(m, ctx, target);
-    m.status_message = format!("{} {}", m.strings.tr("Git change at line", "Git-Änderung in Zeile"), target);
+    m.status_message = format!("{} {}", m.strings.t("tr.git_change_at_line_e0a9f5"), target);
 }
 
 pub fn open_file_at_line(
@@ -365,13 +365,13 @@ pub fn open_file_at_line(
     m.status_message = match line_1based {
         Some(ln) => format!(
             "{} {}:{}",
-            m.strings.tr("Opened:", "Geöffnet:"),
+            m.strings.t("tr.opened_34f3c0"),
             path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
             ln
         ),
         None => format!(
             "{} {}",
-            m.strings.tr("Opened:", "Geöffnet:"),
+            m.strings.t("tr.opened_34f3c0"),
             path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()
         ),
     };

@@ -84,7 +84,7 @@ pub(super) fn render_tab_strip(
         let is_cur_w = m.welcome_active || m.tabs.is_empty();
         let bg = if is_cur_w { pal.bg_editor } else { pal.bg_chrome };
         let fg = if is_cur_w { pal.text_bright } else { pal.text_muted };
-        let w_lbl = truncate_tab_title(m.strings.tr("Welcome", "Willkommen"), max_chars);
+        let w_lbl = truncate_tab_title(m.strings.t("tr.welcome_83218a"), max_chars);
         egui::Frame::none()
             .fill(bg)
             .inner_margin(Margin::symmetric(pad_x, 7.0))
@@ -94,7 +94,7 @@ pub(super) fn render_tab_strip(
                     let w_resp = ui
                         .add(egui::Label::new(RichText::new(w_lbl).color(fg)).sense(egui::Sense::click()))
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .on_hover_text(m.strings.tr("Welcome", "Willkommen"));
+                        .on_hover_text(m.strings.t("tr.welcome_83218a"));
                     if w_resp.clicked() {
                         m.welcome_active = true;
                         *pending_focus_group = Some(0);
@@ -214,13 +214,13 @@ pub(super) fn render_tab_strip(
                                 controller::open_in_system_browser(&path);
                                 ui.close_menu();
                             }
-                            if ui.button(m.strings.tr("Open Parent Folder", "Übergeordneten Ordner öffnen")).clicked() {
+                            if ui.button(m.strings.t("tr.open_parent_folder_5345d6")).clicked() {
                                 if let Some(parent) = path.parent() {
                                     controller::open_in_system_browser(parent);
                                 }
                                 ui.close_menu();
                             }
-                            if ui.button(m.strings.tr("Add File to Chat", "Datei zum Chat hinzufügen")).clicked() {
+                            if ui.button(m.strings.t("tr.add_file_to_chat_1a144e")).clicked() {
                                 m.show_right_chat = true;
                                 if !m.chat_input.is_empty() {
                                     m.chat_input.push(' ');

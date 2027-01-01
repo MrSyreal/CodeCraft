@@ -54,9 +54,9 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
     let is_term_hamburger = term_stage == 0;
     let more_id = ui.make_persistent_id("vs_term_more_overflow");
     let more_tip = if is_term_hamburger {
-        m.strings.tr("Terminal Menu", "Terminal-Menü")
+        m.strings.t("tr.terminal_menu_cf14aa")
     } else {
-        m.strings.tr("More Terminal Actions...", "Weitere Terminal-Aktionen...")
+        m.strings.t("tr.more_terminal_actions_3323a9")
     };
     let more_resp = crate::ui::menus::vs_overflow_icon(ui, is_term_hamburger, more_tip);
     if more_resp.clicked() {
@@ -72,12 +72,12 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
 
             if term_stage < 4 {
                 if term_stage < 2 {
-                    if vs_menu_item(ui, m.strings.tr("New Terminal (+)", "Neues Terminal (+)"), "", true) {
+                    if vs_menu_item(ui, m.strings.t("tr.new_terminal_de2694"), "", true) {
                         let prof = m.default_shell_profile.clone();
                         m.add_terminal_session_with_shell(Some(&prof), None);
                         ui.memory_mut(|mem| mem.close_popup());
                     }
-                    ui.menu_button(m.strings.tr("Launch Profile...", "Profil starten..."), |ui| {
+                    ui.menu_button(m.strings.t("tr.launch_profile_e5020d"), |ui| {
                         for &(label, bin) in crate::platform::shell_profiles() {
                             if ui.button(label).clicked() {
                                 m.add_terminal_session_with_shell(Some(label), Some(bin));
@@ -87,11 +87,11 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                     });
                 }
                 if term_stage < 3 {
-                    if vs_menu_item(ui, m.strings.tr("Split Terminal", "Terminal teilen"), "", true) {
+                    if vs_menu_item(ui, m.strings.t("tr.split_terminal_010d02"), "", true) {
                         crate::controller::terminal_split(m);
                         ui.memory_mut(|mem| mem.close_popup());
                     }
-                    if vs_menu_item(ui, m.strings.tr("Kill Terminal", "Terminal beenden"), "Del", true) {
+                    if vs_menu_item(ui, m.strings.t("tr.kill_terminal_7baadc"), "Del", true) {
                         m.close_terminal_session(active_idx);
                         ui.memory_mut(|mem| mem.close_popup());
                     }
@@ -99,7 +99,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 if m.terminals.len() > 1 {
                     let sw_lbl = format!(
                         "{} ({}/{})",
-                        m.strings.tr("Switch Terminal", "Terminal wechseln"),
+                        m.strings.t("tr.switch_terminal_8fdf37"),
                         active_idx + 1,
                         m.terminals.len()
                     );
@@ -109,7 +109,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                     }
                 }
                 if term_stage == 0
-                    && vs_menu_item(ui, m.strings.tr("Close Panel", "Panel schließen"), "STRG+J", true)
+                    && vs_menu_item(ui, m.strings.t("tr.close_panel_bd5205"), "STRG+J", true)
                 {
                     m.show_bottom_panel = false;
                     ui.memory_mut(|mem| mem.close_popup());
@@ -118,36 +118,36 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
             }
 
             if active_idx < m.terminals.len() {
-                if vs_menu_item(ui, m.strings.tr("Scroll to Previous Command", "Zu vorherigem Befehl scrollen"), "STRG+UpArrow", true) {
+                if vs_menu_item(ui, m.strings.t("tr.scroll_to_previous_command_76a374"), "STRG+UpArrow", true) {
                     m.terminals[active_idx].pty.scroll_to_prev_prompt();
                     ui.memory_mut(|mem| mem.close_popup());
                 }
-                if vs_menu_item(ui, m.strings.tr("Scroll to Next Command", "Zu nächstem Befehl scrollen"), "STRG+DownArrow", true) {
+                if vs_menu_item(ui, m.strings.t("tr.scroll_to_next_command_736475"), "STRG+DownArrow", true) {
                     m.terminals[active_idx].pty.scroll_to_next_prompt();
                     ui.memory_mut(|mem| mem.close_popup());
                 }
-                if vs_menu_item(ui, m.strings.tr("Clear Terminal", "Terminal löschen"), "", true) {
+                if vs_menu_item(ui, m.strings.t("tr.clear_terminal_5ab22f"), "", true) {
                     m.terminals[active_idx].pty.clear_screen();
                     ui.memory_mut(|mem| mem.close_popup());
                 }
             }
-            if vs_menu_item(ui, m.strings.tr("Run Active File", "Aktive Datei ausführen"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.run_active_file_80dbdb"), "", true) {
                 crate::controller::terminal_run_active_file(m);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Run Selected Text", "Ausgewählten Text ausführen"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.run_selected_text_f50f5f"), "", true) {
                 crate::controller::terminal_run_selection(m, ctx);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Start Dictation", "Diktat starten"), "", false) {
+            if vs_menu_item(ui, m.strings.t("tr.start_dictation_0cf1d7"), "", false) {
                 ui.memory_mut(|mem| mem.close_popup());
             }
             ui.separator();
-            if vs_menu_item(ui, m.strings.tr("Change to Current Directory...", "Zum aktuellen Verzeichnis wechseln..."), "STRG+G", true) {
+            if vs_menu_item(ui, m.strings.t("tr.change_to_current_directory_18b442"), "STRG+G", true) {
                 crate::controller::terminal_cd_workspace(m);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Run Recently Used Command...", "Zuletzt verwendeten Befehl ausführen..."), "STRG+ALT+R", true) {
+            if vs_menu_item(ui, m.strings.t("tr.run_recently_used_command_afadb5"), "STRG+ALT+R", true) {
                 crate::controller::terminal_run_last_command(m);
                 ui.memory_mut(|mem| mem.close_popup());
             }
@@ -157,7 +157,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
     // 🗑 Aktives Terminal beenden (sichtbar ab Stufe 3)
     if term_stage >= 3
         && paint_trash_icon(ui, 20.0)
-            .on_hover_text(m.strings.tr("Kill Terminal", "Terminal beenden"))
+            .on_hover_text(m.strings.t("tr.kill_terminal_7baadc"))
             .clicked()
     {
         m.close_terminal_session(active_idx);
@@ -167,7 +167,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
     if term_stage >= 3 {
         let is_split = m.split_terminal.is_some();
         if paint_split_icon(ui, 20.0, is_split)
-            .on_hover_text(m.strings.tr("Split Terminal", "Terminal teilen"))
+            .on_hover_text(m.strings.t("tr.split_terminal_010d02"))
             .clicked()
         {
             crate::controller::terminal_split(m);
@@ -178,22 +178,22 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
     if term_stage >= 2 {
         let chev_id = ui.make_persistent_id("vs_term_profile_menu");
         let chev_resp = paint_chevron_down(ui, 20.0)
-            .on_hover_text(m.strings.tr("Launch Profile...", "Profil starten..."));
+            .on_hover_text(m.strings.t("tr.launch_profile_e5020d"));
         if chev_resp.clicked() {
             ui.memory_mut(|mem| mem.toggle_popup(chev_id));
         }
         egui::popup::popup_below_widget(ui, chev_id, &chev_resp, egui::PopupCloseBehavior::CloseOnClickOutside, |ui: &mut egui::Ui| {
             ui.set_min_width(356.0);
-            if vs_menu_item(ui, m.strings.tr("New Terminal", "Neues Terminal"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.new_terminal_da59a0"), "", true) {
                 let prof = m.default_shell_profile.clone();
                 m.add_terminal_session_with_shell(Some(&prof), None);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("New Terminal Window", "Neues Terminalfenster"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.new_terminal_window_a1d5cc"), "", true) {
                 crate::controller::terminal_open_new_window(m);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Duplicate Terminal", "Terminal verdoppeln"), "STRG+UMSCHALTTASTE+5", true) {
+            if vs_menu_item(ui, m.strings.t("tr.duplicate_terminal_8b03b8"), "STRG+UMSCHALTTASTE+5", true) {
                 let prof = m.default_shell_profile.clone();
                 m.add_terminal_session_with_shell(Some(&prof), None);
                 ui.memory_mut(|mem| mem.close_popup());
@@ -210,7 +210,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                     ui.memory_mut(|mem| mem.close_popup());
                 }
             }
-            ui.menu_button(m.strings.tr("Split Terminal with Profile", "Terminal mit Profil teilen"), |ui| {
+            ui.menu_button(m.strings.t("tr.split_terminal_with_profile_06ab16"), |ui| {
                 for &(label, bin) in crate::platform::split_shell_profiles() {
                     if ui.button(label).clicked() {
                         m.split_active_terminal_with_shell(Some(label), Some(bin));
@@ -219,22 +219,22 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 }
             });
             ui.separator();
-            if vs_menu_item(ui, m.strings.tr("Select Default Profile", "Standardprofil auswählen"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.select_default_profile_56c2d8"), "", true) {
                 m.show_settings = true;
                 m.settings_search = "terminal".to_string();
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Configure Terminal Settings", "Terminaleinstellungen konfigurieren"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.configure_terminal_settings_27114a"), "", true) {
                 m.show_settings = true;
                 m.settings_search = "terminal".to_string();
                 ui.memory_mut(|mem| mem.close_popup());
             }
             ui.separator();
-            if vs_menu_item(ui, m.strings.tr("Run Task...", "Task ausführen..."), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.run_task_8bf511"), "", true) {
                 crate::controller::terminal_run_active_file(m);
                 ui.memory_mut(|mem| mem.close_popup());
             }
-            if vs_menu_item(ui, m.strings.tr("Configure Tasks...", "Aufgaben konfigurieren..."), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.configure_tasks_e0c02d"), "", true) {
                 m.show_settings = true;
                 m.settings_search = "tasks".to_string();
                 ui.memory_mut(|mem| mem.close_popup());
@@ -242,7 +242,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
         });
 
         // + Neues Terminal
-        if ui.small_button("+").on_hover_text(m.strings.tr("New Terminal", "Neues Terminal")).clicked() {
+        if ui.small_button("+").on_hover_text(m.strings.t("tr.new_terminal_da59a0")).clicked() {
             let prof = m.default_shell_profile.clone();
             m.add_terminal_session_with_shell(Some(&prof), None);
         }
@@ -265,10 +265,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 egui::Label::new(RichText::new(badge_label).size(11.5).color(badge_col))
                     .sense(egui::Sense::click()),
             )
-            .on_hover_text(m.strings.tr(
-                "Click to switch terminal · Right-click for options",
-                "Klicken zum Wechseln · Rechtsklick für Terminal-Optionen",
-            ));
+            .on_hover_text(m.strings.t("tr.click_to_switch_terminal_right_click_for_options_17e1b9"));
 
         if badge_resp.clicked() && m.terminals.len() > 1 {
             m.active_terminal = (active_idx + 1) % m.terminals.len();
@@ -276,21 +273,21 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
 
         badge_resp.context_menu(|ui| {
             ui.set_min_width(310.0);
-            if vs_menu_item(ui, m.strings.tr("Duplicate Terminal", "Terminal verdoppeln"), "STRG+UMSCHALTTASTE+5", true) {
+            if vs_menu_item(ui, m.strings.t("tr.duplicate_terminal_8b03b8"), "STRG+UMSCHALTTASTE+5", true) {
                 let prof = m.default_shell_profile.clone();
                 m.add_terminal_session_with_shell(Some(&prof), None);
                 ui.close_menu();
             }
-            if vs_menu_item(ui, m.strings.tr("Move Terminal into Editor Area", "Terminal im Editorbereich verschieben"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.move_terminal_into_editor_area_f4099a"), "", true) {
                 crate::controller::terminal_split(m);
                 ui.close_menu();
             }
-            if vs_menu_item(ui, m.strings.tr("Move Terminal into New Window", "Terminal in neues Fenster verschieben"), "", true) {
+            if vs_menu_item(ui, m.strings.t("tr.move_terminal_into_new_window_9bd97c"), "", true) {
                 crate::controller::terminal_open_new_window(m);
                 ui.close_menu();
             }
             ui.separator();
-            ui.menu_button(m.strings.tr("Change Color...", "Farbe ändern..."), |ui| {
+            ui.menu_button(m.strings.t("tr.change_color_636df2"), |ui| {
                 for (name, col) in [
                     ("Standard", None),
                     ("Blau", Some(Color32::from_rgb(79, 193, 255))),
@@ -305,7 +302,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                     }
                 }
             });
-            ui.menu_button(m.strings.tr("Change Icon", "Symbol ändern"), |ui| {
+            ui.menu_button(m.strings.t("tr.change_icon_12bd28"), |ui| {
                 for ic in [">_", "$", "#", "λ", "⚡"] {
                     if ui.button(ic).clicked() {
                         m.terminals[active_idx].pty.tab_icon = ic.to_string();
@@ -313,11 +310,11 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                     }
                 }
             });
-            if vs_menu_item(ui, m.strings.tr("Toggle Size to Content Width", "Größe auf Inhaltsbreite umschalten"), "ALT+Z", true) {
+            if vs_menu_item(ui, m.strings.t("tr.toggle_size_to_content_width_723881"), "ALT+Z", true) {
                 m.terminals[active_idx].pty.word_wrap = !m.terminals[active_idx].pty.word_wrap;
                 ui.close_menu();
             }
-            ui.menu_button(m.strings.tr("Rename... (F2)", "Umbenennen... (F2)"), |ui| {
+            ui.menu_button(m.strings.t("tr.rename_f2_fd9031"), |ui| {
                 ui.horizontal(|ui| {
                     let r = ui.text_edit_singleline(&mut m.terminals[active_idx].title);
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -326,7 +323,7 @@ pub(super) fn render_terminal_actions(ui: &mut egui::Ui, ctx: &egui::Context, m:
                 });
             });
             ui.separator();
-            if vs_menu_item(ui, m.strings.tr("Kill Terminal", "Terminal beenden"), "Del", true) {
+            if vs_menu_item(ui, m.strings.t("tr.kill_terminal_7baadc"), "Del", true) {
                 m.close_terminal_session(active_idx);
                 ui.close_menu();
             }

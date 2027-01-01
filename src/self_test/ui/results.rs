@@ -4,7 +4,7 @@ use crate::model::CodeCraftModel;
 use crate::self_test::TestStatus;
 
 pub(super) fn render_summary_counts(ui: &mut egui::Ui, m: &CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     if let Some(ref rep) = m.self_test_report {
         ui.horizontal_wrapped(|ui| {
             ui.label(
@@ -62,7 +62,7 @@ pub(super) fn render_summary_progress(ui: &mut egui::Ui, m: &CodeCraftModel, wid
 }
 
 pub(super) fn render_results(ui: &mut egui::Ui, m: &CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     let Some(ref rep) = m.self_test_report else {
         ui.add_space(8.0_f32);

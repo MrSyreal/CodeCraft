@@ -4,12 +4,12 @@ use crate::gui_designer::{GuiTarget, GuiTemplate};
 use crate::model::CodeCraftModel;
 use eframe::egui::{self, RichText};
 
-pub(super) fn viewport_info(preset: u8, is_de: bool) -> (&'static str, Option<f32>) {
+pub(super) fn viewport_info(preset: u8, strings: &crate::i18n::Strings) -> (&'static str, Option<f32>) {
     match preset {
         1 => ("Desktop (1024px)", Some(1024.0)),
         2 => ("Tablet (768px)", Some(768.0)),
         3 => ("Mobile (390px)", Some(390.0)),
-        _ => (if is_de { "Auto (Voll)" } else { "Auto (Full)" }, None),
+        _ => (strings.t("gui_designer.ui.auto_full"), None),
     }
 }
 
@@ -17,7 +17,7 @@ pub(super) fn render_toolbar(
     ui: &mut egui::Ui,
     ctx: &egui::Context,
     m: &mut CodeCraftModel,
-    is_de: bool,
+    strings: &crate::i18n::Strings,
     on_sync_click: &mut bool,
 ) {
     let pal = crate::ui::theme::current(ctx);
@@ -65,7 +65,7 @@ pub(super) fn render_toolbar(
         }
 
         ui.menu_button(t_templates, |ui| {
-            if ui.button(if is_de { "Leeres Fenster" } else { "Blank Canvas" }).clicked() {
+            if ui.button(strings.t("gui_designer.ui.blank_canvas")).clicked() {
                 m.gui_designer.reset();
                 ui.close_menu();
             }
@@ -81,27 +81,27 @@ pub(super) fn render_toolbar(
 
         ui.separator();
         let can_edit = m.gui_designer.selected_id != m.gui_designer.root.id;
-        if action_button(ui, ActionIcon::Undo, if is_de { "Rückgängig (Ctrl+Z)" } else { "Undo (Ctrl+Z)" }, m.gui_designer.can_undo(), pal.accent).clicked() { m.gui_designer.undo(); }
-        if action_button(ui, ActionIcon::Redo, if is_de { "Wiederholen (Ctrl+Y)" } else { "Redo (Ctrl+Y)" }, m.gui_designer.can_redo(), pal.accent).clicked() { m.gui_designer.redo(); }
-        if action_button(ui, ActionIcon::Dup, if is_de { "Duplizieren (Ctrl+D)" } else { "Duplicate (Ctrl+D)" }, can_edit, pal.accent).clicked() { m.gui_designer.duplicate_selected(); }
-        if action_button(ui, ActionIcon::Up, if is_de { "Nach oben" } else { "Move up" }, can_edit, pal.accent).clicked() { m.gui_designer.move_selected(-1); }
-        if action_button(ui, ActionIcon::Down, if is_de { "Nach unten" } else { "Move down" }, can_edit, pal.accent).clicked() { m.gui_designer.move_selected(1); }
-        if action_button(ui, ActionIcon::Delete, if is_de { "Löschen" } else { "Delete" }, can_edit, pal.accent).clicked() { m.gui_designer.delete_selected(); }
-        if action_button(ui, ActionIcon::Reset, if is_de { "Leeres Layout" } else { "Clear layout" }, true, pal.accent).clicked() { m.gui_designer.reset(); }
+        if action_button(ui, ActionIcon::Undo, strings.t("gui_designer.ui.undo_ctrl_z"), m.gui_designer.can_undo(), pal.accent).clicked() { m.gui_designer.undo(); }
+        if action_button(ui, ActionIcon::Redo, strings.t("gui_designer.ui.redo_ctrl_y"), m.gui_designer.can_redo(), pal.accent).clicked() { m.gui_designer.redo(); }
+        if action_button(ui, ActionIcon::Dup, strings.t("gui_designer.ui.duplicate_ctrl_d"), can_edit, pal.accent).clicked() { m.gui_designer.duplicate_selected(); }
+        if action_button(ui, ActionIcon::Up, strings.t("gui_designer.ui.move_up"), can_edit, pal.accent).clicked() { m.gui_designer.move_selected(-1); }
+        if action_button(ui, ActionIcon::Down, strings.t("gui_designer.ui.move_down"), can_edit, pal.accent).clicked() { m.gui_designer.move_selected(1); }
+        if action_button(ui, ActionIcon::Delete, strings.t("gui_designer.ui.delete"), can_edit, pal.accent).clicked() { m.gui_designer.delete_selected(); }
+        if action_button(ui, ActionIcon::Reset, strings.t("gui_designer.ui.clear_layout"), true, pal.accent).clicked() { m.gui_designer.reset(); }
 
         ui.separator();
-        let (vp_lbl, _) = viewport_info(m.gui_designer.viewport_preset, is_de);
+        let (vp_lbl, _) = viewport_info(m.gui_designer.viewport_preset, strings);
         egui::ComboBox::from_id_salt("gui_des_viewport")
             .selected_text(vp_lbl)
             .width(114.0)
             .show_ui(ui, |ui| {
                 for idx in 0..=3 {
-                    let (lbl, _) = viewport_info(idx, is_de);
+                    let (lbl, _) = viewport_info(idx, strings);
                     ui.selectable_value(&mut m.gui_designer.viewport_preset, idx, lbl);
                 }
             });
 
-        ui.menu_button(if is_de { "Ansicht" } else { "View" }, |ui| {
+        ui.menu_button(strings.t("gui_designer.ui.view"), |ui| {
             let mut show_tree = !m.gui_designer.tree_hidden;
             if ui.checkbox(&mut show_tree, t_tree).changed() {
                 m.gui_designer.tree_hidden = !show_tree;
@@ -112,28 +112,28 @@ pub(super) fn render_toolbar(
                 m.gui_designer.inspector_hidden = !show_insp;
                 if show_insp { m.gui_designer.inspector_detached = false; }
             }
-            ui.checkbox(&mut m.gui_designer.preview_detached, if is_de { "Live-Vorschau ablösen" } else { "Detach live preview" });
-            ui.checkbox(&mut m.gui_designer.toolbox_detached, if is_de { "Werkzeugleiste ablösen" } else { "Detach toolbox" });
-            ui.checkbox(&mut m.gui_designer.toolbox_vertical, if is_de { "Werkzeuge links docken" } else { "Dock toolbox left" });
+            ui.checkbox(&mut m.gui_designer.preview_detached, strings.t("gui_designer.ui.detach_live_preview"));
+            ui.checkbox(&mut m.gui_designer.toolbox_detached, strings.t("gui_designer.ui.detach_toolbox"));
+            ui.checkbox(&mut m.gui_designer.toolbox_vertical, strings.t("gui_designer.ui.dock_toolbox_left"));
             ui.separator();
-            ui.checkbox(&mut m.gui_designer.live_edit, if is_de { "Live-Editieren" } else { "Live Editing" });
-            ui.checkbox(&mut m.gui_designer.auto_sync_editor, if is_de { "Auto-Sync in Editor" } else { "Auto-Sync to Editor" });
-            ui.checkbox(&mut m.gui_designer.auto_reload_browser, if is_de { "Browser-Live-Reload" } else { "Browser Hot-Reload" });
+            ui.checkbox(&mut m.gui_designer.live_edit, strings.t("gui_designer.ui.live_editing"));
+            ui.checkbox(&mut m.gui_designer.auto_sync_editor, strings.t("gui_designer.ui.auto_sync_to_editor"));
+            ui.checkbox(&mut m.gui_designer.auto_reload_browser, strings.t("gui_designer.ui.browser_hot_reload"));
         });
 
         ui.separator();
-        if ui.small_button("Test").on_hover_text(if is_de { "Aktives Ziel testen (Live-Stage)" } else { "Run / Test active target" }).clicked() {
+        if ui.small_button("Test").on_hover_text(strings.t("gui_designer.ui.run_test_active_target")).clicked() {
             if let Some(tab) = m.tabs.get(m.active_tab) {
                 let ws = m.workspace_root.clone();
                 m.live_stage.start_for_tab(tab.path.as_deref(), &tab.content, ws.as_deref());
                 m.bottom_tab = crate::model::BottomTab::Output;
             }
         }
-        if ui.small_button("DB").on_hover_text(if is_de { "Datenbanken-Seitenleiste öffnen" } else { "Open Databases sidebar" }).clicked() {
+        if ui.small_button("DB").on_hover_text(strings.t("gui_designer.ui.open_databases_sidebar")).clicked() {
             m.show_left_sidebar = true;
             m.sidebar_mode = crate::model::SidebarMode::Database;
         }
-        if ui.small_button("Debug").on_hover_text(if is_de { "Debug-Konsole öffnen" } else { "Open Debug Console" }).clicked() {
+        if ui.small_button("Debug").on_hover_text(strings.t("gui_designer.ui.open_debug_console")).clicked() {
             m.bottom_tab = crate::model::BottomTab::DebugConsole;
         }
         if ui.small_button("Web").on_hover_text(m.strings.t("browser.preview_from_designer")).clicked() {
@@ -148,7 +148,7 @@ pub(super) fn render_toolbar(
         let max_h = (ctx.screen_rect().height() - 68.0).max(240.0);
         let is_max = m.bottom_panel_height >= max_h - 40.0;
         let max_icon = if is_max { ActionIcon::Restore } else { ActionIcon::Max };
-        let max_tip = if is_max { if is_de { "Panel verkleinern" } else { "Restore panel" } } else if is_de { "Panel maximieren" } else { "Maximize panel" };
+        let max_tip = if is_max { strings.t("gui_designer.ui.restore_panel") } else { strings.t("gui_designer.ui.maximize_panel") };
         if action_button(ui, max_icon, max_tip, true, pal.accent).clicked() {
             m.bottom_panel_height = if is_max { 320.0 } else { max_h };
         }

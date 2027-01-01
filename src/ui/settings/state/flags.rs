@@ -20,16 +20,13 @@ pub(super) fn render_editor_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: 
         let modified = m.auto_save;
         let lbl = m
             .strings
-            .tr("Enable Auto Save", "Automatisch speichern aktivieren");
+            .t("tr.enable_auto_save_09083d");
         shown += setting_card(
             ui,
             "files.autoSave.toggle",
             m.strings
-                .tr("Files: Auto Save", "Dateien: Automatisch speichern"),
-            m.strings.tr(
-                "Automatically save dirty files when changes are made.",
-                "Speichert geänderte Dateien automatisch bei Änderungen.",
-            ),
+                .t("tr.files_auto_save_a68fca"),
+            m.strings.t("tr.automatically_save_dirty_files_when_changes_are_ma_e3ac89"),
             modified,
             false,
             &mut reset,
@@ -65,11 +62,8 @@ pub(super) fn render_workbench_flags(
         shown += setting_card(
             ui,
             "window.zoomLevel",
-            m.strings.tr("Window: Zoom Level", "Fenster: Zoom-Stufe"),
-            m.strings.tr(
-                "Adjust the UI zoom level (-4 to +10, 10% per step).",
-                "Passt die UI-Skalierung an (-4 bis +10, 10 % pro Schritt).",
-            ),
+            m.strings.t("tr.window_zoom_level_ffe5d8"),
+            m.strings.t("tr.adjust_the_ui_zoom_level_4_to_10_10_per_step_d43e3c"),
             modified,
             false,
             &mut reset,
@@ -103,20 +97,17 @@ pub(super) fn render_workbench_flags(
     ) {
         let mut reset = false;
         let modified = !m.show_left_sidebar || !m.show_right_chat || !m.show_bottom_panel;
-        let l1 = m.strings.tr("Explorer Sidebar", "Explorer-Seitenleiste");
-        let l2 = m.strings.tr("Agent Chat Panel", "Agenten-Chat-Panel");
-        let l3 = m.strings.tr("Bottom Panel", "Unteres Panel");
+        let l1 = m.strings.t("tr.explorer_sidebar_38211b");
+        let l2 = m.strings.t("tr.agent_chat_panel_8c89f4");
+        let l3 = m.strings.t("tr.bottom_panel_53f204");
         let l4 = m
             .strings
-            .tr("Show Welcome Page", "Willkommensseite anzeigen");
+            .t("tr.show_welcome_page_2ce5cc");
         shown += setting_card(
             ui,
             "workbench.panelsAndStartup",
-            m.strings.tr("Panels & Startup", "Panels & Startverhalten"),
-            m.strings.tr(
-                "Toggle primary workbench panels and welcome page visibility.",
-                "Blendet Hauptbereiche und die Willkommensseite ein oder aus.",
-            ),
+            m.strings.t("tr.panels_startup_abb689"),
+            m.strings.t("tr.toggle_primary_workbench_panels_and_welcome_page_v_bd70d2"),
             modified,
             false,
             &mut reset,
@@ -157,24 +148,15 @@ pub(super) fn render_chat_flags(ui: &mut egui::Ui, m: &mut CodeCraftModel, q: &s
         let modified = !m.status_autocomplete || !m.attach_active_tab || m.auto_pilot;
         let l1 = m
             .strings
-            .tr("Status Bar Autocomplete", "Autocomplete in Statusleiste");
-        let l2 = m.strings.tr(
-            "Attach Active File to Chat",
-            "Aktive Datei an Chat anhängen",
-        );
-        let l3 = m.strings.tr(
-            "Agent Autopilot (Auto-Approve)",
-            "Agenten-Autopilot (Auto-Freigabe)",
-        );
+            .t("tr.status_bar_autocomplete_99153a");
+        let l2 = m.strings.t("tr.attach_active_file_to_chat_76b56f");
+        let l3 = m.strings.t("tr.agent_autopilot_auto_approve_525a60");
         shown += setting_card(
             ui,
             "chat.agent.quickFlags",
             m.strings
-                .tr("Chat & Agent Behavior", "Chat- & Agentenverhalten"),
-            m.strings.tr(
-                "Control completion popups, context attachment, and autonomous execution.",
-                "Steuert Autocomplete-Popups, Dateikontext und autonome Ausführung.",
-            ),
+                .t("tr.chat_agent_behavior_7fbb02"),
+            m.strings.t("tr.control_completion_popups_context_attachment_and_a_9f12d1"),
             modified,
             false,
             &mut reset,
@@ -236,21 +218,15 @@ pub(super) fn render_ide_editor_options(
         });
         let modified = !word_wrap || render_ws || !minimap || format_on_save;
         let mut changed = false;
-        let l1 = m.strings.tr("Word Wrap", "Zeilenumbruch");
-        let l2 = m.strings.tr("Render Whitespace", "Leerzeichen anzeigen");
-        let l3 = m.strings.tr("Minimap", "Minimap");
-        let l4 = m.strings.tr("Format on Save", "Beim Speichern formatieren");
+        let l1 = m.strings.t("tr.word_wrap_9a9f56");
+        let l2 = m.strings.t("tr.render_whitespace_f1c764");
+        let l3 = m.strings.t("tr.minimap_de15ff");
+        let l4 = m.strings.t("tr.format_on_save_c9f000");
         shown += setting_card(
             ui,
             "editor.formattingAndView",
-            m.strings.tr(
-                "Editor: Formatting & View",
-                "Editor: Formatierung & Ansicht",
-            ),
-            m.strings.tr(
-                "Editor preferences (persisted in settings.json).",
-                "Editor-Optionen (gespeichert in settings.json).",
-            ),
+            m.strings.t("tr.editor_formatting_view_901cd1"),
+            m.strings.t("tr.editor_preferences_persisted_in_settings_json_4aa045"),
             modified,
             false,
             &mut reset,
@@ -307,11 +283,8 @@ pub(super) fn render_ide_terminal_options(
             ui,
             "terminal.integrated.fontSize",
             m.strings
-                .tr("Terminal: Font Size", "Terminal: Schriftgröße"),
-            m.strings.tr(
-                "Integrated terminal font size in pixels.",
-                "Schriftgröße des integrierten Terminals in Pixeln.",
-            ),
+                .t("tr.terminal_font_size_4f93e9"),
+            m.strings.t("tr.integrated_terminal_font_size_in_pixels_fe56be"),
             modified,
             false,
             &mut reset,

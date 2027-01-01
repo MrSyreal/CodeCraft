@@ -18,12 +18,9 @@ pub(super) fn render_snippet_audit_section(ui: &mut egui::Ui, m: &mut CodeCraftM
 
     ui.separator();
     ui.horizontal(|ui| {
-        ui.strong(m.strings.tr(
-            "Diff Snippet Audit (Local & Online AI)",
-            "Diff-Snippet-Audit (Lokale & Online-KI)",
-        ));
+        ui.strong(m.strings.t("tr.diff_snippet_audit_local_online_ai_c9eb45"));
         if ui
-            .button(m.strings.tr("Load Diff", "Diff laden"))
+            .button(m.strings.t("tr.load_diff_5e01d4"))
             .clicked()
         {
             let output = std::process::Command::new("git")
@@ -55,7 +52,7 @@ pub(super) fn render_snippet_audit_section(ui: &mut egui::Ui, m: &mut CodeCraftM
         }
         if !snippets.is_empty()
             && ui
-                .button(m.strings.tr("Audit via Active AI", "Per aktiver KI prüfen"))
+                .button(m.strings.t("tr.audit_via_active_ai_a1d0bb"))
                 .clicked()
         {
             let mut batch_prompt = String::from(
@@ -80,17 +77,14 @@ pub(super) fn render_snippet_audit_section(ui: &mut egui::Ui, m: &mut CodeCraftM
 
     let response_edit = egui::TextEdit::multiline(&mut raw_response)
         .desired_rows(2)
-        .hint_text(m.strings.tr(
-            "Paste AI JSON or text response here…",
-            "KI-JSON- oder Textantwort hier einfügen…",
-        ));
+        .hint_text(m.strings.t("tr.paste_ai_json_or_text_response_here_5c4e6f"));
     if ui.add(response_edit).changed() {
         ui.ctx()
             .data_mut(|d| d.insert_temp(raw_id, raw_response.clone()));
     }
 
     if ui
-        .button(m.strings.tr("Apply Response", "Antwort übernehmen"))
+        .button(m.strings.t("tr.apply_response_efe94c"))
         .clicked()
     {
         let fallback_file = snippets.first().map(|s| s.file.as_str()).unwrap_or("diff");

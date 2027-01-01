@@ -333,7 +333,7 @@ mod tests {
         let mut root = GuiNode::new(1, GuiWidgetKind::Vertical, "Form", "f");
         root.children.push(GuiNode::new(2, GuiWidgetKind::TextEdit, "Mail", "same_var"));
         root.children.push(GuiNode::new(3, GuiWidgetKind::Label, "Info", "same_var"));
-        let tips = suggest_improvements(&root, GuiTarget::PhpCgi, true);
+        let tips = suggest_improvements(&root, GuiTarget::PhpCgi, &crate::i18n::Strings::default());
         assert!(tips.len() >= 3);
     }
 

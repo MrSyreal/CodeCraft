@@ -95,17 +95,17 @@ pub(in crate::ui::menus) fn vs_layout_customize_button(ui: &mut egui::Ui, m: &mu
     p.rect_stroke(r3, Rounding::same(1.0), stroke);
 
     let popup_id = ui.make_persistent_id("vs_customize_layout_popup");
-    let resp = resp.on_hover_text(m.strings.tr("Customize Layout...", "Layout anpassen..."));
+    let resp = resp.on_hover_text(m.strings.t("tr.customize_layout_f002fd"));
     if resp.clicked() {
         ui.memory_mut(|mem| mem.toggle_popup(popup_id));
     }
     egui::popup_below_widget(ui, popup_id, &resp, egui::PopupCloseBehavior::CloseOnClick, |ui| {
         ui.set_min_width(210.0);
-        ui.checkbox(&mut m.show_left_sidebar, m.strings.tr("Primary Side Bar", "Primäre Seitenleiste"));
-        ui.checkbox(&mut m.show_bottom_panel, m.strings.tr("Panel (Terminal / Problems)", "Panel (Terminal / Probleme)"));
-        ui.checkbox(&mut m.show_right_chat, m.strings.tr("Secondary Side Bar (AI Chat)", "Sekundäre Seitenleiste (KI-Chat)"));
+        ui.checkbox(&mut m.show_left_sidebar, m.strings.t("tr.primary_side_bar_154971"));
+        ui.checkbox(&mut m.show_bottom_panel, m.strings.t("tr.panel_terminal_problems_e2781a"));
+        ui.checkbox(&mut m.show_right_chat, m.strings.t("tr.secondary_side_bar_ai_chat_b6dca0"));
         ui.separator();
-        if ui.button(m.strings.tr("Split Editor Right", "Editor rechts teilen")).clicked() {
+        if ui.button(m.strings.t("tr.split_editor_right_411125")).clicked() {
             m.split_group_right(m.active_group);
         }
     });

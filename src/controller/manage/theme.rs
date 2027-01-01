@@ -63,11 +63,11 @@ pub fn apply_theme_preset(m: &mut CodeCraftModel, ctx: &egui::Context, preset: T
         m.custom_fg_editor = Some((pal.text_bright.r(), pal.text_bright.g(), pal.text_bright.b()));
     }
     m.status_message = match preset {
-        ThemePreset::Dark => m.strings.tr("Theme: CodeCraft Dark", "Design: CodeCraft Dark"),
-        ThemePreset::Midnight => m.strings.tr("Theme: Midnight Blue", "Design: Midnight Blue"),
-        ThemePreset::HighContrast => m.strings.tr("Theme: High Contrast", "Design: Hoher Kontrast"),
-        ThemePreset::Light => m.strings.tr("Theme: Light", "Design: Hell"),
-        ThemePreset::Custom => m.strings.tr("Theme: Custom Palette", "Design: Eigene Farbpalette"),
+        ThemePreset::Dark => m.strings.t("tr.theme_codecraft_dark_5c3c49"),
+        ThemePreset::Midnight => m.strings.t("tr.theme_midnight_blue_fa0b49"),
+        ThemePreset::HighContrast => m.strings.t("tr.theme_high_contrast_35220f"),
+        ThemePreset::Light => m.strings.t("tr.theme_light_e073f6"),
+        ThemePreset::Custom => m.strings.t("tr.theme_custom_palette_c5db9f"),
     }
     .into();
 }
@@ -80,13 +80,13 @@ pub fn apply_layout_density(m: &mut CodeCraftModel, ctx: &egui::Context, density
             style.spacing.item_spacing = Vec2::new(8.0, 4.0);
             style.spacing.button_padding = Vec2::new(6.0, 3.0);
             style.spacing.interact_size.y = 20.0;
-            m.status_message = m.strings.tr("Layout density: Default", "Layoutdichte: Standard").into();
+            m.status_message = m.strings.t("tr.layout_density_default_2bb574").into();
         }
         LayoutDensity::Compact => {
             style.spacing.item_spacing = Vec2::new(5.0, 2.0);
             style.spacing.button_padding = Vec2::new(4.0, 1.5);
             style.spacing.interact_size.y = 17.0;
-            m.status_message = m.strings.tr("Layout density: Compact", "Layoutdichte: Kompakt").into();
+            m.status_message = m.strings.t("tr.layout_density_compact_5fa9a3").into();
         }
     }
     ctx.set_style(style);
@@ -101,14 +101,14 @@ pub fn apply_profile(m: &mut CodeCraftModel, ctx: &egui::Context, profile: Profi
             m.show_right_chat = true;
             m.show_bottom_panel = true;
             apply_layout_density(m, ctx, LayoutDensity::Default);
-            m.status_message = m.strings.tr("Profile switched: Default", "Profil gewechselt: Standard").into();
+            m.status_message = m.strings.t("tr.profile_switched_default_10fdd0").into();
         }
         ProfilePreset::Focus => {
             m.show_left_sidebar = false;
             m.show_right_chat = false;
             m.show_bottom_panel = false;
             apply_layout_density(m, ctx, LayoutDensity::Compact);
-            m.status_message = m.strings.tr("Profile switched: Focus (Minimal)", "Profil gewechselt: Fokus (Minimal)").into();
+            m.status_message = m.strings.t("tr.profile_switched_focus_minimal_76c247").into();
         }
         ProfilePreset::AiFirst => {
             m.show_left_sidebar = true;
@@ -116,7 +116,7 @@ pub fn apply_profile(m: &mut CodeCraftModel, ctx: &egui::Context, profile: Profi
             m.show_right_chat = true;
             m.show_bottom_panel = false;
             apply_layout_density(m, ctx, LayoutDensity::Default);
-            m.status_message = m.strings.tr("Profile switched: AI-First", "Profil gewechselt: KI-Fokus").into();
+            m.status_message = m.strings.t("tr.profile_switched_ai_first_786596").into();
         }
     }
 }

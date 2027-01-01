@@ -25,20 +25,20 @@ pub(super) fn render_notifications_panel(ctx: &egui::Context, m: &mut CodeCraftM
                     ui.set_width(380.0);
                     ui.horizontal(|ui| {
                         ui.label(
-                            RichText::new(m.strings.tr("Notifications", "Benachrichtigungen"))
+                            RichText::new(m.strings.t("tr.notifications_a274f4"))
                                 .strong()
                                 .size(12.5)
                                 .color(Color32::WHITE),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.small_button("⌄").on_hover_text(m.strings.tr("Hide Notifications", "Benachrichtigungen ausblenden")).clicked() {
+                            if ui.small_button("⌄").on_hover_text(m.strings.t("tr.hide_notifications_961303")).clicked() {
                                 m.notifications_open = false;
                             }
                             let dnd_lbl = if m.notifications_dnd { "🔕" } else { "🔔" };
-                            if ui.small_button(dnd_lbl).on_hover_text(m.strings.tr("Toggle Do Not Disturb", "Nicht stören umschalten")).clicked() {
+                            if ui.small_button(dnd_lbl).on_hover_text(m.strings.t("tr.toggle_do_not_disturb_24ff30")).clicked() {
                                 m.notifications_dnd = !m.notifications_dnd;
                             }
-                            if ui.small_button("🗑").on_hover_text(m.strings.tr("Clear All Notifications", "Alle Benachrichtigungen löschen")).clicked() {
+                            if ui.small_button("🗑").on_hover_text(m.strings.t("tr.clear_all_notifications_c13545")).clicked() {
                                 m.notifications.clear();
                                 m.status_message.clear();
                             }
@@ -47,7 +47,7 @@ pub(super) fn render_notifications_panel(ctx: &egui::Context, m: &mut CodeCraftM
                     ui.separator();
                     if m.notifications.is_empty() {
                         ui.label(
-                            RichText::new(m.strings.tr("No new notifications.", "Keine neuen Benachrichtigungen."))
+                            RichText::new(m.strings.t("tr.no_new_notifications_7d0cb8"))
                                 .color(crate::ui::theme::current(ui.ctx()).text_muted)
                                 .size(11.5),
                         );

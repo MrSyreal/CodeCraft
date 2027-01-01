@@ -17,7 +17,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             m.selected_api_idx = 0;
         }
 
-        let is_en = m.strings.tr("en", "de") == "en";
+        let is_en = m.strings.t("tr.en_9cfefe") == "en";
         let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
         let installed_id = egui::Id::new("cc_ollama_installed_cache");
         let confirm_del_id = egui::Id::new("cc_ollama_confirm_delete");
@@ -125,7 +125,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 // Klare 3-Tab-Navigation
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut m.api_dialog_tab, 0, t("  My Providers  ", "  Meine Provider  "));
-                    ui.selectable_value(&mut m.api_dialog_tab, 1, m.strings.tr("  + Add (Presets)  ", "  + Hinzufügen (Presets)  "));
+                    ui.selectable_value(&mut m.api_dialog_tab, 1, m.strings.t("tr.add_presets_207b30"));
                     ui.selectable_value(&mut m.api_dialog_tab, 2, format!("  {} ({})  ", t("Local AI", "Lokale KI"), installed_models.len()));
                 });
                 ui.separator();
@@ -307,14 +307,14 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if ui
                         .add(
                             egui::Button::new(
-                                RichText::new(m.strings.tr("Save", "Speichern")).color(crate::ui::theme::contrast_on(theme.accent)),
+                                RichText::new(m.strings.t("tr.save_c9cc8c")).color(crate::ui::theme::contrast_on(theme.accent)),
                             )
                             .fill(theme.accent),
                         )
                         .clicked()
                     {
                         let _ = crate::llm::save_profiles(&m.llm_profiles);
-                        m.api_test_status = m.strings.tr("Providers saved.", "Provider gespeichert.").to_string();
+                        m.api_test_status = m.strings.t("tr.providers_saved_be01e8").to_string();
                     }
                     if ui.button(m.strings.close()).clicked() {
                         close_api = true;

@@ -33,7 +33,7 @@ pub(super) fn render_gear_button(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut
                 |ui| render_manage_items(ui, ctx, m),
             )
             .response
-            .on_hover_text(m.strings.tr("Manage", "Verwalten"));
+            .on_hover_text(m.strings.t("tr.manage_34e34c"));
         });
     });
 }
@@ -43,19 +43,19 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     if menu_item(
         ui,
-        m.strings.tr("Command Palette...", "Befehlspalette..."),
-        m.strings.tr("CTRL+SHIFT+P", "STRG+UMSCHALTTASTE+P"),
+        m.strings.t("tr.command_palette_3fad3a"),
+        m.strings.t("tr.ctrl_shift_p_7703be"),
     ) {
         m.show_palette = true;
         m.palette_query.clear();
         ui.close_menu();
     }
 
-    ui.menu_button(m.strings.tr("Profiles", "Profile"), |ui| {
+    ui.menu_button(m.strings.t("tr.profiles_d0f251"), |ui| {
         for (preset, label) in [
-            (ProfilePreset::Default, m.strings.tr("Default", "Standard")),
-            (ProfilePreset::Focus, m.strings.tr("Focus (Minimal)", "Fokus (Minimal)")),
-            (ProfilePreset::AiFirst, m.strings.tr("AI-First", "KI-Fokus")),
+            (ProfilePreset::Default, m.strings.t("tr.default_7a1920")),
+            (ProfilePreset::Focus, m.strings.t("tr.focus_minimal_1be9d0")),
+            (ProfilePreset::AiFirst, m.strings.t("tr.ai_first_5dcec1")),
         ] {
             if ui.selectable_label(m.active_profile == preset, label).clicked() {
                 controller::apply_profile(m, ctx, preset);
@@ -66,15 +66,15 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     if menu_item(
         ui,
-        m.strings.tr("Settings", "Einstellungen"),
-        m.strings.tr("CTRL+,", "STRG+,"),
+        m.strings.t("tr.settings_f4f707"),
+        m.strings.t("tr.ctrl_30ec8d"),
     ) {
         m.show_settings = true;
         ui.close_menu();
     }
 
-    ui.menu_button(m.strings.tr("Quick Language", "Schnellwahl Sprache"), |ui| {
-        ui.label(m.strings.tr("Language:", "Sprache:"));
+    ui.menu_button(m.strings.t("tr.quick_language_783409"), |ui| {
+        ui.label(m.strings.t("tr.language_0885f0"));
         let locales = crate::i18n::Strings::available_locales();
         let mut chosen_code: Option<String> = None;
         for (code, name) in &locales {
@@ -94,8 +94,8 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     if menu_item(
         ui,
-        m.strings.tr("Extensions", "Erweiterungen"),
-        m.strings.tr("CTRL+SHIFT+X", "STRG+UMSCHALTTASTE+X"),
+        m.strings.t("tr.extensions_5e2f5f"),
+        m.strings.t("tr.ctrl_shift_x_f7cb12"),
     ) {
         m.show_left_sidebar = true;
         m.sidebar_mode = SidebarMode::Extensions;
@@ -108,30 +108,30 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     if menu_item(
         ui,
-        m.strings.tr("Keyboard Shortcuts", "Tastenkombinationen"),
-        m.strings.tr("CTRL+K CTRL+S", "STRG+K STRG+S"),
+        m.strings.t("tr.keyboard_shortcuts_5f405e"),
+        m.strings.t("tr.ctrl_k_ctrl_s_30bd33"),
     ) {
         controller::help_open_shortcuts_ref(m);
         ui.close_menu();
     }
 
-    if menu_item(ui, m.strings.tr("Snippets", "Codeausschnitte"), "") {
+    if menu_item(ui, m.strings.t("tr.snippets_b2accf"), "") {
         controller::open_or_create_user_snippets(m, ctx);
         ui.close_menu();
     }
 
-    if menu_item(ui, m.strings.tr("Tasks", "Aufgaben"), "") {
+    if menu_item(ui, m.strings.t("tr.tasks_ef6155"), "") {
         controller::terminal_open_or_create_tasks_json(m, ctx);
         ui.close_menu();
     }
 
-    ui.menu_button(m.strings.tr("Themes", "Designs"), |ui| {
+    ui.menu_button(m.strings.t("tr.themes_83915d"), |ui| {
         for (preset, label) in [
-            (ThemePreset::Dark, m.strings.tr("CodeCraft Dark (Default)", "CodeCraft Dark (Standard)")),
+            (ThemePreset::Dark, m.strings.t("tr.codecraft_dark_default_9d43c3")),
             (ThemePreset::Midnight, "Midnight Blue"),
-            (ThemePreset::HighContrast, m.strings.tr("High Contrast", "Hoher Kontrast")),
-            (ThemePreset::Light, m.strings.tr("Light", "Hell")),
-            (ThemePreset::Custom, m.strings.tr("Custom Palette", "Eigene Farbpalette")),
+            (ThemePreset::HighContrast, m.strings.t("tr.high_contrast_f5afc1")),
+            (ThemePreset::Light, m.strings.t("tr.light_9914a0")),
+            (ThemePreset::Custom, m.strings.t("tr.custom_palette_57b182")),
         ] {
             if ui.selectable_label(m.theme_preset == preset, label).clicked() {
                 controller::apply_theme_preset(m, ctx, preset);
@@ -139,7 +139,7 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
             }
         }
         ui.separator();
-        if ui.button(m.strings.tr("🎨 Customize Colors...", "🎨 Farbpalette anpassen...")).clicked() {
+        if ui.button(m.strings.t("tr.customize_colors_aecbdf")).clicked() {
             m.show_settings = true;
             m.settings_category = 2;
             m.settings_search.clear();
@@ -147,10 +147,10 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
         }
     });
 
-    ui.menu_button(m.strings.tr("Layout Density", "Layoutdichte"), |ui| {
+    ui.menu_button(m.strings.t("tr.layout_density_dcf451"), |ui| {
         for (density, label) in [
-            (LayoutDensity::Default, m.strings.tr("Default", "Standard")),
-            (LayoutDensity::Compact, m.strings.tr("Compact", "Kompakt")),
+            (LayoutDensity::Default, m.strings.t("tr.default_7a1920")),
+            (LayoutDensity::Compact, m.strings.t("tr.compact_b1fe2c")),
         ] {
             if ui.selectable_label(m.layout_density == density, label).clicked() {
                 controller::apply_layout_density(m, ctx, density);
@@ -162,9 +162,9 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
     ui.separator();
 
     let sync_label = if m.settings_sync_enabled {
-        m.strings.tr("Settings Sync (Active)", "Einstellungssynchronisierung (Aktiv)")
+        m.strings.t("tr.settings_sync_active_ae0cca")
     } else {
-        m.strings.tr("Sign in to Settings Sync", "Bei Einstellungssynchronisierung anmelden")
+        m.strings.t("tr.sign_in_to_settings_sync_5b05bf")
     };
     if menu_item(ui, sync_label, "") {
         m.show_settings_sync = true;
@@ -175,13 +175,13 @@ fn render_manage_items(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraft
 
     if menu_item(
         ui,
-        m.strings.tr("Check for Updates...", "Nach Aktualisierungen suchen..."),
+        m.strings.t("tr.check_for_updates_68876d"),
         "",
     ) {
         controller::open_url_in_browser(m, "https://github.com/MrSyreal/CodeCraft/releases");
         m.status_message = m
             .strings
-            .tr("Current version: CodeCraft v0.1.0", "Aktuelle Version: CodeCraft v0.1.0")
+            .t("tr.current_version_codecraft_v0_1_0_945c62")
             .to_string();
         ui.close_menu();
     }

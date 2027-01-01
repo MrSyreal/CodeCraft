@@ -52,23 +52,23 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "workbench.editor.tabGrouping",
-            m.strings.tr("Workbench: Editor Tab Grouping & Overflow", "Workbench: Tab-Gruppierung & Verhalten"),
-            m.strings.tr("Group open editor tabs by folder or file type with color markers (synced with the tab bar).", "Gruppiert offene Editor-Tabs nach Ordner oder Dateityp mit Farbstreifen (direkt synchron mit der Tab-Leiste)."),
+            m.strings.t("tr.workbench_editor_tab_grouping_overflow_559812"),
+            m.strings.t("tr.group_open_editor_tabs_by_folder_or_file_type_with_26f2e4"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(m.strings.tr("Grouping:", "Gruppierung:")).size(11.5));
-                    ui.selectable_value(&mut p.tab_group_mode, 0, m.strings.tr("None", "Aus"));
-                    ui.selectable_value(&mut p.tab_group_mode, 1, m.strings.tr("By Folder", "Nach Ordner"));
-                    ui.selectable_value(&mut p.tab_group_mode, 2, m.strings.tr("By File Type", "Nach Dateityp"));
+                    ui.label(RichText::new(m.strings.t("tr.grouping_f98231")).size(11.5));
+                    ui.selectable_value(&mut p.tab_group_mode, 0, m.strings.t("tr.none_6adf97"));
+                    ui.selectable_value(&mut p.tab_group_mode, 1, m.strings.t("tr.by_folder_99c379"));
+                    ui.selectable_value(&mut p.tab_group_mode, 2, m.strings.t("tr.by_file_type_29db6e"));
                 });
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(m.strings.tr("Close Button:", "Schließen-Symbol:")).size(11.5));
-                    ui.selectable_value(&mut p.tab_close_mode, 0, m.strings.tr("Always", "Immer"));
-                    ui.selectable_value(&mut p.tab_close_mode, 1, m.strings.tr("Active Tab Only", "Nur aktiver Tab"));
+                    ui.label(RichText::new(m.strings.t("tr.close_button_d5b768")).size(11.5));
+                    ui.selectable_value(&mut p.tab_close_mode, 0, m.strings.t("tr.always_68eec4"));
+                    ui.selectable_value(&mut p.tab_close_mode, 1, m.strings.t("tr.active_tab_only_12e2a4"));
                 });
             },
         );
@@ -104,17 +104,17 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "workbench.chrome",
-            m.strings.tr("Workbench: Chrome & Window Confirmation", "Workbench: Leisten & Schließen-Schutz"),
-            m.strings.tr("Configure visibility of workbench chrome bars and unsaved-file prompts.", "Steuert Sichtbarkeit der Workbench-Leisten und Rückfrage bei ungespeicherten Tabs."),
+            m.strings.t("tr.workbench_chrome_window_confirmation_32722e"),
+            m.strings.t("tr.configure_visibility_of_workbench_chrome_bars_and__a41391"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut p.show_breadcrumbs, "Breadcrumbs");
-                    ui.checkbox(&mut p.show_status_bar, m.strings.tr("Status Bar", "Statusleiste"));
-                    ui.checkbox(&mut p.show_activity_bar, m.strings.tr("Activity Bar", "Aktivitätsleiste"));
-                    ui.checkbox(&mut p.confirm_before_close, m.strings.tr("Confirm Unsaved Close", "Bei ungespeicherten Tabs fragen"));
+                    ui.checkbox(&mut p.show_status_bar, m.strings.t("tr.status_bar_778c6a"));
+                    ui.checkbox(&mut p.show_activity_bar, m.strings.t("tr.activity_bar_dc21c0"));
+                    ui.checkbox(&mut p.confirm_before_close, m.strings.t("tr.confirm_unsaved_close_54fd33"));
                 });
             },
         );
@@ -151,14 +151,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "terminal.integrated.defaultProfile.linux",
-            m.strings.tr(
-                "Terminal: Default Shell Profile",
-                "Terminal: Standard-Shell-Profil",
-            ),
-            m.strings.tr(
-                "Default shell launched when creating a new integrated terminal.",
-                "Standard-Shell für neue integrierte Terminals.",
-            ),
+            m.strings.t("tr.terminal_default_shell_profile_e7e890"),
+            m.strings.t("tr.default_shell_launched_when_creating_a_new_integra_5825b9"),
             m.default_shell_profile != crate::platform::default_shell_profile(),
             only_modified,
             &mut reset,
@@ -207,8 +201,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "terminal.integrated.scrollback",
-            m.strings.tr("Terminal: Scrollback, Cursor & Behavior", "Terminal: Scrollback, Cursor & Verhalten"),
-            m.strings.tr("Maximum buffered terminal lines, cursor style, wrapping, and close prompt.", "Maximale Zeilen im Terminal-Puffer, Cursor-Form, Zeilenumbruch und Schließen-Bestätigung."),
+            m.strings.t("tr.terminal_scrollback_cursor_behavior_b986c4"),
+            m.strings.t("tr.maximum_buffered_terminal_lines_cursor_style_wrapp_1fa84e"),
             modified,
             only_modified,
             &mut reset,
@@ -217,12 +211,12 @@ pub(super) fn render(
                 ui.add_space(4.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.selectable_value(&mut p.term_cursor_style, 0, "Block");
-                    ui.selectable_value(&mut p.term_cursor_style, 1, m.strings.tr("Line", "Linie"));
-                    ui.selectable_value(&mut p.term_cursor_style, 2, m.strings.tr("Underline", "Unterstrich"));
+                    ui.selectable_value(&mut p.term_cursor_style, 1, m.strings.t("tr.line_4803e6"));
+                    ui.selectable_value(&mut p.term_cursor_style, 2, m.strings.t("tr.underline_852721"));
                     ui.add_space(8.0);
-                    ui.checkbox(&mut p.term_cursor_blink, m.strings.tr("Blink", "Blinkend"));
-                    ui.checkbox(&mut p.term_word_wrap, m.strings.tr("Word Wrap", "Zeilenumbruch"));
-                    ui.checkbox(&mut p.term_confirm_exit, m.strings.tr("Confirm on Kill", "Vor Beenden fragen"));
+                    ui.checkbox(&mut p.term_cursor_blink, m.strings.t("tr.blink_cfad0a"));
+                    ui.checkbox(&mut p.term_word_wrap, m.strings.t("tr.word_wrap_9a9f56"));
+                    ui.checkbox(&mut p.term_confirm_exit, m.strings.t("tr.confirm_on_kill_46de57"));
                 });
             },
         );
@@ -253,21 +247,21 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "terminal.integrated.environment",
-            m.strings.tr("Terminal: Font Size, Start Directory & Bell", "Terminal: Schriftgröße, Startordner & Signal"),
-            m.strings.tr("Independent terminal font size, default working directory, and audible bell.", "Unabhängige Terminal-Schriftgröße, Startverzeichnis neuer Tabs und akustisches Signal."),
+            m.strings.t("tr.terminal_font_size_start_directory_bell_b5faf6"),
+            m.strings.t("tr.independent_terminal_font_size_default_working_dir_af347b"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(m.strings.tr("Font:", "Schrift:"));
+                    ui.label(m.strings.t("tr.font_7b3387"));
                     ui.add(egui::Slider::new(&mut p.term_font_size, 9.0..=22.0).suffix(" px"));
                     ui.separator();
-                    ui.selectable_value(&mut p.term_cwd_mode, 0, m.strings.tr("Workspace", "Workspace"));
-                    ui.selectable_value(&mut p.term_cwd_mode, 1, m.strings.tr("Active File", "Aktive Datei"));
+                    ui.selectable_value(&mut p.term_cwd_mode, 0, m.strings.t("tr.workspace_03a219"));
+                    ui.selectable_value(&mut p.term_cwd_mode, 1, m.strings.t("tr.active_file_807357"));
                     ui.selectable_value(&mut p.term_cwd_mode, 2, "Home");
                     ui.separator();
-                    ui.checkbox(&mut p.term_bell, m.strings.tr("Terminal bell", "Signalton (Bell)"));
+                    ui.checkbox(&mut p.term_bell, m.strings.t("tr.terminal_bell_2b5b0e"));
                 });
             },
         );

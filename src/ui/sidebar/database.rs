@@ -58,23 +58,22 @@ pub fn open_db_file_dialog(m: &mut CodeCraftModel) {
 fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     let ws = m.workspace_root.clone();
     m.db_state.ensure_discovered(ws.as_deref());
-    let is_de = m.strings.t("gui_designer.title") == "GUI-Designer";
     let accent = crate::ui::theme::current(ui.ctx()).accent;
 
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        ui.label(RichText::new(if is_de { "DATENBANKEN" } else { "DATABASES" }).strong().color(accent));
-        if ui.small_button("+").on_hover_text(if is_de { "Neue Verbindung" } else { "New connection" }).clicked() {
+        ui.label(RichText::new(m.strings.t("gui_designer.ui.databases")).strong().color(accent));
+        if ui.small_button("+").on_hover_text(m.strings.t("gui_designer.ui.new_connection")).clicked() {
             m.db_state.show_new_conn = !m.db_state.show_new_conn;
         }
-        if ui.small_button(if is_de { "Öffnen" } else { "Open" }).on_hover_text("SQLite / DuckDB").clicked() {
+        if ui.small_button(m.strings.t("gui_designer.ui.open")).on_hover_text("SQLite / DuckDB").clicked() {
             open_db_file_dialog(m);
         }
-        if ui.small_button("Scan").on_hover_text(if is_de { "Workspace nach DBs durchsuchen" } else { "Discover workspace DBs" }).clicked() {
+        if ui.small_button("Scan").on_hover_text(m.strings.t("gui_designer.ui.discover_workspace_dbs")).clicked() {
             if let Some(w) = ws.as_deref() { m.db_state.discover_workspace(w); }
         }
         let detach_lbl = if m.db_state.detached { "Dock" } else { "Win" };
-        if ui.small_button(detach_lbl).on_hover_text(if is_de { "Als eigenes Fenster ablösen / andocken" } else { "Detach / dock window" }).clicked() {
+        if ui.small_button(detach_lbl).on_hover_text(m.strings.t("gui_designer.ui.detach_dock_window")).clicked() {
             m.db_state.detached = !m.db_state.detached;
         }
     });
@@ -95,7 +94,7 @@ fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     }
                 });
             ui.add(egui::TextEdit::singleline(&mut m.db_state.draft_target).hint_text("path/to/app.db oder postgres://... ({{var}})").desired_width(f32::INFINITY));
-            if ui.small_button(if is_de { "Verbindung hinzufügen" } else { "Add connection" }).clicked() {
+            if ui.small_button(m.strings.t("gui_designer.ui.add_connection")).clicked() {
                 let n = m.db_state.draft_name.clone();
                 let e = m.db_state.draft_engine;
                 let t = m.db_state.draft_target.clone();
@@ -120,14 +119,14 @@ fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui.selectable_value(&mut m.db_state.selected, idx, format!("[{}] {}", c.engine.label(), c.name));
                 }
             });
-        if m.db_state.connections.len() > 1 && ui.small_button("x").on_hover_text(if is_de { "Verbindung entfernen" } else { "Remove connection" }).clicked() {
+        if m.db_state.connections.len() > 1 && ui.small_button("x").on_hover_text(m.strings.t("gui_designer.ui.remove_connection")).clicked() {
             m.db_state.connections.remove(m.db_state.selected);
             m.db_state.selected = m.db_state.selected.min(m.db_state.connections.len().saturating_sub(1));
         }
     });
 
     ui.horizontal(|ui| {
-        if ui.small_button(if is_de { "Tabellen laden" } else { "Load tables" }).clicked() {
+        if ui.small_button(m.strings.t("gui_designer.ui.load_tables")).clicked() {
             if let Err(e) = m.db_state.refresh_tables(&m.vars) {
                 m.db_state.last_output = e;
             }
@@ -144,10 +143,10 @@ fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     if ui.selectable_label(false, &tbl).clicked() {
                         m.db_state.query_input = format!("SELECT * FROM {tbl} LIMIT 50;");
                     }
-                    if ui.small_button("-> GUI").on_hover_text(if is_de { "Als Tabelle in GUI-Designer" } else { "Send table to GUI Designer" }).clicked() {
+                    if ui.small_button("-> GUI").on_hover_text(m.strings.t("gui_designer.ui.send_table_to_gui_designer")).clicked() {
                         gui_req = Some((tbl.clone(), false));
                     }
-                    if ui.small_button("Form").on_hover_text(if is_de { "Als CRUD-Formular in GUI-Designer" } else { "Send CRUD form to GUI Designer" }).clicked() {
+                    if ui.small_button("Form").on_hover_text(m.strings.t("gui_designer.ui.send_crud_form_to_gui_designer")).clicked() {
                         gui_req = Some((tbl, true));
                     }
                 });
@@ -168,7 +167,7 @@ fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             .hint_text("SELECT * FROM users LIMIT 20;"),
     );
     let run_shortcut = resp.has_focus() && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter));
-    if ui.small_button(if is_de { "Ausführen (Ctrl+Enter)" } else { "Run (Ctrl+Enter)" }).clicked() || run_shortcut {
+    if ui.small_button(m.strings.t("gui_designer.ui.run_ctrl_enter")).clicked() || run_shortcut {
         let q = m.db_state.query_input.clone();
         if !q.trim().is_empty() {
             match m.db_state.run_query_resolved(&q, &m.vars) {
@@ -179,7 +178,7 @@ fn render_database_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     }
 
     ui.separator();
-    ui.label(RichText::new(if is_de { "Ausgabe" } else { "Output" }).small().strong());
+    ui.label(RichText::new(m.strings.t("gui_designer.ui.output")).small().strong());
     egui::ScrollArea::both().id_salt("db_output_scroll").show(ui, |ui| {
         let mut out_preview = m.db_state.last_output.clone();
         ui.add(egui::TextEdit::multiline(&mut out_preview).code_editor().desired_width(f32::INFINITY).interactive(false));

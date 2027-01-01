@@ -22,31 +22,31 @@ fn form_table_kind() -> GuiWidgetKind {
     }
 }
 
-fn render_groups(ui: &mut egui::Ui, m: &mut CodeCraftModel, accent: egui::Color32, is_de: bool) {
+fn render_groups(ui: &mut egui::Ui, m: &mut CodeCraftModel, accent: egui::Color32, strings: &crate::i18n::Strings) {
     let g = m.gui_designer.toolbox_groups;
     if g & GRP_LAYOUT != 0 {
-        if icon_button(ui, ToolIcon::Row, if is_de { "Zeile (Horizontal)" } else { "Row (Horizontal)" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Row, strings.t("gui_designer.ui.row_horizontal"), accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Horizontal);
         }
-        if icon_button(ui, ToolIcon::Col, if is_de { "Spalte (Vertikal)" } else { "Column (Vertical)" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Col, strings.t("gui_designer.ui.column_vertical"), accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Vertical);
         }
         if icon_button(ui, ToolIcon::Card, "Card / Panel", accent).clicked() {
             m.gui_designer.add_card_preset();
         }
-        if icon_button(ui, ToolIcon::Separator, if is_de { "Trennlinie" } else { "Separator" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Separator, strings.t("gui_designer.ui.separator"), accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Separator);
         }
         ui.separator();
     }
     if g & GRP_TEXT_MEDIA != 0 {
-        if icon_button(ui, ToolIcon::Heading, if is_de { "Überschrift (H1)" } else { "Heading (H1)" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Heading, strings.t("gui_designer.ui.heading_h1"), accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Heading);
         }
         if icon_button(ui, ToolIcon::Label, "Text-Label", accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Label);
         }
-        if icon_button(ui, ToolIcon::Image, if is_de { "Bild einfügen" } else { "Insert Image" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Image, strings.t("gui_designer.ui.insert_image"), accent).clicked() {
             let src = super::media::pick_image_path(m.workspace_root.as_deref()).unwrap_or_else(|| "logo.png".into());
             m.gui_designer.add_widget(GuiWidgetKind::Image { src });
         }
@@ -56,7 +56,7 @@ fn render_groups(ui: &mut egui::Ui, m: &mut CodeCraftModel, accent: egui::Color3
         if icon_button(ui, ToolIcon::Button, "Button", accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::Button);
         }
-        if icon_button(ui, ToolIcon::Input, if is_de { "Textfeld (Input)" } else { "Text Input" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Input, strings.t("gui_designer.ui.text_input"), accent).clicked() {
             m.gui_designer.add_widget(GuiWidgetKind::TextEdit);
         }
         if icon_button(ui, ToolIcon::Checkbox, "Checkbox", accent).clicked() {
@@ -68,10 +68,10 @@ fn render_groups(ui: &mut egui::Ui, m: &mut CodeCraftModel, accent: egui::Color3
         ui.separator();
     }
     if g & GRP_DATA != 0 {
-        if icon_button(ui, ToolIcon::Table, if is_de { "Datentabelle" } else { "Data Table" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Table, strings.t("gui_designer.ui.data_table"), accent).clicked() {
             m.gui_designer.add_widget(default_table_kind());
         }
-        if icon_button(ui, ToolIcon::Form, if is_de { "Formular-Tabelle" } else { "Form Table" }, accent).clicked() {
+        if icon_button(ui, ToolIcon::Form, strings.t("gui_designer.ui.form_table"), accent).clicked() {
             m.gui_designer.add_widget(form_table_kind());
         }
     }
@@ -84,28 +84,28 @@ fn render_groups(ui: &mut egui::Ui, m: &mut CodeCraftModel, accent: egui::Color3
             }
         };
         toggle(GRP_LAYOUT, "Layout");
-        toggle(GRP_TEXT_MEDIA, if is_de { "Text & Medien" } else { "Text & Media" });
-        toggle(GRP_INPUT, if is_de { "Eingabe" } else { "Inputs" });
-        toggle(GRP_DATA, if is_de { "Daten & Tabellen" } else { "Data & Tables" });
+        toggle(GRP_TEXT_MEDIA, strings.t("gui_designer.ui.text_media"));
+        toggle(GRP_INPUT, strings.t("gui_designer.ui.inputs"));
+        toggle(GRP_DATA, strings.t("gui_designer.ui.data_tables"));
         ui.separator();
-        ui.checkbox(&mut m.gui_designer.toolbox_vertical, if is_de { "Links vertikal docken" } else { "Dock vertically left" });
+        ui.checkbox(&mut m.gui_designer.toolbox_vertical, strings.t("gui_designer.ui.dock_vertically_left"));
     })
     .response
-    .on_hover_text(if is_de { "Werkzeug-Module anpassen" } else { "Customize toolbox modules" });
+    .on_hover_text(strings.t("gui_designer.ui.customize_toolbox_modules"));
 }
 
 pub(super) fn render_toolbox_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     let accent = crate::ui::theme::current(ui.ctx()).accent;
-    let is_de = m.strings.t("gui_designer.title") == "GUI-Designer";
+    let strings = m.strings.clone();
     if m.gui_designer.toolbox_vertical && !m.gui_designer.toolbox_detached {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
-            render_groups(ui, m, accent, is_de);
+            render_groups(ui, m, accent, &strings);
         });
     } else {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
-            render_groups(ui, m, accent, is_de);
+            render_groups(ui, m, accent, &strings);
         });
     }
 }

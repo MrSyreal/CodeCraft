@@ -46,7 +46,7 @@ fn render_start_actions(
     pal: &crate::ui::theme::ThemePalette,
 ) {
     ui.label(
-        RichText::new(m.strings.tr("Start", "Start"))
+        RichText::new(m.strings.t("tr.start_a6122a"))
             .size(16.0)
             .strong()
             .color(pal.text_bright),
@@ -54,7 +54,7 @@ fn render_start_actions(
     ui.add_space(10.0);
     if welcome_action_button(
         ui,
-        m.strings.tr("📁 Open Folder", "📁 Ordner öffnen"),
+        m.strings.t("tr.open_folder_71bc57"),
         btn_w,
         true,
         pal,
@@ -66,7 +66,7 @@ fn render_start_actions(
     ui.add_space(6.0);
     if welcome_action_button(
         ui,
-        m.strings.tr("💻 Open PTY Terminal", "💻 PTY-Terminal öffnen"),
+        m.strings.t("tr.open_pty_terminal_943b6d"),
         btn_w,
         false,
         pal,
@@ -81,10 +81,7 @@ fn render_start_actions(
     ui.add_space(6.0);
     if welcome_action_button(
         ui,
-        m.strings.tr(
-            "🔍 Search in Workspace (Ctrl+Shift+F)",
-            "🔍 Im Workspace suchen (Strg+Umschalt+F)",
-        ),
+        m.strings.t("tr.search_in_workspace_ctrl_shift_f_d30a59"),
         btn_w,
         false,
         pal,
@@ -97,7 +94,7 @@ fn render_start_actions(
     ui.add_space(6.0);
     if welcome_action_button(
         ui,
-        m.strings.tr("🐞 Open Debug & Tests", "🐞 Debuggen & Tests öffnen"),
+        m.strings.t("tr.open_debug_tests_84cd55"),
         btn_w,
         false,
         pal,
@@ -115,50 +112,41 @@ fn render_get_started(
     pal: &crate::ui::theme::ThemePalette,
 ) {
     ui.label(
-        RichText::new(m.strings.tr("Get Started", "Erste Schritte"))
+        RichText::new(m.strings.t("tr.get_started_e0c433"))
             .size(16.0)
             .strong()
             .color(pal.text_bright),
     );
     ui.add_space(10.0);
     ui.label(
-        RichText::new(m.strings.tr(
-            "1. Open a project folder in the Explorer on the left.",
-            "1. Öffne links einen Projektordner im Explorer.",
-        ))
+        RichText::new(m.strings.t("tr.1_open_a_project_folder_in_the_explorer_on_the_lef_3a0cde"))
         .color(pal.text_bright),
     );
     ui.add_space(2.0);
     ui.label(
-        RichText::new(m.strings.tr(
-            "2. Select a file – highlighting & suggestions start automatically.",
-            "2. Wähle eine Datei – Highlighting & Vorschläge starten automatisch.",
-        ))
+        RichText::new(m.strings.t("tr.2_select_a_file_highlighting_suggestions_start_aut_2b9d39"))
         .color(pal.text_bright),
     );
     ui.add_space(2.0);
     ui.label(
-        RichText::new(m.strings.tr(
-            "3. Use the AI agents on the right (Planner, Coder, Reviewer).",
-            "3. Nutze die KI-Agenten rechts (Planner, Coder, Reviewer).",
-        ))
+        RichText::new(m.strings.t("tr.3_use_the_ai_agents_on_the_right_planner_coder_rev_141b72"))
         .color(pal.text_bright),
     );
     ui.add_space(16.0);
 
     ui.label(
-        RichText::new(m.strings.tr("Key Shortcuts", "Wichtige Tastenkürzel"))
+        RichText::new(m.strings.t("tr.key_shortcuts_5389cb"))
             .size(16.0)
             .strong()
             .color(pal.text_bright),
     );
     ui.add_space(8.0);
     for (keys, desc) in [
-        (m.strings.tr("Ctrl + F / H", "Strg + F / H"), m.strings.tr("Find & Replace", "Suchen & Ersetzen")),
-        (m.strings.tr("Ctrl + Shift + F", "Strg + Umschalt + F"), m.strings.tr("Global Search", "Globale Suche")),
-        (m.strings.tr("Ctrl + G", "Strg + G"), m.strings.tr("Go to Line", "Gehe zu Zeile")),
-        ("Tab / ↑↓", m.strings.tr("Autocomplete", "Autovervollständigung")),
-        ("F5 / F10 / F11", m.strings.tr("Debug / Over / Into", "Debuggen / Over / Into")),
+        (m.strings.t("tr.ctrl_f_h_2e3c32"), m.strings.t("tr.find_replace_ec59a5")),
+        (m.strings.t("tr.ctrl_shift_f_c82075"), m.strings.t("tr.global_search_bb9343")),
+        (m.strings.t("tr.ctrl_g_2cd466"), m.strings.t("tr.go_to_line_65d89e")),
+        ("Tab / ↑↓", m.strings.t("tr.autocomplete_84f83b")),
+        ("F5 / F10 / F11", m.strings.t("tr.debug_over_into_220115")),
     ] {
         ui.horizontal(|ui| {
             ui.monospace(RichText::new(keys).color(pal.accent).size(11.5));
@@ -189,17 +177,14 @@ pub(super) fn render_start(
         }
         ui.add_space(12.0);
         ui.label(
-            RichText::new(m.strings.tr("Welcome to CodeCraft", "Willkommen bei CodeCraft"))
+            RichText::new(m.strings.t("tr.welcome_to_codecraft_3cbfe9"))
                 .size(26.0)
                 .strong()
                 .color(pal.text_bright),
         );
         ui.add_space(6.0);
         ui.label(
-            RichText::new(m.strings.tr(
-                "Your cross-platform IDE with local AI agents, real PTY terminal, syntax highlighting and built-in debugger.",
-                "Deine plattformübergreifende IDE mit lokalen KI-Agenten, echtem PTY-Terminal, Syntax-Highlighting und integriertem Debugger.",
-            ))
+            RichText::new(m.strings.t("tr.your_cross_platform_ide_with_local_ai_agents_real__d6acb8"))
             .size(13.5)
             .color(pal.text_muted),
         );

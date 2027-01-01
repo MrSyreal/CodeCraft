@@ -30,23 +30,20 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "workbench.profile",
-            m.strings.tr("Workspace Profile", "Arbeitsbereich-Profil"),
-            m.strings.tr(
-                "Quickly switch panel visibility and layout density presets.",
-                "Wechselt schnell zwischen vordefinierten Panel- und Layout-Profilen.",
-            ),
+            m.strings.t("tr.workspace_profile_a43c54"),
+            m.strings.t("tr.quickly_switch_panel_visibility_and_layout_density_4ee337"),
             modified,
             false,
             &mut reset,
             |ui| {
                 ui.horizontal(|ui| {
                     for (preset, label) in [
-                        (ProfilePreset::Default, m.strings.tr("Default", "Standard")),
+                        (ProfilePreset::Default, m.strings.t("tr.default_7a1920")),
                         (
                             ProfilePreset::Focus,
-                            m.strings.tr("Focus (Minimal)", "Fokus (Minimal)"),
+                            m.strings.t("tr.focus_minimal_1be9d0"),
                         ),
-                        (ProfilePreset::AiFirst, m.strings.tr("AI-First", "KI-Fokus")),
+                        (ProfilePreset::AiFirst, m.strings.t("tr.ai_first_5dcec1")),
                     ] {
                         if ui
                             .selectable_label(m.active_profile == preset, label)
@@ -78,26 +75,14 @@ pub(super) fn render(
     {
         let mut reset = false;
         let modified = !m.show_left_sidebar || !m.show_right_chat || !m.show_bottom_panel;
-        let l1 = m.strings.tr(
-            "Show Primary Sidebar (Left)",
-            "Primäre Sidebar anzeigen (Links)",
-        );
-        let l2 = m.strings.tr(
-            "Show AI Chat Panel (Right)",
-            "KI-Chat-Panel anzeigen (Rechts)",
-        );
-        let l3 = m.strings.tr(
-            "Show Bottom Panel (Terminal)",
-            "Unteres Panel anzeigen (Terminal)",
-        );
+        let l1 = m.strings.t("tr.show_primary_sidebar_left_b2bfa0");
+        let l2 = m.strings.t("tr.show_ai_chat_panel_right_cd8458");
+        let l3 = m.strings.t("tr.show_bottom_panel_terminal_659fd7");
         shown += setting_card(
             ui,
             "window.panelVisibility",
-            m.strings.tr("Panel Visibility", "Panel-Sichtbarkeit"),
-            m.strings.tr(
-                "Toggle the primary sidebar, AI chat panel, and bottom terminal panel.",
-                "Blendet linke Sidebar, KI-Chat-Panel und unteres Terminal-Panel ein oder aus.",
-            ),
+            m.strings.t("tr.panel_visibility_898ae7"),
+            m.strings.t("tr.toggle_the_primary_sidebar_ai_chat_panel_and_botto_dd94c1"),
             modified,
             false,
             &mut reset,
@@ -129,22 +114,13 @@ pub(super) fn render(
     {
         let mut reset = false;
         let modified = !m.attach_active_tab;
-        let attach_lbl = m.strings.tr(
-            "Automatically attach active editor tab to chat",
-            "Aktive Editor-Datei automatisch an Chat anhängen",
-        );
-        let api_lbl = m.strings.tr(
-            "Configure LLM / API Providers...",
-            "LLM- / API-Anbieter konfigurieren...",
-        );
+        let attach_lbl = m.strings.t("tr.automatically_attach_active_editor_tab_to_chat_d69978");
+        let api_lbl = m.strings.t("tr.configure_llm_api_providers_1f7ece");
         shown += setting_card(
             ui,
             "chat.context.attachActiveTab",
-            m.strings.tr("AI Chat & Context", "KI-Chat & Kontext"),
-            m.strings.tr(
-                "Configure how the AI agent receives context from open files and which LLM provider is active.",
-                "Legt fest, wie der KI-Agent Kontext aus offenen Dateien erhält und welcher LLM-Anbieter aktiv ist.",
-            ),
+            m.strings.t("tr.ai_chat_context_39379b"),
+            m.strings.t("tr.configure_how_the_ai_agent_receives_context_from_o_c2ab87"),
             modified,
             false,
             &mut reset,
@@ -183,30 +159,15 @@ pub(super) fn render(
     {
         let mut reset = false;
         let modified = !m.shell_safety_filter || !m.agent_loop_guard;
-        let safety_lbl = m.strings.tr(
-            "Block destructive shell commands in run_command (rm -rf, sudo, force-push, pipe-to-shell)",
-            "Destruktive Shell-Befehle in run_command blockieren (rm -rf, sudo, Force-Push, Pipe-to-Shell)",
-        );
-        let loop_lbl = m.strings.tr(
-            "Stop repeated identical tool calls automatically (Loop Guard)",
-            "Wiederholte identische Tool-Aufrufe automatisch stoppen (Loop-Guard)",
-        );
-        let local_lbl = m.strings.tr(
-            "Max tool steps per request (Local / Ollama):",
-            "Max. Tool-Schritte pro Auftrag (Lokal / Ollama):",
-        );
-        let cloud_lbl = m.strings.tr(
-            "Max tool steps per request (Cloud APIs):",
-            "Max. Tool-Schritte pro Auftrag (Cloud-APIs):",
-        );
+        let safety_lbl = m.strings.t("tr.block_destructive_shell_commands_in_run_command_rm_95241c");
+        let loop_lbl = m.strings.t("tr.stop_repeated_identical_tool_calls_automatically_l_78f8d6");
+        let local_lbl = m.strings.t("tr.max_tool_steps_per_request_local_ollama_891968");
+        let cloud_lbl = m.strings.t("tr.max_tool_steps_per_request_cloud_apis_3d4d64");
         shown += setting_card(
             ui,
             "chat.agent.safetyAndLimits",
-            m.strings.tr("AI Agent Safety & Limits", "KI-Agent: Sicherheit & Limits"),
-            m.strings.tr(
-                "Protect against destructive shell commands, endless tool loops, and unexpected cloud API costs.",
-                "Schützt vor destruktiven Shell-Befehlen, Endlosschleifen bei Tool-Aufrufen und unerwarteten Cloud-API-Kosten.",
-            ),
+            m.strings.t("tr.ai_agent_safety_limits_9867ad"),
+            m.strings.t("tr.protect_against_destructive_shell_commands_endless_4df9a8"),
             modified,
             false,
             &mut reset,

@@ -22,7 +22,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     if ui
-                        .add(egui::Button::new(RichText::new(m.strings.tr("Add", "Hinzufügen")).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
+                        .add(egui::Button::new(RichText::new(m.strings.t("tr.add_ec211f")).color(crate::ui::theme::contrast_on(crate::ui::theme::current(ui.ctx()).accent))).fill(crate::ui::theme::current(ui.ctx()).accent))
                         .clicked()
                     {
                         add_port = true;

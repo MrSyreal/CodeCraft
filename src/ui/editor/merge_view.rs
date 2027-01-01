@@ -22,7 +22,7 @@ pub(super) fn render_merge_view(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
     egui::Window::new(format!(
         "{} ({})",
-        m.strings.tr("3-Way Merge View", "3-Wege-Merge-Ansicht"),
+        m.strings.t("tr.3_way_merge_view_7c99bb"),
         conflicts.len()
     ))
     .collapsible(false)
@@ -31,21 +31,18 @@ pub(super) fn render_merge_view(ctx: &egui::Context, m: &mut CodeCraftModel) {
     .open(&mut open)
     .show(ctx, |ui| {
         if conflicts.is_empty() {
-            ui.label(m.strings.tr(
-                "No merge conflicts in active file.",
-                "Keine Merge-Konflikte in der aktiven Datei.",
-            ));
+            ui.label(m.strings.t("tr.no_merge_conflicts_in_active_file_39de46"));
             return;
         }
         ui.horizontal(|ui| {
-            ui.label(RichText::new(m.strings.tr("Resolve all:", "Alle auflösen:")).strong().size(11.5));
-            if ui.small_button(m.strings.tr("All Current", "Alle Current")).clicked() {
+            ui.label(RichText::new(m.strings.t("tr.resolve_all_35e029")).strong().size(11.5));
+            if ui.small_button(m.strings.t("tr.all_current_893134")).clicked() {
                 resolve_all = Some(ConflictChoice::Current);
             }
-            if ui.small_button(m.strings.tr("All Incoming", "Alle Incoming")).clicked() {
+            if ui.small_button(m.strings.t("tr.all_incoming_c7b1aa")).clicked() {
                 resolve_all = Some(ConflictChoice::Incoming);
             }
-            if ui.small_button(m.strings.tr("All Both", "Alle Beide")).clicked() {
+            if ui.small_button(m.strings.t("tr.all_both_736927")).clicked() {
                 resolve_all = Some(ConflictChoice::Both);
             }
         });
@@ -65,7 +62,7 @@ pub(super) fn render_merge_view(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if ui.small_button("Incoming").clicked() {
                         resolve_one = Some((idx, ConflictChoice::Incoming));
                     }
-                    if ui.small_button(m.strings.tr("Both", "Beide")).clicked() {
+                    if ui.small_button(m.strings.t("tr.both_130c5b")).clicked() {
                         resolve_one = Some((idx, ConflictChoice::Both));
                     }
                 });

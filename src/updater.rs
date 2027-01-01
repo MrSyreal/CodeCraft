@@ -136,7 +136,7 @@ pub fn poll_and_render(ctx: &egui::Context, m: &mut crate::model::CodeCraftModel
     let mut dismiss = false;
     let mut open_url: Option<String> = None;
     let latest_clone = m.updater.latest.clone();
-    egui::Window::new(m.strings.tr("Update Available", "Update verfügbar"))
+    egui::Window::new(m.strings.t("tr.update_available_8bd769"))
         .collapsible(false)
         .default_width(440.0)
         .anchor(egui::Align2::CENTER_TOP, [0.0, 96.0])

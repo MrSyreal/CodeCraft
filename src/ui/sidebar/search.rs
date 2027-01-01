@@ -8,9 +8,9 @@ use crate::model::CodeCraftModel;
 pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.set_max_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(m.strings.tr("Search", "Suchen")).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright).strong());
+                        ui.label(RichText::new(m.strings.t("tr.search_133484")).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright).strong());
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.small_button("✕").on_hover_text(m.strings.tr("Clear search", "Suche leeren")).clicked() {
+                            if ui.small_button("✕").on_hover_text(m.strings.t("tr.clear_search_998338")).clicked() {
                                 m.search.clear();
                             }
                             if ui.small_button("↻").on_hover_text("Aktualisieren").clicked() {
@@ -30,12 +30,12 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         }
                         let resp = ui.add_sized(
                             [(panel_w - 118.0).max(40.0), 22.0],
-                            egui::TextEdit::singleline(&mut m.search.query).hint_text(m.strings.tr("Search", "Suchen")),
+                            egui::TextEdit::singleline(&mut m.search.query).hint_text(m.strings.t("tr.search_133484")),
                         );
                         if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                             m.search.run_workspace(m.workspace_root.as_deref());
                         }
-                        if ui.selectable_label(m.search.match_case, "Aa").on_hover_text(m.strings.tr("Match Case", "Groß-/Kleinschreibung beachten")).clicked() {
+                        if ui.selectable_label(m.search.match_case, "Aa").on_hover_text(m.strings.t("tr.match_case_c94947")).clicked() {
                             m.search.match_case = !m.search.match_case;
                             m.search.run_workspace(m.workspace_root.as_deref());
                         }
@@ -43,7 +43,7 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                             m.search.whole_word = !m.search.whole_word;
                             m.search.run_workspace(m.workspace_root.as_deref());
                         }
-                        if ui.selectable_label(m.search.use_regex, ".*").on_hover_text(m.strings.tr("Use Regular Expression", "Regulärer Ausdruck")).clicked() {
+                        if ui.selectable_label(m.search.use_regex, ".*").on_hover_text(m.strings.t("tr.use_regular_expression_2f04f3")).clicked() {
                             m.search.use_regex = !m.search.use_regex;
                             m.search.run_workspace(m.workspace_root.as_deref());
                         }
@@ -73,13 +73,13 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         });
                     });
                     if m.search.show_details {
-                        ui.label(RichText::new(m.strings.tr("Files to include:", "Dateien einschließen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                        ui.label(RichText::new(m.strings.t("tr.files_to_include_ee0d05")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         let glob_w = (panel_w - 4.0).max(40.0);
                         ui.add_sized(
                             [glob_w, 20.0],
                             egui::TextEdit::singleline(&mut m.search.include_glob).hint_text("z. B. *.rs, *.toml"),
                         );
-                        ui.label(RichText::new(m.strings.tr("Files to exclude:", "Dateien ausschließen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                        ui.label(RichText::new(m.strings.t("tr.files_to_exclude_986108")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                         ui.add_sized(
                             [glob_w, 20.0],
                             egui::TextEdit::singleline(&mut m.search.exclude_glob).hint_text("target, node_modules, .git"),
@@ -93,14 +93,14 @@ pub(super) fn render_search(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                         ui.add(
                             egui::Label::new(
                                 RichText::new(
-                                    m.strings.tr("You have not opened or specified a folder. Only open files are currently searched.", "Sie haben keinen Ordner geöffnet oder angegeben. Derzeit werden nur geöffnete Dateien durchsucht."),
+                                    m.strings.t("tr.you_have_not_opened_or_specified_a_folder_only_ope_ae2451"),
                                 )
                                 .size(11.5)
                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             )
                             .wrap(),
                         );
-                        if ui.link(m.strings.tr("Open Folder", "Ordner öffnen")).clicked() {
+                        if ui.link(m.strings.t("tr.open_folder_49f989")).clicked() {
                             controller::execute_command(m, Command::OpenFolder, ctx);
                         }
                     }

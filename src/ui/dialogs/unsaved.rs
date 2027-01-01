@@ -10,15 +10,15 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .and_then(|p| p.file_name())
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_else(|| "Unbenannt".into());
-        egui::Window::new(m.strings.tr("Unsaved Changes", "Ungespeicherte Änderungen"))
+        egui::Window::new(m.strings.t("tr.unsaved_changes_86fb03"))
             .open(&mut keep_open)
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
             .show(ctx, |ui| {
                 ui.add_space(4.0);
-                ui.label(RichText::new(format!("'{}' {}.", tab_title, m.strings.tr("has unsaved changes", "hat ungespeicherte Änderungen"))).size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
-                ui.label(RichText::new(m.strings.tr("Do you want to save the file before closing?", "Möchtest du die Datei vor dem Schließen speichern?")).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                ui.label(RichText::new(format!("'{}' {}.", tab_title, m.strings.t("tr.has_unsaved_changes_146ea0"))).size(13.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
+                ui.label(RichText::new(m.strings.t("tr.do_you_want_to_save_the_file_before_closing_11a516")).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     if ui.button(m.strings.save_and_close()).clicked() {

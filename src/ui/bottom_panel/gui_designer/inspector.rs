@@ -206,8 +206,7 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         return;
     }
 
-    let is_de = m.strings.t("gui_designer.title") == "GUI-Designer";
-    let tips = suggest_improvements(&m.gui_designer.root, m.gui_designer.target, is_de);
+    let tips = suggest_improvements(&m.gui_designer.root, m.gui_designer.target, &m.strings);
     if !tips.is_empty() {
         egui::CollapsingHeader::new(format!("{t_tips} ({})", tips.len()))
             .default_open(false)

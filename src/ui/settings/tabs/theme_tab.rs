@@ -36,11 +36,8 @@ pub(super) fn render_custom_palette(
         shown += setting_card(
             ui,
             "theme.basePreset",
-            m.strings.tr("1. Choose Base Theme", "1. Basis-Design wählen"),
-            m.strings.tr(
-                "Switch instantly between built-in themes or activate your custom palette.",
-                "Wechsle sofort zwischen den eingebauten Designs oder aktiviere deine eigene Farbpalette.",
-            ),
+            m.strings.t("tr.1_choose_base_theme_61f7e4"),
+            m.strings.t("tr.switch_instantly_between_built_in_themes_or_activa_024741"),
             modified,
             false,
             &mut reset,
@@ -50,8 +47,8 @@ pub(super) fn render_custom_palette(
                         (ThemePreset::Dark, "🌙 CodeCraft Dark"),
                         (ThemePreset::Midnight, "🌌 Midnight Blue"),
                         (ThemePreset::HighContrast, "⚡ High Contrast"),
-                        (ThemePreset::Light, m.strings.tr("☀ Light", "☀ Hell")),
-                        (ThemePreset::Custom, m.strings.tr("🎨 Custom", "🎨 Eigenes Design")),
+                        (ThemePreset::Light, m.strings.t("tr.light_2eb756")),
+                        (ThemePreset::Custom, m.strings.t("tr.custom_78bb47")),
                     ] {
                         if ui.selectable_label(m.theme_preset == preset, label).clicked() {
                             chosen_preset = Some(preset);
@@ -61,16 +58,13 @@ pub(super) fn render_custom_palette(
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     if ui
-                        .button(m.strings.tr(
-                            "Use current theme as starting point for Custom",
-                            "Aktuelles Design als Vorlage für Eigenes Design übernehmen",
-                        ))
+                        .button(m.strings.t("tr.use_current_theme_as_starting_point_for_custom_e75cb2"))
                         .clicked()
                     {
                         copy_to_custom = true;
                     }
                     if ui
-                        .button(m.strings.tr("Reset to Dark Default", "Auf Standard zurücksetzen"))
+                        .button(m.strings.t("tr.reset_to_dark_default_ae0cf3"))
                         .clicked()
                     {
                         reset_dark = true;
@@ -106,11 +100,8 @@ pub(super) fn render_custom_palette(
         shown += setting_card(
             ui,
             "theme.quickAccent",
-            m.strings.tr("2. Quick Accent Color", "2. Schnellwahl Akzentfarbe"),
-            m.strings.tr(
-                "Click a swatch to immediately update buttons, active tabs, and highlights.",
-                "Klicke auf einen Farbtupfer, um Buttons, aktive Tabs und Hervorhebungen sofort anzupassen.",
-            ),
+            m.strings.t("tr.2_quick_accent_color_a13bda"),
+            m.strings.t("tr.click_a_swatch_to_immediately_update_buttons_activ_e65fa5"),
             modified,
             false,
             &mut reset,
@@ -173,11 +164,8 @@ pub(super) fn render_custom_palette(
         shown += setting_card(
             ui,
             "theme.customAreas",
-            m.strings.tr("3. Customize Areas", "3. Einzelne Bereiche anpassen"),
-            m.strings.tr(
-                "Fine-tune backgrounds, borders, and text colors. Changes apply live.",
-                "Passe Hintergründe, Rahmen und Textfarben fein an. Änderungen werden live sichtbar.",
-            ),
+            m.strings.t("tr.3_customize_areas_f61628"),
+            m.strings.t("tr.fine_tune_backgrounds_borders_and_text_colors_chan_bb44ef"),
             modified,
             false,
             &mut reset,
@@ -186,35 +174,35 @@ pub(super) fn render_custom_palette(
                     .num_columns(2)
                     .spacing([18.0, 8.0])
                     .show(ui, |ui| {
-                        ui.label(m.strings.tr("Sidebars, Menus & Top Bar", "Sidebars, Menüs & Kopfleiste"));
+                        ui.label(m.strings.t("tr.sidebars_menus_top_bar_f08454"));
                         changed |= ui.color_edit_button_srgb(&mut ct.bg_chrome).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Editor & Terminal Background", "Editor- & Terminal-Hintergrund"));
+                        ui.label(m.strings.t("tr.editor_terminal_background_7a3575"));
                         changed |= ui.color_edit_button_srgb(&mut ct.bg_editor).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Inputs & Buttons", "Eingabefelder & Buttons"));
+                        ui.label(m.strings.t("tr.inputs_buttons_538538"));
                         changed |= ui.color_edit_button_srgb(&mut ct.bg_input).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Hover Highlight (Menus & Lists)", "Hover-Farbe (Menüs & Listen)"));
+                        ui.label(m.strings.t("tr.hover_highlight_menus_lists_7c149a"));
                         changed |= ui.color_edit_button_srgb(&mut ct.hover_bg).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Borders & Dividers", "Rahmen & Trennlinien"));
+                        ui.label(m.strings.t("tr.borders_dividers_a662a8"));
                         changed |= ui.color_edit_button_srgb(&mut ct.border).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Primary Text", "Haupttext"));
+                        ui.label(m.strings.t("tr.primary_text_ca8ca8"));
                         changed |= ui.color_edit_button_srgb(&mut ct.text_bright).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Secondary / Muted Text", "Sekundärer / Gedimmter Text"));
+                        ui.label(m.strings.t("tr.secondary_muted_text_c93b06"));
                         changed |= ui.color_edit_button_srgb(&mut ct.text_muted).changed();
                         ui.end_row();
 
-                        ui.label(m.strings.tr("Accent Color", "Akzentfarbe"));
+                        ui.label(m.strings.t("tr.accent_color_c2dff2"));
                         changed |= ui.color_edit_button_srgb(&mut ct.accent).changed();
                         ui.end_row();
                     });
@@ -222,10 +210,7 @@ pub(super) fn render_custom_palette(
                 changed |= ui
                     .checkbox(
                         &mut ct.is_light,
-                        m.strings.tr(
-                            "Light base mode (black text & light popups)",
-                            "Helles Basis-Design (schwarze Schrift & helle Menüs)",
-                        ),
+                        m.strings.t("tr.light_base_mode_black_text_light_popups_390227"),
                     )
                     .changed();
             },
@@ -265,20 +250,17 @@ pub(super) fn render_custom_palette(
         shown += setting_card(
             ui,
             "theme.welcomeLogoColor",
-            m.strings.tr("4. Welcome Logo Color", "4. Logo-Farbe (Willkommensseite)"),
-            m.strings.tr(
-                "Keep the original CodeCraft blue, match your theme accent, or pick a custom color for the logo.",
-                "Originales CodeCraft-Blau behalten, die Theme-Akzentfarbe übernehmen oder eine eigene Farbe wählen.",
-            ),
+            m.strings.t("tr.4_welcome_logo_color_2b3b72"),
+            m.strings.t("tr.keep_the_original_codecraft_blue_match_your_theme__8dfe3b"),
             modified,
             false,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (mode, label) in [
-                        (LogoColorMode::Original, m.strings.tr("Original", "Original")),
-                        (LogoColorMode::Accent, m.strings.tr("Match Accent", "Akzentfarbe")),
-                        (LogoColorMode::Custom, m.strings.tr("Custom Color", "Eigene Farbe")),
+                        (LogoColorMode::Original, m.strings.t("tr.original_0a52da")),
+                        (LogoColorMode::Accent, m.strings.t("tr.match_accent_bf4e3e")),
+                        (LogoColorMode::Custom, m.strings.t("tr.custom_color_fc18f1")),
                     ] {
                         if ui.selectable_label(mode_cur == mode, label).clicked() {
                             mode_cur = mode;
@@ -292,13 +274,10 @@ pub(super) fn render_custom_palette(
                         .num_columns(2)
                         .spacing([12.0, 6.0])
                         .show(ui, |ui| {
-                            ui.label(m.strings.tr(
-                                "Logo Primary (Spider, \"Code\" & Subtitle):",
-                                "Logo-Hauptfarbe (Spinne, „Code“ & Untertitel):",
-                            ));
+                            ui.label(m.strings.t("tr.logo_primary_spider_code_subtitle_475584"));
                             logo_changed |= ui.color_edit_button_srgb(&mut sec_col).changed();
                             ui.end_row();
-                            ui.label(m.strings.tr("Logo Accent (\"Craft\"):", "Logo-Akzentfarbe („Craft“):"));
+                            ui.label(m.strings.t("tr.logo_accent_craft_8ef2e7"));
                             logo_changed |= ui.color_edit_button_srgb(&mut acc_col).changed();
                             ui.end_row();
                         });
@@ -333,20 +312,17 @@ pub(super) fn render_custom_palette(
         shown += setting_card(
             ui,
             "theme.appIconColor",
-            m.strings.tr("5. App Icon Color (Title Bar)", "5. App-Icon-Farbe (Titelleiste)"),
-            m.strings.tr(
-                "Keep the original icon colors, match your theme accent, or pick custom colors.",
-                "Originale Icon-Farben behalten, die Theme-Akzentfarbe übernehmen oder eigene Farben wählen.",
-            ),
+            m.strings.t("tr.5_app_icon_color_title_bar_2bc86f"),
+            m.strings.t("tr.keep_the_original_icon_colors_match_your_theme_acc_e7209e"),
             modified,
             false,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
                     for (mode, label) in [
-                        (LogoColorMode::Original, m.strings.tr("Original", "Original")),
-                        (LogoColorMode::Accent, m.strings.tr("Match Accent", "Akzentfarbe")),
-                        (LogoColorMode::Custom, m.strings.tr("Custom Color", "Eigene Farbe")),
+                        (LogoColorMode::Original, m.strings.t("tr.original_0a52da")),
+                        (LogoColorMode::Accent, m.strings.t("tr.match_accent_bf4e3e")),
+                        (LogoColorMode::Custom, m.strings.t("tr.custom_color_fc18f1")),
                     ] {
                         if ui.selectable_label(mode_cur == mode, label).clicked() {
                             mode_cur = mode;
@@ -360,10 +336,10 @@ pub(super) fn render_custom_palette(
                         .num_columns(2)
                         .spacing([12.0, 6.0])
                         .show(ui, |ui| {
-                            ui.label(m.strings.tr("Icon Accent (Main Color):", "Icon-Akzentfarbe (Hauptfarbe):"));
+                            ui.label(m.strings.t("tr.icon_accent_main_color_3d69e6"));
                             icon_changed |= ui.color_edit_button_srgb(&mut acc_col).changed();
                             ui.end_row();
-                            ui.label(m.strings.tr("Icon Primary (Outline & Details):", "Icon-Grundfarbe (Kontur & Details):"));
+                            ui.label(m.strings.t("tr.icon_primary_outline_details_1598bb"));
                             icon_changed |= ui.color_edit_button_srgb(&mut sec_col).changed();
                             ui.end_row();
                         });

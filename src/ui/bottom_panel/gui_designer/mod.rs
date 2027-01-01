@@ -56,13 +56,13 @@ fn apply_canvas_action(m: &mut CodeCraftModel, act: CanvasAction) {
     }
 }
 
-fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_de: bool, pal_muted: egui::Color32) {
+fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, strings: &crate::i18n::Strings, pal_muted: egui::Color32) {
     if !crate::ui::settings::live::gui_designer_live_preview() {
         ui.label(RichText::new(m.strings.t("gui_designer.preview_disabled")).color(pal_muted));
         return;
     }
-    canvas::render_format_bar(ui, m, is_de);
-    let (_, max_w) = viewport_info(m.gui_designer.viewport_preset, is_de);
+    canvas::render_format_bar(ui, m, strings);
+    let (_, max_w) = viewport_info(m.gui_designer.viewport_preset, strings);
     let live_edit = m.gui_designer.live_edit;
     let root_id = m.gui_designer.root.id;
     let ws_clone = m.workspace_root.clone();
@@ -71,7 +71,7 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_de: bool, p
     egui::ScrollArea::both().id_salt("gui_des_preview").show(ui, |ui| {
         if let Some(w) = max_w { ui.set_max_width(w); }
         if m.gui_designer.root.children.is_empty() {
-            let msg = if is_de {
+            let msg = if strings.lang == crate::i18n::Language::De {
                 "Leeres Fenster — Rechtsklick hier, Werkzeug wählen, Vorlage laden oder KI-Chat nutzen."
             } else {
                 "Blank canvas — right-click here, pick a widget, load a template, or ask the AI chat."
@@ -83,7 +83,7 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_de: bool, p
             resp.context_menu(|ui| {
                 if ui.button("+ Card").clicked() { canvas_act = Some(CanvasAction::AddCard(root_id)); ui.close_menu(); }
                 if ui.button("+ Button").clicked() { canvas_act = Some(CanvasAction::AddWidget(root_id, crate::gui_designer::GuiWidgetKind::Button)); ui.close_menu(); }
-                if ui.button(if is_de { "+ Textfeld" } else { "+ Input" }).clicked() { canvas_act = Some(CanvasAction::AddWidget(root_id, crate::gui_designer::GuiWidgetKind::TextEdit)); ui.close_menu(); }
+                if ui.button(strings.t("gui_designer.ui.input")).clicked() { canvas_act = Some(CanvasAction::AddWidget(root_id, crate::gui_designer::GuiWidgetKind::TextEdit)); ui.close_menu(); }
             });
         } else {
             let mut sel = m.gui_designer.selected_id;
@@ -95,7 +95,7 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_de: bool, p
                 editing_id: m.gui_designer.editing_id,
                 drag_source: drag_src,
                 live_edit,
-                is_de,
+                strings,
             };
             canvas::render_preview_node(ui, &mut m.gui_designer.root, &mut sel, &mut drag_src, &pctx, &mut canvas_act);
             if ui.input(|i| i.pointer.any_released()) { drag_src = None; }
@@ -111,8 +111,7 @@ fn render_preview_body(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_de: bool, p
 
 pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
     let pal = crate::ui::theme::current(ctx);
-    let t_title = m.strings.t("gui_designer.title");
-    let is_de = t_title == "GUI-Designer";
+    let strings = m.strings.clone();
     let t_tree = m.strings.t("gui_designer.layout_tree");
     let t_preview = m.strings.t("gui_designer.live_preview");
     let t_inspector = m.strings.t("gui_designer.inspector_output");
@@ -148,7 +147,7 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
     }
 
     let mut sync_click = false;
-    toolbar::render_toolbar(ui, ctx, m, is_de, &mut sync_click);
+    toolbar::render_toolbar(ui, ctx, m, &strings, &mut sync_click);
     if sync_click {
         sync_designer_to_editor(m, true);
         m.gui_designer.status_hint = t_updated.to_string();
@@ -159,7 +158,7 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
         toolbox::render_toolbox_body(ui, m);
     } else if m.gui_designer.toolbox_detached {
         let mut open = m.gui_designer.toolbox_detached;
-        egui::Window::new(if is_de { "Werkzeuge" } else { "Toolbox" })
+        egui::Window::new(strings.t("gui_designer.ui.toolbox"))
             .id(egui::Id::new("gui_des_float_toolbox"))
             .open(&mut open)
             .resizable(true)
@@ -184,8 +183,8 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
     let mut pending_action: Option<TreeAction> = None;
     let sel_id = m.gui_designer.selected_id;
     let filter_low = m.gui_designer.tree_filter.trim().to_ascii_lowercase();
-    let tip_detach = if is_de { "Fenster ablösen" } else { "Detach panel" };
-    let tip_hide = if is_de { "Fenster verstecken" } else { "Hide panel" };
+    let tip_detach = strings.t("gui_designer.ui.detach_panel");
+    let tip_hide = strings.t("gui_designer.ui.hide_panel");
 
     if !m.gui_designer.tree_hidden && !m.gui_designer.tree_detached {
         let tree_resp = egui::SidePanel::left("gui_des_tree_panel")
@@ -219,9 +218,9 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
     egui::CentralPanel::default().show_inside(ui, |ui| {
         panel_header(ui, t_preview, pal.accent, Some((tip_detach, &mut m.gui_designer.preview_detached)), None);
         if m.gui_designer.preview_detached {
-            ui.label(RichText::new(if is_de { "Live-Vorschau ist als eigenes Fenster abgelöst." } else { "Live preview is detached in a floating window." }).color(pal.text_muted));
+            ui.label(RichText::new(strings.t("gui_designer.ui.live_preview_is_detached_in_a_floating_window")).color(pal.text_muted));
         } else {
-            egui::Frame::group(ui.style()).show(ui, |ui| render_preview_body(ui, m, is_de, pal.text_muted));
+            egui::Frame::group(ui.style()).show(ui, |ui| render_preview_body(ui, m, &strings, pal.text_muted));
         }
     });
 
@@ -230,7 +229,7 @@ pub(super) fn render_gui_designer_tab(ui: &mut egui::Ui, ctx: &egui::Context, m:
     if m.gui_designer.preview_detached {
         let mut open = m.gui_designer.preview_detached;
         egui::Window::new(t_preview).id(egui::Id::new("gui_des_float_preview")).open(&mut open).resizable(true).default_size(egui::vec2(540.0, 380.0))
-            .show(ctx, |ui| render_preview_body(ui, m, is_de, pal.text_muted));
+            .show(ctx, |ui| render_preview_body(ui, m, &strings, pal.text_muted));
         m.gui_designer.preview_detached = open;
     }
     if m.gui_designer.tree_detached {

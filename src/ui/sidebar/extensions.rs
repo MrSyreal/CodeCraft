@@ -10,7 +10,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
                         ui.label(
-                            RichText::new(m.strings.tr("EXTENSIONS", "ERWEITERUNGEN"))
+                            RichText::new(m.strings.t("tr.extensions_161ad9"))
                                 .size(11.5)
                                 .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
@@ -20,7 +20,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                             let ext_menu_id = ui.make_persistent_id("cc_ext_more_menu");
                             let more_resp = crate::ui::theme::chrome_dots_button(
                                 ui,
-                                m.strings.tr("More Extension Actions", "Weitere Erweiterungs-Aktionen"),
+                                m.strings.t("tr.more_extension_actions_1f676f"),
                             );
                             if more_resp.clicked() {
                                 ui.memory_mut(|mem| mem.toggle_popup(ext_menu_id));
@@ -33,11 +33,11 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 |ui| {
                                     crate::ui::theme::chrome_popup_style(ui);
                                     ui.set_min_width(210.0);
-                                    if ui.button(m.strings.tr("Installed Plugins (@installed)", "Installierte Plugins (@installed)")).clicked() {
+                                    if ui.button(m.strings.t("tr.installed_plugins_installed_03a8ae")).clicked() {
                                         m.ext_search_query = "@installed".to_string();
                                         ui.memory_mut(|mem| mem.close_popup());
                                     }
-                                    if ui.button(m.strings.tr("Browse Open VSX (@popular)", "Open VSX durchsuchen (@popular)")).clicked() {
+                                    if ui.button(m.strings.t("tr.browse_open_vsx_popular_e1583b")).clicked() {
                                         if m.ext_search_query.trim().eq_ignore_ascii_case("@installed")
                                             || m.ext_search_query.trim().is_empty()
                                         {
@@ -56,7 +56,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                         ui.memory_mut(|mem| mem.close_popup());
                                     }
                                     ui.separator();
-                                    if ui.button(m.strings.tr("Open CodeCraft Documentation", "CodeCraft-Dokumentation öffnen")).clicked() {
+                                    if ui.button(m.strings.t("tr.open_codecraft_documentation_381619")).clicked() {
                                         m.show_docs_menu = !m.show_docs_menu;
                                         ui.memory_mut(|mem| mem.close_popup());
                                     }
@@ -64,7 +64,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                             );
                             if crate::ui::theme::chrome_plus_button(
                                 ui,
-                                m.strings.tr("Create local CodeCraft plugin", "Neues lokales CodeCraft-Plugin anlegen"),
+                                m.strings.t("tr.create_local_codecraft_plugin_44e75a"),
                             )
                             .clicked()
                             {
@@ -79,7 +79,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                 ui,
                                 "↻",
                                 false,
-                                m.strings.tr("Refresh", "Aktualisieren"),
+                                m.strings.t("tr.refresh_63a6a8"),
                             )
                             .clicked()
                             {
@@ -111,7 +111,7 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                         let r = ui.add(
                             egui::TextEdit::singleline(&mut m.ext_search_query)
                                 .id_source("ext_search_input")
-                                .hint_text(m.strings.tr("Search extensions (@...)", "Erweiterungen (@...)"))
+                                .hint_text(m.strings.t("tr.search_extensions_8f4bca"))
                                 .desired_width((panel_w - 98.0).max(40.0)),
                         );
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -266,9 +266,9 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                                     .inner_margin(egui::Margin::symmetric(8.0, 6.0))
                                     .show(ui, |ui| {
                                         let lbl = if ext.installed {
-                                            m.strings.tr("Uninstall", "Deinstallieren")
+                                            m.strings.t("tr.uninstall_a27dfe")
                                         } else {
-                                            m.strings.tr("Install", "Installieren")
+                                            m.strings.t("tr.install_349838")
                                         };
                                         let btn_fill = if ext.installed {
                                             Color32::from_rgb(55, 55, 58)
@@ -376,9 +376,9 @@ pub(super) fn render_extensions(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut 
                             if has_more && !m.extensions.is_empty() {
                                 ui.add_space(6.0);
                                 let btn_lbl = if m.ext_searching {
-                                    m.strings.tr("Loading more...", "Lade weitere...")
+                                    m.strings.t("tr.loading_more_e12083")
                                 } else {
-                                    m.strings.tr("Load more", "Mehr laden")
+                                    m.strings.t("tr.load_more_f6b5f3")
                                 };
                                 if ui
                                     .add_enabled(!m.ext_searching, egui::Button::new(btn_lbl))

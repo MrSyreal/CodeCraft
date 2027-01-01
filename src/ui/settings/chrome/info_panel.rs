@@ -25,7 +25,7 @@ pub(super) fn render_info_panel(
     let info: Option<SettingInfo> = ctx.data(|d| d.get_temp(focused_info_id()));
 
     ui.label(
-        RichText::new(m.strings.tr("Setting Details", "Einstellungs-Info"))
+        RichText::new(m.strings.t("tr.setting_details_1da43e"))
             .strong()
             .size(13.0)
             .color(pal.text_bright),
@@ -51,7 +51,7 @@ pub(super) fn render_info_panel(
                         });
                     if ui
                         .small_button("📋")
-                        .on_hover_text(m.strings.tr("Copy settings.json key", "settings.json-Key kopieren"))
+                        .on_hover_text(m.strings.t("tr.copy_settings_json_key_e26b12"))
                         .clicked()
                     {
                         ctx.copy_text(info.id.clone());
@@ -60,9 +60,9 @@ pub(super) fn render_info_panel(
                 ui.add_space(6.0);
 
                 let status_lbl = if info.modified {
-                    m.strings.tr("Status: Modified", "Status: Geändert")
+                    m.strings.t("tr.status_modified_e0eb9e")
                 } else {
-                    m.strings.tr("Status: Default", "Status: Standard")
+                    m.strings.t("tr.status_default_bb46a0")
                 };
                 ui.label(
                     RichText::new(status_lbl)
@@ -71,13 +71,13 @@ pub(super) fn render_info_panel(
                 );
                 ui.add_space(8.0);
 
-                let is_en = m.strings.tr("en", "de") == "en";
+                let is_en = m.strings.t("tr.en_9cfefe") == "en";
                 let (long_desc, hint) = setting_help_details(&info.id, is_en);
-                ui.label(RichText::new(m.strings.tr("Overview", "Kurzbeschreibung")).strong().size(11.5).color(pal.text_bright));
+                ui.label(RichText::new(m.strings.t("tr.overview_3b8782")).strong().size(11.5).color(pal.text_bright));
                 ui.add(egui::Label::new(RichText::new(&info.desc).size(11.5).color(pal.text_muted)).wrap());
                 ui.add_space(8.0);
 
-                ui.label(RichText::new(m.strings.tr("Explanation", "Erläuterung")).strong().size(11.5).color(pal.text_bright));
+                ui.label(RichText::new(m.strings.t("tr.explanation_b72ac1")).strong().size(11.5).color(pal.text_bright));
                 ui.add(egui::Label::new(RichText::new(long_desc).size(11.5).color(pal.text_bright)).wrap());
                 ui.add_space(10.0);
 
@@ -97,10 +97,7 @@ pub(super) fn render_info_panel(
                 ui.add_space(8.0);
                 ui.add(
                     egui::Label::new(
-                        RichText::new(m.strings.tr(
-                            "Hover or click any setting card in the center pane to see its settings.json key, detailed explanation, and effect.",
-                            "Bewege die Maus über eine Einstellungskarte oder klicke sie an, um den settings.json-Key, eine ausführliche Erläuterung und die Auswirkung zu sehen.",
-                        ))
+                        RichText::new(m.strings.t("tr.hover_or_click_any_setting_card_in_the_center_pane_e41d48"))
                         .size(11.5)
                         .color(pal.text_muted),
                     )

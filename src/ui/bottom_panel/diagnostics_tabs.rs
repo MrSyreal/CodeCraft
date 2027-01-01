@@ -3,7 +3,7 @@ use crate::diagnostics::DiagnosticSeverity;
 use crate::model::CodeCraftModel;
 
 pub(super) fn render_problems(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     m.lsp.poll();
     if m.build_diagnostics.poll() {
@@ -174,7 +174,7 @@ pub(super) fn render_output(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         if !m.build_diagnostics.last_command.is_empty() {
             ui.separator();
             let status_txt = if m.build_diagnostics.running {
-                m.strings.tr("running...", "läuft...").to_string()
+                m.strings.t("tr.running_1c1237").to_string()
             } else {
                 let code = m.build_diagnostics.exit_code.map(|c| c.to_string()).unwrap_or_else(|| "-".into());
                 let dur = m.build_diagnostics.last_duration_ms.map(|ms| format!(" ({} ms)", ms)).unwrap_or_default();

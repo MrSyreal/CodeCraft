@@ -35,11 +35,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "workbench.language",
-            m.strings.tr("Display Language", "Anzeigesprache"),
-            m.strings.tr(
-                "Controls the language of the CodeCraft user interface. Changes are applied immediately.",
-                "Steuert die Sprache der CodeCraft-Benutzeroberfläche. Änderungen werden sofort angewendet.",
-            ),
+            m.strings.t("tr.display_language_6823a5"),
+            m.strings.t("tr.controls_the_language_of_the_codecraft_user_interf_f3ddf4"),
             false,
             false,
             &mut reset,
@@ -78,19 +75,16 @@ pub(super) fn render(
         let current_label = match m.theme_preset {
             ThemePreset::Dark => "CodeCraft Dark",
             ThemePreset::Midnight => "Midnight Blue",
-            ThemePreset::HighContrast => m.strings.tr("High Contrast", "Hoher Kontrast"),
-            ThemePreset::Light => m.strings.tr("Light", "Hell"),
-            ThemePreset::Custom => m.strings.tr("Custom Palette", "Eigene Farbpalette"),
+            ThemePreset::HighContrast => m.strings.t("tr.high_contrast_f5afc1"),
+            ThemePreset::Light => m.strings.t("tr.light_9914a0"),
+            ThemePreset::Custom => m.strings.t("tr.custom_palette_57b182"),
         };
         let mut chosen_preset: Option<ThemePreset> = None;
         shown += setting_card(
             ui,
             "workbench.colorTheme",
-            m.strings.tr("Color Theme", "Farbdesign"),
-            m.strings.tr(
-                "Specifies the color theme used in the workbench and editor.",
-                "Legt das Farbdesign für Workbench und Editor fest.",
-            ),
+            m.strings.t("tr.color_theme_5f0328"),
+            m.strings.t("tr.specifies_the_color_theme_used_in_the_workbench_an_68bcaa"),
             modified,
             false,
             &mut reset,
@@ -103,12 +97,12 @@ pub(super) fn render(
                             (ThemePreset::Midnight, "Midnight Blue"),
                             (
                                 ThemePreset::HighContrast,
-                                m.strings.tr("High Contrast", "Hoher Kontrast"),
+                                m.strings.t("tr.high_contrast_f5afc1"),
                             ),
-                            (ThemePreset::Light, m.strings.tr("Light", "Hell")),
+                            (ThemePreset::Light, m.strings.t("tr.light_9914a0")),
                             (
                                 ThemePreset::Custom,
-                                m.strings.tr("Custom Palette", "Eigene Farbpalette"),
+                                m.strings.t("tr.custom_palette_57b182"),
                             ),
                         ] {
                             if ui
@@ -142,11 +136,8 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "workbench.layoutDensity",
-            m.strings.tr("Layout Density", "Layoutdichte"),
-            m.strings.tr(
-                "Switch between default and compact UI spacing.",
-                "Wechselt zwischen Standard- und kompakten Abständen.",
-            ),
+            m.strings.t("tr.layout_density_dcf451"),
+            m.strings.t("tr.switch_between_default_and_compact_ui_spacing_f58e3f"),
             modified,
             false,
             &mut reset,
@@ -155,7 +146,7 @@ pub(super) fn render(
                     if ui
                         .selectable_label(
                             m.layout_density == LayoutDensity::Default,
-                            m.strings.tr("Default", "Standard"),
+                            m.strings.t("tr.default_7a1920"),
                         )
                         .clicked()
                     {
@@ -164,7 +155,7 @@ pub(super) fn render(
                     if ui
                         .selectable_label(
                             m.layout_density == LayoutDensity::Compact,
-                            m.strings.tr("Compact", "Kompakt"),
+                            m.strings.t("tr.compact_b1fe2c"),
                         )
                         .clicked()
                     {
@@ -193,15 +184,12 @@ pub(super) fn render(
         let modified = !m.status_autocomplete;
         let lbl = m
             .strings
-            .tr("Enable autocomplete popup", "Autocomplete-Popup aktivieren");
+            .t("tr.enable_autocomplete_popup_5a6116");
         shown += setting_card(
             ui,
             "editor.autocompletePopup",
-            m.strings.tr("Autocomplete Popup", "Autocomplete-Popup"),
-            m.strings.tr(
-                "Show inline code completion suggestions while typing.",
-                "Zeigt beim Tippen automatisch Code-Vervollständigungen an.",
-            ),
+            m.strings.t("tr.autocomplete_popup_566efd"),
+            m.strings.t("tr.show_inline_code_completion_suggestions_while_typi_bfaed5"),
             modified,
             false,
             &mut reset,
@@ -228,17 +216,14 @@ pub(super) fn render(
         let mut font_size: f32 =
             ctx.data_mut(|d| *d.get_temp_mut_or(egui::Id::new("cc_font_size"), 13.5_f32));
         let modified = tab_size != 4 || (font_size - 13.5).abs() > 0.05;
-        let tab_lbl = m.strings.tr("Tab Size:", "Tab-Breite:");
-        let font_lbl = m.strings.tr("Font Size:", "Schriftgröße:");
+        let tab_lbl = m.strings.t("tr.tab_size_6b7e65");
+        let font_lbl = m.strings.t("tr.font_size_d2f526");
         shown += setting_card(
             ui,
             "editor.tabAndFontSize",
             m.strings
-                .tr("Tab Size & Font Size", "Tab-Breite & Schriftgröße"),
-            m.strings.tr(
-                "Number of spaces per tab and editor font size in pixels.",
-                "Anzahl Leerzeichen pro Tab sowie Schriftgröße im Editor in Pixeln.",
-            ),
+                .t("tr.tab_size_font_size_53c1a0"),
+            m.strings.t("tr.number_of_spaces_per_tab_and_editor_font_size_in_p_20fbf5"),
             modified,
             false,
             &mut reset,
@@ -280,16 +265,13 @@ pub(super) fn render(
         let modified = !auto_pairs || !smart_indent;
         let ap_lbl = m
             .strings
-            .tr("Auto Closing Brackets", "Klammern automatisch schließen");
-        let si_lbl = m.strings.tr("Smart Indent", "Intelligentes Einrücken");
+            .t("tr.auto_closing_brackets_678588");
+        let si_lbl = m.strings.t("tr.smart_indent_30c382");
         shown += setting_card(
             ui,
             "editor.autoPairsAndIndent",
-            m.strings.tr("Auto Closing Brackets & Smart Indent", "Klammern schließen & Smart Indent"),
-            m.strings.tr(
-                "Automatically close brackets/quotes and preserve indentation on new lines.",
-                "Schließt Klammern/Anführungszeichen automatisch und erhält die Einrückung bei neuen Zeilen.",
-            ),
+            m.strings.t("tr.auto_closing_brackets_smart_indent_24e77b"),
+            m.strings.t("tr.automatically_close_brackets_quotes_and_preserve_i_6cd299"),
             modified,
             false,
             &mut reset,

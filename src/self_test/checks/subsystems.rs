@@ -64,7 +64,7 @@ pub(super) fn run_subsystem_checks(cases: &mut Vec<TestCaseResult>) {
             let labels_ok = !strings.close().is_empty()
                 && !strings.cancel().is_empty()
                 && !strings.reject().is_empty()
-                && !strings.tr("Hello", "Hallo").is_empty();
+                && !strings.t("tr.hello_8b1a99").is_empty();
 
             if let Some(hit) = py_hit {
                 if labels_ok {

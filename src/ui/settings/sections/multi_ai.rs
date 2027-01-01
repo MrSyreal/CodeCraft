@@ -152,7 +152,7 @@ pub(super) fn render(
         let lbl_adv_inst = m.strings.t("settings.multi_ai.advisor_install").to_string();
         let lbl_adv_scan = m.strings.t("settings.multi_ai.advisor_rescan").to_string();
         let lbl_adv_ok = m.strings.t("settings.multi_ai.advisor_all_good").to_string();
-        let is_en = m.strings.tr("en", "de") == "en";
+        let is_en = m.strings.t("tr.en_9cfefe") == "en";
 
         shown += setting_card(
             ui,

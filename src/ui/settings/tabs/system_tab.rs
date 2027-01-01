@@ -51,25 +51,19 @@ fn render_features(
             ui,
             "features.diagnosticsAndSnippets",
             m.strings
-                .tr("Diagnostics & Snippets", "Diagnose & Codeausschnitte"),
-            m.strings.tr(
-                "Control inline error hints and edit your user snippets.",
-                "Steuert Inline-Fehlerhinweise und öffnet deine Benutzer-Snippets.",
-            ),
+                .t("tr.diagnostics_snippets_798633"),
+            m.strings.t("tr.control_inline_error_hints_and_edit_your_user_snip_b6e6a4"),
             !inline_err,
             false,
             &mut reset,
             |ui| {
                 ui.checkbox(
                     &mut inline_err,
-                    m.strings.tr("Inline Error Lens", "Inline-Fehleranzeige"),
+                    m.strings.t("tr.inline_error_lens_c24a22"),
                 );
                 ui.add_space(6.0);
                 if ui
-                    .button(m.strings.tr(
-                        "Open User Snippets (snippets.json)",
-                        "Benutzer-Snippets öffnen (snippets.json)",
-                    ))
+                    .button(m.strings.t("tr.open_user_snippets_snippets_json_ce0370"))
                     .clicked()
                 {
                     open_snippets = true;
@@ -117,20 +111,17 @@ fn render_application(
         shown += setting_card(
             ui,
             "application.syncAndUpdates",
-            m.strings.tr("Settings Sync & Updates", "Einstellungssynchronisierung & Updates"),
-            m.strings.tr(
-                "Export/import your local configuration bundle or check for new releases.",
-                "Exportiert/importiert dein lokales Konfigurationspaket oder sucht nach neuen Releases.",
-            ),
+            m.strings.t("tr.settings_sync_updates_8dfef8"),
+            m.strings.t("tr.export_import_your_local_configuration_bundle_or_c_afb8d8"),
             false,
             false,
             &mut reset,
             |ui| {
                 ui.horizontal(|ui| {
-                    if ui.button(m.strings.tr("Open Settings Sync...", "Settings Sync öffnen...")).clicked() {
+                    if ui.button(m.strings.t("tr.open_settings_sync_b5b71e")).clicked() {
                         open_sync = true;
                     }
-                    if ui.button(m.strings.tr("Check for Updates...", "Nach Updates suchen...")).clicked() {
+                    if ui.button(m.strings.t("tr.check_for_updates_68876d")).clicked() {
                         check_updates = true;
                     }
                 });
@@ -150,10 +141,7 @@ fn render_application(
             controller::open_url_in_browser(m, "https://github.com/MrSyreal/CodeCraft/releases");
             m.status_message = m
                 .strings
-                .tr(
-                    "Current version: CodeCraft v0.2.4",
-                    "Aktuelle Version: CodeCraft v0.2.4",
-                )
+                .t("tr.current_version_codecraft_v0_2_4_ccbf44")
                 .into();
         }
         #[cfg(feature = "maintainer-qa")]
@@ -191,16 +179,13 @@ fn render_security(
         shown += setting_card(
             ui,
             "security.privacyInfo",
-            m.strings.tr("Privacy & Workspace Trust", "Datenschutz & Arbeitsbereich-Vertrauen"),
-            m.strings.tr(
-                "CodeCraft stores settings and sync bundles locally in ~/.config/codecraft/ with zero telemetry.",
-                "CodeCraft speichert Einstellungen und Sync-Pakete lokal in ~/.config/codecraft/ ohne Telemetrie.",
-            ),
+            m.strings.t("tr.privacy_workspace_trust_9c2061"),
+            m.strings.t("tr.codecraft_stores_settings_and_sync_bundles_locally_4a81ef"),
             false,
             false,
             &mut reset,
             |ui| {
-                if ui.button(m.strings.tr("Open Privacy Statement", "Datenschutzhinweis öffnen")).clicked() {
+                if ui.button(m.strings.t("tr.open_privacy_statement_e889de")).clicked() {
                     open_privacy = true;
                 }
             },
@@ -270,20 +255,17 @@ fn render_extensions(
         shown += setting_card(
             ui,
             "extensions.general",
-            m.strings.tr("Extensions (Open VSX & Local)", "Erweiterungen (Open VSX & Lokal)"),
-            m.strings.tr(
-                "Browse Open VSX extensions or reload local themes and snippets from ~/.codecraft/extensions/.",
-                "Durchsuche Open-VSX-Erweiterungen oder lade lokale Themes & Snippets aus ~/.codecraft/extensions/ neu.",
-            ),
+            m.strings.t("tr.extensions_open_vsx_local_085285"),
+            m.strings.t("tr.browse_open_vsx_extensions_or_reload_local_themes__6081d5"),
             false,
             false,
             &mut reset_ext,
             |ui| {
                 ui.horizontal(|ui| {
-                    if ui.button(m.strings.tr("Open Extensions Sidebar", "Erweiterungen-Sidebar öffnen")).clicked() {
+                    if ui.button(m.strings.t("tr.open_extensions_sidebar_4a1878")).clicked() {
                         open_sidebar = true;
                     }
-                    if ui.button(m.strings.tr("Reload Local Themes & Snippets", "Lokale Themes & Snippets neu laden")).clicked() {
+                    if ui.button(m.strings.t("tr.reload_local_themes_snippets_174750")).clicked() {
                         reload_local = true;
                     }
                 });
@@ -301,10 +283,7 @@ fn render_extensions(
             controller::load_local_themes_and_snippets(m);
             m.status_message = m
                 .strings
-                .tr(
-                    "Local extensions reloaded.",
-                    "Lokale Erweiterungen neu geladen.",
-                )
+                .t("tr.local_extensions_reloaded_9cf5b5")
                 .into();
         }
         ui.add_space(6.0);
@@ -324,18 +303,12 @@ fn render_extensions(
         setting_header(
             ui,
             m.strings
-                .tr("Installed Extensions", "Installierte Erweiterungen"),
-            m.strings.tr(
-                "Manage extensions currently installed locally or via Open VSX.",
-                "Verwalte lokal oder über Open VSX installierte Erweiterungen.",
-            ),
+                .t("tr.installed_extensions_0e0c33"),
+            m.strings.t("tr.manage_extensions_currently_installed_locally_or_v_742407"),
         );
         if installed_idx.is_empty() {
             ui.label(
-                egui::RichText::new(m.strings.tr(
-                    "No installed extensions loaded yet.",
-                    "Noch keine installierten Erweiterungen geladen.",
-                ))
+                egui::RichText::new(m.strings.t("tr.no_installed_extensions_loaded_yet_e36038"))
                 .size(11.5)
                 .color(pal.text_muted),
             );
@@ -376,7 +349,7 @@ fn render_extensions(
                                         .add(
                                             egui::Button::new(
                                                 egui::RichText::new(
-                                                    m.strings.tr("Uninstall", "Deinstallieren"),
+                                                    m.strings.t("tr.uninstall_a27dfe"),
                                                 )
                                                 .size(10.5)
                                                 .color(egui::Color32::WHITE),
@@ -402,21 +375,18 @@ fn render_extensions(
         maybe_scroll_anchor(ui, "ext_catalog");
         setting_header(
             ui,
-            m.strings.tr("Catalog / Open VSX", "Katalog / Open VSX"),
-            m.strings.tr(
-                "Extensions loaded in the sidebar catalog (shared list, no duplicate state).",
-                "In der Sidebar geladene Katalog-Erweiterungen (gemeinsame Liste ohne doppelten State).",
-            ),
+            m.strings.t("tr.catalog_open_vsx_8ff72e"),
+            m.strings.t("tr.extensions_loaded_in_the_sidebar_catalog_shared_li_7e43e4"),
         );
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut m.ext_search_query).hint_text(
                     m.strings
-                        .tr("Filter extensions...", "Erweiterungen filtern..."),
+                        .t("tr.filter_extensions_a4f84f"),
                 ),
             );
             if ui
-                .button(m.strings.tr("Search Open VSX", "Open VSX suchen"))
+                .button(m.strings.t("tr.search_open_vsx_bdaef7"))
                 .clicked()
             {
                 controller::search_openvsx(m);
@@ -481,9 +451,9 @@ fn render_extensions(
                                 egui::Layout::right_to_left(egui::Align::Center),
                                 |ui| {
                                     let lbl = if ext.installed {
-                                        m.strings.tr("Uninstall", "Deinstallieren")
+                                        m.strings.t("tr.uninstall_a27dfe")
                                     } else {
-                                        m.strings.tr("Install", "Installieren")
+                                        m.strings.t("tr.install_349838")
                                     };
                                     let fill = if ext.installed {
                                         egui::Color32::from_rgb(55, 55, 58)
@@ -517,7 +487,7 @@ fn render_extensions(
             if ui
                 .add_enabled(
                     !m.ext_searching,
-                    egui::Button::new(m.strings.tr("Load more", "Mehr laden")),
+                    egui::Button::new(m.strings.t("tr.load_more_f6b5f3")),
                 )
                 .clicked()
             {

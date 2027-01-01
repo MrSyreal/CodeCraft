@@ -116,7 +116,7 @@ pub(super) fn render_groups(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                                                                     if !syms.is_empty() {
                                                                         let menu_lbl = match cur_sym {
                                                                             Some(s) => format!("›  {} {}", s.kind, s.name),
-                                                                            None => format!("›  {}", m.strings.tr("Symbols", "Symbole")),
+                                                                            None => format!("›  {}", m.strings.t("tr.symbols_5214a8")),
                                                                         };
                                                                         ui.menu_button(RichText::new(menu_lbl).size(11.0).color(ACCENT_BLUE), |ui| {
                                                                             egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {

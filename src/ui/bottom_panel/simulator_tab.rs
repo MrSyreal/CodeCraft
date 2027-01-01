@@ -20,9 +20,9 @@ pub(super) fn render_simulator_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
 
     ui.horizontal_wrapped(|ui| {
         let run_lbl = if m.simulator.running {
-            m.strings.tr("⏳ Running...", "⏳ Simuliert...")
+            m.strings.t("tr.running_5d6221")
         } else {
-            m.strings.tr("▶ Simulate", "▶ Simulieren")
+            m.strings.t("tr.simulate_49e59f")
         };
         if ui
             .add_enabled(!m.simulator.running && active_info.is_some(), egui::Button::new(run_lbl))
@@ -34,29 +34,29 @@ pub(super) fn render_simulator_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
         }
 
         ui.separator();
-        ui.label(RichText::new(format!("{} {}", m.strings.tr("Lang:", "Sprache:"), detected_lang)).monospace().size(11.5).color(pal.accent));
+        ui.label(RichText::new(format!("{} {}", m.strings.t("tr.lang_a87ff7"), detected_lang)).monospace().size(11.5).color(pal.accent));
         ui.separator();
 
         egui::ComboBox::from_id_salt("sim_mode_combo")
             .selected_text(match m.simulator.mode {
-                SimMode::Auto => m.strings.tr("Auto (Sandbox → AI)", "Auto (Sandbox → KI)"),
-                SimMode::SandboxOnly => m.strings.tr("Sandbox only", "Nur Sandbox"),
-                SimMode::AiTraceOnly => m.strings.tr("AI Trace / Dry-Run", "KI-Trace / Dry-Run"),
+                SimMode::Auto => m.strings.t("tr.auto_sandbox_ai_b01b2b"),
+                SimMode::SandboxOnly => m.strings.t("tr.sandbox_only_582bc5"),
+                SimMode::AiTraceOnly => m.strings.t("tr.ai_trace_dry_run_2317ac"),
             })
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut m.simulator.mode, SimMode::Auto, m.strings.tr("Auto (Sandbox → AI)", "Auto (Sandbox → KI)"));
-                ui.selectable_value(&mut m.simulator.mode, SimMode::SandboxOnly, m.strings.tr("Sandbox only", "Nur Sandbox"));
-                ui.selectable_value(&mut m.simulator.mode, SimMode::AiTraceOnly, m.strings.tr("AI Trace / Dry-Run", "KI-Trace / Dry-Run"));
+                ui.selectable_value(&mut m.simulator.mode, SimMode::Auto, m.strings.t("tr.auto_sandbox_ai_b01b2b"));
+                ui.selectable_value(&mut m.simulator.mode, SimMode::SandboxOnly, m.strings.t("tr.sandbox_only_582bc5"));
+                ui.selectable_value(&mut m.simulator.mode, SimMode::AiTraceOnly, m.strings.t("tr.ai_trace_dry_run_2317ac"));
             });
 
-        ui.label(m.strings.tr("Timeout:", "Timeout:"));
+        ui.label(m.strings.t("tr.timeout_d49337"));
         ui.add(egui::DragValue::new(&mut m.simulator.timeout_secs).range(1..=30).suffix(" s"));
 
         ui.label("stdin:");
         ui.add(
             egui::TextEdit::singleline(&mut m.simulator.stdin_input)
                 .desired_width(140.0)
-                .hint_text(m.strings.tr("Optional input...", "Optionale Eingabe...")),
+                .hint_text(m.strings.t("tr.optional_input_68de33")),
         );
     });
 
@@ -68,10 +68,7 @@ pub(super) fn render_simulator_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
         .show(ui, |ui| {
             let Some(res) = m.simulator.last_result.clone() else {
                 ui.label(
-                    RichText::new(m.strings.tr(
-                        "Click '▶ Simulate' to run the active file in an isolated sandbox, validate its structure, or run an AI dry-run trace for any of the 91 languages.",
-                        "Klicke auf „▶ Simulieren“, um die aktive Datei isoliert in der Sandbox auszuführen, strukturell zu prüfen oder per KI-Trace für alle 91 Sprachen zu simulieren.",
-                    ))
+                    RichText::new(m.strings.t("tr.click_simulate_to_run_the_active_file_in_an_isolat_d13a8b"))
                     .color(pal.text_muted),
                 );
                 return;
@@ -96,12 +93,12 @@ pub(super) fn render_simulator_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
                 }
                 if let Some(prompt) = &res.ai_prompt {
                     let tip = match active_profile.as_ref() {
-                        Some(p) if p.is_ready() => format!("{} ({})", m.strings.tr("Run directly via", "Direkt ausführen über"), p.model),
-                        _ => m.strings.tr("No ready LLM profile configured.", "Kein bereites LLM-Profil konfiguriert.").to_string(),
+                        Some(p) if p.is_ready() => format!("{} ({})", m.strings.t("tr.run_directly_via_80a0ad"), p.model),
+                        _ => m.strings.t("tr.no_ready_llm_profile_configured_a15a49").to_string(),
                     };
                     ui.add_enabled_ui(!m.simulator.running && profile_ready, |ui| {
                         if ui
-                            .small_button(m.strings.tr("⚡ Run AI Trace", "⚡ KI-Trace direkt"))
+                            .small_button(m.strings.t("tr.run_ai_trace_f4748e"))
                             .on_hover_text(tip)
                             .clicked()
                         {
@@ -115,17 +112,14 @@ pub(super) fn render_simulator_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &m
                             }
                         }
                     });
-                    if ui.small_button(m.strings.tr("✨ Simulate in AI Chat", "✨ In KI-Chat simulieren")).clicked() {
+                    if ui.small_button(m.strings.t("tr.simulate_in_ai_chat_f0ec3a")).clicked() {
                         m.show_right_chat = true;
                         m.chat_input = prompt.clone();
-                        m.status_message = m.strings.tr(
-                            "Simulation prompt prepared in AI Chat — press Enter to run trace.",
-                            "Simulations-Prompt im KI-Chat vorbereitet — Enter drücken für Trace.",
-                        ).to_string();
+                        m.status_message = m.strings.t("tr.simulation_prompt_prepared_in_ai_chat_press_enter__9e76bd").to_string();
                     }
                 }
                 if let Some(hint) = &res.install_hint {
-                    if ui.small_button(m.strings.tr("📋 Copy install cmd", "📋 Install-Befehl kopieren")).clicked() {
+                    if ui.small_button(m.strings.t("tr.copy_install_cmd_ef7095")).clicked() {
                         ctx.copy_text(hint.clone());
                         m.status_message = format!("Kopiert: {}", hint);
                     }

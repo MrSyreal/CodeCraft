@@ -160,7 +160,7 @@ fn collect_stats(
     }
 }
 
-pub fn suggest_improvements(root: &GuiNode, target: GuiTarget, is_de: bool) -> Vec<String> {
+pub fn suggest_improvements(root: &GuiNode, target: GuiTarget, strings: &crate::i18n::Strings) -> Vec<String> {
     let mut out = Vec::new();
     let mut vars = HashSet::new();
     let (mut dup_vars, mut empty_container, mut has_input, mut has_button, mut empty_table) =
@@ -168,46 +168,22 @@ pub fn suggest_improvements(root: &GuiNode, target: GuiTarget, is_de: bool) -> V
     collect_stats(root, &mut vars, &mut dup_vars, &mut empty_container, &mut has_input, &mut has_button, &mut empty_table);
 
     if has_input && !has_button && target != GuiTarget::DocRtf {
-        out.push(if is_de {
-            "Eingabefelder erkannt, aber noch kein Button zum Absenden/Ausführen."
-        } else {
-            "Input fields detected, but no submit/action button yet."
-        }.into());
+        out.push(strings.t("gui_designer.tip.input_no_button").into());
     }
     if dup_vars {
-        out.push(if is_de {
-            "Doppelte Variablennamen gefunden — eindeutige Namen vermeiden Code-Konflikte."
-        } else {
-            "Duplicate variable names found — unique names avoid code conflicts."
-        }.into());
+        out.push(strings.t("gui_designer.tip.duplicate_vars").into());
     }
     if empty_container {
-        out.push(if is_de {
-            "Leerer Zeilen-/Spalten-Container vorhanden — Widgets hinzufügen oder entfernen."
-        } else {
-            "Empty row/column container present — add widgets or remove it."
-        }.into());
+        out.push(strings.t("gui_designer.tip.empty_container").into());
     }
     if empty_table {
-        out.push(if is_de {
-            "Tabelle hat leere Kopf- oder Datenzeilen."
-        } else {
-            "Table has empty headers or rows."
-        }.into());
+        out.push(strings.t("gui_designer.tip.empty_table").into());
     }
     if target == GuiTarget::PhpCgi && root.extra_attr.trim().is_empty() {
-        out.push(if is_de {
-            "Tipp für PHP/CGI: Setze im Root-Knoten (Tab ⚡) einen action-Pfad (z. B. /submit.php)."
-        } else {
-            "Tip for PHP/CGI: Set an action path on the root node (⚡ tab), e.g. /submit.php."
-        }.into());
+        out.push(strings.t("gui_designer.tip.phpcgi_action").into());
     }
     if target == GuiTarget::DocRtf && has_button {
-        out.push(if is_de {
-            "Hinweis für Word/RTF: Buttons werden im Dokument als hervorgehobener Hinweis-Block exportiert."
-        } else {
-            "Note for Word/RTF: Buttons are exported as highlighted callout blocks in documents."
-        }.into());
+        out.push(strings.t("gui_designer.tip.docrtf_callout").into());
     }
     out
 }

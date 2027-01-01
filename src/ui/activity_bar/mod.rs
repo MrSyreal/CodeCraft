@@ -88,13 +88,13 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
         .show(ctx, |ui| {
             ui.vertical_centered(|ui| {
                 for (mode, tip) in [
-                    (SidebarMode::Explorer, m.strings.tr("Explorer", "Explorer")),
-                    (SidebarMode::Search, m.strings.tr("Search", "Suchen")),
+                    (SidebarMode::Explorer, m.strings.t("tr.explorer_94fbbf")),
+                    (SidebarMode::Search, m.strings.t("tr.search_133484")),
                     (SidebarMode::Git, "Git"),
-                    (SidebarMode::Debug, m.strings.tr("Debug", "Debuggen")),
-                    (SidebarMode::Extensions, m.strings.tr("Extensions (Open VSX)", "Erweiterungen (Open VSX)")),
-                    (SidebarMode::Testing, m.strings.tr("Testing", "Testen")),
-                    (SidebarMode::Database, m.strings.tr("Databases", "Datenbanken")),
+                    (SidebarMode::Debug, m.strings.t("tr.debug_a60390")),
+                    (SidebarMode::Extensions, m.strings.t("tr.extensions_open_vsx_a23409")),
+                    (SidebarMode::Testing, m.strings.t("tr.testing_fa6a5a")),
+                    (SidebarMode::Database, m.strings.t("tr.databases_ea2ef9")),
                 ] {
                     let active = m.show_left_sidebar && m.sidebar_mode == mode;
                     if activity_icon(ui, mode, active, tip) {

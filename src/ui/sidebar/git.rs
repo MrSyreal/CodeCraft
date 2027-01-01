@@ -25,7 +25,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                             ui.add(
                                 egui::Label::new(
                                     RichText::new(
-                                        m.strings.tr("To use Git features, you can open a folder with a Git repository or clone a repository from a URL.", "Um Git-Features zu verwenden, können Sie einen Ordner mit einem Git-Repository öffnen oder ein Repository aus einer URL klonen."),
+                                        m.strings.t("tr.to_use_git_features_you_can_open_a_folder_with_a_g_7e5d0c"),
                                     )
                                     .size(12.0)
                                     .color(crate::ui::theme::current(ui.ctx()).text_bright),
@@ -36,7 +36,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                             if ui
                                 .add_sized(
                                     [ui.available_width(), 30.0],
-                                    egui::Button::new(RichText::new(m.strings.tr("Open Folder", "Ordner öffnen")).color(Color32::WHITE))
+                                    egui::Button::new(RichText::new(m.strings.t("tr.open_folder_49f989")).color(Color32::WHITE))
                                         .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
@@ -47,7 +47,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                             if ui
                                 .add_sized(
                                     [ui.available_width(), 30.0],
-                                    egui::Button::new(RichText::new(m.strings.tr("Clone Repository", "Repository klonen")).color(Color32::WHITE))
+                                    egui::Button::new(RichText::new(m.strings.t("tr.clone_repository_e1256b")).color(Color32::WHITE))
                                         .fill(crate::ui::theme::current(ui.ctx()).accent),
                                 )
                                 .clicked()
@@ -60,7 +60,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                         Some(ws) if !m.git.is_repo => {
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(m.strings.tr("This folder is not a Git repository yet.", "Dieser Ordner ist noch kein Git-Repository."))
+                                    RichText::new(m.strings.t("tr.this_folder_is_not_a_git_repository_yet_e9ce5e"))
                                         .size(12.0)
                                         .color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
@@ -81,7 +81,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                             if ui
                                 .add_sized(
                                     [ui.available_width(), 28.0],
-                                    egui::Button::new(m.strings.tr("Clone Repository", "Repository klonen")),
+                                    egui::Button::new(m.strings.t("tr.clone_repository_e1256b")),
                                 )
                                 .clicked()
                             {
@@ -144,7 +144,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 {
                                     m.git.commit(&ws);
                                 }
-                                if ui.small_button("Pull").on_hover_text(m.strings.tr("Pull changes", "Änderungen abrufen")).clicked() {
+                                if ui.small_button("Pull").on_hover_text(m.strings.t("tr.pull_changes_ec26d7")).clicked() {
                                     m.git.pull(&ws);
                                 }
                                 if ui.small_button("Push").on_hover_text("Commits hochladen").clicked() {
@@ -209,7 +209,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                 // Nicht bereitgestellte Änderungen (Changes)
                                 ui.horizontal(|ui| {
                                     ui.label(
-                                        RichText::new(format!("{} ({})", m.strings.tr("Changes", "Änderungen"), m.git.unstaged_changes.len()))
+                                        RichText::new(format!("{} ({})", m.strings.t("tr.changes_c112bb"), m.git.unstaged_changes.len()))
                                             .size(11.5)
                                             .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                             .strong(),
@@ -232,7 +232,7 @@ pub(super) fn render_git(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCra
                                         if ui.small_button("+").on_hover_text("Stagen").clicked() {
                                             m.git.stage_file(&ws, &ch.path);
                                         }
-                                        if ui.small_button("↺").on_hover_text(m.strings.tr("Discard changes", "Änderung verwerfen")).clicked() {
+                                        if ui.small_button("↺").on_hover_text(m.strings.t("tr.discard_changes_98313f")).clicked() {
                                             m.git.discard_file(&ws, &ch.path);
                                         }
                                     });

@@ -28,12 +28,12 @@ pub(super) fn render(
 let ollama_installed = ollama::is_binary_installed_cached(ctx, "ollama");
 
 if !ollama_installed {
-    ui.label(RichText::new(m.strings.tr("Ollama is not installed on this system yet.", "Ollama ist auf diesem System noch nicht installiert.")).color(theme.text_bright));
+    ui.label(RichText::new(m.strings.t("tr.ollama_is_not_installed_on_this_system_yet_c231e5")).color(theme.text_bright));
     ui.add_space(6.0);
     if ui
         .add(
             egui::Button::new(
-                RichText::new(m.strings.tr("⬇ Install Ollama now", "⬇ Ollama jetzt installieren"))
+                RichText::new(m.strings.t("tr.install_ollama_now_d49c86"))
                     .color(crate::ui::theme::contrast_on(theme.accent)),
             )
             .fill(theme.accent),
@@ -44,14 +44,14 @@ if !ollama_installed {
     }
 } else {
     ui.horizontal(|ui| {
-        ui.label(RichText::new(m.strings.tr("[OK] Ollama installed", "[OK] Ollama installiert")).strong().color(Color32::from_rgb(80, 200, 120)));
+        ui.label(RichText::new(m.strings.t("tr.ok_ollama_installed_63d60b")).strong().color(Color32::from_rgb(80, 200, 120)));
         if ui.button(m.strings.start_server()).clicked() {
             controller::start_terminal_command_async(
                 m,
                 "nohup ollama serve >/tmp/ollama.log 2>&1 & echo 'Ollama gestartet (Log: /tmp/ollama.log)'",
             );
         }
-        if ui.button(m.strings.tr("↻ Reload list", "↻ Liste neu laden")).clicked() {
+        if ui.button(m.strings.t("tr.reload_list_b5b53f")).clicked() {
             let ollama_base = m
                 .llm_profiles
                 .iter()
@@ -60,22 +60,22 @@ if !ollama_installed {
                 .unwrap_or("http://127.0.0.1:11434");
             *installed_models = ollama::fetch_installed_ollama_models(ollama_base);
             ctx.data_mut(|d| d.insert_temp(installed_id, installed_models.clone()));
-            m.api_test_status = format!("✔ {} {}", installed_models.len(), m.strings.tr("installed Ollama models loaded.", "installierte Ollama-Modelle geladen."));
+            m.api_test_status = format!("✔ {} {}", installed_models.len(), m.strings.t("tr.installed_ollama_models_loaded_263b55"));
         }
     });
     ui.add_space(6.0);
-    ui.label(RichText::new(m.strings.tr("Local Servers & Runtimes (1-Click Install):", "Lokale Server & Runtimes (1-Klick-Installation):")).strong().size(11.5));
+    ui.label(RichText::new(m.strings.t("tr.local_servers_runtimes_1_click_install_d4183a")).strong().size(11.5));
     ui.horizontal_wrapped(|ui| {
         for srv in profiles::LOCAL_SERVERS {
             let present = ollama::is_binary_installed_cached(ctx, srv.bin);
             let lbl = if present {
-                format!("[OK] {} {}", srv.name, m.strings.tr("installed", "installiert"))
+                format!("[OK] {} {}", srv.name, m.strings.t("tr.installed_733295"))
             } else {
-                format!("⬇ {} {}", m.strings.tr("Install", "Installieren:"), srv.name)
+                format!("⬇ {} {}", m.strings.t("tr.install_349838"), srv.name)
             };
             if ui.small_button(lbl).on_hover_text(ollama::localize_catalog_hint(srv.hint, is_en)).clicked() {
                 ollama::spawn_tracked_install_job(ctx, m, srv.name, srv.install_cmd);
-                m.api_test_status = format!("⏳ {}: {}", m.strings.tr("Server install started", "Server-Installation gestartet"), srv.name);
+                m.api_test_status = format!("⏳ {}: {}", m.strings.t("tr.server_install_started_d2ece3"), srv.name);
             }
         }
     });
@@ -86,13 +86,13 @@ if !ollama_installed {
         let f_resp = ui.add(
             egui::TextEdit::singleline(model_filter)
                 .desired_width(220.0)
-                .hint_text(m.strings.tr("e.g. qwen, coder, deepseek...", "z. B. qwen, coder, deepseek...")),
+                .hint_text(m.strings.t("tr.e_g_qwen_coder_deepseek_a63c32")),
         );
         attach_text_edit_context_menu(&f_resp, model_filter, is_en);
     });
 
     ui.add_space(6.0);
-    ui.label(RichText::new(format!("{} ({}):", m.strings.tr("Installed Models", "Installierte Modelle"), installed_models.len())).strong().size(11.5));
+    ui.label(RichText::new(format!("{} ({}):", m.strings.t("tr.installed_models_9e5860"), installed_models.len())).strong().size(11.5));
     ui.add_space(3.0);
 
     let filter_lc = model_filter.trim().to_ascii_lowercase();
@@ -102,7 +102,7 @@ if !ollama_installed {
         .collect();
 
     if filtered.is_empty() {
-        ui.label(RichText::new(m.strings.tr("No installed models found (start server or click '↻ Reload list').", "Keine installierten Modelle gefunden (Server starten oder '↻ Liste neu laden' klicken).")).size(11.0).color(theme.text_muted));
+        ui.label(RichText::new(m.strings.t("tr.no_installed_models_found_start_server_or_click_re_b339a3")).size(11.0).color(theme.text_muted));
     } else {
         for item in filtered {
             egui::Frame::none()
@@ -121,17 +121,17 @@ if !ollama_installed {
                             .sense(egui::Sense::click()),
                         );
                         lbl_resp.context_menu(|ui| {
-                            if ui.button(m.strings.tr("Copy tag", "Tag kopieren")).clicked() {
+                            if ui.button(m.strings.t("tr.copy_tag_3ea58b")).clicked() {
                                 ui.ctx().copy_text(item.name.clone());
                                 ui.close_menu();
                             }
-                            if ui.button(m.strings.tr("Set as Primary", "Als Primär setzen")).clicked() {
+                            if ui.button(m.strings.t("tr.set_as_primary_8bdc6a")).clicked() {
                                 if let Some(prof) = m.llm_profiles.get_mut(m.active_llm_profile) {
                                     prof.model = item.name.clone();
                                 }
                                 ui.close_menu();
                             }
-                            if ui.button(m.strings.tr("Set as Fallback", "Als Fallback setzen")).clicked() {
+                            if ui.button(m.strings.t("tr.set_as_fallback_7ecdd6")).clicked() {
                                 m.fallback_model = item.name.clone();
                                 ui.close_menu();
                             }
@@ -145,24 +145,24 @@ if !ollama_installed {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let is_del_armed = confirm_delete.as_deref() == Some(item.name.as_str());
                             if is_del_armed {
-                                if ui.small_button(m.strings.tr("Confirm", "Bestätigen")).clicked() {
+                                if ui.small_button(m.strings.t("tr.confirm_70d9be")).clicked() {
                                     controller::start_terminal_command_async(
                                         m,
                                         &format!("ollama rm {}", item.name),
                                     );
                                     *confirm_delete = None;
                                 }
-                            } else if ui.small_button("🗑").on_hover_text(m.strings.tr("Delete model", "Modell löschen")).clicked() {
+                            } else if ui.small_button("🗑").on_hover_text(m.strings.t("tr.delete_model_b35f99")).clicked() {
                                 *confirm_delete = Some(item.name.clone());
                             }
                             if ui.small_button("Fallback").clicked() {
                                 m.fallback_model = item.name.clone();
                                 m.api_test_status = format!("✔ Fallback: {}", item.name);
                             }
-                            if ui.small_button(m.strings.tr("Primary", "Primär")).clicked() {
+                            if ui.small_button(m.strings.t("tr.primary_074de7")).clicked() {
                                 if let Some(prof) = m.llm_profiles.get_mut(m.active_llm_profile) {
                                     prof.model = item.name.clone();
-                                    m.api_test_status = format!("✔ {}: {}", m.strings.tr("Primary", "Primär"), item.name);
+                                    m.api_test_status = format!("✔ {}: {}", m.strings.t("tr.primary_074de7"), item.name);
                                 }
                             }
                         });
@@ -175,7 +175,7 @@ if !ollama_installed {
     ui.add_space(10.0);
     ui.separator();
     ui.add_space(6.0);
-    ui.label(RichText::new(m.strings.tr("All Popular LLMs & Installed Tags (1-Click Pull):", "Alle bekannten LLMs & installierte Tags (1-Klick-Pull):")).strong().size(11.5));
+    ui.label(RichText::new(m.strings.t("tr.all_popular_llms_installed_tags_1_click_pull_5a03a5")).strong().size(11.5));
     let filter_lc_cat = model_filter.trim().to_ascii_lowercase();
     let extra_installed: Vec<&ollama::InstalledOllamaModel> = installed_models
         .iter()
@@ -190,10 +190,10 @@ if !ollama_installed {
         .collect();
     if !extra_installed.is_empty() {
         ui.add_space(4.0);
-        ui.label(RichText::new(m.strings.tr("Installed locally (not in default catalog)", "Lokal installiert (nicht im Standard-Katalog)")).size(10.5).color(Color32::from_rgb(137, 209, 133)));
+        ui.label(RichText::new(m.strings.t("tr.installed_locally_not_in_default_catalog_1eccfd")).size(10.5).color(Color32::from_rgb(137, 209, 133)));
         ui.horizontal_wrapped(|ui| {
             for it in extra_installed {
-                let _ = ui.add_enabled(false, egui::Button::new(format!("[OK] {} ({})", it.name, m.strings.tr("Installed", "Installiert"))).small());
+                let _ = ui.add_enabled(false, egui::Button::new(format!("[OK] {} ({})", it.name, m.strings.t("tr.installed_98dd43"))).small());
             }
         });
     }
@@ -212,10 +212,10 @@ if !ollama_installed {
         }
         ui.add_space(4.0);
         let group_label = match *group {
-            "Coding & Agenten" => m.strings.tr("Coding & Agents", "Coding & Agenten"),
-            "Reasoning & Math" => m.strings.tr("Reasoning & Math", "Reasoning & Mathe"),
-            "Allround, Chat & Vision" => m.strings.tr("Allround, Chat & Vision", "Allround, Chat & Vision"),
-            "Schnell, Leicht & Spezial" => m.strings.tr("Fast, Light & Specialized", "Schnell, Leicht & Spezial"),
+            "Coding & Agenten" => m.strings.t("tr.coding_agents_0c310f"),
+            "Reasoning & Math" => m.strings.t("tr.reasoning_math_9baa8f"),
+            "Allround, Chat & Vision" => m.strings.t("tr.allround_chat_vision_0acf76"),
+            "Schnell, Leicht & Spezial" => m.strings.t("tr.fast_light_specialized_b39fe4"),
             other => other,
         };
         ui.label(RichText::new(group_label).size(10.5).color(theme.text_muted));
@@ -223,7 +223,7 @@ if !ollama_installed {
             for (model_tag, hint) in visible_entries {
                 let already = installed_models.iter().any(|i| i.name == model_tag);
                 let btn_txt = if already {
-                    format!("[OK] {} ({})", model_tag, m.strings.tr("Installed", "Installiert"))
+                    format!("[OK] {} ({})", model_tag, m.strings.t("tr.installed_98dd43"))
                 } else {
                     format!("⬇ {}", model_tag)
                 };
@@ -233,7 +233,7 @@ if !ollama_installed {
                     .clicked()
                 {
                     ollama::spawn_tracked_install_job(ctx, m, model_tag, &format!("ollama pull {}", model_tag));
-                    m.api_test_status = format!("⏳ {}: ollama pull {}", m.strings.tr("Download started", "Download gestartet"), model_tag);
+                    m.api_test_status = format!("⏳ {}: ollama pull {}", m.strings.t("tr.download_started_d7af7e"), model_tag);
                 }
             }
         });
@@ -245,7 +245,7 @@ if !ollama_installed {
         let pull_resp = ui.add(
             egui::TextEdit::singleline(&mut m.pull_model_input)
                 .desired_width(210.0)
-                .hint_text(m.strings.tr("e.g. mistral:latest", "z. B. mistral:latest")),
+                .hint_text(m.strings.t("tr.e_g_mistral_latest_c2135a")),
         );
         attach_text_edit_context_menu(&pull_resp, &mut m.pull_model_input, is_en);
         if ui.button(m.strings.pull()).clicked() {

@@ -33,9 +33,9 @@ pub(super) fn render_left_tab_controls(
         let ov_id = ui.make_persistent_id(("cc_editor_tabs_overflow", g_idx));
         let hidden_cnt = hidden_positions.len() + usize::from(has_hidden_welcome);
         let ov_tip = if is_hamburger_tabs {
-            format!("{} ({})", m.strings.tr("Open Tabs", "Offene Tabs"), item_count)
+            format!("{} ({})", m.strings.t("tr.open_tabs_ad5bdf"), item_count)
         } else {
-            format!("{} (+{})", m.strings.tr("More Tabs", "Weitere Tabs"), hidden_cnt)
+            format!("{} (+{})", m.strings.t("tr.more_tabs_1d6505"), hidden_cnt)
         };
         let ov_resp = crate::ui::menus::vs_overflow_icon(ui, is_hamburger_tabs, &ov_tip);
         if ov_resp.clicked() {
@@ -52,11 +52,11 @@ pub(super) fn render_left_tab_controls(
                 ui.set_min_width(240.0);
                 // Gruppierungs-Umschalter
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(m.strings.tr("Group:", "Gruppieren:")).size(11.0).color(TEXT_MUTED));
+                    ui.label(RichText::new(m.strings.t("tr.group_1aa4c6")).size(11.0).color(TEXT_MUTED));
                     for (mode_val, lbl) in [
-                        (0u8, m.strings.tr("None", "Aus")),
-                        (1u8, m.strings.tr("Folder", "Ordner")),
-                        (2u8, m.strings.tr("Type", "Typ")),
+                        (0u8, m.strings.t("tr.none_6adf97")),
+                        (1u8, m.strings.t("tr.folder_b0f2b9")),
+                        (2u8, m.strings.t("tr.type_a1fa27")),
                     ] {
                         if ui.selectable_label(group_mode == mode_val, lbl).clicked() {
                             group_mode = mode_val;
@@ -68,7 +68,7 @@ pub(super) fn render_left_tab_controls(
 
                 if has_hidden_welcome {
                     let sel = m.welcome_active;
-                    if ui.selectable_label(sel, format!("{} {}", if sel { "✓" } else { "  " }, m.strings.tr("Welcome", "Willkommen"))).clicked() {
+                    if ui.selectable_label(sel, format!("{} {}", if sel { "✓" } else { "  " }, m.strings.t("tr.welcome_83218a"))).clicked() {
                         m.welcome_active = true;
                         *pending_focus_group = Some(0);
                         ui.memory_mut(|mem| mem.close_popup());
@@ -117,7 +117,7 @@ pub(super) fn render_left_tab_controls(
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui
                                     .small_button("×")
-                                    .on_hover_text(m.strings.tr("Close Group", "Gruppe schließen"))
+                                    .on_hover_text(m.strings.t("tr.close_group_98b45f"))
                                     .clicked()
                                 {
                                     close_group_tabs = Some(entries.iter().map(|&(_, ti)| ti).collect());
@@ -158,7 +158,7 @@ pub(super) fn render_left_tab_controls(
         let plus_id = ui.make_persistent_id(("cc_editor_new_tab_menu", g_idx));
         let plus_resp = crate::ui::theme::chrome_plus_button(
             ui,
-            m.strings.tr("New Tab / File", "Neuer Tab / Neue Datei"),
+            m.strings.t("tr.new_tab_file_5ffd34"),
         );
         if plus_resp.clicked() {
             ui.memory_mut(|mem| mem.toggle_popup(plus_id));
@@ -186,7 +186,7 @@ pub(super) fn render_left_tab_controls(
                     m.welcome_active = false;
                     ui.memory_mut(|mem| mem.close_popup());
                 }
-                if ui.button(m.strings.tr("New Markdown Document", "Neues Markdowndokument")).clicked() {
+                if ui.button(m.strings.t("tr.new_markdown_document_943ca2")).clicked() {
                     m.active_group = g_idx;
                     *pending_focus_group = Some(g_idx);
                     controller::execute_command(m, Command::NewTab, ctx);
@@ -204,7 +204,7 @@ pub(super) fn render_left_tab_controls(
                     m.welcome_active = false;
                     ui.memory_mut(|mem| mem.close_popup());
                 }
-                if ui.button(m.strings.tr("Open Local Browser", "Neuer integrierter Browser")).clicked() {
+                if ui.button(m.strings.t("tr.open_local_browser_e9fc1f")).clicked() {
                     m.show_bottom_panel = true; m.bottom_tab = crate::model::BottomTab::Browser;
                     ui.memory_mut(|mem| mem.close_popup());
                 }
@@ -233,7 +233,7 @@ pub(super) fn render_right_tab_actions(
     let more_id = ui.make_persistent_id(("cc_editor_more_menu", g_idx));
     let more_resp = crate::ui::theme::chrome_dots_button(
         ui,
-        m.strings.tr("More Editor Actions", "Weitere Editor-Aktionen"),
+        m.strings.t("tr.more_editor_actions_1abcb1"),
     );
     if more_resp.clicked() {
         ui.memory_mut(|mem| mem.toggle_popup(more_id));
@@ -246,25 +246,25 @@ pub(super) fn render_right_tab_actions(
         |ui| {
             crate::ui::theme::chrome_popup_style(ui);
             ui.set_min_width(235.0);
-                if ui.button(m.strings.tr("Split Editor Right", "Rechts teilen")).clicked() {
+                if ui.button(m.strings.t("tr.split_editor_right_411125")).clicked() {
                     *pending_split = Some(g_idx);
                     ui.memory_mut(|mem| mem.close_popup());
                 }
                 let mut minimap_chk = crate::ui::settings::editor_minimap_enabled(ui.ctx());
-                if ui.checkbox(&mut minimap_chk, m.strings.tr("Minimap", "Minimap")).changed() {
+                if ui.checkbox(&mut minimap_chk, m.strings.t("tr.minimap_de15ff")).changed() {
                     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("cc_minimap"), minimap_chk));
                 }
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new(m.strings.tr("Group:", "Gruppieren:"))
+                        RichText::new(m.strings.t("tr.group_1aa4c6"))
                             .size(11.5)
                             .color(crate::ui::theme::current(ui.ctx()).text_muted),
                     );
                     for (mode_val, lbl) in [
-                        (0u8, m.strings.tr("None", "Aus")),
-                        (1u8, m.strings.tr("Folder", "Ordner")),
-                        (2u8, m.strings.tr("Type", "Typ")),
+                        (0u8, m.strings.t("tr.none_6adf97")),
+                        (1u8, m.strings.t("tr.folder_b0f2b9")),
+                        (2u8, m.strings.t("tr.type_a1fa27")),
                     ] {
                         if ui.selectable_label(group_mode == mode_val, lbl).clicked() {
                             group_mode = mode_val;
@@ -337,7 +337,7 @@ pub(super) fn render_right_tab_actions(
         && crate::ui::theme::chrome_split_button(
             ui,
             num_groups > 1,
-            m.strings.tr("Split Editor Right", "Editor rechts teilen"),
+            m.strings.t("tr.split_editor_right_411125"),
         )
         .clicked()
     {
@@ -346,9 +346,9 @@ pub(super) fn render_right_tab_actions(
     if right_stage >= 2 {
         let minimap_on = crate::ui::settings::editor_minimap_enabled(ui.ctx());
         let minimap_tip = if minimap_on {
-            m.strings.tr("Hide Minimap", "Minimap ausblenden")
+            m.strings.t("tr.hide_minimap_99a8e8")
         } else {
-            m.strings.tr("Show Minimap", "Minimap einblenden")
+            m.strings.t("tr.show_minimap_d90582")
         };
         if crate::ui::theme::chrome_minimap_button(ui, minimap_on, minimap_tip).clicked() {
             ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("cc_minimap"), !minimap_on));

@@ -77,9 +77,9 @@ pub fn run_start_debugging(m: &mut CodeCraftModel) {
     terminal_run_active_file(m);
     m.status_message = format!(
         "{} ({} {})",
-        m.strings.tr("Run started", "Ausführung gestartet"),
+        m.strings.t("tr.run_started_461777"),
         bp_count,
-        m.strings.tr("breakpoints", "Haltepunkte")
+        m.strings.t("tr.breakpoints_4469f9")
     );
 }
 
@@ -142,7 +142,7 @@ pub fn debug_evaluate_watch(m: &mut CodeCraftModel, expr: &str) {
 pub fn debug_toggle_breakpoint_at_cursor(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let Some((t_idx, id)) = active_editor_id(m) else { return };
     let Some(path) = m.tabs[t_idx].path.clone() else {
-        m.status_message = m.strings.tr("Save file to set breakpoints.", "Datei speichern, um Haltepunkte zu setzen.").to_string();
+        m.status_message = m.strings.t("tr.save_file_to_set_breakpoints_27f8ce").to_string();
         return;
     };
     let text = m.tabs[t_idx].content.clone();
@@ -152,9 +152,9 @@ pub fn debug_toggle_breakpoint_at_cursor(m: &mut CodeCraftModel, ctx: &egui::Con
     m.debug.toggle_breakpoint(&path, line_1);
     let active = m.debug.has_breakpoint(&path, line_1);
     m.status_message = if active {
-        format!("{} {}", m.strings.tr("Breakpoint set at line", "Haltepunkt gesetzt in Zeile"), line_1)
+        format!("{} {}", m.strings.t("tr.breakpoint_set_at_line_770f09"), line_1)
     } else {
-        format!("{} {}", m.strings.tr("Breakpoint removed at line", "Haltepunkt entfernt in Zeile"), line_1)
+        format!("{} {}", m.strings.t("tr.breakpoint_removed_at_line_b1e031"), line_1)
     };
 }
 
@@ -165,7 +165,7 @@ pub fn debug_disable_all_breakpoints(m: &mut CodeCraftModel) {
     for (p, lines) in m.debug.breakpoints.drain() {
         m.disabled_breakpoints.entry(p).or_default().extend(lines);
     }
-    m.status_message = m.strings.tr("All breakpoints disabled.", "Alle Haltepunkte deaktiviert.").to_string();
+    m.status_message = m.strings.t("tr.all_breakpoints_disabled_58dbfb").to_string();
 }
 
 pub fn debug_enable_all_breakpoints(m: &mut CodeCraftModel) {
@@ -175,12 +175,12 @@ pub fn debug_enable_all_breakpoints(m: &mut CodeCraftModel) {
     for (p, lines) in m.disabled_breakpoints.drain() {
         m.debug.breakpoints.entry(p).or_default().extend(lines);
     }
-    m.status_message = m.strings.tr("All breakpoints enabled.", "Alle Haltepunkte aktiviert.").to_string();
+    m.status_message = m.strings.t("tr.all_breakpoints_enabled_f630ac").to_string();
 }
 
 pub fn debug_remove_all_breakpoints(m: &mut CodeCraftModel) {
     m.debug.breakpoints.clear();
     m.disabled_breakpoints.clear();
-    m.status_message = m.strings.tr("All breakpoints removed.", "Alle Haltepunkte entfernt.").to_string();
+    m.status_message = m.strings.t("tr.all_breakpoints_removed_e2b4d7").to_string();
 }
 

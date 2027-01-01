@@ -19,7 +19,7 @@ pub(super) fn render_events_wizards_db_strip(
         RichText::new(format!(
             "🧭 {} / {} / {}",
             m.strings.t("events.panel_title"),
-            m.strings.tr("Wizards", "Assistenten"),
+            m.strings.t("tr.wizards_f135d4"),
             m.strings.t("db.panel_title"),
         ))
         .small(),

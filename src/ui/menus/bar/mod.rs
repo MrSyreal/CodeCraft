@@ -100,9 +100,9 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         if right_visible < 4 {
                             let is_hamburger = right_visible == 0;
                             let tip = if is_hamburger {
-                                m.strings.tr("Layout Menu", "Layout-Menü")
+                                m.strings.t("tr.layout_menu_deb08b")
                             } else {
-                                m.strings.tr("More Layout Controls...", "Weitere Layout-Symbole...")
+                                m.strings.t("tr.more_layout_controls_048dce")
                             };
                             let pid = ui.make_persistent_id("vs_top_right_overflow");
                             let resp = vs_overflow_icon(ui, is_hamburger, tip);
@@ -121,7 +121,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         let lbl = format!(
                                             "{} {}",
                                             if m.show_right_chat { "✓" } else { "  " },
-                                            m.strings.tr("Agent Chat (Ctrl+Alt+I)", "Agenten-Chat (Strg+Alt+I)")
+                                            m.strings.t("tr.agent_chat_ctrl_alt_i_e71757")
                                         );
                                         if ui.button(lbl).clicked() {
                                             m.show_right_chat = !m.show_right_chat;
@@ -132,7 +132,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         let lbl = format!(
                                             "{} {}",
                                             if m.show_left_sidebar { "✓" } else { "  " },
-                                            m.strings.tr("Primary Side Bar (Ctrl+B)", "Linke Seitenleiste (Strg+B)")
+                                            m.strings.t("tr.primary_side_bar_ctrl_b_f04cdd")
                                         );
                                         if ui.button(lbl).clicked() {
                                             m.show_left_sidebar = !m.show_left_sidebar;
@@ -143,7 +143,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     let panel_lbl = format!(
                                         "{} {}",
                                         if m.show_bottom_panel { "✓" } else { "  " },
-                                        m.strings.tr("Bottom Panel (Ctrl+J)", "Panel unten (Strg+J)")
+                                        m.strings.t("tr.bottom_panel_ctrl_j_6297ff")
                                     );
                                     if ui.button(panel_lbl).clicked() {
                                         m.show_bottom_panel = !m.show_bottom_panel;
@@ -154,7 +154,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     let dens_lbl = format!(
                                         "{} {}",
                                         if compact_now { "✓" } else { "  " },
-                                        m.strings.tr("Compact Layout Density", "Kompaktes Layout")
+                                        m.strings.t("tr.compact_layout_density_261751")
                                     );
                                     if ui.button(dens_lbl).clicked() {
                                         let next = if compact_now {
@@ -165,7 +165,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         controller::apply_layout_density(m, ctx, next);
                                         ui.memory_mut(|mem| mem.close_popup());
                                     }
-                                    if ui.button(m.strings.tr("Customize Layout...", "Layout anpassen...")).clicked() {
+                                    if ui.button(m.strings.t("tr.customize_layout_f002fd")).clicked() {
                                         m.show_settings = true;
                                         m.settings_category = 2;
                                         ui.memory_mut(|mem| mem.close_popup());
@@ -179,7 +179,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 ui,
                                 m.show_right_chat,
                                 2,
-                                m.strings.tr("Agent Chat (Ctrl+Alt+I)", "Agent-Chat (Strg+Alt+I)"),
+                                m.strings.t("tr.agent_chat_ctrl_alt_i_e71757"),
                             )
                         {
                             m.show_right_chat = !m.show_right_chat;
@@ -189,7 +189,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 ui,
                                 m.show_bottom_panel,
                                 1,
-                                m.strings.tr("Toggle Panel (Ctrl+J)", "Panel umschalten (Strg+J)"),
+                                m.strings.t("tr.toggle_panel_ctrl_j_ee1be1"),
                             )
                         {
                             m.show_bottom_panel = !m.show_bottom_panel;
@@ -199,7 +199,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 ui,
                                 m.show_left_sidebar,
                                 0,
-                                m.strings.tr("Toggle Primary Side Bar (Ctrl+B)", "Linke Seitenleiste (Strg+B)"),
+                                m.strings.t("tr.toggle_primary_side_bar_ctrl_b_9bfe2d"),
                             )
                         {
                             m.show_left_sidebar = !m.show_left_sidebar;

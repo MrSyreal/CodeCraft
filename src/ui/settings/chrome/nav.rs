@@ -32,259 +32,259 @@ pub(super) fn render_nav_panel(
     let categories: &[SettingsCategory<'_>] = &[
         (
             0,
-            m.strings.tr("Commonly Used", "Am häufigsten verwendet"),
+            m.strings.t("tr.commonly_used_7b5dd7"),
             &[
                 (
                     "common_ui",
-                    m.strings.tr("Language & Theme", "Sprache & Design"),
+                    m.strings.t("tr.language_theme_da6383"),
                 ),
                 (
                     "common_editor",
-                    m.strings.tr("Editor & Auto-Save", "Editor & Auto-Save"),
+                    m.strings.t("tr.editor_auto_save_d54960"),
                 ),
             ],
         ),
         (
             1,
-            m.strings.tr("Text Editor", "Text-Editor"),
+            m.strings.t("tr.text_editor_e0f169"),
             &[
-                ("ed_font", m.strings.tr("Font & Lines", "Schrift & Zeilen")),
+                ("ed_font", m.strings.t("tr.font_lines_d08d74")),
                 (
                     "ed_rendering",
-                    m.strings.tr("Rendering & Wrap", "Darstellung & Umbruch"),
+                    m.strings.t("tr.rendering_wrap_15d4be"),
                 ),
-                ("ed_cursor", m.strings.tr("Cursor", "Cursor")),
+                ("ed_cursor", m.strings.t("tr.cursor_9abdae")),
                 (
                     "ed_assist",
-                    m.strings.tr("Indentation & Assist", "Einrückung & Hilfen"),
+                    m.strings.t("tr.indentation_assist_7a0691"),
                 ),
                 (
                     "ed_minimap",
-                    m.strings.tr("Minimap & View", "Minimap & Ansicht"),
+                    m.strings.t("tr.minimap_view_f5f719"),
                 ),
             ],
         ),
         (
             2,
-            m.strings.tr("Themes & Colors", "Designs & Farben"),
+            m.strings.t("tr.themes_colors_084241"),
             &[
-                ("theme_preset", m.strings.tr("Base Theme", "Basis-Design")),
-                ("theme_accent", m.strings.tr("Accent Color", "Akzentfarbe")),
+                ("theme_preset", m.strings.t("tr.base_theme_196c1c")),
+                ("theme_accent", m.strings.t("tr.accent_color_c2dff2")),
                 (
                     "theme_areas",
-                    m.strings.tr("Customize Areas", "Bereiche anpassen"),
+                    m.strings.t("tr.customize_areas_fe32b1"),
                 ),
                 (
                     "theme_branding",
-                    m.strings.tr("Logo & App Icon", "Logo & App-Icon"),
+                    m.strings.t("tr.logo_app_icon_f4fa1a"),
                 ),
             ],
         ),
         (
             3,
-            m.strings.tr("Workbench", "Workbench"),
+            m.strings.t("tr.workbench_61cb53"),
             &[
-                ("wb_profile", m.strings.tr("Profile", "Profil")),
+                ("wb_profile", m.strings.t("tr.profile_cce99c")),
                 (
                     "wb_tabs",
-                    m.strings.tr("Tabs & Grouping", "Tabs & Gruppierung"),
+                    m.strings.t("tr.tabs_grouping_33b1b1"),
                 ),
                 (
                     "wb_chrome",
-                    m.strings.tr("Chrome & Bars", "Leisten & Chrome"),
+                    m.strings.t("tr.chrome_bars_efb580"),
                 ),
             ],
         ),
         (
             4,
-            m.strings.tr("Window", "Fenster"),
+            m.strings.t("tr.window_c89686"),
             &[
                 (
                     "win_panels",
-                    m.strings.tr("Panel Visibility", "Panel-Sichtbarkeit"),
+                    m.strings.t("tr.panel_visibility_898ae7"),
                 ),
                 (
                     "win_zoom",
-                    m.strings.tr("Zoom & Startup", "Zoom & Startverhalten"),
+                    m.strings.t("tr.zoom_startup_386ec6"),
                 ),
             ],
         ),
         (
             10,
-            m.strings.tr("Files", "Dateien"),
+            m.strings.t("tr.files_91f3a2"),
             &[
-                ("files_autosave", m.strings.tr("Auto Save", "Auto-Save")),
-                ("files_eol", m.strings.tr("Line Endings", "Zeilenenden")),
+                ("files_autosave", m.strings.t("tr.auto_save_7cfaa6")),
+                ("files_eol", m.strings.t("tr.line_endings_9e4fc5")),
                 (
                     "files_exclude",
-                    m.strings.tr("Exclude Patterns", "Ausschlussmuster"),
+                    m.strings.t("tr.exclude_patterns_93eca3"),
                 ),
                 (
                     "files_encoding",
-                    m.strings.tr("Hot Exit & Encoding", "Hot-Exit & Kodierung"),
+                    m.strings.t("tr.hot_exit_encoding_232782"),
                 ),
                 (
                     "files_preview_repomap",
                     m.strings
-                        .tr("Web Preview & Repo-Map", "Web-Vorschau & Repo-Map"),
+                        .t("tr.web_preview_repo_map_760573"),
                 ),
             ],
         ),
         (
             11,
-            m.strings.tr("Terminal", "Terminal"),
+            m.strings.t("tr.terminal_514d8a"),
             &[
-                ("term_profile", m.strings.tr("Profiles", "Profile")),
+                ("term_profile", m.strings.t("tr.profiles_d0f251")),
                 (
                     "term_env",
                     m.strings
-                        .tr("Font, Folder & Bell", "Schrift, Ordner & Signal"),
+                        .t("tr.font_folder_bell_8f4cb6"),
                 ),
                 (
                     "term_behavior",
-                    m.strings.tr("Scrollback & Cursor", "Scrollback & Cursor"),
+                    m.strings.t("tr.scrollback_cursor_5434a8"),
                 ),
             ],
         ),
         (
             5,
-            m.strings.tr("Chat & AI Agent", "Chat & KI-Agent"),
+            m.strings.t("tr.chat_ai_agent_79f093"),
             &[
                 (
                     "chat_provider",
-                    m.strings.tr("Context & Providers", "Kontext & Anbieter"),
+                    m.strings.t("tr.context_providers_90d0fa"),
                 ),
                 (
                     "chat_safety",
-                    m.strings.tr("Safety & Limits", "Sicherheit & Limits"),
+                    m.strings.t("tr.safety_limits_d5ca23"),
                 ),
                 (
                     "chat_context",
-                    m.strings.tr("Context & Output", "Ausgabe & Kontext"),
+                    m.strings.t("tr.context_output_6ad7a5"),
                 ),
                 (
                     "chat_behavior",
                     m.strings
-                        .tr("Temperature & Approvals", "Temperatur & Freigaben"),
+                        .t("tr.temperature_approvals_f55ac0"),
                 ),
                 (
                     "chat_routing",
                     m.strings
-                        .tr("Router, Pipeline & Gates", "Router, Pipeline & Gates"),
+                        .t("tr.router_pipeline_gates_fab182"),
                 ),
                 (
                     "chat_learning",
-                    m.strings.tr("Learning Mode", "Lern-Modus & Erklärungen"),
+                    m.strings.t("tr.learning_mode_c6b4ed"),
                 ),
             ],
         ),
         (
             6,
-            m.strings.tr("Features & LSP", "Features & LSP"),
+            m.strings.t("tr.features_lsp_dfd7e4"),
             &[
                 (
                     "feat_diag",
                     m.strings
-                        .tr("Diagnostics & Snippets", "Diagnose & Snippets"),
+                        .t("tr.diagnostics_snippets_798633"),
                 ),
                 (
                     "feat_lsp",
-                    m.strings.tr("LSP, Search & Git", "LSP, Suche & Git"),
+                    m.strings.t("tr.lsp_search_git_05e056"),
                 ),
                 (
                     "feat_recovery",
                     m.strings
-                        .tr("LSP Recovery & Installer", "LSP-Resilienz & Installer"),
+                        .t("tr.lsp_recovery_installer_887d9c"),
                 ),
                 (
                     "feat_ssh_lsp",
-                    m.strings.tr("Remote SSH LSP", "Remote-SSH-LSP"),
+                    m.strings.t("tr.remote_ssh_lsp_dfdb0d"),
                 ),
             ],
         ),
         (
             12,
             m.strings
-                .tr("Build, Testing & Debug", "Build, Testing & Debug"),
+                .t("tr.build_testing_debug_7fb3d3"),
             &[
-                ("dev_build", m.strings.tr("Build & Tasks", "Build & Tasks")),
+                ("dev_build", m.strings.t("tr.build_tasks_9ee35c")),
                 (
                     "dev_testing",
-                    m.strings.tr("Testing & DAP", "Testing & DAP"),
+                    m.strings.t("tr.testing_dap_7f3509"),
                 ),
             ],
         ),
         (
             13,
             m.strings
-                .tr("Git & Version Control", "Git & Versionskontrolle"),
+                .t("tr.git_version_control_632e23"),
             &[(
                 "git_diff",
-                m.strings.tr("Hunks & 3-Way Merge", "Hunks & 3-Wege-Merge"),
+                m.strings.t("tr.hunks_3_way_merge_2ac193"),
             )],
         ),
         (
             7,
-            m.strings.tr("Application", "Anwendung"),
+            m.strings.t("tr.application_e49874"),
             &[
                 (
                     "app_general",
-                    m.strings.tr("Sync & Updates", "Sync & Updates"),
+                    m.strings.t("tr.sync_updates_36f62a"),
                 ),
                 (
                     "app_sync_hub",
-                    m.strings.tr("Hybrid Sync Hub", "Hybrid-Sync-Hub"),
+                    m.strings.t("tr.hybrid_sync_hub_781536"),
                 ),
             ],
         ),
         (
             8,
-            m.strings.tr("Security", "Sicherheit"),
+            m.strings.t("tr.security_2fae32"),
             &[
-                ("sec_privacy", m.strings.tr("Privacy", "Datenschutz")),
+                ("sec_privacy", m.strings.t("tr.privacy_c5f29b")),
                 (
                     "sec_trust",
                     m.strings
-                        .tr("Workspace Trust & AI", "Workspace-Vertrauen & KI"),
+                        .t("tr.workspace_trust_ai_4b4b7a"),
                 ),
                 (
                     "sec_sandbox",
-                    m.strings.tr("Sandbox & Signatures", "Sandbox & Signaturen"),
+                    m.strings.t("tr.sandbox_signatures_33301c"),
                 ),
             ],
         ),
         (
             9,
-            m.strings.tr("Extensions", "Erweiterungen"),
+            m.strings.t("tr.extensions_5e2f5f"),
             &[
                 (
                     "ext_general",
-                    m.strings.tr("General & Paths", "Allgemein & Pfade"),
+                    m.strings.t("tr.general_paths_fea9a8"),
                 ),
-                ("ext_installed", m.strings.tr("Installed", "Installiert")),
+                ("ext_installed", m.strings.t("tr.installed_98dd43")),
                 (
                     "ext_catalog",
-                    m.strings.tr("Catalog / Open VSX", "Katalog / Open VSX"),
+                    m.strings.t("tr.catalog_open_vsx_8ff72e"),
                 ),
                 (
                     "ext_settings",
                     m.strings
-                        .tr("Auto-Update & Registry", "Auto-Update & Registry"),
+                        .t("tr.auto_update_registry_13079f"),
                 ),
             ],
         ),
         (
             14,
-            m.strings.tr("Keybindings", "Tastenkürzel"),
+            m.strings.t("tr.keybindings_cbebf7"),
             &[
                 (
                     "keys_editor",
-                    m.strings.tr("Editor & Navigation", "Editor & Navigation"),
+                    m.strings.t("tr.editor_navigation_0e6f1f"),
                 ),
                 (
                     "keys_tools",
                     m.strings
-                        .tr("Build, Symbols & Panels", "Build, Symbole & Panels"),
+                        .t("tr.build_symbols_panels_7f938e"),
                 ),
             ],
         ),

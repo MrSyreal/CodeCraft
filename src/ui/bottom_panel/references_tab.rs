@@ -12,7 +12,7 @@ pub(super) fn render_references_tab(
         ui.label(
             RichText::new(format!(
                 "{} ({})",
-                m.strings.tr("References & Implementations", "Referenzen & Implementierungen"),
+                m.strings.t("tr.references_implementations_b07638"),
                 m.lsp_references.len()
             ))
             .strong()
@@ -22,7 +22,7 @@ pub(super) fn render_references_tab(
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui
                 .small_button("↻ LSP")
-                .on_hover_text(m.strings.tr("Restart active LSP server", "Aktiven LSP-Server neu starten"))
+                .on_hover_text(m.strings.t("tr.restart_active_lsp_server_a121f1"))
                 .clicked()
             {
                 let lang = m
@@ -37,7 +37,7 @@ pub(super) fn render_references_tab(
             }
             if !m.lsp_references.is_empty()
                 && ui
-                    .small_button(m.strings.tr("Clear", "Leeren"))
+                    .small_button(m.strings.t("tr.clear_dc30bc"))
                     .clicked()
             {
                 m.lsp_references.clear();
@@ -48,10 +48,7 @@ pub(super) fn render_references_tab(
 
     if m.lsp_references.is_empty() {
         ui.label(
-            RichText::new(m.strings.tr(
-                "No references loaded. Press Shift+F12 on a symbol in the editor.",
-                "Keine Referenzen geladen. Drücke Shift+F12 auf einem Symbol im Editor.",
-            ))
+            RichText::new(m.strings.t("tr.no_references_loaded_press_shift_f12_on_a_symbol_i_441a98"))
             .size(11.5)
             .color(pal.text_muted),
         );

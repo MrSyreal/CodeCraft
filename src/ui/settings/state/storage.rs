@@ -268,10 +268,7 @@ pub(super) fn save_settings_for_scope(
         let Some(p) = workspace_settings_path(m) else {
             m.status_message = m
                 .strings
-                .tr(
-                    "No workspace folder open.",
-                    "Kein Workspace-Ordner geöffnet.",
-                )
+                .t("tr.no_workspace_folder_open_e10759")
                 .into();
             return;
         };
@@ -287,7 +284,7 @@ pub(super) fn save_settings_for_scope(
     m.status_message = format!(
         "{} {}",
         m.strings
-            .tr("Settings saved to", "Einstellungen gespeichert in"),
+            .t("tr.settings_saved_to_214941"),
         target.display()
     );
 }

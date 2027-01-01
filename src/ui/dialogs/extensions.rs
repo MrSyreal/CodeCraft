@@ -12,7 +12,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .resizable(false)
             .show(ctx, |ui| {
                 ui.label(
-                    RichText::new(m.strings.tr("Creates a local plugin scaffold in ~/.codecraft/extensions/<id>/ (incl. package.json & README.md):", "Legt ein lokales Plugin-Grundgerüst in ~/.codecraft/extensions/<id>/ an (inkl. package.json & README.md):"))
+                    RichText::new(m.strings.t("tr.creates_a_local_plugin_scaffold_in_codecraft_exten_23aca0"))
                         .size(11.0)
                         .color(crate::ui::theme::current(ui.ctx()).text_muted),
                 );

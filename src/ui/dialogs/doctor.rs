@@ -154,7 +154,7 @@ fn run_doctor_scan(m: &CodeCraftModel) -> DoctorReport {
         name: "Build-Profile".to_string(),
         ok: !profiles.is_empty(),
         detail: if profiles.is_empty() {
-            m.strings.tr("No profiles detected", "Keine Profile erkannt").to_string()
+            m.strings.t("tr.no_profiles_detected_c463e1").to_string()
         } else {
             let names: Vec<String> = profiles.iter().take(4).map(|p| p.label.clone()).collect();
             format!("{} erkannt ({})", profiles.len(), names.join(", "))
@@ -200,7 +200,7 @@ fn run_doctor_scan(m: &CodeCraftModel) -> DoctorReport {
 }
 
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     if !m.show_doctor {
         return;
@@ -220,7 +220,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     let mut run_fix: Option<String> = None;
     let mut ask_ai_md: Option<String> = None;
 
-    egui::Window::new(m.strings.tr("CodeCraft Doctor — System Diagnostics", "CodeCraft Doctor — System-Diagnose"))
+    egui::Window::new(m.strings.t("tr.codecraft_doctor_system_diagnostics_9897cf"))
         .open(&mut open)
         .default_width(680.0)
         .resizable(true)
@@ -228,20 +228,17 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             let theme = crate::ui::theme::current(ui.ctx());
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new(m.strings.tr(
-                        "Toolchains, LSP & live AI endpoint check (no API keys):",
-                        "Toolchains, LSP & Live-KI-Ping (ohne API-Keys):",
-                    ))
+                    RichText::new(m.strings.t("tr.toolchains_lsp_live_ai_endpoint_check_no_api_keys_32f274"))
                     .size(11.5)
                     .color(theme.text_muted),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(m.strings.tr("Re-check", "Erneut prüfen")).clicked() {
+                    if ui.button(m.strings.t("tr.re_check_4be4ca")).clicked() {
                         trigger_rescan = true;
                     }
                     if let Ok(guard) = cache().lock() {
                         if let Some(rep) = guard.as_ref() {
-                            if ui.button(m.strings.tr("Copy Report", "Bericht kopieren")).clicked() {
+                            if ui.button(m.strings.t("tr.copy_report_e0e95a")).clicked() {
                                 copy_md = Some(rep.markdown.clone());
                             }
                             if ui

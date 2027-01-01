@@ -209,7 +209,7 @@ pub fn selection_prepare_replace_all(m: &mut CodeCraftModel, ctx: &egui::Context
     m.status_message = format!(
         "{} {} '{}'",
         hits,
-        m.strings.tr("matches ready to replace for", "Treffer bereit zum Ersetzen für"),
+        m.strings.t("tr.matches_ready_to_replace_for_1f26b5"),
         needle
     );
 }

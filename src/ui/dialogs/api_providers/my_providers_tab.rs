@@ -25,8 +25,8 @@ ui.horizontal(|ui| {
         .iter()
         .filter(|p| !matches!(p.kind, crate::llm::LlmProviderKind::Ollama) && p.is_ready())
         .count();
-    ui.selectable_value(sub_tab, 0, format!("{} ({})", m.strings.tr("Local Models", "Lokale Modelle"), local_cnt));
-    ui.selectable_value(sub_tab, 1, format!("{} ({})", m.strings.tr("API Providers", "API-Anbieter"), api_ready_cnt));
+    ui.selectable_value(sub_tab, 0, format!("{} ({})", m.strings.t("tr.local_models_5c6f44"), local_cnt));
+    ui.selectable_value(sub_tab, 1, format!("{} ({})", m.strings.t("tr.api_providers_574c6f"), api_ready_cnt));
 });
 ui.add_space(4.0);
 
@@ -46,9 +46,9 @@ let visible_indices: Vec<usize> = m
 
 if visible_indices.is_empty() {
     let msg = if *sub_tab == 0 {
-        m.strings.tr("No local Ollama profile yet. Switch to 'Local AI' or '+ Add'.", "Noch kein lokales Ollama-Profil vorhanden. Wechsle zu 'Lokale KI' oder '+ Hinzufügen'.")
+        m.strings.t("tr.no_local_ollama_profile_yet_switch_to_local_ai_or__19e8e5")
     } else {
-        m.strings.tr("No API provider with a configured key yet. Add one under '+ Add'.", "Noch kein API-Anbieter mit hinterlegtem Key eingerichtet. Trage unter '+ Hinzufügen' einen Key ein.")
+        m.strings.t("tr.no_api_provider_with_a_configured_key_yet_add_one__ecf56a")
     };
     ui.label(RichText::new(msg).size(11.5).color(theme.text_muted));
 } else {
@@ -57,7 +57,7 @@ if visible_indices.is_empty() {
     }
     if *sub_tab == 1 {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(m.strings.tr("Configured APIs:", "Eingerichtete APIs:")).size(11.0).color(theme.text_muted));
+            ui.label(RichText::new(m.strings.t("tr.configured_apis_d0bbd0")).size(11.0).color(theme.text_muted));
             let picked_api_idx = if visible_indices.contains(&m.selected_api_idx) {
                 m.selected_api_idx
             } else {
@@ -82,16 +82,16 @@ if visible_indices.is_empty() {
                         }
                     }
                 });
-            if ui.small_button(m.strings.tr("Set Primary", "Als Primär")).clicked() {
+            if ui.small_button(m.strings.t("tr.set_primary_8b7e0b")).clicked() {
                 m.active_llm_profile = picked_api_idx;
                 if let Some(pr) = m.llm_profiles.get(picked_api_idx) {
-                    m.api_test_status = format!("✔ {}: {} ({})", m.strings.tr("Primary API active", "Primär-API aktiv"), pr.name, pr.model);
+                    m.api_test_status = format!("✔ {}: {} ({})", m.strings.t("tr.primary_api_active_851211"), pr.name, pr.model);
                 }
             }
-            if ui.small_button(m.strings.tr("Set Fallback", "Als Fallback")).clicked() {
+            if ui.small_button(m.strings.t("tr.set_fallback_6c500f")).clicked() {
                 if let Some(pr) = m.llm_profiles.get(picked_api_idx) {
                     m.fallback_model = pr.model.clone();
-                    m.api_test_status = format!("✔ {}: {}", m.strings.tr("Fallback model set", "Fallback-Modell gesetzt"), pr.model);
+                    m.api_test_status = format!("✔ {}: {}", m.strings.t("tr.fallback_model_set_6d282b"), pr.model);
                 }
             }
         });
@@ -99,7 +99,7 @@ if visible_indices.is_empty() {
     }
     if *sub_tab == 0 && !installed_models.is_empty() {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(m.strings.tr("Installed Models:", "Installierte Modelle:")).size(11.0).color(theme.text_muted));
+            ui.label(RichText::new(m.strings.t("tr.installed_models_46355f")).size(11.0).color(theme.text_muted));
             let active_model = m
                 .llm_profiles
                 .get(m.active_llm_profile)
@@ -111,7 +111,7 @@ if visible_indices.is_empty() {
                 .map(|it| it.name.clone())
                 .unwrap_or_else(|| installed_models[0].name.clone());
             egui::ComboBox::from_id_salt("cc_installed_models_dropdown")
-                .selected_text(format!("{} ({})", picked_local, m.strings.tr("installed", "installiert")))
+                .selected_text(format!("{} ({})", picked_local, m.strings.t("tr.installed_733295")))
                 .width(290.0)
                 .height(260.0)
                 .show_ui(ui, |ui| {
@@ -129,16 +129,16 @@ if visible_indices.is_empty() {
                         }
                     }
                 });
-            if ui.small_button(m.strings.tr("Set Primary", "Als Primär")).clicked() {
+            if ui.small_button(m.strings.t("tr.set_primary_8b7e0b")).clicked() {
                 if let Some(idx) = m.llm_profiles.iter().position(|pr| matches!(pr.kind, crate::llm::LlmProviderKind::Ollama)) {
                     m.llm_profiles[idx].model = picked_local.clone();
                     m.active_llm_profile = idx;
-                    m.api_test_status = format!("✔ {}: {}", m.strings.tr("Primary model set", "Primär-Modell gesetzt"), picked_local);
+                    m.api_test_status = format!("✔ {}: {}", m.strings.t("tr.primary_model_set_1a21a4"), picked_local);
                 }
             }
-            if ui.small_button(m.strings.tr("Set Fallback", "Als Fallback")).clicked() {
+            if ui.small_button(m.strings.t("tr.set_fallback_6c500f")).clicked() {
                 m.fallback_model = picked_local.clone();
-                m.api_test_status = format!("✔ {}: {}", m.strings.tr("Fallback model set", "Fallback-Modell gesetzt"), picked_local);
+                m.api_test_status = format!("✔ {}: {}", m.strings.t("tr.fallback_model_set_6d282b"), picked_local);
             }
         });
         ui.add_space(4.0);
@@ -181,15 +181,15 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 let status_txt = if p.is_ready() {
-                    RichText::new(m.strings.tr("● Ready", "● Einsatzbereit")).size(11.0).color(Color32::from_rgb(80, 200, 120))
+                    RichText::new(m.strings.t("tr.ready_53058f")).size(11.0).color(Color32::from_rgb(80, 200, 120))
                 } else {
-                    RichText::new(m.strings.tr("○ API key missing", "○ API-Key fehlt")).size(11.0).color(Color32::from_rgb(230, 170, 80))
+                    RichText::new(m.strings.t("tr.api_key_missing_f9bcb2")).size(11.0).color(Color32::from_rgb(230, 170, 80))
                 };
                 ui.label(RichText::new(&p.name).strong().size(13.0).color(theme.text_bright));
                 ui.add_space(8.0);
                 ui.label(status_txt);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if profiles_len > 1 && ui.small_button(m.strings.tr("🗑 Remove", "🗑 Entfernen")).clicked() {
+                    if profiles_len > 1 && ui.small_button(m.strings.t("tr.remove_cb8594")).clicked() {
                         remove_idx = Some(is_sel_idx);
                     }
                 });
@@ -224,7 +224,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                         let r_mdl = ui.add(
                             egui::TextEdit::singleline(&mut p.model)
                                 .desired_width(250.0)
-                                .hint_text(m.strings.tr("e.g. gpt-4o, gemini-2.5-flash or qwen2.5-coder:7b", "z. B. gpt-4o, gemini-2.5-flash oder qwen2.5-coder:7b")),
+                                .hint_text(m.strings.t("tr.e_g_gpt_4o_gemini_2_5_flash_or_qwen2_5_coder_7b_d55108")),
                         );
                         attach_text_edit_context_menu(&r_mdl, &mut p.model, is_en);
                         egui::ComboBox::from_id_salt("selected_api_model_pick")
@@ -237,7 +237,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                                 }
                                 if !installed_models.is_empty() {
                                     ui.separator();
-                                    ui.label(RichText::new(m.strings.tr("Installed Ollama Models", "Installierte Ollama-Modelle")).size(10.5).color(theme.text_muted));
+                                    ui.label(RichText::new(m.strings.t("tr.installed_ollama_models_a94cca")).size(10.5).color(theme.text_muted));
                                     for item in installed_models {
                                         if ui.selectable_label(p.model == item.name, format!("{}  ({})", item.name, item.size_label)).clicked() {
                                             p.model = item.name.clone();
@@ -246,7 +246,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                                 }
                                 if !m.available_models.is_empty() {
                                     ui.separator();
-                                    ui.label(RichText::new(m.strings.tr("Loaded Provider Models", "Geladene Provider-Modelle")).size(10.5).color(theme.text_muted));
+                                    ui.label(RichText::new(m.strings.t("tr.loaded_provider_models_e166d3")).size(10.5).color(theme.text_muted));
                                     for mdl in &m.available_models {
                                         if ui.selectable_label(p.model == *mdl, mdl).clicked() {
                                             p.model = mdl.clone();
@@ -266,7 +266,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                     let r_key = ui.add(
                         egui::TextEdit::singleline(&mut p.api_key)
                             .password(true)
-                            .hint_text(m.strings.tr("optional if ENV var is set", "optional, falls ENV-Var gesetzt")),
+                            .hint_text(m.strings.t("tr.optional_if_env_var_is_set_6a7107")),
                     );
                     attach_text_edit_context_menu(&r_key, &mut p.api_key, is_en);
                     ui.end_row();
@@ -279,7 +279,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                         Err(err) => m.api_test_status = format!("✖ {}: {}", p.name, err),
                     }
                 }
-                if ui.button(m.strings.tr("↻ Load models", "↻ Modelle laden")).clicked() {
+                if ui.button(m.strings.t("tr.load_models_53a6d9")).clicked() {
                     match crate::llm::fetch_profile_models(p) {
                         Ok(models) => {
                             let count = models.len();
@@ -288,7 +288,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                                 "✔ {}: {} {}",
                                 p.name,
                                 count,
-                                m.strings.tr("models loaded (now selectable in the ▾ menu).", "Modelle geladen (jetzt im ▾-Menü wählbar).")
+                                m.strings.t("tr.models_loaded_now_selectable_in_the_menu_bbf52c")
                             );
                         }
                         Err(err) => m.api_test_status = format!("✖ {}: {}", p.name, err),
@@ -296,9 +296,9 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
                 }
                 if ui.button(m.strings.set_active_in_chat()).clicked() {
                     m.active_llm_profile = is_sel_idx;
-                    m.api_test_status = format!("✔ '{}' {}", p.name, m.strings.tr("is now active as primary model in chat.", "ist jetzt als Primär-Modell im Chat aktiv."));
+                    m.api_test_status = format!("✔ '{}' {}", p.name, m.strings.t("tr.is_now_active_as_primary_model_in_chat_d2a4e9"));
                 }
-                if ui.button(m.strings.tr("Set as Fallback", "Als Fallback setzen")).clicked() {
+                if ui.button(m.strings.t("tr.set_as_fallback_7ecdd6")).clicked() {
                     set_fallback_from_profile = Some(p.model.clone());
                 }
             });
@@ -306,7 +306,7 @@ if let Some(p) = m.llm_profiles.get_mut(m.selected_api_idx) {
 }
 if let Some(fb) = set_fallback_from_profile {
     m.fallback_model = fb.clone();
-    m.api_test_status = format!("✔ '{}' {}", fb, m.strings.tr("set as fallback model.", "als Fallback-Modell gesetzt."));
+    m.api_test_status = format!("✔ '{}' {}", fb, m.strings.t("tr.set_as_fallback_model_fbfe4c"));
 }
     _remove_idx
 }

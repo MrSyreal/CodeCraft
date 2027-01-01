@@ -69,7 +69,7 @@ fn append_custom_note(prompt: &mut String, custom_note: &str) {
 }
 
 pub fn render_self_test_window(m: &mut CodeCraftModel, ctx: &egui::Context) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     let shortcut = ctx.input(|i| i.modifiers.command && i.modifiers.alt && i.key_pressed(egui::Key::T));
     if shortcut {

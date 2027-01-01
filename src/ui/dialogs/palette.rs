@@ -28,7 +28,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 let edit = ui.add_sized(
                     [ui.available_width(), 26.0],
                     egui::TextEdit::singleline(&mut m.palette_query)
-                        .hint_text(m.strings.tr("Type a command… (Esc to close)", "Befehl eingeben… (Esc zum Schließen)")),
+                        .hint_text(m.strings.t("tr.type_a_command_esc_to_close_44b2f4")),
                 );
                 edit.request_focus();
 
