@@ -1,4 +1,5 @@
 mod desktop;
+mod java;
 mod egui_rust;
 pub mod extended;
 mod modern;
@@ -107,7 +108,11 @@ pub fn generate_marked_block_for_lang(root: &GuiNode, target: GuiTarget, custom_
     if target != GuiTarget::Universal {
         return generate_marked_block(root, target, wrap_fn, marker_tag);
     }
-    let body = extended::generate_universal(root, custom_lang);
+    let body = if custom_lang == "Java (Swing)" {
+        java::generate_java_swing(root)
+    } else {
+        extended::generate_universal(root, custom_lang)
+    };
     let state_line = super::sync::embed_state_comment(root, target);
     let (begin, end) = marker_pair(target, marker_tag);
     format!("{begin}\n{state_line}\n{body}{end}")
