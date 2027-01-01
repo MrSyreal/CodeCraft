@@ -1,0 +1,28 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "line",
+      "insert": "<line></line>",
+      "detail": "SVG-Element: line"
+    },
+    {
+      "label": "rect",
+      "insert": "<rect></rect>",
+      "detail": "SVG-Element: rect"
+    },
+    {
+      "label": "svg",
+      "insert": "<svg></svg>",
+      "detail": "SVG-Element: svg"
+    },
+    {
+      "label": "text",
+      "insert": "<text></text>",
+      "detail": "SVG-Element: text"
+    }
+  ],
+  "snippets": []
+}

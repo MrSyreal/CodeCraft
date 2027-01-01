@@ -104,6 +104,11 @@
       "label": "link_css",
       "insert": "<link rel=\"stylesheet\" href=\"styles.css\" />",
       "detail": "CSS einbinden"
+    },
+    {
+      "label": "parts.join",
+      "insert": "parts.join",
+      "detail": "HTML/Web: parts.join"
     }
   ],
   "snippets": [

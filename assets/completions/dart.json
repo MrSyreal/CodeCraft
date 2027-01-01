@@ -97,6 +97,16 @@
       "label": "setState",
       "insert": "setState(() {\n  \n});",
       "detail": "Flutter State aktualisieren"
+    },
+    {
+      "label": "FontWeight.bold",
+      "insert": "FontWeight.bold",
+      "detail": "Flutter: FontWeight.bold"
+    },
+    {
+      "label": "Image.asset",
+      "insert": "Image.asset",
+      "detail": "Flutter: Image.asset"
     }
   ],
   "snippets": [

@@ -125,6 +125,61 @@
       "label": "addEventListener",
       "insert": "addEventListener(\"click\", (e) => {})",
       "detail": "Event-Listener"
+    },
+    {
+      "label": "c.textContent",
+      "insert": "c.textContent",
+      "detail": "JS/DOM: c.textContent"
+    },
+    {
+      "label": "document.createElement",
+      "insert": "document.createElement",
+      "detail": "JS/DOM: document.createElement"
+    },
+    {
+      "label": "el.appendChild",
+      "insert": "el.appendChild",
+      "detail": "JS/DOM: el.appendChild"
+    },
+    {
+      "label": "head.appendChild",
+      "insert": "head.appendChild",
+      "detail": "JS/DOM: head.appendChild"
+    },
+    {
+      "label": "headers.forEach",
+      "insert": "headers.forEach",
+      "detail": "JS/DOM: headers.forEach"
+    },
+    {
+      "label": "r.forEach",
+      "insert": "r.forEach",
+      "detail": "JS/DOM: r.forEach"
+    },
+    {
+      "label": "row.insertCell",
+      "insert": "row.insertCell",
+      "detail": "JS/DOM: row.insertCell"
+    },
+    {
+      "label": "rows.forEach",
+      "insert": "rows.forEach",
+      "detail": "JS/DOM: rows.forEach"
+    },
+    {
+      "label": "style.display",
+      "insert": "style.display",
+      "detail": "JS/DOM: style.display"
+    },
+    {
+      "label": "style.flexDirection",
+      "insert": "style.flexDirection",
+      "detail": "JS/DOM: style.flexDirection"
+    },
+    {
+      "label": "t.insertRow",
+      "insert": "t.insertRow",
+      "detail": "JS/DOM: t.insertRow"
     }
   ],
   "snippets": [

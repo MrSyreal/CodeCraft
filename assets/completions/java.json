@@ -105,6 +105,71 @@
       "label": "Files.readString",
       "insert": "Files.readString(Path.of(\"\"))",
       "detail": "Datei als String lesen"
+    },
+    {
+      "label": "CodeCraftGui.buildUi",
+      "insert": "CodeCraftGui.buildUi",
+      "detail": "Swing: CodeCraftGui.buildUi"
+    },
+    {
+      "label": "java.awt.Font.BOLD",
+      "insert": "java.awt.Font.BOLD",
+      "detail": "Swing: java.awt.Font.BOLD"
+    },
+    {
+      "label": "javax.swing.BoxLayout",
+      "insert": "javax.swing.BoxLayout",
+      "detail": "Swing: javax.swing.BoxLayout"
+    },
+    {
+      "label": "javax.swing.ImageIcon",
+      "insert": "javax.swing.ImageIcon",
+      "detail": "Swing: javax.swing.ImageIcon"
+    },
+    {
+      "label": "javax.swing.JButton",
+      "insert": "javax.swing.JButton",
+      "detail": "Swing: javax.swing.JButton"
+    },
+    {
+      "label": "javax.swing.JCheckBox",
+      "insert": "javax.swing.JCheckBox",
+      "detail": "Swing: javax.swing.JCheckBox"
+    },
+    {
+      "label": "javax.swing.JLabel",
+      "insert": "javax.swing.JLabel",
+      "detail": "Swing: javax.swing.JLabel"
+    },
+    {
+      "label": "javax.swing.JPanel",
+      "insert": "javax.swing.JPanel",
+      "detail": "Swing: javax.swing.JPanel"
+    },
+    {
+      "label": "javax.swing.JScrollPane",
+      "insert": "javax.swing.JScrollPane",
+      "detail": "Swing: javax.swing.JScrollPane"
+    },
+    {
+      "label": "javax.swing.JSeparator",
+      "insert": "javax.swing.JSeparator",
+      "detail": "Swing: javax.swing.JSeparator"
+    },
+    {
+      "label": "javax.swing.JSlider",
+      "insert": "javax.swing.JSlider",
+      "detail": "Swing: javax.swing.JSlider"
+    },
+    {
+      "label": "javax.swing.JTable",
+      "insert": "javax.swing.JTable",
+      "detail": "Swing: javax.swing.JTable"
+    },
+    {
+      "label": "javax.swing.JTextField",
+      "insert": "javax.swing.JTextField",
+      "detail": "Swing: javax.swing.JTextField"
     }
   ],
   "snippets": [

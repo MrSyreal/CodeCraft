@@ -1,0 +1,48 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "\\rtf1",
+      "insert": "\\rtf1",
+      "detail": "RTF-Steuerwort: \\rtf1"
+    },
+    {
+      "label": "\\ansi",
+      "insert": "\\ansi",
+      "detail": "RTF-Steuerwort: \\ansi"
+    },
+    {
+      "label": "\\par",
+      "insert": "\\par",
+      "detail": "RTF-Steuerwort: \\par"
+    },
+    {
+      "label": "\\b",
+      "insert": "\\b",
+      "detail": "RTF-Steuerwort: \\b"
+    },
+    {
+      "label": "\\b0",
+      "insert": "\\b0",
+      "detail": "RTF-Steuerwort: \\b0"
+    },
+    {
+      "label": "\\fs",
+      "insert": "\\fs",
+      "detail": "RTF-Steuerwort: \\fs"
+    },
+    {
+      "label": "\\pard",
+      "insert": "\\pard",
+      "detail": "RTF-Steuerwort: \\pard"
+    },
+    {
+      "label": "\\tab",
+      "insert": "\\tab",
+      "detail": "RTF-Steuerwort: \\tab"
+    }
+  ],
+  "snippets": []
+}

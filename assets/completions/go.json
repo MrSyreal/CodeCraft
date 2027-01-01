@@ -144,6 +144,16 @@
       "label": "fyne.CanvasObject",
       "insert": "fyne.CanvasObject",
       "detail": "Fyne: Basistyp für Oberflächenelemente"
+    },
+    {
+      "label": "lipgloss.JoinVertical",
+      "insert": "lipgloss.JoinVertical",
+      "detail": "Bubbletea/lipgloss: lipgloss.JoinVertical"
+    },
+    {
+      "label": "lipgloss.Left",
+      "insert": "lipgloss.Left",
+      "detail": "Bubbletea/lipgloss: lipgloss.Left"
     }
   ],
   "snippets": [

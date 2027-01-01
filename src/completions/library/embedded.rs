@@ -3,6 +3,9 @@
 
 pub(super) fn embedded_json(slug: &str) -> Option<&'static str> {
     Some(match slug {
+        "qml" => include_str!("../../../assets/completions/qml.json"),
+        "svg" => include_str!("../../../assets/completions/svg.json"),
+        "rtf" => include_str!("../../../assets/completions/rtf.json"),
         "rust" => include_str!("../../../assets/completions/rust.json"),
         "c" => include_str!("../../../assets/completions/c.json"),
         "cpp" => include_str!("../../../assets/completions/cpp.json"),
@@ -106,7 +109,7 @@ mod gui_target_coverage_tests {
 
     /// Slugs der GUI-Ziele ohne Vervollständigungsdatei. Bewusst hier gelistet,
     /// damit die Lücke sichtbar bleibt: Beim Hinzufügen einer Datei diesen Eintrag entfernen.
-    const KNOWN_MISSING: &[&str] = &["qml", "svg", "rtf"];
+    const KNOWN_MISSING: &[&str] = &[];
 
     #[test]
     fn every_gui_target_slug_has_completion_asset_or_is_known_gap() {
@@ -179,6 +182,19 @@ mod ratatui_vocab_tests {
         for needed in ["ratatui::Frame","ratatui::layout::Rect",
                        "ratatui::widgets::Paragraph::new","frame.render_widget"] {
             assert!(labels.contains(&needed), "'{}' fehlt in rust.json", needed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod all_targets_vocab_tests {
+    use super::embedded_json;
+
+    /// Jedes Sprachmodul hat eine eingebundene Vervollständigungsdatei.
+    #[test]
+    fn every_generator_slug_is_registered() {
+        for slug in ["qml","svg","rtf","rust","html","tsx","javascript","python","cpp","dart","kotlin","go","java","powershell","markdown","latex","swift","csharp"] {
+            assert!(embedded_json(slug).is_some(), "Slug '{}' nicht eingebunden", slug);
         }
     }
 }

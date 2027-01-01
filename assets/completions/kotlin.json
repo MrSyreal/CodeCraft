@@ -129,6 +129,11 @@
       "label": "runCatching",
       "insert": "runCatching { }",
       "detail": "Result-Wrapper"
+    },
+    {
+      "label": "MaterialTheme.typography.titleMedium",
+      "insert": "MaterialTheme.typography.titleMedium",
+      "detail": "Compose: MaterialTheme.typography.titleMedium"
     }
   ],
   "snippets": [

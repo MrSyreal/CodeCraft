@@ -210,6 +210,21 @@
       "label": "ttk.Separator",
       "insert": "ttk.Separator(parent, orient='horizontal')",
       "detail": "ttk: Trennlinie"
+    },
+    {
+      "label": "textual.app",
+      "insert": "textual.app",
+      "detail": "Textual: textual.app"
+    },
+    {
+      "label": "textual.containers",
+      "insert": "textual.containers",
+      "detail": "Textual: textual.containers"
+    },
+    {
+      "label": "textual.widgets",
+      "insert": "textual.widgets",
+      "detail": "Textual: textual.widgets"
     }
   ],
   "snippets": [

@@ -79,6 +79,81 @@
       "label": "Invoke-RestMethod",
       "insert": "Invoke-RestMethod -Uri \"\"",
       "detail": "REST-Request"
+    },
+    {
+      "label": "Columns.Add",
+      "insert": "Columns.Add",
+      "detail": "WinForms: Columns.Add"
+    },
+    {
+      "label": "Controls.Add",
+      "insert": "Controls.Add",
+      "detail": "WinForms: Controls.Add"
+    },
+    {
+      "label": "Items.Add",
+      "insert": "Items.Add",
+      "detail": "WinForms: Items.Add"
+    },
+    {
+      "label": "System.Drawing",
+      "insert": "System.Drawing",
+      "detail": "WinForms: System.Drawing"
+    },
+    {
+      "label": "System.Drawing.Font",
+      "insert": "System.Drawing.Font",
+      "detail": "WinForms: System.Drawing.Font"
+    },
+    {
+      "label": "System.Drawing.FontStyle",
+      "insert": "System.Drawing.FontStyle",
+      "detail": "WinForms: System.Drawing.FontStyle"
+    },
+    {
+      "label": "System.Windows.Forms",
+      "insert": "System.Windows.Forms",
+      "detail": "WinForms: System.Windows.Forms"
+    },
+    {
+      "label": "System.Windows.Forms.FlowLayoutPanel",
+      "insert": "System.Windows.Forms.FlowLayoutPanel",
+      "detail": "WinForms: System.Windows.Forms.FlowLayoutPanel"
+    },
+    {
+      "label": "System.Windows.Forms.Form",
+      "insert": "System.Windows.Forms.Form",
+      "detail": "WinForms: System.Windows.Forms.Form"
+    },
+    {
+      "label": "System.Windows.Forms.ListViewItem",
+      "insert": "System.Windows.Forms.ListViewItem",
+      "detail": "WinForms: System.Windows.Forms.ListViewItem"
+    },
+    {
+      "label": "flow.AutoSize",
+      "insert": "flow.AutoSize",
+      "detail": "WinForms: flow.AutoSize"
+    },
+    {
+      "label": "flow.FlowDirection",
+      "insert": "flow.FlowDirection",
+      "detail": "WinForms: flow.FlowDirection"
+    },
+    {
+      "label": "form.AutoSize",
+      "insert": "form.AutoSize",
+      "detail": "WinForms: form.AutoSize"
+    },
+    {
+      "label": "form.Controls.Add",
+      "insert": "form.Controls.Add",
+      "detail": "WinForms: form.Controls.Add"
+    },
+    {
+      "label": "form.Text",
+      "insert": "form.Text",
+      "detail": "WinForms: form.Text"
     }
   ],
   "snippets": [

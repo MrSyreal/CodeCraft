@@ -1,0 +1,73 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "QtQuick",
+      "insert": "import QtQuick",
+      "detail": "QML: Basismodul"
+    },
+    {
+      "label": "QtQuick.Controls",
+      "insert": "import QtQuick.Controls",
+      "detail": "QML: Steuerelemente"
+    },
+    {
+      "label": "QtQuick.Layouts",
+      "insert": "import QtQuick.Layouts",
+      "detail": "QML: Layouts"
+    },
+    {
+      "label": "Rectangle",
+      "insert": "Rectangle {\n    \n}",
+      "detail": "QML: Rechteck"
+    },
+    {
+      "label": "Label",
+      "insert": "Label {\n    text: \"\"\n}",
+      "detail": "QML: Textanzeige"
+    },
+    {
+      "label": "Button",
+      "insert": "Button {\n    text: \"\"\n}",
+      "detail": "QML: Schaltfläche"
+    },
+    {
+      "label": "CheckBox",
+      "insert": "CheckBox {\n    text: \"\"\n}",
+      "detail": "QML: Kontrollkästchen"
+    },
+    {
+      "label": "Slider",
+      "insert": "Slider {\n    from: 0\n    to: 100\n}",
+      "detail": "QML: Schieberegler"
+    },
+    {
+      "label": "TextField",
+      "insert": "TextField {\n    placeholderText: \"\"\n}",
+      "detail": "QML: Eingabefeld"
+    },
+    {
+      "label": "ColumnLayout",
+      "insert": "ColumnLayout {\n    \n}",
+      "detail": "QML: vertikales Layout"
+    },
+    {
+      "label": "RowLayout",
+      "insert": "RowLayout {\n    \n}",
+      "detail": "QML: horizontales Layout"
+    },
+    {
+      "label": "TableView",
+      "insert": "TableView {\n    \n}",
+      "detail": "QML: Tabelle"
+    },
+    {
+      "label": "Image",
+      "insert": "Image {\n    source: \"\"\n}",
+      "detail": "QML: Bild"
+    }
+  ],
+  "snippets": []
+}
