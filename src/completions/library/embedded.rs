@@ -145,3 +145,22 @@ mod generator_vocab_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod fyne_vocab_tests {
+    use super::embedded_json;
+
+    /// Jeder Fyne-Bezug aus dem Go/Fyne-Generator muss in go.json stehen.
+    #[test]
+    fn go_fyne_generator_names_exist_in_completions() {
+        let raw = embedded_json("go").expect("go.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("go.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["container.NewVBox","container.NewHBox","widget.NewLabel","widget.NewButton",
+                       "widget.NewEntry","widget.NewCheck","widget.NewSlider","widget.NewSeparator",
+                       "canvas.NewImageFromFile","fyne.CanvasObject"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in go.json", needed);
+        }
+    }
+}

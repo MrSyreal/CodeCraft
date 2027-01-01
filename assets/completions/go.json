@@ -94,6 +94,56 @@
       "label": "close",
       "insert": "close(ch)",
       "detail": "Channel schließen"
+    },
+    {
+      "label": "container.NewVBox",
+      "insert": "container.NewVBox(objects...)",
+      "detail": "Fyne: vertikaler Container"
+    },
+    {
+      "label": "container.NewHBox",
+      "insert": "container.NewHBox(objects...)",
+      "detail": "Fyne: horizontaler Container"
+    },
+    {
+      "label": "widget.NewLabel",
+      "insert": "widget.NewLabel(text)",
+      "detail": "Fyne: Textanzeige"
+    },
+    {
+      "label": "widget.NewButton",
+      "insert": "widget.NewButton(text, func() {})",
+      "detail": "Fyne: Schaltfläche"
+    },
+    {
+      "label": "widget.NewEntry",
+      "insert": "widget.NewEntry()",
+      "detail": "Fyne: Eingabefeld"
+    },
+    {
+      "label": "widget.NewCheck",
+      "insert": "widget.NewCheck(text, func(bool) {})",
+      "detail": "Fyne: Kontrollkästchen"
+    },
+    {
+      "label": "widget.NewSlider",
+      "insert": "widget.NewSlider(min, max)",
+      "detail": "Fyne: Schieberegler"
+    },
+    {
+      "label": "widget.NewSeparator",
+      "insert": "widget.NewSeparator()",
+      "detail": "Fyne: Trennlinie"
+    },
+    {
+      "label": "canvas.NewImageFromFile",
+      "insert": "canvas.NewImageFromFile(path)",
+      "detail": "Fyne: Bild aus Datei"
+    },
+    {
+      "label": "fyne.CanvasObject",
+      "insert": "fyne.CanvasObject",
+      "detail": "Fyne: Basistyp für Oberflächenelemente"
     }
   ],
   "snippets": [
