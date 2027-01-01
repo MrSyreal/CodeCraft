@@ -1,5 +1,7 @@
 mod desktop;
 mod java;
+mod js;
+mod powershell;
 mod egui_rust;
 pub mod extended;
 mod modern;
@@ -108,10 +110,12 @@ pub fn generate_marked_block_for_lang(root: &GuiNode, target: GuiTarget, custom_
     if target != GuiTarget::Universal {
         return generate_marked_block(root, target, wrap_fn, marker_tag);
     }
-    let body = if custom_lang == "Java (Swing)" {
-        java::generate_java_swing(root)
-    } else {
-        extended::generate_universal(root, custom_lang)
+    let body = match custom_lang {
+        "Java (Swing)" => java::generate_java_swing(root),
+        "JavaScript (DOM)" => js::generate_dom(root, false),
+        "TypeScript (DOM)" => js::generate_dom(root, true),
+        "PowerShell (WinForms)" => powershell::generate_winforms(root),
+        _ => extended::generate_universal(root, custom_lang),
     };
     let state_line = super::sync::embed_state_comment(root, target);
     let (begin, end) = marker_pair(target, marker_tag);
