@@ -317,8 +317,7 @@ mod router_flag_tests {
 
     #[test]
     fn auto_router_flag_is_pushed_to_live_state() {
-        let mut p = IdePrefs::default();
-        p.ai_auto_router = false;
+        let mut p = IdePrefs { ai_auto_router: false, ..Default::default() };
         sync_from_prefs(&p);
         assert!(!ai_auto_router_live(), "aus muss live wirksam sein");
 
