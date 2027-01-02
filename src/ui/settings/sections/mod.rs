@@ -1,4 +1,5 @@
 mod advanced;
+mod completions_manager;
 mod dev_tools;
 mod editor_files;
 mod multi_ai;
@@ -35,6 +36,7 @@ pub(super) fn render_all(
     shown += dev_tools::render(ui, ctx, m, &mut p, &def, sc);
     shown += multi_ai::render(ui, ctx, m, &mut p, &def, sc);
     shown += advanced::render(ui, ctx, m, &mut p, &def, sc);
+    shown += completions_manager::render(ui, ctx, sc);
 
     if p != before {
         p.set(ctx, m);

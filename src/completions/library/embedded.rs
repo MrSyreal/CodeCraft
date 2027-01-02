@@ -4,6 +4,7 @@
 pub(super) fn embedded_json(slug: &str) -> Option<&'static str> {
     Some(match slug {
         "qml" => include_str!("../../../assets/completions/qml.json"),
+        "coffeescript" => include_str!("../../../assets/completions/coffeescript.json"),
         "svg" => include_str!("../../../assets/completions/svg.json"),
         "rtf" => include_str!("../../../assets/completions/rtf.json"),
         "rust" => include_str!("../../../assets/completions/rust.json"),

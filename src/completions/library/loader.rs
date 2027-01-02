@@ -118,8 +118,9 @@ fn load_slug_recursive(
     }
 }
 
+static CACHE: OnceLock<Mutex<HashMap<String, Vec<CompletionItem>>>> = OnceLock::new();
+
 pub(super) fn cached_library(lang: &str) -> Vec<CompletionItem> {
-    static CACHE: OnceLock<Mutex<HashMap<String, Vec<CompletionItem>>>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     let slug = language_slug(lang);
 
@@ -140,3 +141,37 @@ pub(super) fn cached_library(lang: &str) -> Vec<CompletionItem> {
     out
 }
 
+
+/// Pfad der Nutzer-Vervollständigungsdatei für eine Sprache (Slug).
+pub fn user_completion_file(slug: &str) -> Option<PathBuf> {
+    user_override_path(slug)
+}
+
+/// Liest den Inhalt der Nutzerdatei; leer, wenn sie nicht existiert.
+pub fn read_user_completion(slug: &str) -> String {
+    user_override_path(slug)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default()
+}
+
+/// Schreibt die Nutzerdatei, validiert das JSON vorher und leert den Cache.
+pub fn write_user_completion(slug: &str, content: &str) -> Result<PathBuf, String> {
+    serde_json::from_str::<serde_json::Value>(content)
+        .map_err(|e| format!("Ungültiges JSON: {e}"))?;
+    let path = user_override_path(slug).ok_or("HOME nicht gesetzt")?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(&path, content).map_err(|e| e.to_string())?;
+    invalidate_cache(slug);
+    Ok(path)
+}
+
+/// Entfernt einen Sprach-Eintrag aus dem Cache, damit die Änderung sofort wirkt.
+pub fn invalidate_cache(slug: &str) {
+    if let Some(cache) = CACHE.get() {
+        if let Ok(mut guard) = cache.lock() {
+            guard.remove(slug);
+        }
+    }
+}

@@ -37,6 +37,7 @@ mod app;
 mod chat_sessions;
 mod commands;
 mod editor;
+mod multi_cursor;
 mod i18n;
 
 use app::CodeCraftApp;
