@@ -29,7 +29,7 @@ fn emit_cpp(node: &GuiNode, indent: usize, out: &mut String) {
             out.push_str(&format!("{pad}ImGui::TextUnformatted(\"{lbl}\");\n"));
         }
         GuiWidgetKind::Button => {
-            out.push_str(&format!("{pad}if (ImGui::Button(\"{lbl}\")) {{ /* TODO: {ident} */ }}\n"));
+            out.push_str(&format!("{pad}if (ImGui::Button(\"{lbl}\")) {{ {}(); }}\n", node.click_handler()));
         }
         GuiWidgetKind::TextEdit => {
             out.push_str(&format!("{pad}ImGui::InputText(\"{lbl}\", {ident}, sizeof({ident}));\n"));

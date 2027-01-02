@@ -20,7 +20,12 @@ fn emit_compose(node: &GuiNode, out: &mut String, depth: usize) {
         }
         GuiWidgetKind::Heading => out.push_str(&format!("{pad}Text(\"{lbl}\", style = MaterialTheme.typography.titleMedium)\n")),
         GuiWidgetKind::Label => out.push_str(&format!("{pad}Text(\"{lbl}\")\n")),
-        GuiWidgetKind::Button => out.push_str(&format!("{pad}Button(onClick = {{}}) {{ Text(\"{lbl}\") }}\n")),
+        GuiWidgetKind::Button => {
+            let h = node.click_handler();
+            let mut c = h.split('_').filter(|w| !w.is_empty()).enumerate().map(|(i, w)| if i == 0 { w.to_string() } else { let mut x = w.chars(); x.next().map(|f| f.to_uppercase().collect::<String>() + x.as_str()).unwrap_or_default() }).collect::<String>();
+            if c.is_empty() { c = "onClick".into(); }
+            out.push_str(&format!("{pad}Button(onClick = {{ {c}() }}) {{ Text(\"{lbl}\") }}\n"));
+        }
         GuiWidgetKind::TextEdit => out.push_str(&format!("{pad}OutlinedTextField(value = \"\", onValueChange = {{}}, label = {{ Text(\"{lbl}\") }})\n")),
         GuiWidgetKind::Checkbox => out.push_str(&format!("{pad}Checkbox(checked = false, onCheckedChange = {{}})\n")),
         GuiWidgetKind::Slider { min, max, value } => out.push_str(&format!("{pad}Slider(value = {value}f, onValueChange = {{}}, valueRange = {min}f..{max}f)\n")),

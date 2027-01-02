@@ -216,6 +216,13 @@ pub(super) fn render_inspector_body(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui.label(t_attr);
                     ui.add(egui::TextEdit::singleline(&mut node.extra_attr).hint_text("/submit.php / #id"));
                 });
+                if matches!(node.kind, GuiWidgetKind::Button) {
+                    let hint = node.click_handler();
+                    ui.horizontal(|ui| {
+                        ui.label("Klick-Handler:");
+                        ui.add(egui::TextEdit::singleline(&mut node.on_click).hint_text(hint));
+                    });
+                }
                 if let GuiWidgetKind::Slider { min, max, value } = &mut node.kind {
                     ui.horizontal(|ui| {
                         ui.label("Min/Max/Val:");

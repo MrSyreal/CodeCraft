@@ -55,7 +55,7 @@ fn emit_node(node: &GuiNode, indent: usize, out: &mut String) {
         GuiWidgetKind::Button => {
             let expr = styled_text_expr(&node.label, node, None);
             out.push_str(&format!("{pad}if ui.button({expr}).clicked() {{\n"));
-            out.push_str(&format!("{pad}    // TODO: handle {ident}\n"));
+            out.push_str(&format!("{pad}    {}();\n", node.click_handler()));
             out.push_str(&format!("{pad}}}\n"));
         }
         GuiWidgetKind::TextEdit => {

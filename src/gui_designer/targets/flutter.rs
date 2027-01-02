@@ -24,7 +24,7 @@ fn emit_flutter(node: &GuiNode, out: &mut String, depth: usize) {
         }
         GuiWidgetKind::Heading => out.push_str(&format!("Text(\"{lbl}\", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))")),
         GuiWidgetKind::Label => out.push_str(&format!("Text(\"{lbl}\")")),
-        GuiWidgetKind::Button => out.push_str(&format!("ElevatedButton(onPressed: () {{}}, child: const Text(\"{lbl}\"))")),
+        GuiWidgetKind::Button => out.push_str(&format!("ElevatedButton(onPressed: () {{ {}(); }}, child: const Text(\"{lbl}\"))", node.click_handler())),
         GuiWidgetKind::TextEdit => out.push_str(&format!("TextField(decoration: const InputDecoration(hintText: \"{lbl}\"))")),
         GuiWidgetKind::Checkbox => out.push_str("Checkbox(value: false, onChanged: (_) {})"),
         GuiWidgetKind::Slider { min, max, value } => out.push_str(&format!("Slider(value: {value}, min: {min}, max: {max}, onChanged: (_) {{}})")),

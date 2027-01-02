@@ -429,6 +429,7 @@ mod tests {
         assert!(py.contains("import tkinter as tk") && py.contains("# BEGIN CODECRAFT-GUI"));
         let cpp = generate_marked_block(&state.root, GuiTarget::CppImGui, true, "CODECRAFT-GUI");
         assert!(cpp.contains("ImGui::BeginTable"));
+        assert!(cpp.contains("on_") && cpp.contains("_clicked();") && !cpp.contains("TODO"));
         let rtf = generate_marked_block(&state.root, GuiTarget::DocRtf, true, "CODECRAFT-GUI");
         assert!(rtf.starts_with("{\\rtf1"));
     }

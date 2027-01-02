@@ -225,6 +225,9 @@ pub struct GuiNode {
     pub style: GuiStyle,
     #[serde(default)]
     pub extra_attr: String,
+    /// Optionaler Klick-Handler-Name; leer = automatisch `on_<var>_clicked`.
+    #[serde(default)]
+    pub on_click: String,
     #[serde(default)]
     pub children: Vec<GuiNode>,
 }
@@ -238,8 +241,19 @@ impl GuiNode {
             kind,
             style: GuiStyle::default(),
             extra_attr: String::new(),
+            on_click: String::new(),
             children: Vec::new(),
         }
+    }
+
+    /// Name der Klick-Funktion: eigener Name oder Qt-Konvention `on_<var>_clicked`.
+    pub fn click_handler(&self) -> String {
+        let custom = self.on_click.trim();
+        if !custom.is_empty() {
+            return custom.to_string();
+        }
+        let base: String = self.var_name.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+        format!("on_{}_clicked", if base.is_empty() { "button" } else { base.as_str() })
     }
 
     pub fn find_mut(&mut self, target_id: u64) -> Option<&mut GuiNode> {
