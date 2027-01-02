@@ -49,7 +49,19 @@
     "virtual",
     "when",
     "while",
-    "with"
+    "with",
+    "FIXME",
+    "NOTE",
+    "TODO",
+    "XXX",
+    "asr",
+    "land",
+    "lor",
+    "lsl",
+    "lsr",
+    "lxor",
+    "mod",
+    "parser"
   ],
   "types": [
     "int",
@@ -81,5 +93,9 @@
       "insert": "match x with\n| Some v -> v\n| None -> ",
       "detail": "Snippet: OCaml match"
     }
+  ],
+  "sources": [
+    "vim:ocaml",
+    "pygments:ocaml"
   ]
 }

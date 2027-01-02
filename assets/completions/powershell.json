@@ -22,14 +22,7 @@
     "catch",
     "finally",
     "throw",
-    "class",
-    "enum",
-    "using",
-    "filter",
-    "$true",
-    "$false",
-    "$null",
-    "$_"
+    "filter"
   ],
   "types": [
     "[string]",
@@ -162,5 +155,8 @@
       "insert": "function Invoke-Task {\n    param([string]$Name)\n    Write-Output $Name\n}",
       "detail": "Snippet: PowerShell Funktion"
     }
+  ],
+  "sources": [
+    "pygments:powershell"
   ]
 }

@@ -1,6 +1,8 @@
 {
   "extends": [],
-  "keywords": [],
+  "keywords": [
+    "__"
+  ],
   "types": [],
   "builtins": [],
   "snippets": [
@@ -53,6 +55,61 @@
       "label": "details",
       "insert": "<details>\n<summary>Details</summary>\n\nInhalt\n\n</details>",
       "detail": "Snippet: Einklappbarer Block"
+    },
+    {
+      "label": "codeblock",
+      "insert": "```\n\n```",
+      "detail": "Snippet: Codeblock"
+    },
+    {
+      "label": "table",
+      "insert": "| Spalte | Spalte |\n| --- | --- |\n|  |  |",
+      "detail": "Snippet: Tabelle"
+    },
+    {
+      "label": "bold",
+      "insert": "****",
+      "detail": "Snippet: Insert bold text"
+    },
+    {
+      "label": "italic",
+      "insert": "**",
+      "detail": "Snippet: Insert italic text"
+    },
+    {
+      "label": "code",
+      "insert": "``",
+      "detail": "Snippet: Insert inline code"
+    },
+    {
+      "label": "fenced codeblock",
+      "insert": "```python\n\n```",
+      "detail": "Snippet: Insert fenced code block"
+    },
+    {
+      "label": "heading1",
+      "insert": "#",
+      "detail": "Snippet: Insert heading level 1"
+    },
+    {
+      "label": "heading2",
+      "insert": "##",
+      "detail": "Snippet: Insert heading level 2"
+    },
+    {
+      "label": "heading3",
+      "insert": "###",
+      "detail": "Snippet: Insert heading level 3"
+    },
+    {
+      "label": "heading4",
+      "insert": "####",
+      "detail": "Snippet: Insert heading level 4"
     }
+  ],
+  "sources": [
+    "vim:markdown",
+    "pygments:markdown",
+    "vscode-snippets:markdown-basics/snippets/markdown.code-snippets"
   ]
 }

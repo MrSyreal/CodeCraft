@@ -3,8 +3,6 @@
   "keywords": [
     "abstract",
     "as",
-    "async",
-    "await",
     "base",
     "bool",
     "break",
@@ -50,14 +48,11 @@
     "out",
     "override",
     "params",
-    "partial",
     "private",
     "protected",
     "public",
     "readonly",
-    "record",
     "ref",
-    "required",
     "return",
     "sbyte",
     "sealed",
@@ -79,12 +74,28 @@
     "unsafe",
     "ushort",
     "using",
-    "var",
     "virtual",
     "void",
     "volatile",
     "while",
-    "yield"
+    "async",
+    "await",
+    "var",
+    "record",
+    "init",
+    "required",
+    "yield",
+    "when",
+    "where",
+    "select",
+    "from",
+    "nameof",
+    "dynamic",
+    "get",
+    "set",
+    "value",
+    "partial",
+    "global"
   ],
   "types": [
     "string",
@@ -154,6 +165,19 @@
       "label": "cs_prop",
       "insert": "public string Name { get; set; } = string.Empty;",
       "detail": "Snippet: Auto-Property"
+    },
+    {
+      "label": "#region",
+      "insert": "#region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "#endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "vscode-snippets:csharp/snippets/csharp.code-snippets"
   ]
 }

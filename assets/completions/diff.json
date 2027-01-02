@@ -1,13 +1,15 @@
 {
   "extends": [],
   "keywords": [
-    "diff --git",
     "index",
-    "--- a/",
-    "+++ b/",
-    "@@"
+    "diff",
+    "Binary"
   ],
   "types": [],
   "builtins": [],
-  "snippets": []
+  "snippets": [],
+  "sources": [
+    "vim:diff",
+    "pygments:diff"
+  ]
 }

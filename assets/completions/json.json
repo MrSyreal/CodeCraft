@@ -3,13 +3,7 @@
   "keywords": [
     "true",
     "false",
-    "null",
-    "name",
-    "version",
-    "description",
-    "scripts",
-    "dependencies",
-    "devDependencies"
+    "null"
   ],
   "types": [],
   "builtins": [],
@@ -38,6 +32,24 @@
       "label": "tsconfig",
       "insert": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"strict\": true\n  }\n}",
       "detail": "Snippet: tsconfig.json"
+    },
+    {
+      "label": "object",
+      "insert": "{\n  \"key\": \"value\"\n}",
+      "detail": "Snippet: Objekt"
+    },
+    {
+      "label": "array",
+      "insert": "[\n  \n]",
+      "detail": "Snippet: Array"
+    },
+    {
+      "label": "kv",
+      "insert": "\"key\": \"value\"",
+      "detail": "Schlüssel-Wert"
     }
+  ],
+  "sources": [
+    "vim:json"
   ]
 }

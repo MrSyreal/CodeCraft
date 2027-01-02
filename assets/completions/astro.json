@@ -2,25 +2,28 @@
   "extends": [
     "typescript",
     "html",
-    "css"
+    "css",
+    "tsx"
   ],
-  "keywords": [
+  "keywords": [],
+  "types": [],
+  "builtins": [
     "Astro.props",
     "Astro.params",
+    "Astro.request",
     "Astro.url",
-    "Astro.glob",
-    "client:load",
-    "client:visible",
-    "client:idle",
-    "is:global"
+    "getStaticPaths",
+    "getCollection",
+    "Astro.slots",
+    "Astro.redirect",
+    "Astro.cookies"
   ],
-  "types": [],
-  "builtins": [],
   "snippets": [
     {
       "label": "astro_page",
       "insert": "---\nconst title = \"Seite\";\n---\n<html>\n  <body><h1>{title}</h1></body>\n</html>",
       "detail": "Snippet: Astro Komponente"
     }
-  ]
+  ],
+  "sources": []
 }

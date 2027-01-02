@@ -20,7 +20,35 @@
     "begin",
     "status",
     "abbr",
-    "alias"
+    "alias",
+    "source",
+    "command",
+    "builtin",
+    "echo",
+    "printf",
+    "test",
+    "math",
+    "read",
+    "argparse",
+    "functions",
+    "bind",
+    "complete",
+    "commandline",
+    "TODO",
+    "_",
+    "bg",
+    "block",
+    "breakpoint",
+    "cd",
+    "fishArgument",
+    "fishCommand",
+    "fishKeyword",
+    "fishKeywordIf",
+    "fishOption",
+    "fishSelectStatement",
+    "fishSemicolon",
+    "fishStatement",
+    "fishTerminator"
   ],
   "types": [],
   "builtins": [
@@ -33,13 +61,41 @@
       "label": "string match",
       "insert": "string match -r ''",
       "detail": "Regex-Match"
-    }
+    },
+    "fish_prompt",
+    "fish_greeting",
+    "fish_add_path",
+    "fish_config",
+    "fish_vi_key_bindings",
+    "$status",
+    "$PATH",
+    "$argv",
+    "$pipestatus"
   ],
   "snippets": [
     {
       "label": "fish_fn",
       "insert": "function name\n    echo $argv\nend",
       "detail": "Snippet: Fish Funktion"
+    },
+    {
+      "label": "function",
+      "insert": "function name\n    \nend",
+      "detail": "Funktion"
+    },
+    {
+      "label": "for",
+      "insert": "for item in $list\n    echo $item\nend",
+      "detail": "Schleife"
+    },
+    {
+      "label": "if",
+      "insert": "if test -f file\n    echo ja\nend",
+      "detail": "Bedingung"
     }
+  ],
+  "sources": [
+    "vim:fish",
+    "pygments:fish"
   ]
 }

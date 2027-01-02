@@ -3,26 +3,36 @@
   "keywords": [
     "and",
     "break",
-    "do",
     "else",
     "elseif",
     "end",
     "false",
-    "for",
     "function",
     "goto",
-    "if",
     "in",
     "local",
     "nil",
     "not",
     "or",
-    "repeat",
     "return",
     "then",
     "true",
     "until",
-    "while"
+    "FIXME",
+    "TODO",
+    "XXX",
+    "_VERSION",
+    "assert",
+    "collectgarbage",
+    "dofile",
+    "error",
+    "next",
+    "print",
+    "rawget",
+    "rawset",
+    "tonumber",
+    "tostring",
+    "type"
   ],
   "types": [
     "table",
@@ -81,5 +91,9 @@
       "insert": "local function name()\n  \nend",
       "detail": "Snippet: Lua Funktion"
     }
+  ],
+  "sources": [
+    "vim:lua",
+    "pygments:lua"
   ]
 }

@@ -31,7 +31,6 @@
     "return",
     "sealed",
     "super",
-    "then",
     "this",
     "throw",
     "trait",
@@ -43,7 +42,24 @@
     "var",
     "while",
     "with",
-    "yield"
+    "yield",
+    "become",
+    "eq",
+    "forSome",
+    "goto",
+    "implicitly",
+    "initialize",
+    "macro",
+    "ne",
+    "onTransition",
+    "require",
+    "scalaCaseFollowing",
+    "scalaQuasiQuotes",
+    "shouldBe",
+    "startWith",
+    "stay",
+    "unbecome",
+    "when"
   ],
   "types": [
     "Int",
@@ -88,5 +104,9 @@
       "insert": "case class Name(id: Int, name: String)",
       "detail": "Snippet: Case Class"
     }
+  ],
+  "sources": [
+    "vim:scala",
+    "pygments:scala"
   ]
 }

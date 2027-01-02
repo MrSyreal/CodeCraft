@@ -3,8 +3,19 @@
     "objc",
     "cpp"
   ],
-  "keywords": [],
+  "keywords": [
+    "class",
+    "delete",
+    "friend",
+    "namespace",
+    "new",
+    "template",
+    "using"
+  ],
   "types": [],
   "builtins": [],
-  "snippets": []
+  "snippets": [],
+  "sources": [
+    "vim:objcpp"
+  ]
 }

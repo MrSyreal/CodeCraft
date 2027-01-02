@@ -5,12 +5,11 @@
     "defn",
     "defn-",
     "defmacro",
-    "defprotocol",
+    "defmulti",
+    "defmethod",
     "defrecord",
     "deftype",
-    "ns",
-    "require",
-    "import",
+    "defprotocol",
     "let",
     "fn",
     "if",
@@ -20,13 +19,27 @@
     "do",
     "loop",
     "recur",
+    "quote",
+    "var",
+    "ns",
+    "require",
+    "import",
     "try",
     "catch",
     "finally",
     "throw",
+    "new",
+    "set!",
+    "and",
+    "or",
+    "not",
+    "nil",
     "true",
     "false",
-    "nil"
+    "for",
+    "doseq",
+    "dotimes",
+    "letfn"
   ],
   "types": [],
   "builtins": [
@@ -62,5 +75,8 @@
       "insert": "(defn name [arg]\n  arg)",
       "detail": "Snippet: Clojure defn"
     }
+  ],
+  "sources": [
+    "pygments:clojure"
   ]
 }

@@ -18,7 +18,38 @@
     "NA",
     "library",
     "require",
-    "return"
+    "return",
+    "BUG",
+    "F",
+    "FIXME",
+    "LETTERS",
+    "NA_character_",
+    "NA_complex_",
+    "NA_integer_",
+    "NA_real_",
+    "NOTE",
+    "R.version.string",
+    "T",
+    "TODO",
+    "array",
+    "attach",
+    "category",
+    "character",
+    "complex",
+    "data.frame",
+    "detach",
+    "double",
+    "integer",
+    "letters",
+    "list",
+    "logical",
+    "matrix",
+    "month.abb",
+    "month.name",
+    "numeric",
+    "pi",
+    "source",
+    "vector"
   ],
   "types": [
     "numeric",
@@ -80,5 +111,9 @@
       "insert": "name <- function(x) {\n  return(x)\n}",
       "detail": "Snippet: R Funktion"
     }
+  ],
+  "sources": [
+    "vim:r",
+    "pygments:r"
   ]
 }

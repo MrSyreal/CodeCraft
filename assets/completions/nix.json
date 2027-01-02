@@ -14,7 +14,14 @@
     "builtins",
     "true",
     "false",
-    "null"
+    "null",
+    "FIXME",
+    "HACK",
+    "NOTE",
+    "OPTIMIZE",
+    "TODO",
+    "XXX",
+    "or"
   ],
   "types": [],
   "builtins": [
@@ -32,7 +39,14 @@
       "label": "builtins.fetchGit",
       "insert": "builtins.fetchGit { url = \"\"; }",
       "detail": "Git-Repo laden"
-    }
+    },
+    "builtins.map",
+    "builtins.filter",
+    "builtins.attrNames",
+    "builtins.readFile",
+    "builtins.toJSON",
+    "lib.mkIf",
+    "lib.mkOption"
   ],
   "snippets": [
     {
@@ -40,5 +54,9 @@
       "insert": "{\n  inputs.nixpkgs.url = \"github:NixOS/nixpkgs/nixos-unstable\";\n  outputs = { self, nixpkgs }: {\n    \n  };\n}",
       "detail": "Snippet: Nix Flake"
     }
+  ],
+  "sources": [
+    "vim:nix",
+    "pygments:nix"
   ]
 }

@@ -6,8 +6,6 @@
     "else",
     "case",
     "of",
-    "let",
-    "in",
     "type",
     "alias",
     "module",
@@ -15,7 +13,11 @@
     "import",
     "as",
     "port",
-    "where"
+    "where",
+    "FIXME",
+    "TODO",
+    "XXX",
+    "number"
   ],
   "types": [
     "Int",
@@ -28,7 +30,9 @@
     "Result",
     "Cmd",
     "Sub",
-    "Html"
+    "Html",
+    "Msg",
+    "Model"
   ],
   "builtins": [
     {
@@ -40,13 +44,41 @@
       "label": "List.map",
       "insert": "List.map ",
       "detail": "Liste transformieren"
-    }
+    },
+    "Html.div",
+    "Html.button",
+    "Html.Attributes.class",
+    "Html.Events.onClick",
+    "Browser.sandbox",
+    "Browser.element",
+    "Maybe.withDefault",
+    "List.filter",
+    "String.fromInt"
   ],
   "snippets": [
     {
       "label": "elm_case",
       "insert": "case msg of\n    _ ->\n        model",
       "detail": "Snippet: Elm case"
+    },
+    {
+      "label": "module",
+      "insert": "module Main exposing (..)\n\n",
+      "detail": "Modul"
+    },
+    {
+      "label": "case",
+      "insert": "case value of\n    Just x ->\n        x\n\n    Nothing ->\n        \"\"",
+      "detail": "Case-Ausdruck"
+    },
+    {
+      "label": "update",
+      "insert": "update msg model =\n    case msg of\n        _ ->\n            model",
+      "detail": "Update-Funktion"
     }
+  ],
+  "sources": [
+    "vim:elm",
+    "pygments:elm"
   ]
 }

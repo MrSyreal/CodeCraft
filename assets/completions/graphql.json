@@ -18,7 +18,31 @@
     "directive",
     "true",
     "false",
-    "null"
+    "null",
+    "repeatable",
+    "__typename",
+    "__schema",
+    "__type",
+    "ARGUMENT_DEFINITION",
+    "ENUM",
+    "ENUM_VALUE",
+    "FIELD",
+    "FIELD_DEFINITION",
+    "FRAGMENT_DEFINITION",
+    "FRAGMENT_SPREAD",
+    "INLINE_FRAGMENT",
+    "INPUT_FIELD_DEFINITION",
+    "INPUT_OBJECT",
+    "INTERFACE",
+    "MUTATION",
+    "OBJECT",
+    "QUERY",
+    "SCALAR",
+    "SCHEMA",
+    "SUBSCRIPTION",
+    "UNION",
+    "VARIABLE_DEFINITION",
+    "graphqlDirectiveLocation"
   ],
   "types": [
     "ID",
@@ -27,12 +51,39 @@
     "Float",
     "Boolean"
   ],
-  "builtins": [],
+  "builtins": [
+    "String",
+    "Int",
+    "Float",
+    "Boolean",
+    "ID",
+    "DateTime",
+    "JSON"
+  ],
   "snippets": [
     {
       "label": "gql_type",
       "insert": "type User {\n  id: ID!\n  name: String!\n}",
       "detail": "Snippet: GraphQL Type"
+    },
+    {
+      "label": "query",
+      "insert": "query Name {\n  field\n}",
+      "detail": "Abfrage"
+    },
+    {
+      "label": "mutation",
+      "insert": "mutation Name($input: Input!) {\n  action(input: $input) {\n    id\n  }\n}",
+      "detail": "Mutation"
+    },
+    {
+      "label": "type",
+      "insert": "type Name {\n  id: ID!\n  name: String\n}",
+      "detail": "Typ"
     }
+  ],
+  "sources": [
+    "vim:graphql",
+    "pygments:graphql"
   ]
 }

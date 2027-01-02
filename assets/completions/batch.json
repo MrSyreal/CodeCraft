@@ -1,14 +1,7 @@
 {
   "extends": [],
   "keywords": [
-    "@echo",
-    "echo",
-    "off",
-    "on",
     "set",
-    "setlocal",
-    "endlocal",
-    "enabledelayedexpansion",
     "if",
     "else",
     "exist",
@@ -18,16 +11,7 @@
     "do",
     "goto",
     "call",
-    "exit",
-    "rem",
-    "pause",
-    "cd",
-    "dir",
-    "copy",
-    "xcopy",
-    "del",
-    "mkdir",
-    "rmdir"
+    "rem"
   ],
   "types": [],
   "builtins": [
@@ -47,6 +31,20 @@
       "label": "bat_hdr",
       "insert": "@echo off\nsetlocal enabledelayedexpansion\n\n",
       "detail": "Snippet: Batch Header"
+    },
+    {
+      "label": "#region",
+      "insert": "::#region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "::#endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "pygments:batch",
+    "vscode-snippets:bat/snippets/batchfile.code-snippets"
   ]
 }

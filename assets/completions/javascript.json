@@ -1,6 +1,7 @@
 {
   "extends": [],
   "keywords": [
+    "as",
     "async",
     "await",
     "break",
@@ -14,6 +15,7 @@
     "delete",
     "do",
     "else",
+    "enum",
     "export",
     "extends",
     "false",
@@ -22,13 +24,19 @@
     "from",
     "function",
     "if",
+    "implements",
     "import",
     "in",
     "instanceof",
+    "interface",
     "let",
     "new",
     "null",
     "of",
+    "package",
+    "private",
+    "protected",
+    "public",
     "return",
     "static",
     "super",
@@ -38,10 +46,10 @@
     "true",
     "try",
     "typeof",
-    "undefined",
     "var",
     "void",
     "while",
+    "with",
     "yield"
   ],
   "types": [
@@ -58,7 +66,11 @@
     "FormData",
     "Response",
     "Request",
-    "Uint8Array"
+    "Uint8Array",
+    "Boolean",
+    "Function",
+    "Number",
+    "String"
   ],
   "builtins": [
     {
@@ -180,7 +192,20 @@
       "label": "t.insertRow",
       "insert": "t.insertRow",
       "detail": "JS/DOM: t.insertRow"
-    }
+    },
+    "alert",
+    "confirm",
+    "prompt",
+    "document",
+    "window",
+    "location",
+    "parent",
+    "top",
+    "self",
+    "status",
+    "event",
+    "escape",
+    "unescape"
   ],
   "snippets": [
     {
@@ -197,6 +222,96 @@
       "label": "async_fn",
       "insert": "async function name() {\n  \n}",
       "detail": "Snippet: async-Funktion"
+    },
+    {
+      "label": "ctor",
+      "insert": "/**\n *\n */\nconstructor() {\n\tsuper();\n\t\n}",
+      "detail": "Snippet: Constructor"
+    },
+    {
+      "label": "class",
+      "insert": "class name {\n\tconstructor(parameters) {\n\t\t\n\t}\n}",
+      "detail": "Snippet: Class Definition"
+    },
+    {
+      "label": "method",
+      "insert": "/**\n * \n */\nname() {\n\t\n}",
+      "detail": "Snippet: Method Definition"
+    },
+    {
+      "label": "import",
+      "insert": "import {  } from \"module\";",
+      "detail": "Snippet: Import external module"
+    },
+    {
+      "label": "log",
+      "insert": "console.log();",
+      "detail": "Snippet: Log to the console"
+    },
+    {
+      "label": "warn",
+      "insert": "console.warn();",
+      "detail": "Snippet: Log warning to the console"
+    },
+    {
+      "label": "error",
+      "insert": "console.error();",
+      "detail": "Snippet: Log error to the console"
+    },
+    {
+      "label": "throw",
+      "insert": "throw new Error(\"\");",
+      "detail": "Snippet: Throw Exception"
+    },
+    {
+      "label": "for",
+      "insert": "for (let index = 0; index < array.length; index++) {\n\tconst element = array[index];\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For Loop"
+    },
+    {
+      "label": "foreach =>",
+      "insert": "array.forEach(element => {\n\t$TM_SELECTED_TEXT\n});",
+      "detail": "Snippet: For-Each Loop using =>"
+    },
+    {
+      "label": "forin",
+      "insert": "for (const key in object) {\n\tif (!Object.hasOwn(object, key)) continue;\n\t\n\tconst element = object[key];\n\t\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-In Loop"
+    },
+    {
+      "label": "forof",
+      "insert": "for (const element of object) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-Of Loop"
+    },
+    {
+      "label": "forawaitof",
+      "insert": "for await (const element of object) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-Await-Of Loop"
+    },
+    {
+      "label": "function",
+      "insert": "function name(params) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: Function Statement"
+    },
+    {
+      "label": "if",
+      "insert": "if (condition) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: If Statement"
+    },
+    {
+      "label": "ifelse",
+      "insert": "if (condition) {\n\t$TM_SELECTED_TEXT\n} else {\n\t\n}",
+      "detail": "Snippet: If-Else Statement"
+    },
+    {
+      "label": "new",
+      "insert": "const name = new type(arguments);",
+      "detail": "Snippet: New Statement"
     }
+  ],
+  "sources": [
+    "vim:javascript",
+    "pygments:javascript",
+    "vscode-snippets:javascript/snippets/javascript.code-snippets"
   ]
 }

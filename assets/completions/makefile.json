@@ -1,22 +1,6 @@
 {
   "extends": [],
-  "keywords": [
-    ".PHONY",
-    ".DEFAULT_GOAL",
-    "all",
-    "clean",
-    "build",
-    "test",
-    "install",
-    "ifeq",
-    "ifneq",
-    "else",
-    "endif",
-    "include",
-    "export",
-    "define",
-    "endef"
-  ],
+  "keywords": [],
   "types": [],
   "builtins": [
     {
@@ -33,13 +17,34 @@
       "label": "$(patsubst ...)",
       "insert": "$(patsubst %.c,%.o,$(SRCS))",
       "detail": "Muster ersetzen"
-    }
+    },
+    "$(wildcard)",
+    "$(patsubst)",
+    "$(shell)",
+    "$(foreach)",
+    "$(call)",
+    "$(eval)",
+    "$(filter)",
+    "$(subst)",
+    "$(origin)",
+    "$(if)"
   ],
   "snippets": [
     {
       "label": "mk_rule",
       "insert": ".PHONY: build\nbuild:\n\t",
       "detail": "Snippet: Make Target"
+    },
+    {
+      "label": "rule",
+      "insert": "target: deps\n\trecipe",
+      "detail": "Regel"
+    },
+    {
+      "label": "phony",
+      "insert": "PHONY_TARGETS := all clean\n.PHONY: $(PHONY_TARGETS)",
+      "detail": "Phony-Ziele"
     }
-  ]
+  ],
+  "sources": []
 }

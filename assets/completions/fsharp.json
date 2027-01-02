@@ -33,7 +33,6 @@
     "internal",
     "lazy",
     "let",
-    "let!",
     "match",
     "member",
     "module",
@@ -49,7 +48,6 @@
     "public",
     "rec",
     "return",
-    "return!",
     "select",
     "static",
     "struct",
@@ -105,6 +103,20 @@
       "label": "fs_match",
       "insert": "match value with\n| Some x -> x\n| None -> ",
       "detail": "Snippet: Pattern Matching"
+    },
+    {
+      "label": "#region",
+      "insert": "//#region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "//#endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "pygments:fsharp",
+    "vscode-snippets:fsharp/snippets/fsharp.code-snippets"
   ]
 }

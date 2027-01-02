@@ -54,7 +54,14 @@
     "var",
     "void",
     "volatile",
-    "while"
+    "while",
+    "FIXME",
+    "TODO",
+    "XXX",
+    "const",
+    "goto",
+    "module",
+    "strictfp"
   ],
   "types": [
     "String",
@@ -182,6 +189,21 @@
       "label": "jclass",
       "insert": "public class Name {\n    \n}",
       "detail": "Snippet: Java Klasse"
+    },
+    {
+      "label": "#region",
+      "insert": "//#region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "//#endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "vim:java",
+    "pygments:java",
+    "vscode-snippets:java/snippets/java.code-snippets"
   ]
 }
