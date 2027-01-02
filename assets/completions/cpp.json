@@ -3,51 +3,99 @@
     "c"
   ],
   "keywords": [
+    "__cplusplus",
     "alignas",
     "alignof",
+    "and",
+    "and_eq",
+    "asm",
+    "auto",
+    "bitand",
+    "bitor",
     "bool",
+    "break",
+    "case",
     "catch",
+    "char",
+    "char16_t",
+    "char32_t",
+    "char8_t",
     "class",
     "co_await",
     "co_return",
     "co_yield",
+    "compl",
     "concept",
+    "const",
+    "const_cast",
     "consteval",
     "constexpr",
     "constinit",
-    "const_cast",
+    "continue",
     "decltype",
+    "default",
     "delete",
+    "do",
+    "double",
     "dynamic_cast",
+    "else",
+    "enum",
     "explicit",
     "export",
+    "extern",
     "false",
+    "float",
+    "for",
     "friend",
+    "goto",
+    "if",
+    "inline",
+    "int",
+    "long",
     "mutable",
     "namespace",
     "new",
     "noexcept",
+    "not",
+    "not_eq",
     "nullptr",
     "operator",
-    "override",
-    "final",
+    "or",
+    "or_eq",
     "private",
     "protected",
     "public",
+    "register",
     "reinterpret_cast",
     "requires",
+    "return",
+    "short",
+    "signed",
+    "sizeof",
+    "static",
     "static_assert",
     "static_cast",
+    "struct",
+    "switch",
     "template",
     "this",
     "thread_local",
     "throw",
     "true",
     "try",
+    "typedef",
     "typeid",
     "typename",
+    "union",
+    "unsigned",
     "using",
-    "virtual"
+    "virtual",
+    "void",
+    "volatile",
+    "wchar_t",
+    "while",
+    "xor",
+    "xor_eq"
   ],
   "types": [
     "std::string",
@@ -113,6 +161,86 @@
       "label": "std::find_if",
       "insert": "std::find_if(v.begin(), v.end(), [](const auto& x) { return ; })",
       "detail": "algorithm Suchen"
+    },
+    {
+      "label": "ImGui::BeginGroup",
+      "insert": "ImGui::BeginGroup",
+      "detail": "ImGui: ImGui::BeginGroup"
+    },
+    {
+      "label": "ImGui::BeginTable",
+      "insert": "ImGui::BeginTable",
+      "detail": "ImGui: ImGui::BeginTable"
+    },
+    {
+      "label": "ImGui::Button",
+      "insert": "ImGui::Button",
+      "detail": "ImGui: ImGui::Button"
+    },
+    {
+      "label": "ImGui::Checkbox",
+      "insert": "ImGui::Checkbox",
+      "detail": "ImGui: ImGui::Checkbox"
+    },
+    {
+      "label": "ImGui::EndGroup",
+      "insert": "ImGui::EndGroup",
+      "detail": "ImGui: ImGui::EndGroup"
+    },
+    {
+      "label": "ImGui::EndTable",
+      "insert": "ImGui::EndTable",
+      "detail": "ImGui: ImGui::EndTable"
+    },
+    {
+      "label": "ImGui::InputText",
+      "insert": "ImGui::InputText",
+      "detail": "ImGui: ImGui::InputText"
+    },
+    {
+      "label": "ImGui::SameLine",
+      "insert": "ImGui::SameLine",
+      "detail": "ImGui: ImGui::SameLine"
+    },
+    {
+      "label": "ImGui::Separator",
+      "insert": "ImGui::Separator",
+      "detail": "ImGui: ImGui::Separator"
+    },
+    {
+      "label": "ImGui::SeparatorText",
+      "insert": "ImGui::SeparatorText",
+      "detail": "ImGui: ImGui::SeparatorText"
+    },
+    {
+      "label": "ImGui::SliderFloat",
+      "insert": "ImGui::SliderFloat",
+      "detail": "ImGui: ImGui::SliderFloat"
+    },
+    {
+      "label": "ImGui::TableHeadersRow",
+      "insert": "ImGui::TableHeadersRow",
+      "detail": "ImGui: ImGui::TableHeadersRow"
+    },
+    {
+      "label": "ImGui::TableNextRow",
+      "insert": "ImGui::TableNextRow",
+      "detail": "ImGui: ImGui::TableNextRow"
+    },
+    {
+      "label": "ImGui::TableSetColumnIndex",
+      "insert": "ImGui::TableSetColumnIndex",
+      "detail": "ImGui: ImGui::TableSetColumnIndex"
+    },
+    {
+      "label": "ImGui::TableSetupColumn",
+      "insert": "ImGui::TableSetupColumn",
+      "detail": "ImGui: ImGui::TableSetupColumn"
+    },
+    {
+      "label": "ImGui::TextUnformatted",
+      "insert": "ImGui::TextUnformatted",
+      "detail": "ImGui: ImGui::TextUnformatted"
     }
   ],
   "snippets": [
@@ -125,6 +253,21 @@
       "label": "range_for",
       "insert": "for (const auto& item : container) {\n    \n}",
       "detail": "Snippet: Range-based for"
+    },
+    {
+      "label": "#region",
+      "insert": "#pragma region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "#pragma endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "vim:cpp",
+    "pygments:cpp",
+    "vscode-snippets:cpp/snippets/cpp.code-snippets"
   ]
 }

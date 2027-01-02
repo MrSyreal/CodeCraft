@@ -12,7 +12,6 @@
     "while",
     "until",
     "for",
-    "foreach",
     "last",
     "next",
     "redo",
@@ -25,8 +24,13 @@
     "die",
     "warn",
     "eval",
-    "print",
-    "say"
+    "say",
+    "FIXME",
+    "NOTE",
+    "TBD",
+    "TODO",
+    "XXX",
+    "elseif"
   ],
   "types": [],
   "builtins": [
@@ -62,5 +66,9 @@
       "insert": "#!/usr/bin/env perl\nuse strict;\nuse warnings;\n\n",
       "detail": "Snippet: Perl Header"
     }
+  ],
+  "sources": [
+    "vim:perl",
+    "pygments:perl"
   ]
 }

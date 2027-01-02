@@ -1,21 +1,13 @@
 {
   "extends": [],
   "keywords": [
-    "alias",
     "and",
     "begin",
     "break",
-    "case",
     "class",
     "def",
-    "defined?",
-    "do",
-    "else",
     "elsif",
-    "end",
-    "ensure",
     "false",
-    "for",
     "if",
     "in",
     "module",
@@ -24,25 +16,20 @@
     "not",
     "or",
     "redo",
-    "rescue",
     "retry",
     "return",
     "self",
     "super",
-    "then",
     "true",
-    "undef",
-    "unless",
-    "until",
     "when",
-    "while",
     "yield",
-    "require",
-    "require_relative",
-    "include",
-    "extend",
-    "attr_reader",
-    "attr_accessor"
+    "FIXME",
+    "HACK",
+    "NOTE",
+    "OPTIMIZE",
+    "REVIEW",
+    "TODO",
+    "XXX"
   ],
   "types": [
     "String",
@@ -95,5 +82,9 @@
       "insert": "class Name\n  def initialize\n    \n  end\nend",
       "detail": "Snippet: Ruby Klasse"
     }
+  ],
+  "sources": [
+    "vim:ruby",
+    "pygments:ruby"
   ]
 }

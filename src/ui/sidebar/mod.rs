@@ -10,10 +10,12 @@ mod git_history;
 mod debug;
 mod extensions;
 mod testing;
+pub mod database;
 
 
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    database::render_database_window(ctx, m);
     if m.show_left_sidebar {
         let screen_w = ctx.screen_rect().width();
         let compact = screen_w > 0.0 && screen_w <= 960.0;
@@ -39,6 +41,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 SidebarMode::Debug => { debug::render_debug(ui, ctx, m); }
                 SidebarMode::Extensions => { extensions::render_extensions(ui, ctx, m); }
                 SidebarMode::Testing => { testing::render_testing(ui, ctx, m); }
+                SidebarMode::Database => { database::render_database_sidebar(ui, m); }
                 SidebarMode::Extension(_) => {}
             });
     }

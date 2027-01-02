@@ -1,24 +1,21 @@
 {
   "extends": [],
   "keywords": [
-    "terraform",
-    "required_providers",
     "provider",
     "resource",
     "data",
     "variable",
     "output",
-    "locals",
     "module",
-    "for_each",
-    "count",
-    "depends_on",
-    "lifecycle",
-    "dynamic",
-    "content",
-    "true",
-    "false",
-    "null"
+    "any",
+    "bool",
+    "list",
+    "map",
+    "number",
+    "object",
+    "set",
+    "string",
+    "tuple"
   ],
   "types": [
     "string",
@@ -62,5 +59,9 @@
       "insert": "variable \"name\" {\n  type        = string\n  description = \"\"\n}",
       "detail": "Snippet: Terraform Variable"
     }
+  ],
+  "sources": [
+    "vim:terraform",
+    "pygments:terraform"
   ]
 }

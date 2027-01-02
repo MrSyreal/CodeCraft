@@ -1,17 +1,10 @@
 {
   "extends": [],
   "keywords": [
-    "true",
-    "false",
-    "null",
-    "yes",
-    "no",
-    "on",
-    "off",
-    "services",
-    "volumes",
-    "networks",
-    "environment"
+    "FIXME",
+    "NOTE",
+    "TODO",
+    "XXX"
   ],
   "types": [],
   "builtins": [],
@@ -35,6 +28,30 @@
       "label": "yml_multiline",
       "insert": "description: |\n  Zeile 1\n  Zeile 2",
       "detail": "Snippet: Mehrzeiliger Block"
+    },
+    {
+      "label": "list",
+      "insert": "- item",
+      "detail": "Snippet: Liste"
+    },
+    {
+      "label": "map",
+      "insert": "key: value",
+      "detail": "Snippet: Schlüssel-Wert"
+    },
+    {
+      "label": "multiline",
+      "insert": "key: |\n  text",
+      "detail": "Mehrzeilig"
+    },
+    {
+      "label": "doc",
+      "insert": "---\n",
+      "detail": "Dokumentstart"
     }
+  ],
+  "sources": [
+    "vim:yaml",
+    "pygments:yaml"
   ]
 }

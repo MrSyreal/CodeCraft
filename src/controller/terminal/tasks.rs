@@ -28,7 +28,7 @@ pub fn terminal_run_build_task(m: &mut CodeCraftModel) {
         "echo 'No standard build file found (Cargo.toml, package.json, Makefile)'"
     };
     m.build_diagnostics.start_build(ws, cmd.to_string());
-    m.status_message = format!("{} {}", m.strings.tr("Build task:", "Buildaufgabe:"), cmd);
+    m.status_message = format!("{} {}", m.strings.t("tr.build_task_be59b4"), cmd);
 }
 
 pub fn terminal_run_task(m: &mut CodeCraftModel) {
@@ -46,7 +46,7 @@ pub fn terminal_run_task(m: &mut CodeCraftModel) {
         "ls -la"
     };
     m.build_diagnostics.start_build(ws, cmd.to_string());
-    m.status_message = format!("{} {}", m.strings.tr("Task:", "Aufgabe:"), cmd);
+    m.status_message = format!("{} {}", m.strings.t("tr.task_94c577"), cmd);
 }
 
 pub fn terminal_run_active_file(m: &mut CodeCraftModel) {
@@ -54,7 +54,7 @@ pub fn terminal_run_active_file(m: &mut CodeCraftModel) {
         .and_then(|(_, t_idx)| m.tabs.get(t_idx))
         .and_then(|t| t.path.clone());
     let Some(path) = active_path else {
-        m.status_message = m.strings.tr("Save the active file before running.", "Aktive Datei vor dem Ausführen speichern.").to_string();
+        m.status_message = m.strings.t("tr.save_the_active_file_before_running_c7a010").to_string();
         return;
     };
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
@@ -80,7 +80,7 @@ pub fn terminal_run_active_file(m: &mut CodeCraftModel) {
         _ => format!("echo No runner configured for .{}", ext),
     };
     send_to_terminal(m, &cmd);
-    m.status_message = format!("{} {}", m.strings.tr("Running:", "Ausführen:"), path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    m.status_message = format!("{} {}", m.strings.t("tr.running_3a4d34"), path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
 }
 
 pub fn terminal_run_selected_text(m: &mut CodeCraftModel, ctx: &egui::Context) {
@@ -95,7 +95,7 @@ pub fn terminal_run_selected_text(m: &mut CodeCraftModel, ctx: &egui::Context) {
         text[ls..le].trim().to_string()
     };
     if snippet.is_empty() {
-        m.status_message = m.strings.tr("No text selected to run.", "Kein Text zum Ausführen markiert.").to_string();
+        m.status_message = m.strings.t("tr.no_text_selected_to_run_d43432").to_string();
         return;
     }
     send_to_terminal(m, &snippet);
@@ -158,6 +158,6 @@ pub fn terminal_run_selection(m: &mut CodeCraftModel, ctx: &egui::Context) {
         return;
     }
     let _ = ctx;
-    m.status_message = m.strings.tr("No selected text to run.", "Kein ausgewählter Text zum Ausführen.").to_string();
+    m.status_message = m.strings.t("tr.no_selected_text_to_run_0a4dc8").to_string();
 }
 

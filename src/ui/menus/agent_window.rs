@@ -22,7 +22,7 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
             color: if pal.is_light { Color32::from_black_alpha(55) } else { Color32::from_black_alpha(150) },
         });
 
-    egui::Window::new(m.strings.tr("Agent Window", "Agenten-Fenster"))
+    egui::Window::new(m.strings.t("tr.agent_window_4ae77a"))
         .id(egui::Id::new("codecraft_vs_agent_window"))
         .title_bar(false)
         .frame(frame)
@@ -57,7 +57,7 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             [egui::pos2(box_r.left() + 4.5, box_r.top()), egui::pos2(box_r.left() + 4.5, box_r.bottom())],
                             sb_st,
                         );
-                        if sb_resp.on_hover_text(m.strings.tr("Toggle Sessions Sidebar", "Sitzungs-Seitenleiste umschalten")).clicked() {
+                        if sb_resp.on_hover_text(m.strings.t("tr.toggle_sessions_sidebar_b30778")).clicked() {
                             show_sidebar = !show_sidebar;
                         }
 
@@ -68,7 +68,7 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             .as_ref()
                             .and_then(|p| p.file_name())
                             .map(|n| n.to_string_lossy().to_string())
-                            .unwrap_or_else(|| m.strings.tr("No Workspace", "Kein Arbeitsbereich").to_string());
+                            .unwrap_or_else(|| m.strings.t("tr.no_workspace_30734f").to_string());
                         egui::Frame::none()
                             .fill(pal.bg_input)
                             .stroke(Stroke::new(1.0_f32, pal.border))
@@ -89,7 +89,7 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             let x_st = Stroke::new(1.4_f32, if cl_resp.hovered() { Color32::WHITE } else { pal.text_bright });
                             ui.painter().line_segment([egui::pos2(c.x - 4.0, c.y - 4.0), egui::pos2(c.x + 4.0, c.y + 4.0)], x_st);
                             ui.painter().line_segment([egui::pos2(c.x + 4.0, c.y - 4.0), egui::pos2(c.x - 4.0, c.y + 4.0)], x_st);
-                            if cl_resp.on_hover_text(m.strings.tr("Close", "Schließen")).clicked() {
+                            if cl_resp.on_hover_text(m.strings.t("tr.close_d3d2e6")).clicked() {
                                 open = false;
                             }
                         });
@@ -117,22 +117,22 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 ui.vertical(|ui| {
                                     ui.spacing_mut().item_spacing.y = 6.0;
                                     ui.horizontal(|ui| {
-                                        if ui.selectable_label(false, RichText::new(m.strings.tr("+ New Session", "+ Neue Sitzung")).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright)).clicked() {
+                                        if ui.selectable_label(false, RichText::new(m.strings.t("tr.new_session_5720ca")).size(12.5).color(crate::ui::theme::current(ui.ctx()).text_bright)).clicked() {
                                             m.agent_window_prompt.clear();
                                         }
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                            ui.label(RichText::new(m.strings.tr("CTRL+N", "STRG+N")).size(10.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                            ui.label(RichText::new(m.strings.t("tr.ctrl_n_b114e3")).size(10.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                                         });
                                     });
-                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Automations", "Automatisierungen")).size(12.0).color(pal.text_bright));
-                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Customizations", "Anpassungen")).size(12.0).color(pal.text_bright));
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.t("tr.automations_193002")).size(12.0).color(pal.text_bright));
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.t("tr.customizations_5bd909")).size(12.0).color(pal.text_bright));
                                     ui.add_space(10.0);
-                                    ui.label(RichText::new(m.strings.tr("Sessions", "Sitzungen")).size(11.5).strong().color(pal.text_muted));
+                                    ui.label(RichText::new(m.strings.t("tr.sessions_a9c4b6")).size(11.5).strong().color(pal.text_muted));
                                     ui.add_space(2.0);
-                                    if ui.selectable_label(true, RichText::new(m.strings.tr("Chats", "Chats")).size(12.0)).clicked() {
+                                    if ui.selectable_label(true, RichText::new(m.strings.t("tr.chats_b39a73")).size(12.0)).clicked() {
                                         m.show_right_chat = true;
                                     }
-                                    let _ = ui.selectable_label(false, RichText::new(m.strings.tr("Done", "Fertig")).size(12.0).color(pal.text_muted));
+                                    let _ = ui.selectable_label(false, RichText::new(m.strings.t("tr.done_f92965")).size(12.0).color(pal.text_muted));
                                 });
                             });
                         let (vsep, _) = ui.allocate_exact_size(egui::vec2(1.0, body_h), egui::Sense::hover());
@@ -149,7 +149,7 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             ui.add_space(top_pad);
 
                             ui.label(
-                                RichText::new(m.strings.tr("What are you working on?", "Woran möchtest du arbeiten?"))
+                                RichText::new(m.strings.t("tr.what_are_you_working_on_cbf319"))
                                     .size(22.0)
                                     .strong()
                                     .color(crate::ui::theme::current(ui.ctx()).text_bright),
@@ -172,8 +172,8 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                         .show(ui, |ui| {
                                             ui.horizontal(|ui| {
                                                 ui.spacing_mut().item_spacing.x = 10.0;
-                                                ui.label(RichText::new(m.strings.tr("This Computer", "Dieser Computer")).size(11.5).color(pal.text_bright));
-                                                ui.label(RichText::new(m.strings.tr("Chat  >", "Chat  >")).size(11.5).color(pal.text_bright));
+                                                ui.label(RichText::new(m.strings.t("tr.this_computer_507860")).size(11.5).color(pal.text_bright));
+                                                ui.label(RichText::new(m.strings.t("tr.chat_c8ff35")).size(11.5).color(pal.text_bright));
                                             });
                                         });
 
@@ -189,25 +189,25 @@ pub(super) fn render_agent_window(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                                 [box_w - 24.0, 52.0],
                                                 egui::TextEdit::multiline(&mut m.agent_window_prompt)
                                                     .frame(false)
-                                                    .hint_text(m.strings.tr("Describe your idea...", "Stellen Sie Ihre Idee vor...")),
+                                                    .hint_text(m.strings.t("tr.describe_your_idea_ae8532")),
                                             );
 
                                             ui.add_space(6.0);
                                             ui.horizontal(|ui| {
                                                 ui.spacing_mut().item_spacing.x = 10.0;
                                                 ui.label(RichText::new("+").size(13.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
-                                                ui.label(RichText::new(m.strings.tr("Interactive", "Interaktiv")).size(11.5).color(pal.text_muted));
-                                                ui.label(RichText::new(m.strings.tr("Manual Permissions", "Manuelle Berechtigungen")).size(11.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                                                ui.label(RichText::new(m.strings.t("tr.interactive_24b9b8")).size(11.5).color(pal.text_muted));
+                                                ui.label(RichText::new(m.strings.t("tr.manual_permissions_8b6aba")).size(11.5).color(crate::ui::theme::current(ui.ctx()).text_muted));
 
                                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                                     let send_clicked = ui
-                                                        .button(RichText::new(m.strings.tr("Send", "Senden")).size(11.5).color(pal.accent))
+                                                        .button(RichText::new(m.strings.t("tr.send_94966d")).size(11.5).color(pal.accent))
                                                         .clicked();
                                                     let ctrl_enter = edit_resp.has_focus()
                                                         && ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::Enter));
                                                     if send_clicked || ctrl_enter {
                                                         m.show_right_chat = true;
-                                                        m.status_message = m.strings.tr("Opened in AI Agent Chat.", "Im KI-Agenten-Chat geöffnet.").to_string();
+                                                        m.status_message = m.strings.t("tr.opened_in_ai_agent_chat_b74370").to_string();
                                                     }
                                                 });
                                             });

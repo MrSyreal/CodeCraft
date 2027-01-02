@@ -4,21 +4,7 @@
     "html",
     "css"
   ],
-  "keywords": [
-    "#if",
-    ":else",
-    "/if",
-    "#each",
-    "/each",
-    "#await",
-    ":then",
-    ":catch",
-    "/await",
-    "@html",
-    "@const",
-    "bind:value",
-    "on:click"
-  ],
+  "keywords": [],
   "types": [],
   "builtins": [
     {
@@ -45,6 +31,21 @@
       "label": "onMount",
       "insert": "onMount(() => {});",
       "detail": "Lifecycle-Hook"
+    },
+    {
+      "label": "$inspect",
+      "insert": "$inspect(count);",
+      "detail": "Svelte 5 Debug-Rune"
+    },
+    {
+      "label": "$bindable",
+      "insert": "let { value = $bindable() } = $props();",
+      "detail": "Svelte 5 Bindable-Prop"
+    },
+    {
+      "label": "$state.raw",
+      "insert": "let data = $state.raw({});",
+      "detail": "Svelte 5 Raw-State-Rune"
     }
   ],
   "snippets": [
@@ -53,5 +54,6 @@
       "insert": "<script lang=\"ts\">\n  let count = $state(0);\n</script>\n\n<button onclick={() => count++}>{count}</button>",
       "detail": "Snippet: Svelte 5 Component"
     }
-  ]
+  ],
+  "sources": []
 }

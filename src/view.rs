@@ -91,5 +91,6 @@ pub fn render(m: &mut CodeCraftModel, ctx: &egui::Context) {
     crate::ui::dialogs::render(ctx, m);
 
     crate::ui::settings::render(ctx, m);
+    crate::ui::workspace_qa_window::render(ctx, m);
 
 }

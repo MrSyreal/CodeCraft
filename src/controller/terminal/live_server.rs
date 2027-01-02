@@ -8,7 +8,7 @@ pub fn toggle_live_server(m: &mut CodeCraftModel, file_path: Option<&std::path::
     if let Some((mut child, port)) = m.live_server.take() {
         let _ = child.kill();
         let _ = child.wait();
-        m.status_message = format!("{} {}", m.strings.tr("Live Server stopped on port", "Live-Server gestoppt auf Port"), port);
+        m.status_message = format!("{} {}", m.strings.t("tr.live_server_stopped_on_port_f4c874"), port);
         return;
     }
 
@@ -55,11 +55,11 @@ pub fn toggle_live_server(m: &mut CodeCraftModel, file_path: Option<&std::path::
                 .and_then(|p| p.strip_prefix(&doc_root).ok())
                 .map(|r| format!("http://127.0.0.1:{}/{}", port, r.to_string_lossy()))
                 .unwrap_or_else(|| format!("http://127.0.0.1:{}/", port));
-            m.status_message = format!("{} {}", m.strings.tr("Live Server started:", "Live-Server gestartet:"), rel_url);
+            m.status_message = format!("{} {}", m.strings.t("tr.live_server_started_485092"), rel_url);
             open_in_system_browser(std::path::Path::new(&rel_url));
         }
         Err(err) => {
-            m.status_message = format!("{} {}", m.strings.tr("Live Server error:", "Live-Server Fehler:"), err);
+            m.status_message = format!("{} {}", m.strings.t("tr.live_server_error_b0bd23"), err);
         }
     }
 }

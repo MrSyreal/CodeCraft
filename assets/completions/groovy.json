@@ -5,11 +5,155 @@
   "keywords": [
     "def",
     "in",
-    "trait",
     "as",
-    "with"
+    "class",
+    "interface",
+    "enum",
+    "println",
+    "import",
+    "package",
+    "assert",
+    "try",
+    "catch",
+    "finally",
+    "switch",
+    "case",
+    "default",
+    "static",
+    "final",
+    "Array",
+    "Boolean",
+    "Date",
+    "Double",
+    "FIXME",
+    "Float",
+    "Integer",
+    "List",
+    "String",
+    "TODO",
+    "Vector",
+    "XXX",
+    "abs",
+    "abstract",
+    "any",
+    "append",
+    "asList",
+    "asWritable",
+    "boolean",
+    "break",
+    "byte",
+    "call",
+    "char",
+    "collect",
+    "compareTo",
+    "const",
+    "continue",
+    "count",
+    "div",
+    "do",
+    "double",
+    "dump",
+    "each",
+    "eachByte",
+    "eachFile",
+    "eachLine",
+    "else",
+    "every",
+    "extends",
+    "false",
+    "find",
+    "findAll",
+    "flatten",
+    "float",
+    "for",
+    "getAt",
+    "getErr",
+    "getIn",
+    "getOut",
+    "getText",
+    "goto",
+    "grep",
+    "if",
+    "immutable",
+    "implements",
+    "inject",
+    "inspect",
+    "instanceof",
+    "int",
+    "intersect",
+    "invokeMethods",
+    "isCase",
+    "join",
+    "leftShift",
+    "long",
+    "minus",
+    "multiply",
+    "native",
+    "new",
+    "newInputStream",
+    "newOutputStream",
+    "newPrintWriter",
+    "newReader",
+    "newWriter",
+    "next",
+    "null",
+    "plus",
+    "pop",
+    "power",
+    "previous",
+    "print",
+    "private",
+    "protected",
+    "public",
+    "push",
+    "putAt",
+    "read",
+    "readBytes",
+    "readLines",
+    "return",
+    "reverse",
+    "reverseEach",
+    "round",
+    "serializable",
+    "short",
+    "size",
+    "sort",
+    "splitEachLine",
+    "step",
+    "strictfp",
+    "subMap",
+    "super",
+    "synchronized",
+    "this",
+    "throw",
+    "throws",
+    "times",
+    "toInteger",
+    "toList",
+    "tokenize",
+    "transient",
+    "true",
+    "upto",
+    "void",
+    "volatile",
+    "waitForOrKill",
+    "while",
+    "withPrintWriter",
+    "withReader",
+    "withStream",
+    "withWriter",
+    "withWriterAppend",
+    "write",
+    "writeLine"
   ],
-  "types": [],
+  "types": [
+    "String",
+    "Integer",
+    "List",
+    "Map",
+    "Object",
+    "Closure"
+  ],
   "builtins": [
     {
       "label": "println",
@@ -20,7 +164,120 @@
       "label": "each",
       "insert": "each { it -> }",
       "detail": "Closure-Iteration"
+    },
+    "each",
+    "collect",
+    "findAll",
+    "inject",
+    "println",
+    "sleep",
+    "with"
+  ],
+  "snippets": [
+    {
+      "label": "replace",
+      "insert": "replace(dir:\"dirName\", includes:\"*.*\", token:\"tokenName\", value:\"\\${value}\")",
+      "detail": "Snippet: Replace(...)"
+    },
+    {
+      "label": "doc",
+      "insert": "/**\n * \n */",
+      "detail": "Snippet: Doc block comment"
+    },
+    {
+      "label": "key",
+      "insert": "key: \":value\"}",
+      "detail": "Snippet: key: \"value\" (Hash Pair)"
+    },
+    {
+      "label": "thread",
+      "insert": "Thread.start {\n\t\n}",
+      "detail": "Snippet: Thread.start { ... }"
+    },
+    {
+      "label": "case",
+      "insert": "case CASE_NAME:\n\t\nbreak",
+      "detail": "Snippet: case ... break"
+    },
+    {
+      "label": "instance",
+      "insert": "private static  instance\n\nstatic  getInstance(args) { \n\tif (!instance) instance = new (args)\n\treturn instance\n}",
+      "detail": "Snippet: Singleton instance + Getter"
+    },
+    {
+      "label": "tc",
+      "insert": "class  extends GroovyTestCase {\n\n\t\n}",
+      "detail": "Snippet: GroovyTestCase class"
+    },
+    {
+      "label": "copy",
+      "insert": "copy(file:\"sourceFile\", tofile:\"targetFile\")",
+      "detail": "Snippet: Copy file"
+    },
+    {
+      "label": "cv",
+      "insert": "def closureName = { args ->\n\t\n}",
+      "detail": "Snippet: Closure block"
+    },
+    {
+      "label": "forin",
+      "insert": "for (element in collection) {\n\t\n}",
+      "detail": "Snippet: For-loop"
+    },
+    {
+      "label": "mkdir",
+      "insert": "mkdir(dir:\"dirName\")",
+      "detail": "Snippet: mkdir"
+    },
+    {
+      "label": "p",
+      "insert": "print",
+      "detail": "Snippet: print"
+    },
+    {
+      "label": "pl",
+      "insert": "println",
+      "detail": "Snippet: println"
+    },
+    {
+      "label": "runa",
+      "insert": "runAfter(delay) {\n\t\n}",
+      "detail": "Snippet: runAfter()  { ... }"
+    },
+    {
+      "label": "setup",
+      "insert": "void setUp() {\n\t\n}",
+      "detail": "Snippet: setup() { ... }"
+    },
+    {
+      "label": "sleep",
+      "insert": "sleep(secs) {\n\t// on interrupt do\n}",
+      "detail": "Snippet: sleep with interrupt"
+    },
+    {
+      "label": "sort",
+      "insert": "sort { \n\t\n}",
+      "detail": "Snippet: sort"
+    },
+    {
+      "label": "main",
+      "insert": "static main(args) {\n\t\n}",
+      "detail": "Snippet: main method"
+    },
+    {
+      "label": "switch",
+      "insert": "switch(value) {\n\tcase CASE:\n\t\t\n\tbreak\n}",
+      "detail": "Snippet: Switch-Case block"
+    },
+    {
+      "label": "tear",
+      "insert": "void tearDown() {\n\t\n}",
+      "detail": "Snippet: tearDown() { ... }"
     }
   ],
-  "snippets": []
+  "sources": [
+    "vim:groovy",
+    "pygments:groovy",
+    "vscode-snippets:groovy/snippets/groovy.code-snippets"
+  ]
 }

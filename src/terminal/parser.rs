@@ -3,6 +3,14 @@ use egui::Color32;
 use super::*;
 
 impl PtyTerminal {
+    fn viewport_top(&self) -> usize {
+        if self.alt_screen {
+            0
+        } else {
+            self.lines.len().saturating_sub(self.last_rows.max(1) as usize)
+        }
+    }
+
     pub(super) fn ensure_row(&mut self) {
         while self.lines.len() <= self.cur_row {
             self.lines.push(Vec::new());
@@ -125,7 +133,8 @@ impl PtyTerminal {
             'n' if !is_private => match nums.first().copied().unwrap_or(0) {
                 5 => self.pending_responses.push(b"\x1b[0n".to_vec()),
                 6 => {
-                    let reply = format!("\x1b[{};{}R", self.cur_row + 1, self.cur_col + 1);
+                    let vp_row = self.cur_row.saturating_sub(self.viewport_top()) + 1;
+                    let reply = format!("\x1b[{};{}R", vp_row, self.cur_col + 1);
                     self.pending_responses.push(reply.into_bytes());
                 }
                 _ => {}
@@ -143,13 +152,15 @@ impl PtyTerminal {
             }
             'm' => self.handle_sgr(&nums),
             'A' => {
+                let vp_top = self.viewport_top();
                 let n = nums.first().copied().unwrap_or(1).max(1) as usize;
-                self.cur_row = self.cur_row.saturating_sub(n);
+                self.cur_row = self.cur_row.saturating_sub(n).max(vp_top);
                 self.ensure_row();
             }
             'B' => {
+                let vp_top = self.viewport_top();
                 let n = nums.first().copied().unwrap_or(1).max(1) as usize;
-                let max_r = self.last_rows.saturating_sub(1) as usize;
+                let max_r = vp_top + self.last_rows.saturating_sub(1) as usize;
                 self.cur_row = (self.cur_row + n).min(max_r);
                 self.ensure_row();
             }
@@ -191,18 +202,14 @@ impl PtyTerminal {
                 }
             }
             'H' | 'f' => {
+                let vp_top = self.viewport_top();
                 let row = nums.first().copied().unwrap_or(1).saturating_sub(1) as usize;
                 let col = nums.get(1).copied().unwrap_or(1).saturating_sub(1) as usize;
                 let max_r = self.last_rows.saturating_sub(1) as usize;
                 let max_c = self.last_cols.saturating_sub(1) as usize;
-                if self.alt_screen {
-                    self.cur_row = row.min(max_r);
-                    self.cur_col = col.min(max_c);
-                    self.ensure_row();
-                } else if row == 0 && col == 0 && self.lines.len() <= 1 {
-                    self.cur_row = 0;
-                    self.cur_col = 0;
-                }
+                self.cur_row = vp_top + row.min(max_r);
+                self.cur_col = col.min(max_c);
+                self.ensure_row();
             }
             'C' => {
                 let n = nums.first().copied().unwrap_or(1).max(1) as usize;
@@ -215,6 +222,22 @@ impl PtyTerminal {
             'G' => {
                 let col = nums.first().copied().unwrap_or(1).saturating_sub(1) as usize;
                 self.cur_col = col;
+            }
+            'd' => {
+                let vp_top = self.viewport_top();
+                let row = nums.first().copied().unwrap_or(1).saturating_sub(1) as usize;
+                let max_r = self.last_rows.saturating_sub(1) as usize;
+                self.cur_row = vp_top + row.min(max_r);
+                self.ensure_row();
+            }
+            'X' => {
+                self.ensure_row();
+                let n = nums.first().copied().unwrap_or(1).max(1) as usize;
+                let line = &mut self.lines[self.cur_row];
+                let end = (self.cur_col + n).min(line.len());
+                for cell in &mut line[self.cur_col.min(end)..end] {
+                    *cell = TermCell::default();
+                }
             }
             'P' => {
                 self.ensure_row();

@@ -37,14 +37,16 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
         }
     };
 
-    let tabs: [(BottomTab, &str, f32); 7] = [
-        (BottomTab::Problems, m.strings.tr("Problems", "Probleme"), 76.0),
-        (BottomTab::Output, m.strings.tr("Output", "Ausgabe"), 72.0),
-        (BottomTab::DebugConsole, m.strings.tr("Debug Console", "Debugging-Konsole"), 136.0),
+    let tabs: [(BottomTab, &str, f32); 9] = [
+        (BottomTab::Problems, m.strings.t("tr.problems_2d9d49"), 76.0),
+        (BottomTab::Output, m.strings.t("tr.output_29c2c0"), 72.0),
+        (BottomTab::DebugConsole, m.strings.t("tr.debug_console_7d331d"), 136.0),
         (BottomTab::Terminal, "Terminal", 72.0),
         (BottomTab::Ports, "Ports", 54.0),
-        (BottomTab::References, m.strings.tr("References", "Referenzen"), 86.0),
+        (BottomTab::References, m.strings.t("tr.references_d95867"), 86.0),
         (BottomTab::Simulator, "▶ Simulator", 92.0),
+        (BottomTab::GuiDesigner, "🎨 GUI-Designer", 112.0),
+        (BottomTab::Browser, "🌐 Browser", 88.0),
     ];
 
     let left_avail = (row_w - right_reserve - 38.0).max(0.0);
@@ -73,9 +75,9 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                 .map(|(_, l, _)| *l)
                 .unwrap_or("Panel");
             let tip = if is_hamburger {
-                format!("{}: {}", m.strings.tr("Panel Views", "Panel-Ansichten"), active_label)
+                format!("{}: {}", m.strings.t("tr.panel_views_5e8581"), active_label)
             } else {
-                m.strings.tr("More Panel Views...", "Weitere Panel-Tabs...") .to_string()
+                m.strings.t("tr.more_panel_views_e02967") .to_string()
             };
             let pid = ui.make_persistent_id("vs_bp_tabs_overflow");
             let resp = crate::ui::menus::vs_overflow_icon(ui, is_hamburger, &tip);
@@ -114,7 +116,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
             if term_stage > 0
                 && ui
                     .small_button("×")
-                    .on_hover_text(m.strings.tr("Close Panel", "Panel schließen"))
+                    .on_hover_text(m.strings.t("tr.close_panel_bd5205"))
                     .clicked()
             {
                 m.show_bottom_panel = false;
@@ -125,7 +127,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                 let resp = crate::ui::menus::vs_overflow_icon(
                     ui,
                     true,
-                    m.strings.tr("Panel Actions", "Panel-Aktionen"),
+                    m.strings.t("tr.panel_actions_829f90"),
                 );
                 if resp.clicked() {
                     ui.memory_mut(|mem| mem.toggle_popup(pid));
@@ -137,7 +139,7 @@ pub(super) fn render_header(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Code
                     egui::PopupCloseBehavior::CloseOnClickOutside,
                     |ui| {
                         ui.set_min_width(170.0);
-                        if ui.button(m.strings.tr("Close Panel", "Panel schließen")).clicked() {
+                        if ui.button(m.strings.t("tr.close_panel_bd5205")).clicked() {
                             m.show_bottom_panel = false;
                             ui.memory_mut(|mem| mem.close_popup());
                         }

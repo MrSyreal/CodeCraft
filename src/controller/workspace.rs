@@ -98,6 +98,17 @@ pub fn rename_or_move_path(m: &mut CodeCraftModel, target: &PathBuf, new_rel: &s
 
 
 pub fn open_in_system_browser(path: &std::path::Path) {
+    let raw = path.to_string_lossy();
+    if raw.starts_with("http://") || raw.starts_with("https://") || raw.starts_with("file://") {
+        let _ = crate::platform::open_external(raw.as_ref());
+        return;
+    }
+    if path.is_file() {
+        let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        let url = format!("file://{}", abs.to_string_lossy());
+        let _ = crate::platform::open_external(&url);
+        return;
+    }
     let _ = crate::platform::open_external(path);
 }
 
@@ -147,7 +158,7 @@ pub fn open_folder_path(m: &mut CodeCraftModel, folder: PathBuf) {
         .map(|e| e.into_path())
         .take(500)
         .collect();
-    m.status_message = format!("{} {}", m.strings.tr("Folder:", "Ordner:"), folder.display());
+    m.status_message = format!("{} {}", m.strings.t("tr.folder_5416b7"), folder.display());
     m.workspace_root = Some(folder);
     m.show_left_sidebar = true;
     m.sidebar_mode = SidebarMode::Explorer;
@@ -197,7 +208,7 @@ pub fn add_folder_to_workspace(m: &mut CodeCraftModel) {
         m.sidebar_mode = SidebarMode::Explorer;
         m.status_message = format!(
             "{} {} (+{})",
-            m.strings.tr("Added folder:", "Ordner hinzugefügt:"),
+            m.strings.t("tr.added_folder_ccfa20"),
             folder.display(),
             added
         );
@@ -221,7 +232,7 @@ pub fn save_active_tab_as(m: &mut CodeCraftModel) {
                 .unwrap_or_else(|| "saved".into());
             tab.path = Some(dest);
             if tab.save().is_ok() {
-                m.status_message = format!("{} {}", m.strings.tr("Saved as:", "Gespeichert unter:"), tab.title);
+                m.status_message = format!("{} {}", m.strings.t("tr.saved_as_0669b8"), tab.title);
             }
         }
     }
@@ -236,7 +247,7 @@ pub fn save_all_tabs(m: &mut CodeCraftModel) {
     }
     m.status_message = format!(
         "{} ({})",
-        m.strings.tr("Saved all open files", "Alle offenen Dateien gespeichert"),
+        m.strings.t("tr.saved_all_open_files_c2b321"),
         saved
     );
 }
@@ -255,16 +266,16 @@ pub fn revert_active_file(m: &mut CodeCraftModel) {
                 }
                 m.status_message = format!(
                     "{} {}",
-                    m.strings.tr("Reverted:", "Wiederhergestellt:"),
+                    m.strings.t("tr.reverted_2b8609"),
                     path.display()
                 );
             }
             Err(e) => {
-                m.status_message = format!("{} {}", m.strings.tr("Revert failed:", "Wiederherstellen fehlgeschlagen:"), e);
+                m.status_message = format!("{} {}", m.strings.t("tr.revert_failed_8a7bba"), e);
             }
         }
     } else {
-        m.status_message = m.strings.tr("File is not saved on disk yet.", "Datei wurde noch nicht gespeichert.").to_string();
+        m.status_message = m.strings.t("tr.file_is_not_saved_on_disk_yet_33f188").to_string();
     }
 }
 
@@ -277,22 +288,22 @@ pub fn spawn_new_window(m: &mut CodeCraftModel, profile: Option<&str>) {
             }
             match cmd.spawn() {
                 Ok(_) => {
-                    m.status_message = m.strings.tr("Opened new window.", "Neues Fenster geöffnet.").to_string();
+                    m.status_message = m.strings.t("tr.opened_new_window_a8717b").to_string();
                 }
                 Err(e) => {
-                    m.status_message = format!("{} {}", m.strings.tr("Could not open window:", "Fenster konnte nicht geöffnet werden:"), e);
+                    m.status_message = format!("{} {}", m.strings.t("tr.could_not_open_window_7a625d"), e);
                 }
             }
         }
         Err(e) => {
-            m.status_message = format!("{} {}", m.strings.tr("Executable error:", "Startfehler:"), e);
+            m.status_message = format!("{} {}", m.strings.t("tr.executable_error_6d4d52"), e);
         }
     }
 }
 
 pub fn save_workspace_as(m: &mut CodeCraftModel) {
     let Some(ws) = m.workspace_root.clone() else {
-        m.status_message = m.strings.tr("No open workspace to save.", "Kein geöffneter Arbeitsbereich zum Speichern.").to_string();
+        m.status_message = m.strings.t("tr.no_open_workspace_to_save_87157f").to_string();
         return;
     };
     let default_name = ws
@@ -312,7 +323,7 @@ pub fn save_workspace_as(m: &mut CodeCraftModel) {
             if std::fs::write(&dest, pretty).is_ok() {
                 m.status_message = format!(
                     "{} {}",
-                    m.strings.tr("Workspace saved:", "Arbeitsbereich gespeichert:"),
+                    m.strings.t("tr.workspace_saved_8dbe2b"),
                     dest.display()
                 );
             }
@@ -347,7 +358,7 @@ pub fn open_workspace_from_file(m: &mut CodeCraftModel) {
                 }
             }
         }
-        m.status_message = m.strings.tr("Invalid workspace file.", "Ungültige Arbeitsbereichsdatei.").to_string();
+        m.status_message = m.strings.t("tr.invalid_workspace_file_7ce21d").to_string();
     }
 }
 
@@ -359,10 +370,10 @@ pub fn duplicate_workspace(m: &mut CodeCraftModel) {
                 cmd.current_dir(ws);
             }
             let _ = cmd.spawn();
-            m.status_message = m.strings.tr("Workspace duplicated in new window.", "Arbeitsbereich in neuem Fenster dupliziert.").to_string();
+            m.status_message = m.strings.t("tr.workspace_duplicated_in_new_window_6a7ef7").to_string();
         }
         Err(e) => {
-            m.status_message = format!("{} {}", m.strings.tr("Duplicate failed:", "Duplizieren fehlgeschlagen:"), e);
+            m.status_message = format!("{} {}", m.strings.t("tr.duplicate_failed_4b2ac1"), e);
         }
     }
 }

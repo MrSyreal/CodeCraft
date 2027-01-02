@@ -2,39 +2,11 @@
   "extends": [],
   "keywords": [
     "abstract",
-    "baremodule",
-    "begin",
-    "break",
-    "catch",
-    "const",
-    "continue",
-    "do",
-    "else",
-    "elseif",
-    "end",
-    "export",
-    "false",
-    "finally",
-    "for",
-    "function",
-    "global",
-    "if",
-    "import",
-    "let",
-    "local",
-    "macro",
-    "module",
     "mutable",
     "primitive",
-    "quote",
-    "return",
     "struct",
-    "true",
-    "try",
     "type",
-    "using",
-    "where",
-    "while"
+    "where"
   ],
   "types": [
     "Int",
@@ -86,5 +58,8 @@
       "insert": "function name(x)\n    return x\nend",
       "detail": "Snippet: Julia Funktion"
     }
+  ],
+  "sources": [
+    "pygments:julia"
   ]
 }

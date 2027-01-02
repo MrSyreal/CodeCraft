@@ -4,7 +4,7 @@ use crate::model::CodeCraftModel;
 
 pub(super) fn render_history_section(ui: &mut egui::Ui, m: &mut CodeCraftModel, ws: &Path) {
     ui.collapsing(
-        RichText::new(m.strings.tr("Rebase, Cherry-Pick & Reflog", "Rebase, Cherry-Pick & Reflog"))
+        RichText::new(m.strings.t("tr.rebase_cherry_pick_reflog_862fdd"))
             .strong()
             .size(11.5),
         |ui| {
@@ -26,10 +26,10 @@ pub(super) fn render_history_section(ui: &mut egui::Ui, m: &mut CodeCraftModel, 
 
             if m.git.is_rebasing(ws) {
                 ui.horizontal(|ui| {
-                    if ui.small_button(m.strings.tr("Continue Rebase", "Rebase fortsetzen")).clicked() {
+                    if ui.small_button(m.strings.t("tr.continue_rebase_6e67c2")).clicked() {
                         m.git.rebase_continue(ws);
                     }
-                    if ui.small_button(m.strings.tr("Abort Rebase", "Rebase abbrechen")).clicked() {
+                    if ui.small_button(m.strings.t("tr.abort_rebase_06d886")).clicked() {
                         m.git.rebase_abort(ws);
                     }
                 });

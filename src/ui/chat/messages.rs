@@ -37,17 +37,14 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                         );
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                             if ui
-                                                .small_button(m.strings.tr("Copy", "Kopieren"))
-                                                .on_hover_text(m.strings.tr("Copy message", "Nachricht kopieren"))
+                                                .small_button(m.strings.t("tr.copy_5fb635"))
+                                                .on_hover_text(m.strings.t("tr.copy_message_f1019f"))
                                                 .clicked()
                                             {
                                                 ui.ctx().copy_text(msg.text.clone());
                                                 copied_msg = Some(
                                                     m.strings
-                                                        .tr(
-                                                            "Message copied to clipboard.",
-                                                            "Nachricht in Zwischenablage kopiert.",
-                                                        )
+                                                        .t("tr.message_copied_to_clipboard_78e142")
                                                         .to_string(),
                                                 );
                                             }
@@ -60,7 +57,7 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                         egui::CollapsingHeader::new(
                                             RichText::new(format!(
                                                 "{} ({} Zeilen)",
-                                                m.strings.tr("Show tool output", "Tool-Ausgabe anzeigen"),
+                                                m.strings.t("tr.show_tool_output_fd1304"),
                                                 line_count
                                             ))
                                             .size(11.0)
@@ -79,17 +76,17 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 .selectable(true),
                                             );
                                             lbl_resp.context_menu(|ui| {
-                                                if ui.button(m.strings.tr("Copy message", "Nachricht kopieren")).clicked() {
+                                                if ui.button(m.strings.t("tr.copy_message_f1019f")).clicked() {
                                                     ui.ctx().copy_text(msg.text.clone());
-                                                    copied_msg = Some(m.strings.tr("Message copied to clipboard.", "Nachricht in Zwischenablage kopiert.").to_string());
+                                                    copied_msg = Some(m.strings.t("tr.message_copied_to_clipboard_78e142").to_string());
                                                     ui.close_menu();
                                                 }
-                                                if ui.button(m.strings.tr("Copy to input", "Als Eingabe übernehmen")).clicked() {
+                                                if ui.button(m.strings.t("tr.copy_to_input_9208e2")).clicked() {
                                                     paste_to_input = Some(msg.text.clone());
                                                     ui.close_menu();
                                                 }
                                                 ui.separator();
-                                                if ui.button(m.strings.tr("Copy full chat", "Kompletten Chat kopieren")).clicked() {
+                                                if ui.button(m.strings.t("tr.copy_full_chat_6e0592")).clicked() {
                                                     copy_all_chat = true;
                                                     ui.close_menu();
                                                 }
@@ -103,17 +100,17 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                             .selectable(true),
                                         );
                                         lbl_resp.context_menu(|ui| {
-                                            if ui.button(m.strings.tr("Copy message", "Nachricht kopieren")).clicked() {
+                                            if ui.button(m.strings.t("tr.copy_message_f1019f")).clicked() {
                                                 ui.ctx().copy_text(msg.text.clone());
-                                                copied_msg = Some(m.strings.tr("Message copied to clipboard.", "Nachricht in Zwischenablage kopiert.").to_string());
+                                                copied_msg = Some(m.strings.t("tr.message_copied_to_clipboard_78e142").to_string());
                                                 ui.close_menu();
                                             }
-                                            if ui.button(m.strings.tr("Copy to input", "Als Eingabe übernehmen")).clicked() {
+                                            if ui.button(m.strings.t("tr.copy_to_input_9208e2")).clicked() {
                                                 paste_to_input = Some(msg.text.clone());
                                                 ui.close_menu();
                                             }
                                             ui.separator();
-                                            if ui.button(m.strings.tr("Copy full chat", "Kompletten Chat kopieren")).clicked() {
+                                            if ui.button(m.strings.t("tr.copy_full_chat_6e0592")).clicked() {
                                                 copy_all_chat = true;
                                                 ui.close_menu();
                                             }
@@ -135,13 +132,13 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     ui.ctx().copy_text(full_chat);
                                     copied_msg = Some(
                                         m.strings
-                                            .tr("Full chat copied to clipboard.", "Kompletter Chat in Zwischenablage kopiert.")
+                                            .t("tr.full_chat_copied_to_clipboard_fca71b")
                                             .to_string(),
                                     );
                                 }
                                 if m.agent_busy {
                                     ui.label(
-                                        RichText::new(m.strings.tr("Agent is working...", "Agent arbeitet..."))
+                                        RichText::new(m.strings.t("tr.agent_is_working_65f2fd"))
                                             .italics()
                                             .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                     );
@@ -151,14 +148,8 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     ui.horizontal(|ui| {
                                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                             if ui
-                                                .small_button(m.strings.tr(
-                                                    "📋 Copy full chat",
-                                                    "📋 Kompletten Chat kopieren",
-                                                ))
-                                                .on_hover_text(m.strings.tr(
-                                                    "Copy the entire chat history to clipboard",
-                                                    m.strings.tr("Copy entire chat history to clipboard", "Den gesamten Chat-Verlauf in die Zwischenablage kopieren"),
-                                                ))
+                                                .small_button(m.strings.t("tr.copy_full_chat_430f16"))
+                                                .on_hover_text(m.strings.t("tr.copy_entire_chat_history_to_clipboard_02e40a"))
                                                 .clicked()
                                             {
                                                 let full_chat = m
@@ -170,10 +161,7 @@ pub(super) fn render_messages(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                                 ui.ctx().copy_text(full_chat);
                                                 copied_msg = Some(
                                                     m.strings
-                                                        .tr(
-                                                            "Full chat copied to clipboard.",
-                                                            "Kompletter Chat in Zwischenablage kopiert.",
-                                                        )
+                                                        .t("tr.full_chat_copied_to_clipboard_fca71b")
                                                         .to_string(),
                                                 );
                                             }

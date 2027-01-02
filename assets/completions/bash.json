@@ -94,5 +94,8 @@
       "insert": "for item in \"$@\"; do\n    echo \"$item\"\ndone",
       "detail": "Snippet: for-Schleife"
     }
+  ],
+  "sources": [
+    "pygments:bash"
   ]
 }

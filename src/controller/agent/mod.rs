@@ -1,4 +1,6 @@
 mod discovery;
+pub mod model_advisor;
+pub(crate) mod multi_chat;
 pub(crate) mod prompt;
 mod runtime;
 

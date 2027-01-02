@@ -15,6 +15,8 @@ use crate::self_test::scanner::qa_picker;
 #[cfg(feature = "maintainer-qa")]
 mod ai_tab;
 #[cfg(feature = "maintainer-qa")]
+mod snippet_audit_ui;
+#[cfg(feature = "maintainer-qa")]
 mod qa_picker;
 mod results;
 
@@ -67,7 +69,7 @@ fn append_custom_note(prompt: &mut String, custom_note: &str) {
 }
 
 pub fn render_self_test_window(m: &mut CodeCraftModel, ctx: &egui::Context) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
     let shortcut = ctx.input(|i| i.modifiers.command && i.modifiers.alt && i.key_pressed(egui::Key::T));
     if shortcut {
@@ -156,6 +158,12 @@ pub fn render_self_test_window(m: &mut CodeCraftModel, ctx: &egui::Context) {
         .max_height(max_h)
         .resizable(true)
         .show(ctx, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(format!("🧪 {}", m.strings.t("qa_win.open_btn"))).clicked() {
+                    m.show_workspace_qa = true;
+                }
+            });
+            ui.separator();
             let content_w = ui.available_width();
 
             // Kopfzeile 1: Ampel links, Schnell-Buttons rechts (ohne ProgressBar-Konflikt)

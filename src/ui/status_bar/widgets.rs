@@ -223,7 +223,7 @@ pub(super) fn detect_language_label(m: &CodeCraftModel) -> String {
 
 pub(super) fn detect_indent_from_active_tab(m: &mut CodeCraftModel) {
     let Some(tab) = m.tabs.get(m.active_tab) else {
-        m.status_message = m.strings.tr("No active file.", "Keine aktive Datei.").to_string();
+        m.status_message = m.strings.t("tr.no_active_file_c6ff32").to_string();
         return;
     };
     let mut tabs_cnt = 0usize;
@@ -240,15 +240,15 @@ pub(super) fn detect_indent_from_active_tab(m: &mut CodeCraftModel) {
     }
     if tabs_cnt > sp4_cnt && tabs_cnt > sp2_cnt {
         m.status_use_tabs = true;
-        m.status_message = m.strings.tr("Detected indentation: Tabs", "Einzug erkannt: Tabstopps").to_string();
+        m.status_message = m.strings.t("tr.detected_indentation_tabs_d0b937").to_string();
     } else if sp2_cnt > sp4_cnt {
         m.status_use_tabs = false;
         m.status_indent_spaces = 2;
-        m.status_message = m.strings.tr("Detected indentation: 2 Spaces", "Einzug erkannt: 2 Leerzeichen").to_string();
+        m.status_message = m.strings.t("tr.detected_indentation_2_spaces_06a1c8").to_string();
     } else {
         m.status_use_tabs = false;
         m.status_indent_spaces = 4;
-        m.status_message = m.strings.tr("Detected indentation: 4 Spaces", "Einzug erkannt: 4 Leerzeichen").to_string();
+        m.status_message = m.strings.t("tr.detected_indentation_4_spaces_a431d0").to_string();
     }
 }
 

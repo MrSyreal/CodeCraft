@@ -2,8 +2,25 @@
   "extends": [
     "scss"
   ],
-  "keywords": [],
+  "keywords": [
+    "FIXME",
+    "NOTE",
+    "OPTIMIZE",
+    "TODO",
+    "XXX",
+    "and",
+    "from",
+    "in",
+    "not",
+    "only",
+    "through",
+    "to"
+  ],
   "types": [],
   "builtins": [],
-  "snippets": []
+  "snippets": [],
+  "sources": [
+    "vim:sass",
+    "pygments:sass"
+  ]
 }

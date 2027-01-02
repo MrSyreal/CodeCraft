@@ -1,0 +1,134 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "line",
+      "insert": "<line></line>",
+      "detail": "SVG-Element: line"
+    },
+    {
+      "label": "rect",
+      "insert": "<rect></rect>",
+      "detail": "SVG-Element: rect"
+    },
+    {
+      "label": "svg",
+      "insert": "<svg></svg>",
+      "detail": "SVG-Element: svg"
+    },
+    {
+      "label": "text",
+      "insert": "<text></text>",
+      "detail": "SVG-Element: text"
+    },
+    {
+      "label": "circle",
+      "insert": "<circle></circle>",
+      "detail": "SVG-Element: circle"
+    },
+    {
+      "label": "ellipse",
+      "insert": "<ellipse></ellipse>",
+      "detail": "SVG-Element: ellipse"
+    },
+    {
+      "label": "polygon",
+      "insert": "<polygon></polygon>",
+      "detail": "SVG-Element: polygon"
+    },
+    {
+      "label": "polyline",
+      "insert": "<polyline></polyline>",
+      "detail": "SVG-Element: polyline"
+    },
+    {
+      "label": "path",
+      "insert": "<path></path>",
+      "detail": "SVG-Element: path"
+    },
+    {
+      "label": "g",
+      "insert": "<g></g>",
+      "detail": "SVG-Element: g"
+    },
+    {
+      "label": "defs",
+      "insert": "<defs></defs>",
+      "detail": "SVG-Element: defs"
+    },
+    {
+      "label": "use",
+      "insert": "<use></use>",
+      "detail": "SVG-Element: use"
+    },
+    {
+      "label": "image",
+      "insert": "<image></image>",
+      "detail": "SVG-Element: image"
+    },
+    {
+      "label": "linearGradient",
+      "insert": "<linearGradient></linearGradient>",
+      "detail": "SVG-Element: linearGradient"
+    },
+    {
+      "label": "radialGradient",
+      "insert": "<radialGradient></radialGradient>",
+      "detail": "SVG-Element: radialGradient"
+    },
+    {
+      "label": "stop",
+      "insert": "<stop></stop>",
+      "detail": "SVG-Element: stop"
+    },
+    {
+      "label": "clipPath",
+      "insert": "<clipPath></clipPath>",
+      "detail": "SVG-Element: clipPath"
+    },
+    {
+      "label": "mask",
+      "insert": "<mask></mask>",
+      "detail": "SVG-Element: mask"
+    },
+    {
+      "label": "pattern",
+      "insert": "<pattern></pattern>",
+      "detail": "SVG-Element: pattern"
+    },
+    {
+      "label": "symbol",
+      "insert": "<symbol></symbol>",
+      "detail": "SVG-Element: symbol"
+    },
+    {
+      "label": "marker",
+      "insert": "<marker></marker>",
+      "detail": "SVG-Element: marker"
+    },
+    {
+      "label": "filter",
+      "insert": "<filter></filter>",
+      "detail": "SVG-Element: filter"
+    },
+    {
+      "label": "animate",
+      "insert": "<animate></animate>",
+      "detail": "SVG-Element: animate"
+    },
+    {
+      "label": "title",
+      "insert": "<title></title>",
+      "detail": "SVG-Element: title"
+    },
+    {
+      "label": "desc",
+      "insert": "<desc></desc>",
+      "detail": "SVG-Element: desc"
+    }
+  ],
+  "snippets": [],
+  "sources": []
+}

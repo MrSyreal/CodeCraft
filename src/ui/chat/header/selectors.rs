@@ -6,8 +6,7 @@ use crate::model::CodeCraftModel;
 use super::super::*;
 
 pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
-    let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
 
     // Aktiver Provider + Kontext-Chip im IDE-Stil
     ui.horizontal_wrapped(|ui| {
@@ -28,12 +27,12 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 .tabs
                 .get(m.active_tab)
                 .map(|t| t.title.clone())
-                .unwrap_or_else(|| m.strings.tr("No file", "Keine Datei").into());
+                .unwrap_or_else(|| m.strings.t("tr.no_file_f12ba2").into());
             ui.checkbox(
                 &mut m.attach_active_tab,
                 RichText::new(format!("📎 {}", tab_label)).size(10.0).color(crate::ui::theme::current(ui.ctx()).text_muted),
             )
-            .on_hover_text(m.strings.tr("Attach active file as context", "Aktive Datei als Kontext anhängen"));
+            .on_hover_text(m.strings.t("tr.attach_active_file_as_context_84b56e"));
         });
     });
     // Schnellwahl für LLM-Provider (Ollama / OpenRouter / OpenAI / Gemini / Claude)
@@ -42,7 +41,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             m.llm_profiles
                 .get(m.active_llm_profile)
                 .map(|p| format!("{} — {}", p.name, p.model))
-                .unwrap_or_else(|| m.strings.tr("Select provider", "Provider wählen").into()),
+                .unwrap_or_else(|| m.strings.t("tr.select_provider_d52456").into()),
         )
         .width((ui.available_width() - 16.0).max(80.0))
         .show_ui(ui, |ui| {
@@ -56,7 +55,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 ui.selectable_value(&mut m.active_llm_profile, i, label);
             }
             if !any_ready {
-                ui.label(RichText::new(m.strings.tr("No ready profiles found.", "Keine einsatzbereiten Profile.")).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                ui.label(RichText::new(m.strings.t("tr.no_ready_profiles_found_8ab524")).color(crate::ui::theme::current(ui.ctx()).text_muted));
             }
         });
     // Automatisch erkannte lokale/OpenAI-Modelle aus m.available_models
@@ -70,7 +69,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             || current_model.eq_ignore_ascii_case("auto");
         let display_model = if is_auto {
             m.strings
-                .tr("✦ Auto (Task Router)", "✦ Auto (Aufgaben-Router)")
+                .t("tr.auto_task_router_fc7cb8")
                 .to_string()
         } else {
             current_model.clone()
@@ -82,12 +81,9 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 if ui
                     .selectable_label(
                         is_auto,
-                        m.strings.tr("✦ Auto (Task Router)", "✦ Auto (Aufgaben-Router)"),
+                        m.strings.t("tr.auto_task_router_fc7cb8"),
                     )
-                    .on_hover_text(m.strings.tr(
-                        "Automatically picks the best local model per role and task",
-                        t("Automatically selects the best local model based on role, command and context size", "Wählt je nach Rolle, Befehl und Kontextgröße automatisch das beste lokale Modell"),
-                    ))
+                    .on_hover_text(m.strings.t("tr.automatically_selects_the_best_local_model_based_o_434948"))
                     .clicked()
                 {
                     if let Some(prof) = m.llm_profiles.get_mut(m.active_llm_profile) {
@@ -98,7 +94,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 if m.available_models.is_empty() {
                     ui.label(
                         RichText::new(
-                            m.strings.tr("No models scanned yet.", "Noch keine Modelle gescannt."),
+                            m.strings.t("tr.no_models_scanned_yet_1f047c"),
                         )
                         .color(crate::ui::theme::current(ui.ctx()).text_muted),
                     );
@@ -114,7 +110,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 }
             });
         if ui.small_button("↻")
-            .on_hover_text(m.strings.tr("Rescan models", "Modelle neu scannen"))
+            .on_hover_text(m.strings.t("tr.rescan_models_c08e93"))
             .clicked()
         {
             let mut cfg = m.agents_config.for_role(&m.active_role).clone();
@@ -151,10 +147,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             |ui| {
                 ui.set_min_width(240.0);
                 ui.label(
-                    RichText::new(m.strings.tr(
-                        "Select one or more agent roles:",
-                        t("Select one or more agent roles:", "Eine oder mehrere Agenten-Rollen wählen:"),
-                    ))
+                    RichText::new(m.strings.t("tr.select_one_or_more_agent_roles_3d9df0"))
                     .size(11.0)
                     .strong()
                     .color(crate::ui::theme::current(ui.ctx()).text_bright),
@@ -179,15 +172,9 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                 ui.separator();
                 ui.checkbox(
                     &mut m.agent_pipeline_mode,
-                    m.strings.tr(
-                        "🔗 Pipeline (run roles step-by-step)",
-                        "🔗 Pipeline (Rollen nacheinander orchestrieren)",
-                    ),
+                    m.strings.t("tr.pipeline_run_roles_step_by_step_4a33db"),
                 )
-                .on_hover_text(m.strings.tr(
-                    "Each selected role runs sequentially with its optimal model (Planner -> Coder -> Reviewer)",
-                    t("Each selected role runs sequentially with its optimal model (Planner -> Coder -> Reviewer)", "Jede gewählte Rolle läuft nacheinander mit ihrem optimalen Modell (Planner -> Coder -> Reviewer)"),
-                ));
+                .on_hover_text(m.strings.t("tr.each_selected_role_runs_sequentially_with_its_opti_ed8fd0"));
                 ui.separator();
                 ui.horizontal_wrapped(|ui| {
                     if ui.small_button("🔗 Planner → Coder → Reviewer").clicked() {
@@ -199,7 +186,9 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         m.active_role = AgentRole::Planner;
                         m.agent_pipeline_mode = true;
                         if let Some(prof) = m.llm_profiles.get_mut(m.active_llm_profile) {
-                            prof.model = "auto".to_string();
+                            if prof.kind == crate::llm::LlmProviderKind::Ollama {
+                                prof.model = "auto".to_string();
+                            }
                         }
                         ui.close_menu();
                     }
@@ -226,9 +215,9 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
 
         // Schnelle Modus-Umschaltung direkt daneben
         let modes = [
-            (0u8, m.strings.tr("Ask", "Fragen"), m.strings.tr("Ask before every tool action", "Vor jeder Tool-Aktion nachfragen")),
-            (1u8, "Smart", m.strings.tr("Read automatically, ask on edits", "Lesen automatisch, bei Änderungen fragen")),
-            (2u8, "Auto", m.strings.tr("Fully automatic (Autopilot)", "Vollautomatisch (Autopilot)")),
+            (0u8, m.strings.t("tr.ask_a0b271"), m.strings.t("tr.ask_before_every_tool_action_b6215a")),
+            (1u8, "Smart", m.strings.t("tr.read_automatically_ask_on_edits_9c03ad")),
+            (2u8, "Auto", m.strings.t("tr.fully_automatic_autopilot_715c3b")),
         ];
         for (val, label, tip) in modes {
             let active = m.agent_mode == val;
@@ -263,7 +252,7 @@ pub(super) fn render_selectors(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     } else {
         let cfg = m.agents_config.for_role(&m.active_role);
         if cfg.model == "auto" && cfg.server == "auto" {
-            m.strings.tr("Auto-discovery active", "Auto-Discovery aktiv").to_string()
+            m.strings.t("tr.auto_discovery_active_743b1f").to_string()
         } else {
             format!("{} @ {}", cfg.model, cfg.server)
         }

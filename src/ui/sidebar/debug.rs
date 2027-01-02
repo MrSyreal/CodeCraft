@@ -10,36 +10,36 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                     ui.set_max_width(ui.available_width());
                     ui.horizontal(|ui| {
                         ui.label(
-                            RichText::new(m.strings.tr("Run and Debug", "Ausführen Und Debuggen"))
+                            RichText::new(m.strings.t("tr.run_and_debug_afb217"))
                                 .size(12.5)
                                 .color(crate::ui::theme::current(ui.ctx()).text_bright)
                                 .strong(),
                         );
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.menu_button("•••", |ui| {
-                                if ui.button(m.strings.tr("Open/Create launch.json", "launch.json öffnen/anlegen")).clicked() {
+                                if ui.button(m.strings.t("tr.open_create_launch_json_ddf941")).clicked() {
                                     controller::run_open_or_create_launch_json(m, ctx);
                                     ui.close_menu();
                                 }
-                                if ui.button(m.strings.tr("Remove All Breakpoints", "Alle Haltepunkte entfernen")).clicked() {
+                                if ui.button(m.strings.t("tr.remove_all_breakpoints_088669")).clicked() {
                                     controller::debug_remove_all_breakpoints(m);
                                     ui.close_menu();
                                 }
                                 if !m.debug.watch_results.is_empty() {
-                                    if ui.button(m.strings.tr("Refresh Watches", "Watches aktualisieren")).clicked() {
+                                    if ui.button(m.strings.t("tr.refresh_watches_69ca77")).clicked() {
                                         let exprs: Vec<String> = m.debug.watch_results.iter().map(|(e, _)| e.clone()).collect();
                                         for expr in exprs {
                                             controller::debug_evaluate_watch(m, &expr);
                                         }
                                         ui.close_menu();
                                     }
-                                    if ui.button(m.strings.tr("Clear Watches", "Watches leeren")).clicked() {
+                                    if ui.button(m.strings.t("tr.clear_watches_5e37c3")).clicked() {
                                         m.debug.watch_results.clear();
                                         m.debug.save_persisted_watches();
                                         ui.close_menu();
                                     }
                                 }
-                            }).response.on_hover_text(m.strings.tr("More Actions", "Weitere Aktionen"));
+                            }).response.on_hover_text(m.strings.t("tr.more_actions_dfe9ff"));
                         });
                     });
                     ui.separator();
@@ -50,11 +50,11 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                         // Start-Ansicht exakt wie in der Referenzansicht
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
-                            if ui.link(m.strings.tr("Open a file", "Öffnen Sie eine Datei")).clicked() {
+                            if ui.link(m.strings.t("tr.open_a_file_155b00")).clicked() {
                                 controller::execute_command(m, Command::OpenFile { path: String::new() }, ctx);
                             }
                             ui.label(
-                                RichText::new(m.strings.tr(" to debug or run.", ", die gedebuggt oder ausgeführt werden kann."))
+                                RichText::new(m.strings.t("tr.to_debug_or_run_fbdff4"))
                                     .size(12.0)
                                     .color(crate::ui::theme::current(ui.ctx()).text_bright),
                             );
@@ -64,7 +64,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             .add_sized(
                                 [ui.available_width(), 30.0],
                                 egui::Button::new(
-                                    RichText::new(m.strings.tr("Run and Debug", "Ausführen und debuggen")).color(Color32::WHITE),
+                                    RichText::new(m.strings.t("tr.run_and_debug_afb217")).color(Color32::WHITE),
                                 )
                                 .fill(crate::ui::theme::current(ui.ctx()).accent),
                             )
@@ -76,17 +76,17 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                     m.active_pty_mut().start(Some(ws.as_path()));
                                 m.active_pty_mut().send_line("cargo run");
                             } else {
-                                m.status_message = m.strings.tr("Please open a file or folder first.", "Bitte zuerst eine Datei oder einen Ordner öffnen.").into();
+                                m.status_message = m.strings.t("tr.please_open_a_file_or_folder_first_a7c7cd").into();
                             }
                         }
                         ui.add_space(14.0);
                         ui.horizontal_wrapped(|ui| {
                             ui.label(
-                                RichText::new(m.strings.tr("To customize Run and Debug, open", "Öffnen Sie zum Anpassen von „Ausführen und debuggen“"))
+                                RichText::new(m.strings.t("tr.to_customize_run_and_debug_open_3d5a56"))
                                     .size(11.5)
                                     .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
-                            if ui.link(m.strings.tr("a folder", "einen Ordner")).clicked() {
+                            if ui.link(m.strings.t("tr.a_folder_d16600")).clicked() {
                                 controller::execute_command(m, Command::OpenFolder, ctx);
                             }
                             ui.label(
@@ -150,7 +150,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
                                 egui::CollapsingHeader::new(
-                                    RichText::new(m.strings.tr("Variables", "Variablen")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.t("tr.variables_03df89")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
@@ -222,7 +222,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
                                     let mut remove_watch: Option<usize> = None;
                                     let mut refresh_watches: Vec<String> = Vec::new();
                                     if !m.debug.watch_results.is_empty()
-                                        && ui.small_button(m.strings.tr("↻ Refresh Watches", "↻ Watches aktualisieren")).clicked()
+                                        && ui.small_button(m.strings.t("tr.refresh_watches_1119ec")).clicked()
                                     {
                                         refresh_watches = m.debug.watch_results.iter().map(|(e, _)| e.clone()).collect();
                                     }
@@ -249,13 +249,13 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new(m.strings.tr("Call Stack", "Aufrufliste")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.t("tr.call_stack_a17411")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {
                                     if m.debug.call_stack.is_empty() {
                                         ui.label(
-                                            RichText::new(m.strings.tr("No active call stack.", "Kein aktiver Callstack."))
+                                            RichText::new(m.strings.t("tr.no_active_call_stack_4c3ed8"))
                                                 .size(11.0)
                                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                         );
@@ -287,7 +287,7 @@ pub(super) fn render_debug(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeC
 
                                 ui.add_space(4.0);
                                 egui::CollapsingHeader::new(
-                                    RichText::new(m.strings.tr("Breakpoints", "Haltepunkte")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.t("tr.breakpoints_d19dc6")).size(11.5).strong().color(crate::ui::theme::current(ui.ctx()).text_bright),
                                 )
                                 .default_open(true)
                                 .show(ui, |ui| {

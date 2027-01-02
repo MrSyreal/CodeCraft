@@ -117,5 +117,8 @@
       "insert": "test \"case\" {\n    try std.testing.expect(true);\n}",
       "detail": "Snippet: Zig Test"
     }
+  ],
+  "sources": [
+    "pygments:zig"
   ]
 }

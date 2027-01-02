@@ -1,14 +1,10 @@
 {
   "extends": [],
   "keywords": [
-    ".. code-block::",
-    ".. note::",
-    ".. warning::",
-    ".. toctree::",
-    ".. image::",
-    ".. figure::",
-    ":maxdepth:",
-    ":caption:"
+    "FIXME",
+    "NOTE",
+    "TODO",
+    "XXX"
   ],
   "types": [],
   "builtins": [],
@@ -17,6 +13,20 @@
       "label": "rst_code",
       "insert": ".. code-block:: python\n\n   print(\"Hello\")",
       "detail": "Snippet: RST Codeblock"
+    },
+    {
+      "label": "code-block",
+      "insert": ".. code-block:: python\n\n   ",
+      "detail": "Snippet: Codeblock"
+    },
+    {
+      "label": "toctree",
+      "insert": ".. toctree::\n   :maxdepth: 2\n\n   ",
+      "detail": "Inhaltsverzeichnis"
     }
+  ],
+  "sources": [
+    "vim:rst",
+    "pygments:rst"
   ]
 }

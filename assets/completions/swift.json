@@ -1,76 +1,29 @@
 {
   "extends": [],
   "keywords": [
-    "actor",
-    "any",
     "as",
-    "associatedtype",
-    "async",
-    "await",
-    "break",
-    "case",
-    "catch",
     "class",
-    "continue",
-    "default",
-    "defer",
-    "deinit",
-    "do",
     "else",
     "enum",
     "extension",
-    "fallthrough",
     "false",
-    "fileprivate",
-    "final",
-    "for",
     "func",
-    "get",
-    "guard",
     "if",
     "import",
-    "in",
-    "indirect",
-    "infix",
-    "init",
-    "inout",
-    "internal",
     "is",
-    "isolated",
-    "lazy",
     "let",
-    "mutating",
     "nil",
-    "nonisolated",
-    "open",
-    "operator",
-    "optional",
-    "override",
-    "private",
     "protocol",
-    "public",
-    "repeat",
-    "required",
-    "rethrows",
-    "return",
     "self",
     "Self",
-    "set",
-    "some",
-    "static",
     "struct",
-    "subscript",
     "super",
-    "switch",
-    "throw",
-    "throws",
     "true",
-    "try",
-    "typealias",
     "var",
-    "weak",
-    "where",
-    "while"
+    "FIXME",
+    "MARK",
+    "TODO",
+    "swiftOperator"
   ],
   "types": [
     "Int",
@@ -118,6 +71,101 @@
       "label": "swift_struct",
       "insert": "struct Name {\n    \n}",
       "detail": "Snippet: Swift Struct"
+    },
+    {
+      "label": "print",
+      "insert": "print(\"\")",
+      "detail": "Snippet: print(\"...\")"
+    },
+    {
+      "label": "printv",
+      "insert": "print(\"\\()\")",
+      "detail": "Snippet: print(\"\\(...)\")"
+    },
+    {
+      "label": "while",
+      "insert": "while condition {\n\t\n}",
+      "detail": "Snippet: while statement"
+    },
+    {
+      "label": "repeat",
+      "insert": "repeat {\n\t\n} while condition",
+      "detail": "Snippet: repeat-while statement"
+    },
+    {
+      "label": "for",
+      "insert": "for item in collection {\n\t\n}",
+      "detail": "Snippet: for-in statement"
+    },
+    {
+      "label": "if",
+      "insert": "if condition {\n\t\n}",
+      "detail": "Snippet: if statement"
+    },
+    {
+      "label": "elif",
+      "insert": "else if condition {\n\t\n}",
+      "detail": "Snippet: else clause with a nested if statement"
+    },
+    {
+      "label": "else",
+      "insert": "else {\n\t\n}",
+      "detail": "Snippet: else clause"
+    },
+    {
+      "label": "iflet",
+      "insert": "if let value = optional {\n\t\n}",
+      "detail": "Snippet: if statement with optional binding"
+    },
+    {
+      "label": "guard",
+      "insert": "guard condition else {\n\t\n}",
+      "detail": "Snippet: guard statement"
+    },
+    {
+      "label": "guardlet",
+      "insert": "guard let value = optional else {\n\t\n}",
+      "detail": "Snippet: guard statement with optional binding"
+    },
+    {
+      "label": "switch",
+      "insert": "switch value {\ncase pattern:\n\t\ndefault:\n\t\n}",
+      "detail": "Snippet: switch statement"
+    },
+    {
+      "label": "do",
+      "insert": "do {\n\t\n} catch error {\n\t\n}",
+      "detail": "Snippet: do statement"
+    },
+    {
+      "label": "func",
+      "insert": "func name(parameters) -> Type {\n\t\n}",
+      "detail": "Snippet: function declaration"
+    },
+    {
+      "label": "struct",
+      "insert": "struct Name {\n\n\t\n}",
+      "detail": "Snippet: struct declaration"
+    },
+    {
+      "label": "enum",
+      "insert": "enum Name {\n\n\tcase \n}",
+      "detail": "Snippet: enum declaration"
+    },
+    {
+      "label": "class",
+      "insert": "class Name {\n\n\t\n}",
+      "detail": "Snippet: class declaration"
+    },
+    {
+      "label": "protocol",
+      "insert": "protocol Name {\n\n\t\n}",
+      "detail": "Snippet: protocol declaration"
     }
+  ],
+  "sources": [
+    "vim:swift",
+    "pygments:swift",
+    "vscode-snippets:swift/snippets/swift.code-snippets"
   ]
 }

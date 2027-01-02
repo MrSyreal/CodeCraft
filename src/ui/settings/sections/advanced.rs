@@ -1,7 +1,7 @@
-use eframe::egui;
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui;
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,15 +11,35 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
 
     // 1. Live-Web-Preview & Repo-Map (cat == 10: Dateien)
-    if cat == 10 && !searching { super::maybe_scroll_anchor(ui, ctx, "files_preview_repomap"); }
+    if cat == 10 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "files_preview_repomap");
+    }
     if (searching || cat == 10)
-        && matches_setting(q, "files.previewAndRepoMap", &["preview", "web", "reload", "repomap", "gitignore", "token", "budget"])
+        && matches_setting(
+            q,
+            "files.previewAndRepoMap",
+            &[
+                "preview",
+                "web",
+                "reload",
+                "repomap",
+                "gitignore",
+                "token",
+                "budget",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.web_preview_auto_reload != def.web_preview_auto_reload
@@ -28,19 +48,16 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "files.previewAndRepoMap",
-            m.strings.tr("Web Preview & Repo-Map Budget", "Web-Vorschau & Repo-Map-Budget"),
-            m.strings.tr(
-                "Auto-reload live web preview and configure .gitignore filtering and token budget for the Repo-Map.",
-                "Automatisches Neuladen der Live-Web-Vorschau sowie .gitignore-Filter und Token-Budget der Repo-Map.",
-            ),
+            m.strings.t("tr.web_preview_repo_map_budget_5aacce"),
+            m.strings.t("tr.auto_reload_live_web_preview_and_configure_gitigno_2a20ad"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.web_preview_auto_reload, m.strings.tr("Auto-reload Web Preview", "Web-Vorschau automatisch neu laden"));
-                    ui.checkbox(&mut p.repo_map_respect_gitignore, m.strings.tr("Respect .gitignore", ".gitignore beachten"));
-                    ui.label(m.strings.tr("Repo-Map tokens:", "Repo-Map Tokens:"));
+                    ui.checkbox(&mut p.web_preview_auto_reload, m.strings.t("tr.auto_reload_web_preview_214358"));
+                    ui.checkbox(&mut p.repo_map_respect_gitignore, m.strings.t("tr.respect_gitignore_89f547"));
+                    ui.label(m.strings.t("tr.repo_map_tokens_30224b"));
                     ui.add(egui::Slider::new(&mut p.repo_map_token_budget, 500..=32000));
                 });
             },
@@ -53,9 +70,25 @@ pub(super) fn render(
     }
 
     // 2. Multi-Role-Agent, Auto-Router & Capability-Gates (cat == 5: Chat & KI-Agent)
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_routing"); }
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_routing");
+    }
     if (searching || cat == 5)
-        && matches_setting(q, "chat.agent.routingAndGates", &["router", "pipeline", "planner", "coder", "reviewer", "capability", "gate", "write", "limit"])
+        && matches_setting(
+            q,
+            "chat.agent.routingAndGates",
+            &[
+                "router",
+                "pipeline",
+                "planner",
+                "coder",
+                "reviewer",
+                "capability",
+                "gate",
+                "write",
+                "limit",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.ai_auto_router != def.ai_auto_router
@@ -65,20 +98,17 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "chat.agent.routingAndGates",
-            m.strings.tr("Auto-Router, Pipeline & Capability Gates", "Auto-Router, Pipeline & Capability-Gates"),
-            m.strings.tr(
-                "Configure automatic task routing, Planner->Coder->Reviewer pipeline, model capability gates, and write limits.",
-                "Steuert den Aufgaben-Router, die Planner→Coder→Reviewer-Pipeline, Modell-Capability-Gates und das Datei-Schreiblimit.",
-            ),
+            m.strings.t("tr.auto_router_pipeline_capability_gates_e70cf4"),
+            m.strings.t("tr.configure_automatic_task_routing_planner_coder_rev_bcbbe0"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.ai_auto_router, m.strings.tr("Auto task router", "Aufgaben-Router aktiv"));
-                    ui.checkbox(&mut p.ai_pipeline_enabled, m.strings.tr("Planner → Coder → Reviewer", "Planner → Coder → Reviewer"));
-                    ui.checkbox(&mut p.ai_capability_gates, m.strings.tr("Capability gates (S/M/L)", "Capability-Gates (S/M/L)"));
-                    ui.label(m.strings.tr("Max files/run:", "Max. Dateien:"));
+                    ui.checkbox(&mut p.ai_auto_router, m.strings.t("tr.auto_task_router_c77a4e"));
+                    ui.checkbox(&mut p.ai_pipeline_enabled, m.strings.t("tr.planner_coder_reviewer_d54f73"));
+                    ui.checkbox(&mut p.ai_capability_gates, m.strings.t("tr.capability_gates_s_m_l_5d2895"));
+                    ui.label(m.strings.t("tr.max_files_run_17b1a7"));
                     ui.add(egui::DragValue::new(&mut p.ai_max_write_files).range(1..=50));
                 });
             },
@@ -92,9 +122,15 @@ pub(super) fn render(
     }
 
     // 3. Remote-SSH-LSP (cat == 6: Features & LSP)
-    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_ssh_lsp"); }
+    if cat == 6 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "feat_ssh_lsp");
+    }
     if (searching || cat == 6)
-        && matches_setting(q, "features.remoteSshLsp", &["ssh", "remote", "lsp", "stdio", "host", "timeout"])
+        && matches_setting(
+            q,
+            "features.remoteSshLsp",
+            &["ssh", "remote", "lsp", "stdio", "host", "timeout"],
+        )
     {
         let mut reset = false;
         let modified = p.lsp_ssh_enabled != def.lsp_ssh_enabled
@@ -103,17 +139,14 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "features.remoteSshLsp",
-            m.strings.tr("Remote SSH LSP (stdio)", "Remote-SSH-LSP (stdio)"),
-            m.strings.tr(
-                "Run language servers over SSH stdio with a default target host and handshake timeout.",
-                "Startet Sprachserver über SSH-stdio mit Standard-Zielhost und Verbindungs-Timeout.",
-            ),
+            m.strings.t("tr.remote_ssh_lsp_stdio_c606ae"),
+            m.strings.t("tr.run_language_servers_over_ssh_stdio_with_a_default_d1b3a7"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.lsp_ssh_enabled, m.strings.tr("Enable Remote SSH LSP", "Remote-SSH-LSP aktivieren"));
+                    ui.checkbox(&mut p.lsp_ssh_enabled, m.strings.t("tr.enable_remote_ssh_lsp_9f5437"));
                     ui.label("Host:");
                     ui.add(
                         egui::TextEdit::singleline(&mut p.lsp_ssh_host)
@@ -133,9 +166,15 @@ pub(super) fn render(
     }
 
     // 4. Hybrid-Sync-Hub (cat == 7: Anwendung)
-    if cat == 7 && !searching { super::maybe_scroll_anchor(ui, ctx, "app_sync_hub"); }
+    if cat == 7 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "app_sync_hub");
+    }
     if (searching || cat == 7)
-        && matches_setting(q, "application.hybridSyncHub", &["sync", "hub", "lan", "port", "token", "remote", "github"])
+        && matches_setting(
+            q,
+            "application.hybridSyncHub",
+            &["sync", "hub", "lan", "port", "token", "remote", "github"],
+        )
     {
         let mut reset = false;
         let modified = p.sync_lan_hub_enabled != def.sync_lan_hub_enabled
@@ -145,20 +184,17 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "application.hybridSyncHub",
-            m.strings.tr("Hybrid Sync Hub (LAN & Remote)", "Hybrid-Sync-Hub (LAN & Remote)"),
-            m.strings.tr(
-                "Configure the local LAN sync hub port, X-CodeCraft-Token protection, and remote manifest URL.",
-                "Konfiguriert den lokalen LAN-Sync-Hub-Port, X-CodeCraft-Token-Schutz und eine Remote-Sync-URL.",
-            ),
+            m.strings.t("tr.hybrid_sync_hub_lan_remote_a6aecc"),
+            m.strings.t("tr.configure_the_local_lan_sync_hub_port_x_codecraft__97f43e"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.sync_lan_hub_enabled, m.strings.tr("Enable LAN Sync Hub", "LAN-Sync-Hub aktiv"));
+                    ui.checkbox(&mut p.sync_lan_hub_enabled, m.strings.t("tr.enable_lan_sync_hub_3de370"));
                     ui.label("Port:");
                     ui.add(egui::DragValue::new(&mut p.sync_lan_port).range(1024..=65535));
-                    ui.checkbox(&mut p.sync_require_token, m.strings.tr("Require X-CodeCraft-Token", "X-CodeCraft-Token erzwingen"));
+                    ui.checkbox(&mut p.sync_require_token, m.strings.t("tr.require_x_codecraft_token_7e959d"));
                 });
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
@@ -180,9 +216,17 @@ pub(super) fn render(
     }
 
     // 5. Sandbox & Signaturprüfung (cat == 8: Sicherheit)
-    if cat == 8 && !searching { super::maybe_scroll_anchor(ui, ctx, "sec_sandbox"); }
+    if cat == 8 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "sec_sandbox");
+    }
     if (searching || cat == 8)
-        && matches_setting(q, "security.sandboxAndSignatures", &["sandbox", "bwrap", "unshare", "net", "readonly", "signatur", "manifest", "ed25519"])
+        && matches_setting(
+            q,
+            "security.sandboxAndSignatures",
+            &[
+                "sandbox", "bwrap", "unshare", "net", "readonly", "signatur", "manifest", "ed25519",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.sandbox_bwrap_enabled != def.sandbox_bwrap_enabled
@@ -192,20 +236,17 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "security.sandboxAndSignatures",
-            m.strings.tr("Sandbox (bwrap) & Manifest Signatures", "Sandbox (bwrap) & Manifest-Signaturen"),
-            m.strings.tr(
-                "Isolate agent commands with bubblewrap (--unshare-net, read-only mounts) and enforce Ed25519 manifest signatures.",
-                "Isoliert Agent-Befehle per bubblewrap (--unshare-net, Read-Only-Mounts) und erzwingt Ed25519-Manifest-Signaturen.",
-            ),
+            m.strings.t("tr.sandbox_bwrap_manifest_signatures_3382a9"),
+            m.strings.t("tr.isolate_agent_commands_with_bubblewrap_unshare_net_269a61"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.sandbox_bwrap_enabled, "bwrap Sandbox");
+                    ui.checkbox(&mut p.sandbox_bwrap_enabled, m.strings.t("tr.process_sandbox_bwrap_seatbelt_win_c7b1b1"));
                     ui.checkbox(&mut p.sandbox_unshare_net, "--unshare-net");
-                    ui.checkbox(&mut p.sandbox_readonly_mounts, m.strings.tr("Read-only system mounts", "Read-Only-Mounts"));
-                    ui.checkbox(&mut p.security_strict_manifest_sig, m.strings.tr("Strict Ed25519 signatures", "Strikte Ed25519-Signaturprüfung"));
+                    ui.checkbox(&mut p.sandbox_readonly_mounts, m.strings.t("tr.read_only_system_mounts_6276e9"));
+                    ui.checkbox(&mut p.security_strict_manifest_sig, m.strings.t("tr.strict_ed25519_signatures_7e47bf"));
                 });
             },
         );
@@ -218,9 +259,23 @@ pub(super) fn render(
     }
 
     // 6. Tastenkürzel / Keybindings (cat == 14)
-    if cat == 14 && !searching { super::maybe_scroll_anchor(ui, ctx, "keys_editor"); }
+    if cat == 14 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "keys_editor");
+    }
     if (searching || cat == 14)
-        && matches_setting(q, "keybindings.editor", &["key", "shortcut", "tastenkürzel", "keybinding", "ctrl+k", "comment", "quick open"])
+        && matches_setting(
+            q,
+            "keybindings.editor",
+            &[
+                "key",
+                "shortcut",
+                "tastenkürzel",
+                "keybinding",
+                "ctrl+k",
+                "comment",
+                "quick open",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.kb_inline_ai != def.kb_inline_ai
@@ -230,26 +285,23 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "keybindings.editor",
-            m.strings.tr("Keybindings: Editor & Navigation", "Tastenkürzel: Editor & Navigation"),
-            m.strings.tr(
-                "Customize core editor shortcuts for inline AI edit, comments, line movement, and quick open.",
-                "Passe zentrale Editor-Shortcuts für Inline-KI-Edit, Kommentare, Zeilen-Tausch und Schnellauswahl an.",
-            ),
+            m.strings.t("tr.keybindings_editor_navigation_f0389c"),
+            m.strings.t("tr.customize_core_editor_shortcuts_for_inline_ai_edit_c446cd"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 egui::Grid::new("kb_editor_grid").num_columns(2).spacing([16.0, 5.0]).show(ui, |ui| {
-                    ui.label(m.strings.tr("Inline AI Edit:", "Inline-KI-Edit:"));
+                    ui.label(m.strings.t("tr.inline_ai_edit_3a7c42"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_inline_ai).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Toggle Line Comment:", "Zeile kommentieren:"));
+                    ui.label(m.strings.t("tr.toggle_line_comment_be8c6d"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_toggle_comment).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Move Line Up:", "Zeile nach oben:"));
+                    ui.label(m.strings.t("tr.move_line_up_388f34"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_move_line_up).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Quick Open File:", "Datei-Schnellauswahl:"));
+                    ui.label(m.strings.t("tr.quick_open_file_ec9140"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_quick_open).desired_width(130.0));
                     ui.end_row();
                 });
@@ -263,9 +315,23 @@ pub(super) fn render(
         }
     }
 
-    if cat == 14 && !searching { super::maybe_scroll_anchor(ui, ctx, "keys_tools"); }
+    if cat == 14 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "keys_tools");
+    }
     if (searching || cat == 14)
-        && matches_setting(q, "keybindings.tools", &["key", "shortcut", "tastenkürzel", "build", "symbol", "terminal", "settings"])
+        && matches_setting(
+            q,
+            "keybindings.tools",
+            &[
+                "key",
+                "shortcut",
+                "tastenkürzel",
+                "build",
+                "symbol",
+                "terminal",
+                "settings",
+            ],
+        )
     {
         let mut reset = false;
         let modified = p.kb_run_build != def.kb_run_build
@@ -275,26 +341,23 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "keybindings.tools",
-            m.strings.tr("Keybindings: Build, Symbols & Panels", "Tastenkürzel: Build, Symbole & Panels"),
-            m.strings.tr(
-                "Customize shortcuts for build tasks, go-to-symbol, integrated terminal, and settings.",
-                "Passe Shortcuts für Build-Tasks, Symbol-Sprung, integriertes Terminal und Einstellungen an.",
-            ),
+            m.strings.t("tr.keybindings_build_symbols_panels_fe1c61"),
+            m.strings.t("tr.customize_shortcuts_for_build_tasks_go_to_symbol_i_51418a"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 egui::Grid::new("kb_tools_grid").num_columns(2).spacing([16.0, 5.0]).show(ui, |ui| {
-                    ui.label(m.strings.tr("Run Build Task:", "Build-Task starten:"));
+                    ui.label(m.strings.t("tr.run_build_task_3f0927"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_run_build).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Go to Symbol:", "Zu Symbol springen:"));
+                    ui.label(m.strings.t("tr.go_to_symbol_b4abd4"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_go_to_symbol).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Toggle Terminal:", "Terminal umschalten:"));
+                    ui.label(m.strings.t("tr.toggle_terminal_4ede38"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_toggle_terminal).desired_width(130.0));
                     ui.end_row();
-                    ui.label(m.strings.tr("Open Settings:", "Einstellungen öffnen:"));
+                    ui.label(m.strings.t("tr.open_settings_5b305c"));
                     ui.add(egui::TextEdit::singleline(&mut p.kb_open_settings).desired_width(130.0));
                     ui.end_row();
                 });

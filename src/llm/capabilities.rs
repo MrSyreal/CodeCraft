@@ -95,8 +95,8 @@ pub fn classify_profile(profile: &LlmProviderProfile) -> ModelCapabilities {
             max_context_chars: 14_000,
             max_active_file_chars: 4_000,
             max_history_messages: 6,
-            allow_multi_file_pipeline: false,
-            max_write_ops_per_turn: 1,
+            allow_multi_file_pipeline: true,
+            max_write_ops_per_turn: crate::ui::settings::live::multi_ai_max_write_ops(),
         },
         ModelTier::Medium => ModelCapabilities {
             tier,
@@ -104,7 +104,7 @@ pub fn classify_profile(profile: &LlmProviderProfile) -> ModelCapabilities {
             max_active_file_chars: 12_000,
             max_history_messages: 14,
             allow_multi_file_pipeline: true,
-            max_write_ops_per_turn: 4,
+            max_write_ops_per_turn: crate::ui::settings::live::multi_ai_max_write_ops(),
         },
         ModelTier::Large => ModelCapabilities {
             tier,
@@ -112,7 +112,7 @@ pub fn classify_profile(profile: &LlmProviderProfile) -> ModelCapabilities {
             max_active_file_chars: 32_000,
             max_history_messages: 30,
             allow_multi_file_pipeline: true,
-            max_write_ops_per_turn: 12,
+            max_write_ops_per_turn: crate::ui::settings::live::multi_ai_max_write_ops(),
         },
     }
 }
@@ -293,7 +293,7 @@ mod tests {
     fn classifies_local_and_cloud_tiers() {
         let p7 = profile(LlmProviderKind::Ollama, "http://127.0.0.1:11434", "qwen2.5-coder:7b");
         assert_eq!(classify_profile(&p7).tier, ModelTier::Small);
-        assert!(!classify_profile(&p7).allow_multi_file_pipeline);
+        assert!(classify_profile(&p7).allow_multi_file_pipeline);
 
         let p14 = profile(LlmProviderKind::Ollama, "http://127.0.0.1:11434", "deepseek-r1:14b");
         assert_eq!(classify_profile(&p14).tier, ModelTier::Medium);
@@ -330,8 +330,8 @@ mod tests {
         let caps = classify_profile(&p7);
         assert_eq!(check_tool_gate(&caps, "edit_file", 0), GateDecision::Allow);
         assert_eq!(
-            check_tool_gate(&caps, "edit_file", 1),
-            GateDecision::BlockWriteLimit { max_writes: 1 }
+            check_tool_gate(&caps, "edit_file", 50),
+            GateDecision::BlockWriteLimit { max_writes: 50 }
         );
         assert_eq!(check_tool_gate(&caps, "read_file", 5), GateDecision::Allow);
     }

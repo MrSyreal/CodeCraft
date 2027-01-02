@@ -59,10 +59,10 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
             };
 
             if stage >= 2 {
-                if vs_nav_arrow(ui, true, can_back, m.strings.tr("Go Back (Alt+Left)", "Zurück (Alt+Links)")) {
+                if vs_nav_arrow(ui, true, can_back, m.strings.t("tr.go_back_alt_left_f7f3c6")) {
                     do_back = true;
                 }
-                if vs_nav_arrow(ui, false, can_fwd, m.strings.tr("Go Forward (Alt+Right)", "Vorwärts (Alt+Rechts)")) {
+                if vs_nav_arrow(ui, false, can_fwd, m.strings.t("tr.go_forward_alt_right_f44b75")) {
                     do_fwd = true;
                 }
                 ui.add_space(2.0);
@@ -100,10 +100,7 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                                 .and_then(|p| p.file_name())
                                 .map(|n| n.to_string_lossy().to_string())
                                 .unwrap_or_else(|| {
-                                    m.strings.tr(
-                                        "Search files (: line, @ symbol, > cmd)",
-                                        "Dateien suchen (: Zeile, @ Symbol, > Befehl)",
-                                    ).to_string()
+                                    m.strings.t("tr.search_files_line_symbol_cmd_30790c").to_string()
                                 });
 
                             let search_resp = ui.add_sized(
@@ -130,7 +127,7 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                                 if vs_agent_button(
                                     ui,
                                     m.show_right_chat,
-                                    m.strings.tr("Toggle AI Agent Chat", "KI-Agenten-Chat umschalten"),
+                                    m.strings.t("tr.toggle_ai_agent_chat_041b27"),
                                 ) {
                                     m.show_right_chat = !m.show_right_chat;
                                 }
@@ -140,7 +137,7 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                                 // Vektor-Chevron mit Dropdown-Menü
                                 let chev_resp = vs_chevron_button(
                                     ui,
-                                    m.strings.tr("Agent & Quick Actions", "Agent & Schnellaktionen"),
+                                    m.strings.t("tr.agent_quick_actions_6cf055"),
                                 );
                                 let chev_popup = ui.make_persistent_id("vs_agent_chevron_popup");
                                 if chev_resp.clicked() {
@@ -148,13 +145,13 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                                 }
                                 egui::popup_below_widget(ui, chev_popup, &chev_resp, egui::PopupCloseBehavior::CloseOnClick, |ui| {
                                     ui.set_min_width(190.0);
-                                    if ui.button(m.strings.tr("Open Agent Chat", "Agenten-Chat öffnen")).clicked() {
+                                    if ui.button(m.strings.t("tr.open_agent_chat_650ca9")).clicked() {
                                         m.show_right_chat = true;
                                     }
-                                    if ui.button(m.strings.tr("Command Palette (>)", "Befehlspalette (>)")).clicked() {
+                                    if ui.button(m.strings.t("tr.command_palette_ae8189")).clicked() {
                                         controller::execute_command(m, Command::ToggleCommandPalette, ctx);
                                     }
-                                    if ui.button(m.strings.tr("Search in Workspace (%)", "Im Workspace suchen (%)")).clicked() {
+                                    if ui.button(m.strings.t("tr.search_in_workspace_9edb59")).clicked() {
                                         m.show_left_sidebar = true;
                                         m.sidebar_mode = SidebarMode::Search;
                                     }
@@ -170,19 +167,16 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                 if vs_agent_window_button(
                     ui,
                     m.agent_window_open,
-                    m.strings.tr(
-                        "Open in Agent Window (Ctrl+Shift+Alt+A)",
-                        "Im Agenten-Fenster öffnen (STRG+UMSCHALTTASTE+ALT+A)",
-                    ),
+                    m.strings.t("tr.open_in_agent_window_ctrl_shift_alt_a_9bc853"),
                 ) {
                     do_toggle_agent_win = true;
                 }
             } else {
                 let is_hamburger = stage == 0;
                 let ov_tip = if is_hamburger {
-                    m.strings.tr("Search & Navigation Menu", "Suche & Navigationsmenü")
+                    m.strings.t("tr.search_navigation_menu_437b7c")
                 } else {
-                    m.strings.tr("More Navigation & Agent Actions...", "Weitere Navigations- & Agenten-Aktionen...")
+                    m.strings.t("tr.more_navigation_agent_actions_546748")
                 };
                 let ov_id = ui.make_persistent_id("vs_cmd_center_overflow");
                 let ov_resp = vs_overflow_icon(ui, is_hamburger, ov_tip);
@@ -201,18 +195,18 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                     |ui| {
                         ui.set_min_width(235.0);
                         if stage == 0 {
-                            if ui.button(m.strings.tr("Search Files / Quick Open...", "Dateien suchen / Schnellzugriff...")).clicked() {
+                            if ui.button(m.strings.t("tr.search_files_quick_open_2db253")).clicked() {
                                 m.command_center_open = true;
                                 ui.memory_mut(|mem| mem.close_popup());
                             }
                             ui.separator();
                         }
                         if stage < 2 {
-                            if ui.add_enabled(can_back, egui::Button::new(m.strings.tr("Go Back (Alt+Left)", "Zurück (Alt+Links)"))).clicked() {
+                            if ui.add_enabled(can_back, egui::Button::new(m.strings.t("tr.go_back_alt_left_f7f3c6"))).clicked() {
                                 do_back = true;
                                 ui.memory_mut(|mem| mem.close_popup());
                             }
-                            if ui.add_enabled(can_fwd, egui::Button::new(m.strings.tr("Go Forward (Alt+Right)", "Vorwärts (Alt+Rechts)"))).clicked() {
+                            if ui.add_enabled(can_fwd, egui::Button::new(m.strings.t("tr.go_forward_alt_right_f44b75"))).clicked() {
                                 do_fwd = true;
                                 ui.memory_mut(|mem| mem.close_popup());
                             }
@@ -220,14 +214,14 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                             let chat_lbl = format!(
                                 "{} {}",
                                 if m.show_right_chat { "✓" } else { "  " },
-                                m.strings.tr("AI Agent Chat", "KI-Agenten-Chat")
+                                m.strings.t("tr.ai_agent_chat_979b5a")
                             );
                             if ui.button(chat_lbl).clicked() {
                                 m.show_right_chat = !m.show_right_chat;
                                 ui.memory_mut(|mem| mem.close_popup());
                             }
                         } else {
-                            if ui.button(m.strings.tr("Open Agent Chat", "Agenten-Chat öffnen")).clicked() {
+                            if ui.button(m.strings.t("tr.open_agent_chat_650ca9")).clicked() {
                                 m.show_right_chat = true;
                                 ui.memory_mut(|mem| mem.close_popup());
                             }
@@ -235,18 +229,18 @@ pub(super) fn render(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftMo
                         let aw_lbl = format!(
                             "{} {}",
                             if m.agent_window_open { "✓" } else { "  " },
-                            m.strings.tr("Agent Window (Ctrl+Shift+Alt+A)", "Agenten-Fenster (Strg+Umschalt+Alt+A)")
+                            m.strings.t("tr.agent_window_ctrl_shift_alt_a_7c772b")
                         );
                         if ui.button(aw_lbl).clicked() {
                             do_toggle_agent_win = true;
                             ui.memory_mut(|mem| mem.close_popup());
                         }
                         ui.separator();
-                        if ui.button(m.strings.tr("Command Palette (>)", "Befehlspalette (>)")).clicked() {
+                        if ui.button(m.strings.t("tr.command_palette_ae8189")).clicked() {
                             controller::execute_command(m, Command::ToggleCommandPalette, ctx);
                             ui.memory_mut(|mem| mem.close_popup());
                         }
-                        if ui.button(m.strings.tr("Search in Workspace (%)", "Im Workspace suchen (%)")).clicked() {
+                        if ui.button(m.strings.t("tr.search_in_workspace_9edb59")).clicked() {
                             m.show_left_sidebar = true;
                             m.sidebar_mode = SidebarMode::Search;
                             ui.memory_mut(|mem| mem.close_popup());

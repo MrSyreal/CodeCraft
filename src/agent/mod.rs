@@ -138,8 +138,26 @@ pub struct AgentStep {
 }
 
 /// Liefert eine kurze Übersicht über die verfügbaren Werkzeuge für den System-Prompt.
-pub fn tool_schema_prompt() -> Value {
-    tool_schema_prompt_with_web(false)
+pub fn tool_schema_prompt() -> serde_json::Value {
+    serde_json::json!([
+        { "tool": "list_dir", "args": { "path": "." } },
+        { "tool": "read_file", "args": { "path": "src/main.rs", "start_line": 1, "end_line": 120 } },
+        { "tool": "search_workspace", "args": { "query": "suchbegriff" } },
+        { "tool": "write_file", "args": { "path": "src/foo.rs", "content": "..." } },
+        { "tool": "edit_file", "args": { "path": "src/foo.rs", "old_str": "...", "new_str": "..." } },
+        { "tool": "run_command", "args": { "cmd": "cargo check" } },
+        { "tool": "workspace_qa", "args": {} },
+        { "tool": "arch_audit", "args": { "max_lines": 400 } },
+        { "tool": "git_inspect", "args": { "op": "status|diff|log" } },
+        { "tool": "gui_tree_mutate", "args": { "op": "load_template|add_widget|set_json|set_target|insert_into_active_tab|reset", "target": "rust_egui|html_css|react_tsx|vue_sfc|python_tk|flutter|swiftui|kotlin|cpp_imgui|csharp|qt|go|php|rtf", "template": "starter|login|table|contact|doc", "kind": "heading|label|button|input|checkbox|slider|table|row|col|card", "label": "..." } },
+        { "tool": "ide_action", "args": { "action": "open_file|switch_bottom_tab|switch_sidebar|open_window|preview_html|toggle_learning_mode", "path": "src/main.rs", "line": 1, "tab": "terminal|problems|output|debug|gui|browser", "view": "explorer|search|git|debug|testing|database|extensions", "window": "qa|database", "html": "<h1>Preview</h1>" } },
+        { "tool": "db_schema_read", "args": { "connection": "optional_name", "table": "optional_table" } },
+        { "tool": "db_query", "args": { "connection": "optional_name", "sql": "SELECT * FROM ..." } },
+        { "tool": "project_vars", "args": { "op": "list|set", "key": "app_name", "value": "MyApp", "kind": "text|number|bool|color|secret" } },
+        { "tool": "suggest_extension", "args": { "query": "rust-analyzer" } },
+        { "tool": "install_extension", "args": { "id": "rust-lang.rust-analyzer" } },
+        { "tool": "create_extension", "args": { "id": "mein-plugin", "name": "Mein Plugin", "kind": "snippet|theme|mcp", "description": "..." } }
+    ])
 }
 
 pub fn tool_schema_prompt_with_web(web_docs_enabled: bool) -> Value {
@@ -216,5 +234,30 @@ mod web_docs_tests {
         let on = tool_schema_prompt_with_web(true).to_string();
         assert!(!off.contains("fetch_docs"));
         assert!(on.contains("fetch_docs"));
+    }
+}
+
+#[cfg(test)]
+mod schema_coverage_tests {
+    use super::*;
+
+    #[test]
+    fn tool_schema_exposes_all_ide_capabilities() {
+        let schema = tool_schema_prompt().to_string();
+        for tool in [
+            "write_file",
+            "edit_file",
+            "run_command",
+            "workspace_qa",
+            "arch_audit",
+            "git_inspect",
+            "gui_tree_mutate",
+            "ide_action",
+            "db_schema_read",
+            "db_query",
+            "project_vars",
+        ] {
+            assert!(schema.contains(tool), "Tool '{tool}' fehlt im tool_schema_prompt()");
+        }
     }
 }

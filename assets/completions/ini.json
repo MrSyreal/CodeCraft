@@ -1,16 +1,6 @@
 {
   "extends": [],
-  "keywords": [
-    "true",
-    "false",
-    "yes",
-    "no",
-    "on",
-    "off",
-    "enabled",
-    "disabled",
-    "default"
-  ],
+  "keywords": [],
   "types": [],
   "builtins": [],
   "snippets": [
@@ -28,6 +18,19 @@
       "label": "systemd_unit",
       "insert": "[Unit]\nDescription=My Service\nAfter=network.target\n\n[Service]\nExecStart=/usr/bin/app\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target",
       "detail": "Snippet: systemd Unit"
+    },
+    {
+      "label": "section",
+      "insert": "[section]\nkey=value",
+      "detail": "Snippet: Abschnitt"
+    },
+    {
+      "label": "comment",
+      "insert": "; Kommentar",
+      "detail": "Kommentar"
     }
+  ],
+  "sources": [
+    "pygments:ini"
   ]
 }

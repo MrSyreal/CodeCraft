@@ -3,13 +3,25 @@
     "css"
   ],
   "keywords": [
-    "@import",
-    "when",
-    "and",
-    "not",
-    "extend"
+    "FIXME",
+    "NOTE",
+    "OPTIMIZE",
+    "TODO",
+    "XXX"
   ],
   "types": [],
-  "builtins": [],
-  "snippets": []
+  "builtins": [
+    "darken",
+    "lighten",
+    "fade",
+    "mix",
+    "round",
+    "percentage",
+    "unit"
+  ],
+  "snippets": [],
+  "sources": [
+    "vim:less",
+    "pygments:less"
+  ]
 }

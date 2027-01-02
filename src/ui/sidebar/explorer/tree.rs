@@ -96,22 +96,22 @@ pub(super) fn render_dir_tree(
                             ui.close_menu();
                         }
                         ui.separator();
-                        if ui.button(m.strings.tr("Open in Integrated Terminal", "In integriertem Terminal öffnen")).clicked() {
+                        if ui.button(m.strings.t("tr.open_in_integrated_terminal_fa3721")).clicked() {
                             m.show_bottom_panel = true;
                             m.bottom_tab = BottomTab::Terminal;
                             m.terminal_input = format!("cd \"{}\"", entry.to_string_lossy());
                             ui.close_menu();
                         }
-                        if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
+                        if ui.button(m.strings.t("tr.reveal_in_file_explorer_798718")).clicked() {
                             let _ = crate::platform::reveal_in_file_manager(&entry);
                             ui.close_menu();
                         }
                         ui.separator();
-                        if ui.button(m.strings.tr("Copy Path", "Pfad kopieren")).clicked() {
+                        if ui.button(m.strings.t("tr.copy_path_7021b7")).clicked() {
                             ui.output_mut(|o| o.copied_text = entry.to_string_lossy().to_string());
                             ui.close_menu();
                         }
-                        if ui.button(m.strings.tr("Copy Relative Path", "Relativen Pfad kopieren")).clicked() {
+                        if ui.button(m.strings.t("tr.copy_relative_path_356916")).clicked() {
                             ui.output_mut(|o| o.copied_text = rel.clone());
                             ui.close_menu();
                         }
@@ -129,7 +129,7 @@ pub(super) fn render_dir_tree(
                             ui.close_menu();
                         }
                         ui.separator();
-                        if ui.button(RichText::new(m.strings.tr("Delete Folder", "Ordner löschen")).color(Color32::from_rgb(244, 135, 113))).clicked() {
+                        if ui.button(RichText::new(m.strings.t("tr.delete_folder_991e32")).color(Color32::from_rgb(244, 135, 113))).clicked() {
                             *to_delete = Some(entry.clone());
                             ui.close_menu();
                         }
@@ -185,7 +185,7 @@ pub(super) fn render_dir_tree(
                     m.welcome_active = false;
                     ui.close_menu();
                 }
-                if ui.button(m.strings.tr("Open to the Side", "An der Seite öffnen")).clicked() {
+                if ui.button(m.strings.t("tr.open_to_the_side_ce1ceb")).clicked() {
                     controller::execute_command(
                         m,
                         Command::OpenFile {
@@ -197,13 +197,13 @@ pub(super) fn render_dir_tree(
                     m.split_group_right(m.active_group);
                     ui.close_menu();
                 }
-                if ui.button(m.strings.tr("Reveal in File Explorer", "Übergeordneten Ordner öffnen")).clicked() {
+                if ui.button(m.strings.t("tr.reveal_in_file_explorer_798718")).clicked() {
                     if let Some(parent) = entry.parent() {
                         let _ = crate::platform::reveal_in_file_manager(parent);
                     }
                     ui.close_menu();
                 }
-                if ui.button(m.strings.tr("Open in Integrated Terminal", "In integriertem Terminal öffnen")).clicked() {
+                if ui.button(m.strings.t("tr.open_in_integrated_terminal_fa3721")).clicked() {
                     if let Some(parent) = entry.parent() {
                         m.show_bottom_panel = true;
                         m.bottom_tab = BottomTab::Terminal;
@@ -212,7 +212,7 @@ pub(super) fn render_dir_tree(
                     ui.close_menu();
                 }
                 ui.separator();
-                if ui.button(m.strings.tr("Add File to Chat", "Datei zum Chat hinzufügen")).clicked() {
+                if ui.button(m.strings.t("tr.add_file_to_chat_1a144e")).clicked() {
                     m.show_right_chat = true;
                     let snippet = format!("@{} ", rel);
                     if !m.chat_input.contains(&snippet) {
@@ -221,11 +221,11 @@ pub(super) fn render_dir_tree(
                     ui.close_menu();
                 }
                 ui.separator();
-                if ui.button(m.strings.tr("Copy Path", "Pfad kopieren")).clicked() {
+                if ui.button(m.strings.t("tr.copy_path_7021b7")).clicked() {
                     ui.output_mut(|o| o.copied_text = entry.to_string_lossy().to_string());
                     ui.close_menu();
                 }
-                if ui.button(m.strings.tr("Copy Relative Path", "Relativen Pfad kopieren")).clicked() {
+                if ui.button(m.strings.t("tr.copy_relative_path_356916")).clicked() {
                     ui.output_mut(|o| o.copied_text = rel.clone());
                     ui.close_menu();
                 }
@@ -243,7 +243,7 @@ pub(super) fn render_dir_tree(
                     ui.close_menu();
                 }
                 ui.separator();
-                if ui.button(RichText::new(m.strings.tr("Delete", "Löschen")).color(Color32::from_rgb(244, 135, 113))).clicked() {
+                if ui.button(RichText::new(m.strings.t("tr.delete_f2a6c4")).color(Color32::from_rgb(244, 135, 113))).clicked() {
                     *to_delete = Some(entry.clone());
                     ui.close_menu();
                 }

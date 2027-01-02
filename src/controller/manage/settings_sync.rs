@@ -22,7 +22,7 @@ pub fn open_or_create_user_snippets(m: &mut CodeCraftModel, ctx: &egui::Context)
     crate::controller::load_local_themes_and_snippets(m);
     m.status_message = m
         .strings
-        .tr("Opened user snippets (~/.config/codecraft/snippets.json)", "Benutzer-Snippets geöffnet (~/.config/codecraft/snippets.json)")
+        .t("tr.opened_user_snippets_config_codecraft_snippets_jso_57df9b")
         .into();
 }
 
@@ -58,7 +58,7 @@ pub fn export_settings_sync_bundle(m: &mut CodeCraftModel) {
     match std::fs::write(&path, serde_json::to_string_pretty(&payload).unwrap_or_default()) {
         Ok(_) => {
             m.settings_sync_last = path.display().to_string();
-            m.status_message = m.strings.tr("Settings Sync bundle exported.", "Settings-Sync-Paket exportiert.").into();
+            m.status_message = m.strings.t("tr.settings_sync_bundle_exported_eb0f0b").into();
         }
         Err(e) => {
             m.status_message = format!("Sync export error: {}", e);
@@ -69,11 +69,11 @@ pub fn export_settings_sync_bundle(m: &mut CodeCraftModel) {
 pub fn import_settings_sync_bundle(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let path = config_dir().join("sync-bundle.json");
     let Ok(txt) = std::fs::read_to_string(&path) else {
-        m.status_message = m.strings.tr("No sync bundle found yet.", "Noch kein Sync-Paket vorhanden.").into();
+        m.status_message = m.strings.t("tr.no_sync_bundle_found_yet_db3235").into();
         return;
     };
     let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) else {
-        m.status_message = m.strings.tr("Invalid sync bundle JSON.", "Ungültiges Sync-Paket (JSON).").into();
+        m.status_message = m.strings.t("tr.invalid_sync_bundle_json_04681f").into();
         return;
     };
     if let Some(acc) = v["account"].as_str() {
@@ -123,7 +123,7 @@ pub fn import_settings_sync_bundle(m: &mut CodeCraftModel, ctx: &egui::Context) 
         _ => apply_profile(m, ctx, ProfilePreset::Default),
     }
     m.settings_sync_last = path.display().to_string();
-    m.status_message = m.strings.tr("Settings Sync bundle imported.", "Settings-Sync-Paket importiert.").into();
+    m.status_message = m.strings.t("tr.settings_sync_bundle_imported_ed6e69").into();
 }
 
 

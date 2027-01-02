@@ -6,7 +6,6 @@
     "assert",
     "async",
     "await",
-    "base",
     "break",
     "case",
     "catch",
@@ -49,7 +48,6 @@
     "required",
     "rethrow",
     "return",
-    "sealed",
     "set",
     "show",
     "static",
@@ -63,10 +61,18 @@
     "typedef",
     "var",
     "void",
-    "when",
     "while",
     "with",
-    "yield"
+    "yield",
+    "FIXME",
+    "String",
+    "StringBuffer",
+    "TBD",
+    "TODO",
+    "XXX",
+    "bool",
+    "double",
+    "int"
   ],
   "types": [
     "int",
@@ -97,6 +103,16 @@
       "label": "setState",
       "insert": "setState(() {\n  \n});",
       "detail": "Flutter State aktualisieren"
+    },
+    {
+      "label": "FontWeight.bold",
+      "insert": "FontWeight.bold",
+      "detail": "Flutter: FontWeight.bold"
+    },
+    {
+      "label": "Image.asset",
+      "insert": "Image.asset",
+      "detail": "Flutter: Image.asset"
     }
   ],
   "snippets": [
@@ -110,5 +126,9 @@
       "insert": "class MyWidget extends StatelessWidget {\n  const MyWidget({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return const SizedBox();\n  }\n}",
       "detail": "Snippet: Flutter StatelessWidget"
     }
+  ],
+  "sources": [
+    "vim:dart",
+    "pygments:dart"
   ]
 }

@@ -56,7 +56,7 @@ pub(super) fn render_terminal_pane(
                             ctx.copy_text(sel);
                             session.pty.clear_selection();
                             *status_message = strings
-                                .tr("Terminal selection copied.", "Terminal-Auswahl kopiert.")
+                                .t("tr.terminal_selection_copied_6beb48")
                                 .to_string();
                         } else {
                             session.pty.send_bytes(b"\x03");
@@ -82,7 +82,7 @@ pub(super) fn render_terminal_pane(
                                         ctx.copy_text(sel);
                                         session.pty.clear_selection();
                                         *status_message = strings
-                                            .tr("Terminal selection copied.", "Terminal-Auswahl kopiert.")
+                                            .t("tr.terminal_selection_copied_6beb48")
                                             .to_string();
                                     } else if !modifiers.shift {
                                         session.pty.send_bytes(b"\x03");
@@ -186,7 +186,7 @@ pub(super) fn render_terminal_pane(
                         egui::TextEdit::singleline(&mut session.pty.search_query)
                             .id(search_id)
                             .desired_width(180.0)
-                            .hint_text(strings.tr("Find in terminal...", "Im Terminal suchen...")),
+                            .hint_text(strings.t("tr.find_in_terminal_29926c")),
                     );
                     if focus_search {
                         s_resp.request_focus();
@@ -322,7 +322,7 @@ pub(super) fn render_terminal_pane(
                         if ui
                             .add_enabled(
                                 has_sel,
-                                egui::Button::new(strings.tr("Copy (Ctrl+C)", "Kopieren (STRG+C)")),
+                                egui::Button::new(strings.t("tr.copy_ctrl_c_019592")),
                             )
                             .clicked()
                         {
@@ -333,7 +333,7 @@ pub(super) fn render_terminal_pane(
                             ui.close_menu();
                         }
                         if ui
-                            .button(strings.tr("Paste (Ctrl+Shift+V)", "Einfügen (STRG+UMSCHALT+V)"))
+                            .button(strings.t("tr.paste_ctrl_shift_v_734471"))
                             .clicked()
                         {
                             if let Some(clip) = read_terminal_clipboard() {
@@ -345,14 +345,14 @@ pub(super) fn render_terminal_pane(
                             ui.close_menu();
                         }
                         if ui
-                            .button(strings.tr("Find (Ctrl+F)", "Suchen (STRG+F)"))
+                            .button(strings.t("tr.find_ctrl_f_492c53"))
                             .clicked()
                         {
                             session.pty.search_open = true;
                             ui.close_menu();
                         }
                         if ui
-                            .button(strings.tr("Select All", "Alles auswählen"))
+                            .button(strings.t("tr.select_all_45e96c"))
                             .clicked()
                         {
                             session.pty.select_all();
@@ -360,7 +360,7 @@ pub(super) fn render_terminal_pane(
                         }
                         ui.separator();
                         if ui
-                            .button(strings.tr("Clear Terminal", "Terminal leeren"))
+                            .button(strings.t("tr.clear_terminal_5ab22f"))
                             .clicked()
                         {
                             session.pty.clear_selection();
@@ -368,7 +368,7 @@ pub(super) fn render_terminal_pane(
                             ui.close_menu();
                         }
                         if ui
-                            .button(strings.tr("Restart Shell", "Shell neu starten"))
+                            .button(strings.t("tr.restart_shell_fabb59"))
                             .clicked()
                         {
                             session.pty.restart(workspace_root);

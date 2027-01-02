@@ -5,7 +5,7 @@ use crate::model::CodeCraftModel;
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_about {
         let mut open = m.show_about;
-        egui::Window::new(m.strings.tr("About CodeCraft", "Über CodeCraft"))
+        egui::Window::new(m.strings.t("tr.about_codecraft_256016"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -23,7 +23,7 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     .workspace_root
                     .as_ref()
                     .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| m.strings.tr("No folder opened", "Kein Ordner geöffnet").into());
+                    .unwrap_or_else(|| m.strings.t("tr.no_folder_opened_28d5ad").into());
                 ui.label(RichText::new(format!("Workspace: {}", ws_str)).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                 ui.label(RichText::new(format!("LSP-Server: {}", m.lsp.language)).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_bright));
                 ui.label(RichText::new(format!("LLM-Endpunkt: {}", m.active_endpoint_info)).size(12.0).color(crate::ui::theme::current(ui.ctx()).text_bright));

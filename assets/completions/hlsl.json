@@ -2,21 +2,39 @@
   "extends": [],
   "keywords": [
     "cbuffer",
+    "tbuffer",
     "struct",
+    "typedef",
     "return",
     "if",
     "else",
     "for",
     "while",
-    "register",
-    "packoffset",
-    "static",
-    "const",
-    "uniform",
+    "do",
+    "switch",
+    "case",
+    "default",
+    "break",
+    "continue",
+    "discard",
     "in",
     "out",
     "inout",
-    "discard"
+    "uniform",
+    "static",
+    "const",
+    "groupshared",
+    "register",
+    "row_major",
+    "column_major",
+    "nointerpolation",
+    "linear",
+    "centroid",
+    "precise",
+    "extern",
+    "inline",
+    "true",
+    "false"
   ],
   "types": [
     "float",
@@ -28,7 +46,26 @@
     "uint",
     "bool",
     "Texture2D",
-    "SamplerState"
+    "SamplerState",
+    "float2x2",
+    "float3x3",
+    "int2",
+    "int3",
+    "int4",
+    "uint2",
+    "uint3",
+    "uint4",
+    "half",
+    "double",
+    "min16float",
+    "Texture3D",
+    "TextureCube",
+    "SamplerComparisonState",
+    "RWTexture2D",
+    "StructuredBuffer",
+    "RWStructuredBuffer",
+    "ByteAddressBuffer",
+    "void"
   ],
   "builtins": [
     {
@@ -50,7 +87,22 @@
       "label": "mul",
       "insert": "mul(a, b)",
       "detail": "Matrixmultiplikation"
-    }
+    },
+    "dot",
+    "cross",
+    "normalize",
+    "length",
+    "clamp",
+    "frac",
+    "pow",
+    "sample",
+    "SampleLevel",
+    "step",
+    "smoothstep",
+    "abs",
+    "min",
+    "max",
+    "transpose"
   ],
   "snippets": [
     {
@@ -58,5 +110,8 @@
       "insert": "float4 PSMain(float2 uv : TEXCOORD0) : SV_Target {\n    return float4(uv, 0.0, 1.0);\n}",
       "detail": "Snippet: HLSL Pixel Shader"
     }
+  ],
+  "sources": [
+    "pygments:hlsl"
   ]
 }

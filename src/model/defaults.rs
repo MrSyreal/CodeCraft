@@ -7,13 +7,10 @@ impl Default for CodeCraftModel {
         let agents_config = AgentsConfig::load_or_default();
         let strings = crate::i18n::Strings::load_or_default();
         let active_endpoint_info = strings
-            .tr("Auto-discovery active", "Auto-Discovery aktiv")
+            .t("tr.auto_discovery_active_743b1f")
             .to_string();
         let initial_system_msg = strings
-            .tr(
-                "Auto-discovery active: CodeCraft automatically finds reachable Ollama/Bonsai servers and models.",
-                "Auto-Discovery aktiv: CodeCraft findet automatisch erreichbare Ollama-/Bonsai-Server und Modelle.",
-            )
+            .t("tr.auto_discovery_active_codecraft_automatically_find_b6817d")
             .to_string();
         Self {
             available_models: Vec::new(),
@@ -65,6 +62,15 @@ impl Default for CodeCraftModel {
             sidebar_mode: SidebarMode::Explorer,
             bottom_tab: BottomTab::Terminal,
             simulator: crate::simulator::SimulatorState::default(),
+            gui_designer: crate::gui_designer::GuiDesignerState::default(),
+            vars: crate::variables::ProjectVars::default(),
+            browser: crate::browser::BrowserState::default(),
+            live_stage: crate::live_stage::LiveStageState::default(),
+            event_bus: crate::events::EventBus::default(),
+            wizard_state: crate::wizards::WizardState::default(),
+            db_state: crate::db::DbManagerState::default(),
+            panel_dock: crate::ui::panel_dock::PanelDockState::default(),
+            requirements: crate::requirements::RequirementsStore::default(),
             word_wrap: false,
             disabled_breakpoints: std::collections::HashMap::new(),
             last_edit_location: None,
@@ -178,6 +184,9 @@ impl Default for CodeCraftModel {
             lsp: crate::lsp::LspClient::default(),
             build_diagnostics: crate::diagnostics::BuildDiagnosticsState::default(),
             last_agent_changeset: None,
+            active_worktree: None,
+            last_workspace_qa: None,
+            show_workspace_qa: false,
             learning_mode: false,
             web_docs_enabled: false,
             web_tainted_session: false,

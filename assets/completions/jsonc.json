@@ -2,7 +2,13 @@
   "extends": [
     "json"
   ],
-  "keywords": [],
+  "keywords": [
+    "FIXME",
+    "NOTE",
+    "TBD",
+    "TODO",
+    "XXX"
+  ],
   "types": [],
   "builtins": [],
   "snippets": [
@@ -16,5 +22,8 @@
       "insert": "/* Kommentar */",
       "detail": "Snippet: Blockkommentar"
     }
+  ],
+  "sources": [
+    "vim:jsonc"
   ]
 }

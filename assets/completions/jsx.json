@@ -30,7 +30,13 @@
       "label": "useRef",
       "insert": "const ref = useRef(null);",
       "detail": "React Ref-Hook"
-    }
+    },
+    "React.Fragment",
+    "useState",
+    "useEffect",
+    "useRef",
+    "useMemo",
+    "useCallback"
   ],
   "snippets": [
     {
@@ -38,5 +44,8 @@
       "insert": "export function Component() {\n  return (\n    <div>\n      \n    </div>\n  );\n}",
       "detail": "Snippet: React Component"
     }
+  ],
+  "sources": [
+    "pygments:jsx"
   ]
 }

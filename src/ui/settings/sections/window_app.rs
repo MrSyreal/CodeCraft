@@ -1,7 +1,7 @@
-use eframe::egui::{self, RichText};
-use crate::model::CodeCraftModel;
 use super::super::prefs::IdePrefs;
 use super::super::widgets::{matches_setting, setting_card};
+use crate::model::CodeCraftModel;
+use eframe::egui::{self, RichText};
 
 pub(super) fn render(
     ui: &mut egui::Ui,
@@ -11,7 +11,13 @@ pub(super) fn render(
     def: &IdePrefs,
     sc: super::SectionCtx<'_>,
 ) -> usize {
-    let super::SectionCtx { cat, sub, q, only_modified, workspace_scope } = sc;
+    let super::SectionCtx {
+        cat,
+        sub,
+        q,
+        only_modified,
+        workspace_scope,
+    } = sc;
     let _ = (sub, workspace_scope);
     let mut shown = 0usize;
     let searching = !q.is_empty() || only_modified;
@@ -21,8 +27,27 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // CHAT & AI AGENT (cat 5 oder Suche)
     // --------------------------------------------------------------
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_context"); }
-    if (searching || cat == 5) && in_sub("chat_context") && matches_setting(q, "chat.agent.context", &["chat.agent", "ki", "ai", "kontext", "context", "stream", "tool", "diagnose", "terminal"]) {
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_context");
+    }
+    if (searching || cat == 5)
+        && in_sub("chat_context")
+        && matches_setting(
+            q,
+            "chat.agent.context",
+            &[
+                "chat.agent",
+                "ki",
+                "ai",
+                "kontext",
+                "context",
+                "stream",
+                "tool",
+                "diagnose",
+                "terminal",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.ai_include_diagnostics != def.ai_include_diagnostics
             || p.ai_include_terminal != def.ai_include_terminal
@@ -32,22 +57,22 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "chat.agent.context",
-            m.strings.tr("AI Agent: Context & Response UX", "KI-Agent: Kontext-Tiefe & Ausgabe"),
-            m.strings.tr("Choose which IDE context is shared with the agent and how responses render.", "Legt fest, welcher IDE-Kontext automatisch übergeben wird und wie Antworten erscheinen."),
+            m.strings.t("tr.ai_agent_context_response_ux_362331"),
+            m.strings.t("tr.choose_which_ide_context_is_shared_with_the_agent__951247"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.ai_include_diagnostics, m.strings.tr("Include LSP Diagnostics", "LSP-Diagnosen anhängen"));
-                    ui.checkbox(&mut p.ai_include_terminal, m.strings.tr("Include Last Terminal Output", "Letzten Terminal-Output anhängen"));
-                    ui.checkbox(&mut p.ai_compact_tools, m.strings.tr("Collapsible Tool Blocks", "Einklappbare Tool-Blöcke"));
-                    ui.checkbox(&mut p.ai_stream_responses, m.strings.tr("Stream Responses", "Antworten streamen"));
+                    ui.checkbox(&mut p.ai_include_diagnostics, m.strings.t("tr.include_lsp_diagnostics_94c21f"));
+                    ui.checkbox(&mut p.ai_include_terminal, m.strings.t("tr.include_last_terminal_output_c60509"));
+                    ui.checkbox(&mut p.ai_compact_tools, m.strings.t("tr.collapsible_tool_blocks_b46421"));
+                    ui.checkbox(&mut p.ai_stream_responses, m.strings.t("tr.stream_responses_357423"));
                 });
                 ui.add_space(4.0);
                 ui.add(
                     egui::Slider::new(&mut p.ai_max_context_lines, 50..=2000)
-                        .text(m.strings.tr("Max Context Lines", "Max. Kontext-Zeilen")),
+                        .text(m.strings.t("tr.max_context_lines_0333dd")),
                 );
             },
         );
@@ -63,8 +88,26 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // FEATURES, LSP, SEARCH, GIT (cat 6 oder Suche)
     // --------------------------------------------------------------
-    if cat == 6 && !searching { super::maybe_scroll_anchor(ui, ctx, "feat_lsp"); }
-    if (searching || cat == 6) && in_sub("feat_lsp") && matches_setting(q, "features.lspSearchGit", &["lsp", "hover", "autocomplete", "delay", "search", "regex", "git", "suche"]) {
+    if cat == 6 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "feat_lsp");
+    }
+    if (searching || cat == 6)
+        && in_sub("feat_lsp")
+        && matches_setting(
+            q,
+            "features.lspSearchGit",
+            &[
+                "lsp",
+                "hover",
+                "autocomplete",
+                "delay",
+                "search",
+                "regex",
+                "git",
+                "suche",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.lsp_hover_popups != def.lsp_hover_popups
             || p.lsp_autocomplete_delay_ms != def.lsp_autocomplete_delay_ms
@@ -74,23 +117,23 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "features.lspSearchGit",
-            m.strings.tr("LSP, Search & Git Defaults", "LSP-, Such- & Git-Standardwerte"),
-            m.strings.tr("Configure hover tooltips, completion debounce, workspace search defaults, and Git auto-refresh.", "Steuert Hover-Popups, Autocomplete-Verzögerung, Such-Defaults und automatischen Git-Status."),
+            m.strings.t("tr.lsp_search_git_defaults_cd8b34"),
+            m.strings.t("tr.configure_hover_tooltips_completion_debounce_works_36dae6"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut p.lsp_hover_popups, m.strings.tr("LSP Hover Popups", "LSP-Hover-Popups"));
-                    ui.checkbox(&mut p.search_case_sensitive, m.strings.tr("Search: Case Sensitive", "Suche: Groß-/Kleinschreibung"));
-                    ui.checkbox(&mut p.search_regex_default, m.strings.tr("Search: Regex Default", "Suche: Regex standardmäßig"));
-                    ui.checkbox(&mut p.git_auto_refresh, m.strings.tr("Git: Auto Refresh", "Git: Auto-Aktualisierung"));
+                    ui.checkbox(&mut p.lsp_hover_popups, m.strings.t("tr.lsp_hover_popups_04a30f"));
+                    ui.checkbox(&mut p.search_case_sensitive, m.strings.t("tr.search_case_sensitive_99fc80"));
+                    ui.checkbox(&mut p.search_regex_default, m.strings.t("tr.search_regex_default_6f90d3"));
+                    ui.checkbox(&mut p.git_auto_refresh, m.strings.t("tr.git_auto_refresh_8caadc"));
                 });
                 ui.add_space(4.0);
                 ui.add(
                     egui::Slider::new(&mut p.lsp_autocomplete_delay_ms, 0..=500)
                         .suffix(" ms")
-                        .text(m.strings.tr("Autocomplete Delay", "Autocomplete-Verzögerung")),
+                        .text(m.strings.t("tr.autocomplete_delay_bfe7a9")),
                 );
             },
         );
@@ -106,29 +149,41 @@ pub(super) fn render(
     // --------------------------------------------------------------
     // SECURITY & EXTENSIONS (cat 8, cat 9 oder Suche)
     // --------------------------------------------------------------
-    if cat == 8 && !searching { super::maybe_scroll_anchor(ui, ctx, "sec_trust"); }
-    if (searching || cat == 8) && matches_setting(q, "security.workspace.trust", &["security.workspace.trust", "trust", "offline", "local", "sicherheit", "datenschutz"]) {
+    if cat == 8 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "sec_trust");
+    }
+    if (searching || cat == 8)
+        && matches_setting(
+            q,
+            "security.workspace.trust",
+            &[
+                "security.workspace.trust",
+                "trust",
+                "offline",
+                "local",
+                "sicherheit",
+                "datenschutz",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = p.security_workspace_trust != def.security_workspace_trust
             || p.security_local_only_ai != def.security_local_only_ai;
         shown += setting_card(
             ui,
             "security.workspace.trust",
-            m.strings.tr("Security: Workspace Trust & Offline AI", "Sicherheit: Workspace-Vertrauen & Offline-KI"),
-            m.strings.tr("Protect untrusted folders and optionally restrict AI calls to local models (Ollama) only.", "Schützt fremde Ordner vor Auto-Tasks und beschränkt KI optional auf rein lokale Modelle (Ollama)."),
+            m.strings.t("tr.security_workspace_trust_offline_ai_a3b644"),
+            m.strings.t("tr.protect_untrusted_folders_and_optionally_restrict__b024b3"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 if workspace_scope {
-                    ui.label(RichText::new(m.strings.tr(
-                        "Application security settings can only be changed in User scope.",
-                        "Sicherheitseinstellungen können nur in den Benutzereinstellungen geändert werden.",
-                    )).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                    ui.label(RichText::new(m.strings.t("tr.application_security_settings_can_only_be_changed__4da13f")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 }
                 ui.add_enabled_ui(!workspace_scope, |ui| {
-                    ui.checkbox(&mut p.security_workspace_trust, m.strings.tr("Enable Workspace Trust", "Workspace-Vertrauen aktivieren"));
-                    ui.checkbox(&mut p.security_local_only_ai, m.strings.tr("Local-Only AI Mode (block cloud APIs)", "Nur-Lokale-KI-Modus (Cloud-APIs sperren)"));
+                    ui.checkbox(&mut p.security_workspace_trust, m.strings.t("tr.enable_workspace_trust_f6d544"));
+                    ui.checkbox(&mut p.security_local_only_ai, m.strings.t("tr.local_only_ai_mode_block_cloud_apis_f8351b"));
                 });
             },
         );
@@ -138,28 +193,63 @@ pub(super) fn render(
         }
     }
 
-    if cat == 9 && !searching { super::maybe_scroll_anchor(ui, ctx, "ext_settings"); }
-    if (searching || cat == 9) && matches_setting(q, "extensions.autoUpdate", &["extensions.autoupdate", "extension", "erweiterung", "update"]) {
+    if cat == 9 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "ext_settings");
+    }
+    if (searching || cat == 9)
+        && matches_setting(
+            q,
+            "extensions.autoUpdate",
+            &[
+                "extensions.autoupdate",
+                "extension",
+                "erweiterung",
+                "update",
+            ],
+        )
+    {
         let mut reset = false;
         shown += setting_card(
             ui,
             "extensions.autoUpdate",
-            m.strings.tr("Extensions: Auto Update", "Erweiterungen: Automatisch aktualisieren"),
-            m.strings.tr("Automatically check Open VSX for updates to installed extensions.", "Prüft Open VSX automatisch auf Updates für installierte Erweiterungen."),
+            m.strings.t("tr.extensions_auto_update_ad492a"),
+            m.strings.t("tr.automatically_check_open_vsx_for_updates_to_instal_92535f"),
             p.ext_auto_update != def.ext_auto_update,
             only_modified,
             &mut reset,
             |ui| {
                 ui.add_enabled_ui(!workspace_scope, |ui| {
-                    ui.checkbox(&mut p.ext_auto_update, m.strings.tr("Auto-check extension updates", "Erweiterungs-Updates automatisch prüfen"));
+                    ui.checkbox(
+                        &mut p.ext_auto_update,
+                        m.strings.t("tr.auto_check_extension_updates_296f56"),
+                    );
                 });
             },
         );
-        if reset { p.ext_auto_update = def.ext_auto_update; }
+        if reset {
+            p.ext_auto_update = def.ext_auto_update;
+        }
     }
 
-    if cat == 5 && !searching { super::maybe_scroll_anchor(ui, ctx, "chat_behavior"); }
-    if (searching || cat == 5) && in_sub("chat_context") && matches_setting(q, "chat.agent.behavior", &["temperature", "temperatur", "approval", "policy", "autopilot", "system", "prompt"]) {
+    if cat == 5 && !searching {
+        super::maybe_scroll_anchor(ui, ctx, "chat_behavior");
+    }
+    if (searching || cat == 5)
+        && in_sub("chat_context")
+        && matches_setting(
+            q,
+            "chat.agent.behavior",
+            &[
+                "temperature",
+                "temperatur",
+                "approval",
+                "policy",
+                "autopilot",
+                "system",
+                "prompt",
+            ],
+        )
+    {
         let mut reset = false;
         let modified = (p.ai_temperature - def.ai_temperature).abs() > 0.01
             || p.ai_approval_policy != def.ai_approval_policy
@@ -167,25 +257,25 @@ pub(super) fn render(
         shown += setting_card(
             ui,
             "chat.agent.behavior",
-            m.strings.tr("Chat & Agent: Temperature, Approvals & System Hint", "Chat & Agent: Temperatur, Freigaben & System-Hinweis"),
-            m.strings.tr("Model temperature, tool confirmation level, and optional custom system instruction.", "Modell-Temperatur, Bestätigungsstufe für Agent-Tools und optionaler eigener System-Hinweis."),
+            m.strings.t("tr.chat_agent_temperature_approvals_system_hint_cb1a34"),
+            m.strings.t("tr.model_temperature_tool_confirmation_level_and_opti_d61522"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(m.strings.tr("Temperature:", "Temperatur:"));
+                    ui.label(m.strings.t("tr.temperature_0cf80c"));
                     ui.add(egui::Slider::new(&mut p.ai_temperature, 0.0..=1.2).fixed_decimals(2));
                     ui.separator();
-                    ui.selectable_value(&mut p.ai_approval_policy, 0, m.strings.tr("Always ask", "Immer fragen"));
-                    ui.selectable_value(&mut p.ai_approval_policy, 1, m.strings.tr("Smart (Write/Shell)", "Smart (Write/Shell)"));
+                    ui.selectable_value(&mut p.ai_approval_policy, 0, m.strings.t("tr.always_ask_2dd6b5"));
+                    ui.selectable_value(&mut p.ai_approval_policy, 1, m.strings.t("tr.smart_write_shell_832d58"));
                     ui.selectable_value(&mut p.ai_approval_policy, 2, "Auto-Pilot");
                 });
                 ui.add_space(4.0);
                 ui.add(
                     egui::TextEdit::singleline(&mut p.ai_system_hint)
                         .desired_width(420.0)
-                        .hint_text(m.strings.tr("Optional system hint for all agent turns...", "Optionaler System-Hinweis für alle Agent-Antworten...")),
+                        .hint_text(m.strings.t("tr.optional_system_hint_for_all_agent_turns_b1953e")),
                 );
             },
         );
@@ -196,26 +286,42 @@ pub(super) fn render(
         }
     }
 
-    if (searching || cat == 9) && matches_setting(q, "extensions.catalog", &["openvsx", "registry", "page", "katalog", "extension", "erweiterung"]) {
+    if (searching || cat == 9)
+        && matches_setting(
+            q,
+            "extensions.catalog",
+            &[
+                "openvsx",
+                "registry",
+                "page",
+                "katalog",
+                "extension",
+                "erweiterung",
+            ],
+        )
+    {
         let mut reset = false;
-        let modified = p.ext_page_size != def.ext_page_size || p.ext_registry_url != def.ext_registry_url;
+        let modified =
+            p.ext_page_size != def.ext_page_size || p.ext_registry_url != def.ext_registry_url;
         shown += setting_card(
             ui,
             "extensions.catalog",
-            m.strings.tr("Extensions: Catalog Page Size & Registry", "Erweiterungen: Katalog-Seitengröße & Registry"),
-            m.strings.tr("Number of extensions loaded per page and Open VSX registry base URL.", "Anzahl geladener Erweiterungen pro Seite und Basis-URL der Open-VSX-Registry."),
+            m.strings.t("tr.extensions_catalog_page_size_registry_42e8a2"),
+            m.strings.t("tr.number_of_extensions_loaded_per_page_and_open_vsx__389409"),
             modified,
             only_modified,
             &mut reset,
             |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(m.strings.tr("Page size:", "Pro Seite:"));
+                    ui.label(m.strings.t("tr.page_size_f91aee"));
                     ui.selectable_value(&mut p.ext_page_size, 25, "25");
                     ui.selectable_value(&mut p.ext_page_size, 50, "50");
                     ui.selectable_value(&mut p.ext_page_size, 100, "100");
                     ui.separator();
                     ui.label("Registry:");
-                    ui.add(egui::TextEdit::singleline(&mut p.ext_registry_url).desired_width(240.0));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut p.ext_registry_url).desired_width(240.0),
+                    );
                 });
             },
         );

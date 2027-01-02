@@ -8,6 +8,14 @@ mod ui;
 mod llm;
 mod sandbox;
 mod simulator;
+mod gui_designer;
+mod variables;
+mod browser;
+mod live_stage;
+mod wizards;
+mod requirements;
+mod events;
+mod db;
 mod search;
 mod testing;
 mod updater;
@@ -29,6 +37,9 @@ mod app;
 mod chat_sessions;
 mod commands;
 mod editor;
+// Vorbereitete Logik für Multi-Cursor (UI folgt); noch ohne Aufrufer.
+#[allow(dead_code)]
+mod multi_cursor;
 mod i18n;
 
 use app::CodeCraftApp;

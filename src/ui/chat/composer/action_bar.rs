@@ -79,7 +79,7 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                                     RichText::new("☰").size(12.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                                     |ui| {
                                         ui.menu_button(
-                                            m.strings.tr("⚡ Commands", "⚡ Befehle"),
+                                            m.strings.t("tr.commands_121586"),
                                             |ui| show_commands_items(ui, &mut trigger_cmd, is_en),
                                         );
                                         #[cfg(feature = "maintainer-qa")]
@@ -87,17 +87,14 @@ pub(super) fn render_action_bar(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en
                                     },
                                 )
                                 .response
-                                .on_hover_text(m.strings.tr("Commands & QA menu", "Befehle & QA-Menü"));
+                                .on_hover_text(m.strings.t("tr.commands_qa_menu_55bc41"));
                             } else {
                                 ui.menu_button(
-                                    RichText::new(m.strings.tr("⚡ Commands", "⚡ Befehle")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
+                                    RichText::new(m.strings.t("tr.commands_121586")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_bright),
                                     |ui| show_commands_items(ui, &mut trigger_cmd, is_en),
                                 )
                                 .response
-                                .on_hover_text(m.strings.tr(
-                                    "Combines with your input text or the active file",
-                                    t("Combines with your input text or the active file", "Kombiniert sich mit deinem Eingabetext oder der aktiven Datei"),
-                                ));
+                                .on_hover_text(m.strings.t("tr.combines_with_your_input_text_or_the_active_file_5fac0a"));
 
                                 #[cfg(feature = "maintainer-qa")]
                                 {

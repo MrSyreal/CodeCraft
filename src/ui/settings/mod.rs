@@ -1,23 +1,43 @@
+#[path = "tabs/editor_tab.rs"]
 mod editor_tab;
+#[path = "state/flags.rs"]
 mod flags;
+#[path = "state/getters.rs"]
 mod getters;
+#[path = "chrome/info_panel.rs"]
 mod info_panel;
+#[path = "chrome/info_texts.rs"]
 mod info_texts;
+#[path = "chrome/info_texts_en.rs"]
 mod info_texts_en;
+#[path = "chrome/json_view.rs"]
 mod json_view;
-mod nav;
-mod prefs_io;
+#[path = "state/live.rs"]
 pub mod live;
-mod prefs;
-mod storage;
-mod system_tab;
-mod theme_tab;
+#[path = "chrome/nav.rs"]
+mod nav;
+#[path = "state/prefs.rs"]
+pub(crate) mod prefs;
+#[path = "state/prefs_io.rs"]
+mod prefs_io;
+#[path = "state/prefs_io_overlay.rs"]
+mod prefs_io_overlay;
+#[path = "state/prefs_io_write.rs"]
+mod prefs_io_write;
 mod sections;
+#[path = "state/storage.rs"]
+mod storage;
+#[path = "tabs/system_tab.rs"]
+mod system_tab;
+#[path = "tabs/theme_tab.rs"]
+mod theme_tab;
+#[path = "chrome/widgets.rs"]
 mod widgets;
+#[path = "tabs/workbench_tab.rs"]
 mod workbench_tab;
 
-use eframe::egui::{self, RichText};
 use crate::model::CodeCraftModel;
+use eframe::egui::{self, RichText};
 
 pub use getters::*;
 pub use storage::load_settings_json;
@@ -43,9 +63,12 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
     let mut scope: u8 = ctx.data_mut(|d| *d.get_temp_mut_or(scope_id, 0u8));
     let mut json_mode: bool = ctx.data_mut(|d| *d.get_temp_mut_or(json_mode_id, false));
-    let mut json_buf: String = ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(json_buf_id).clone());
-    let mut json_err: String = ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(json_err_id).clone());
-    let mut active_sub: String = ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(sub_id).clone());
+    let mut json_buf: String =
+        ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(json_buf_id).clone());
+    let mut json_err: String =
+        ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(json_err_id).clone());
+    let mut active_sub: String =
+        ctx.data_mut(|d| d.get_temp_mut_or_default::<String>(sub_id).clone());
 
     let has_ws = storage::workspace_settings_path(m).is_some();
     if scope == 1 && !has_ws {
@@ -55,7 +78,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
     let mut open = m.show_settings;
     let win_pal = crate::ui::theme::current(ctx);
-    egui::Window::new(format!("⚙ {}", m.strings.tr("Settings", "Einstellungen")))
+    egui::Window::new(format!("⚙ {}", m.strings.t("tr.settings_f4f707")))
         .id(egui::Id::new("codecraft_settings_window"))
         .open(&mut open)
         .default_size([960.0, 600.0])
@@ -72,19 +95,20 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 let search_w = (ui.available_width() - 235.0).max(150.0);
                 ui.add_sized(
                     [search_w, 24.0],
-                    egui::TextEdit::singleline(&mut m.settings_search).hint_text(m.strings.tr(
-                        "Search settings (e.g. editor, @modified, @id:files.)...",
-                        "Einstellungen suchen (z. B. editor, @modified, @id:files.)...",
-                    )),
+                    egui::TextEdit::singleline(&mut m.settings_search).hint_text(m.strings.t("tr.search_settings_e_g_editor_modified_id_files_44d9ae")),
                 );
                 let has_mod = m.settings_search.to_lowercase().contains("@modified");
                 if ui
                     .selectable_label(has_mod, "@modified")
-                    .on_hover_text(m.strings.tr("Show modified settings only", "Nur geänderte Einstellungen anzeigen"))
+                    .on_hover_text(m.strings.t("tr.show_modified_settings_only_7f05a4"))
                     .clicked()
                 {
                     if has_mod {
-                        m.settings_search = m.settings_search.replace("@modified", "").trim().to_string();
+                        m.settings_search = m
+                            .settings_search
+                            .replace("@modified", "")
+                            .trim()
+                            .to_string();
                     } else if m.settings_search.trim().is_empty() {
                         m.settings_search = "@modified".to_string();
                     } else {
@@ -93,18 +117,20 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 }
                 if ui
                     .selectable_label(json_mode, "{ } JSON")
-                    .on_hover_text(m.strings.tr("Toggle settings.json editor", "settings.json-Editor umschalten"))
+                    .on_hover_text(m.strings.t("tr.toggle_settings_json_editor_b7728d"))
                     .clicked()
                 {
                     json_mode = !json_mode;
                     if json_mode {
                         let path = if workspace_scope {
-                            storage::workspace_settings_path(m).unwrap_or_else(storage::user_settings_path)
+                            storage::workspace_settings_path(m)
+                                .unwrap_or_else(storage::user_settings_path)
                         } else {
                             storage::user_settings_path()
                         };
-                        json_buf = std::fs::read_to_string(&path)
-                            .unwrap_or_else(|_| storage::build_settings_json_string(ctx, m, workspace_scope));
+                        json_buf = std::fs::read_to_string(&path).unwrap_or_else(|_| {
+                            storage::build_settings_json_string(ctx, m, workspace_scope)
+                        });
                         json_err.clear();
                     }
                 }
@@ -112,7 +138,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 let mut show_info: bool = ctx.data(|d| d.get_temp(info_toggle_id).unwrap_or(true));
                 if ui
                     .selectable_label(show_info, "ⓘ Info")
-                    .on_hover_text(m.strings.tr("Toggle setting details panel", "Info-Seitenfenster ein-/ausblenden"))
+                    .on_hover_text(m.strings.t("tr.toggle_setting_details_panel_b0b8fd"))
                     .clicked()
                 {
                     show_info = !show_info;
@@ -123,7 +149,11 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             ui.add_space(6.0);
             // Scope-Leiste (Benutzer / Workspace) + Speichern / Reset
             ui.horizontal(|ui| {
-                if ui.selectable_label(scope == 0, m.strings.tr("User", "Benutzer")).clicked() && scope != 0 {
+                if ui
+                    .selectable_label(scope == 0, m.strings.t("tr.user_8f9bfe"))
+                    .clicked()
+                    && scope != 0
+                {
                     scope = 0;
                     if json_mode {
                         json_buf = std::fs::read_to_string(storage::user_settings_path())
@@ -133,18 +163,19 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 }
                 let ws_resp = ui.add_enabled(
                     has_ws,
-                    egui::SelectableLabel::new(scope == 1, m.strings.tr("Workspace", "Workspace")),
+                    egui::SelectableLabel::new(scope == 1, m.strings.t("tr.workspace_03a219")),
                 );
                 if ws_resp
-                    .on_disabled_hover_text(m.strings.tr("Open a folder to configure Workspace settings", "Ordner öffnen für Workspace-Einstellungen"))
+                    .on_disabled_hover_text(m.strings.t("tr.open_a_folder_to_configure_workspace_settings_6243a0"))
                     .clicked()
                     && scope != 1
                 {
                     scope = 1;
                     if json_mode {
                         if let Some(wp) = storage::workspace_settings_path(m) {
-                            json_buf = std::fs::read_to_string(&wp)
-                                .unwrap_or_else(|_| storage::build_settings_json_string(ctx, m, true));
+                            json_buf = std::fs::read_to_string(&wp).unwrap_or_else(|_| {
+                                storage::build_settings_json_string(ctx, m, true)
+                            });
                         }
                         json_err.clear();
                     }
@@ -154,27 +185,30 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     if !json_mode {
                         if ui
                             .button(if workspace_scope {
-                                m.strings.tr("💾 Save Workspace JSON", "💾 Workspace speichern")
+                                m.strings
+                                    .t("tr.save_workspace_json_f06719")
                             } else {
-                                m.strings.tr("💾 Save settings.json", "💾 settings.json speichern")
+                                m.strings
+                                    .t("tr.save_settings_json_e54ff5")
                             })
                             .clicked()
                         {
                             storage::save_settings_for_scope(ctx, m, workspace_scope);
                         }
                         if ui
-                            .button(m.strings.tr("Reset Defaults", "Standard"))
-                            .on_hover_text(m.strings.tr(
-                                "Reset extended editor settings to default values",
-                                "Erweiterte Editor-Einstellungen auf Standardwerte zurücksetzen",
-                            ))
+                            .button(m.strings.t("tr.reset_defaults_efd28b"))
+                            .on_hover_text(m.strings.t("tr.reset_extended_editor_settings_to_default_values_c463f5"))
                             .clicked()
                         {
                             prefs::IdePrefs::default().set(ctx, m);
-                            m.default_shell_profile = crate::platform::default_shell_profile().to_string();
+                            m.default_shell_profile =
+                                crate::platform::default_shell_profile().to_string();
                             m.ui_zoom_level = 0;
                             apply_ui_zoom(ctx, 0);
-                            m.status_message = m.strings.tr("Settings reset to defaults.", "Einstellungen auf Standard zurückgesetzt.").into();
+                            m.status_message = m
+                                .strings
+                                .t("tr.settings_reset_to_defaults_b5d9cd")
+                                .into();
                         }
                     }
                 });
@@ -189,7 +223,10 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 let q = raw_q.replace("@modified", "").trim().to_string();
                 let cat_title = nav::render_nav_panel(ui, ctx, m, &mut active_sub);
 
-                let show_info: bool = ctx.data(|d| d.get_temp(egui::Id::new("cc_settings_show_info")).unwrap_or(true));
+                let show_info: bool = ctx.data(|d| {
+                    d.get_temp(egui::Id::new("cc_settings_show_info"))
+                        .unwrap_or(true)
+                });
                 if show_info {
                     let cat_title_info = cat_title.as_str();
                     egui::SidePanel::right("settings_info_panel")
@@ -219,61 +256,80 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                             }),
                     )
                     .show_inside(ui, |ui| {
-                    egui::ScrollArea::vertical()
-                        .id_salt("settings_body")
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| {
-                            let cat = m.settings_category;
+                        egui::ScrollArea::vertical()
+                            .id_salt("settings_body")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                let cat = m.settings_category;
 
+                                if q.is_empty() && !only_modified {
+                                    ui.heading(&cat_title);
+                                } else if only_modified && q.is_empty() {
+                                    ui.heading(
+                                        m.strings
+                                            .t("tr.modified_settings_2c090e"),
+                                    );
+                                } else {
+                                    ui.heading(format!(
+                                        "{} \"{}\"",
+                                        m.strings.t("tr.search_results_for_d374d9"),
+                                        q
+                                    ));
+                                }
+                                ui.add_space(10.0);
 
-                            if q.is_empty() && !only_modified {
-                                ui.heading(&cat_title);
-                            } else if only_modified && q.is_empty() {
-                                ui.heading(m.strings.tr("Modified Settings", "Geänderte Einstellungen"));
-                            } else {
-                                ui.heading(format!(
-                                    "{} \"{}\"",
-                                    m.strings.tr("Search results for", "Suchergebnisse für"),
-                                    q
-                                ));
-                            }
-                            ui.add_space(10.0);
-
-                            ctx.data_mut(|d| d.insert_temp(egui::Id::new("cc_settings_only_modified"), only_modified));
-                            let searching = !q.is_empty() || only_modified;
-                            let mut shown = 0usize;
-                            if searching || cat == 0 || cat == 1 {
-                                shown += editor_tab::render(ui, ctx, m, cat, &q);
-                            }
-                            if searching || cat == 2 {
-                                shown += theme_tab::render_custom_palette(ui, ctx, m, cat, &q);
-                            }
-                            if searching || matches!(cat, 3..=5) {
-                                shown += workbench_tab::render(ui, ctx, m, cat, &q);
-                            }
-                            if searching || matches!(cat, 6..=9) {
-                                shown += system_tab::render_with_sub(ui, ctx, m, cat, &q, &active_sub);
-                            }
-                            shown += sections::render_all(ui, ctx, m, sections::SectionCtx { cat, sub: &active_sub, q: &q, only_modified, workspace_scope });
-
-                            if shown == 0 {
-                                ui.label(
-                                    RichText::new(if only_modified {
-                                        m.strings.tr(
-                                            "No modified settings yet.",
-                                            "Noch keine geänderten Einstellungen vorhanden.",
-                                        )
-                                    } else {
-                                        m.strings.tr(
-                                            "No matching settings found.",
-                                            "Keine passenden Einstellungen gefunden.",
-                                        )
-                                    })
-                                    .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                ctx.data_mut(|d| {
+                                    d.insert_temp(
+                                        egui::Id::new("cc_settings_only_modified"),
+                                        only_modified,
+                                    )
+                                });
+                                let searching = !q.is_empty() || only_modified;
+                                let mut shown = 0usize;
+                                if searching || cat == 0 || cat == 1 {
+                                    shown += editor_tab::render(ui, ctx, m, cat, &q);
+                                }
+                                if searching || cat == 2 {
+                                    shown += theme_tab::render_custom_palette(ui, ctx, m, cat, &q);
+                                }
+                                if searching || matches!(cat, 3..=5) {
+                                    shown += workbench_tab::render(ui, ctx, m, cat, &q);
+                                }
+                                if searching || matches!(cat, 6..=9) {
+                                    shown += system_tab::render_with_sub(
+                                        ui,
+                                        ctx,
+                                        m,
+                                        cat,
+                                        &q,
+                                        &active_sub,
+                                    );
+                                }
+                                shown += sections::render_all(
+                                    ui,
+                                    ctx,
+                                    m,
+                                    sections::SectionCtx {
+                                        cat,
+                                        sub: &active_sub,
+                                        q: &q,
+                                        only_modified,
+                                        workspace_scope,
+                                    },
                                 );
-                            }
-                        });
-                });
+
+                                if shown == 0 {
+                                    ui.label(
+                                        RichText::new(if only_modified {
+                                            m.strings.t("tr.no_modified_settings_yet_9c8d6a")
+                                        } else {
+                                            m.strings.t("tr.no_matching_settings_found_bc4b1e")
+                                        })
+                                        .color(crate::ui::theme::current(ui.ctx()).text_muted),
+                                    );
+                                }
+                            });
+                    });
             }
         });
 

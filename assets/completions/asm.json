@@ -89,5 +89,9 @@
       "insert": "section .text\nglobal _start\n\n_start:\n    \n    mov rax, 60\n    xor rdi, rdi\n    syscall",
       "detail": "Snippet: ELF _start"
     }
+  ],
+  "sources": [
+    "vim:asm",
+    "pygments:asm"
   ]
 }

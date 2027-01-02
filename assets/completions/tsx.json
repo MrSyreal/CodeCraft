@@ -11,12 +11,77 @@
     "React.MouseEvent",
     "React.FormEvent"
   ],
-  "builtins": [],
+  "builtins": [
+    {
+      "label": "c.textContent",
+      "insert": "c.textContent",
+      "detail": "React/DOM: c.textContent"
+    },
+    {
+      "label": "document.createElement",
+      "insert": "document.createElement",
+      "detail": "React/DOM: document.createElement"
+    },
+    {
+      "label": "el.appendChild",
+      "insert": "el.appendChild",
+      "detail": "React/DOM: el.appendChild"
+    },
+    {
+      "label": "head.appendChild",
+      "insert": "head.appendChild",
+      "detail": "React/DOM: head.appendChild"
+    },
+    {
+      "label": "headers.forEach",
+      "insert": "headers.forEach",
+      "detail": "React/DOM: headers.forEach"
+    },
+    {
+      "label": "r.forEach",
+      "insert": "r.forEach",
+      "detail": "React/DOM: r.forEach"
+    },
+    {
+      "label": "row.insertCell",
+      "insert": "row.insertCell",
+      "detail": "React/DOM: row.insertCell"
+    },
+    {
+      "label": "rows.forEach",
+      "insert": "rows.forEach",
+      "detail": "React/DOM: rows.forEach"
+    },
+    {
+      "label": "style.display",
+      "insert": "style.display",
+      "detail": "React/DOM: style.display"
+    },
+    {
+      "label": "style.flexDirection",
+      "insert": "style.flexDirection",
+      "detail": "React/DOM: style.flexDirection"
+    },
+    {
+      "label": "t.insertRow",
+      "insert": "t.insertRow",
+      "detail": "React/DOM: t.insertRow"
+    },
+    "useState",
+    "useEffect",
+    "useReducer",
+    "useContext",
+    "useMemo",
+    "useCallback"
+  ],
   "snippets": [
     {
       "label": "tsrfc",
       "insert": "interface Props {\n  \n}\n\nexport function Component({}: Props) {\n  return <div></div>;\n}",
       "detail": "Snippet: Typed React Component"
     }
+  ],
+  "sources": [
+    "pygments:tsx"
   ]
 }

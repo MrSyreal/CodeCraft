@@ -8,13 +8,14 @@
     "asserts",
     "declare",
     "enum",
+    "global",
     "implements",
     "infer",
     "interface",
     "is",
     "keyof",
+    "module",
     "namespace",
-    "never",
     "override",
     "private",
     "protected",
@@ -22,7 +23,7 @@
     "readonly",
     "satisfies",
     "type",
-    "unknown"
+    "unique"
   ],
   "types": [
     "string",
@@ -56,6 +57,100 @@
       "label": "ts_type",
       "insert": "export type Name = {\n  \n};",
       "detail": "Snippet: Type Alias"
+    },
+    {
+      "label": "ctor",
+      "insert": "/**\n *\n */\nconstructor() {\n\tsuper();\n\t\n}",
+      "detail": "Snippet: Constructor"
+    },
+    {
+      "label": "class",
+      "insert": "class name {\n\tconstructor(parameters) {\n\t\t\n\t}\n}",
+      "detail": "Snippet: Class Definition"
+    },
+    {
+      "label": "public method",
+      "insert": "/**\n * name\n */\npublic name() {\n\t\n}",
+      "detail": "Snippet: Public Method Definition"
+    },
+    {
+      "label": "private method",
+      "insert": "private name() {\n\t\n}",
+      "detail": "Snippet: Private Method Definition"
+    },
+    {
+      "label": "import",
+      "insert": "import {  } from \"module\";",
+      "detail": "Snippet: Import external module"
+    },
+    {
+      "label": "get",
+      "insert": "\npublic get value() : string {\n\treturn \n}",
+      "detail": "Snippet: Property getter"
+    },
+    {
+      "label": "log",
+      "insert": "console.log();",
+      "detail": "Snippet: Log to the console"
+    },
+    {
+      "label": "warn",
+      "insert": "console.warn();",
+      "detail": "Snippet: Log warning to the console"
+    },
+    {
+      "label": "error",
+      "insert": "console.error();",
+      "detail": "Snippet: Log error to the console"
+    },
+    {
+      "label": "prop",
+      "insert": "\nprivate _value : string;\npublic get value() : string {\n\treturn this._value;\n}\npublic set value(v : string) {\n\tthis._value = v;\n}",
+      "detail": "Snippet: Define a full property"
+    },
+    {
+      "label": "ref",
+      "insert": "/// <reference path=\"\" />",
+      "detail": "Snippet: Triple-slash reference"
+    },
+    {
+      "label": "set",
+      "insert": "\npublic set value(v : string) {\n\tthis. = v;\n}",
+      "detail": "Snippet: Property setter"
+    },
+    {
+      "label": "throw",
+      "insert": "throw new Error(\"\");",
+      "detail": "Snippet: Throw Exception"
+    },
+    {
+      "label": "for",
+      "insert": "for (let index = 0; index < array.length; index++) {\n\tconst element = array[index];\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For Loop"
+    },
+    {
+      "label": "foreach =>",
+      "insert": "array.forEach(element => {\n\t$TM_SELECTED_TEXT\n});",
+      "detail": "Snippet: For-Each Loop using =>"
+    },
+    {
+      "label": "forin",
+      "insert": "for (const key in object) {\n\tif (!Object.hasOwn(object, key)) continue;\n\t\n\tconst element = object[key];\n\t\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-In Loop"
+    },
+    {
+      "label": "forof",
+      "insert": "for (const element of object) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-Of Loop"
+    },
+    {
+      "label": "forawaitof",
+      "insert": "for await (const element of object) {\n\t$TM_SELECTED_TEXT\n}",
+      "detail": "Snippet: For-Await-Of Loop"
     }
+  ],
+  "sources": [
+    "pygments:typescript",
+    "vscode-snippets:typescript-basics/snippets/typescript.code-snippets"
   ]
 }

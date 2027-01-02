@@ -6,7 +6,7 @@ use crate::model::CodeCraftModel;
 use super::super::*;
 
 pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
 
     let header_w = ui.available_width();
@@ -55,16 +55,16 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
 
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(m.strings.tr("Chat", "Chat"))
+            RichText::new(m.strings.t("tr.chat_55dcdf"))
                 .strong()
                 .size(13.0)
                 .color(crate::ui::theme::current(ui.ctx()).text_bright),
         );
         if show_learn {
             let learn_label = if m.learning_mode {
-                RichText::new(m.strings.tr("Learn: ON", "Lern-Modus: AN")).size(10.5).color(Color32::WHITE)
+                RichText::new(m.strings.t("tr.learn_on_2ac184")).size(10.5).color(Color32::WHITE)
             } else {
-                RichText::new(m.strings.tr("Learn", "Lern-Modus")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
+                RichText::new(m.strings.t("tr.learn_2f1a3e")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
             };
             let mut learn_btn = egui::Button::new(learn_label).rounding(Rounding::same(3.0));
             if m.learning_mode {
@@ -72,10 +72,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             }
             if ui
                 .add(learn_btn)
-                .on_hover_text(m.strings.tr(
-                    "Guided learning mode: simple explanations, Socratic hints & rationale for changes",
-                    t("Guided Learn Mode: simple explanations, Socratic hints & rationale for changes", "Geführter Lern-Modus: einfache Erklärungen, Denkanstöße (Socratic Hints) & Begründung für Änderungen"),
-                ))
+                .on_hover_text(m.strings.t("tr.guided_learn_mode_simple_explanations_socratic_hin_cdeaa3"))
                 .clicked()
             {
                 toggle_learn = true;
@@ -83,9 +80,9 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
         }
         if show_docs {
             let docs_label = if m.web_docs_enabled {
-                RichText::new(m.strings.tr("🌐 Docs: ON", "🌐 Docs: AN")).size(10.5).color(Color32::WHITE)
+                RichText::new(m.strings.t("tr.docs_on_a61d13")).size(10.5).color(Color32::WHITE)
             } else {
-                RichText::new(m.strings.tr("🌐 Docs", "🌐 Docs")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
+                RichText::new(m.strings.t("tr.docs_d319b2")).size(10.5).color(crate::ui::theme::current(ui.ctx()).text_muted)
             };
             let mut docs_btn = egui::Button::new(docs_label).rounding(Rounding::same(3.0));
             if m.web_docs_enabled {
@@ -93,10 +90,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             }
             if ui
                 .add(docs_btn)
-                .on_hover_text(m.strings.tr(
-                    "Opt-in: allow read-only fetch_docs from trusted dev docs (docs.rs, MDN, crates.io, Python docs). Disables Auto-Pilot for edits after web access.",
-                    t("Opt-in: allows read-only fetch_docs for trusted doc domains (docs.rs, MDN, crates.io, Python Docs). Enforces confirmation for edits afterwards.", "Opt-in: erlaubt schreibgeschütztes fetch_docs für vertrauenswürdige Doku-Domains (docs.rs, MDN, crates.io, Python-Docs). Erzwingt danach Bestätigung für Edits."),
-                ))
+                .on_hover_text(m.strings.t("tr.opt_in_allows_read_only_fetch_docs_for_trusted_doc_f4eef9"))
                 .clicked()
             {
                 toggle_docs = true;
@@ -107,9 +101,9 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             ui.spacing_mut().item_spacing.x = 2.0;
             if is_hamburger_hdr || has_overflow_hdr {
                 let menu_tip = if is_hamburger_hdr {
-                    m.strings.tr("Chat menu", "Chat-Menü")
+                    m.strings.t("tr.chat_menu_df285a")
                 } else {
-                    m.strings.tr("More chat options", "Weitere Chat-Optionen")
+                    m.strings.t("tr.more_chat_options_b0978a")
                 };
                 let menu_id = ui.make_persistent_id("cc_chat_header_overflow");
                 let menu_resp = if is_hamburger_hdr {
@@ -129,16 +123,16 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         crate::ui::theme::chrome_popup_style(ui);
                         ui.set_min_width(220.0);
                         if !show_new_chat
-                            && ui.button(m.strings.tr("+ New chat session", "+ Neue Chat-Sitzung")).clicked()
+                            && ui.button(m.strings.t("tr.new_chat_session_426d3b")).clicked()
                         {
                             do_new_session = true;
                             ui.memory_mut(|mem| mem.close_popup());
                         }
                         if !show_history {
-                            ui.menu_button(m.strings.tr("🕒 Chat History", "🕒 Chat-Verlauf"), |ui| {
+                            ui.menu_button(m.strings.t("tr.chat_history_f4e7cd"), |ui| {
                                 if m.chat_sessions.is_empty() {
                                     ui.label(
-                                        RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
+                                        RichText::new(m.strings.t("tr.no_saved_sessions_yet_bb3eb9"))
                                             .size(11.0)
                                             .color(crate::ui::theme::current(ui.ctx()).text_muted),
                                     );
@@ -164,9 +158,9 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         }
                         if !show_learn {
                             let learn_txt = if m.learning_mode {
-                                m.strings.tr("✓ Learning Mode: ON", "✓ Lern-Modus: AN")
+                                m.strings.t("tr.learning_mode_on_8c8572")
                             } else {
-                                m.strings.tr("Learning Mode: OFF", "Lern-Modus: AUS")
+                                m.strings.t("tr.learning_mode_off_e706c4")
                             };
                             if ui.button(learn_txt).clicked() {
                                 toggle_learn = true;
@@ -175,9 +169,9 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         }
                         if !show_docs {
                             let docs_txt = if m.web_docs_enabled {
-                                m.strings.tr("✓ 🌐 Web Docs: ON", "✓ 🌐 Web-Docs: AN")
+                                m.strings.t("tr.web_docs_on_78f4fe")
                             } else {
-                                m.strings.tr("🌐 Web Docs: OFF", "🌐 Web-Docs: AUS")
+                                m.strings.t("tr.web_docs_off_a637a6")
                             };
                             if ui.button(docs_txt).clicked() {
                                 toggle_docs = true;
@@ -188,7 +182,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                             ui.separator();
                         }
                         if !show_api
-                            && ui.button(m.strings.tr("API Providers & Keys", "API-Provider & Keys")).clicked()
+                            && ui.button(m.strings.t("tr.api_providers_keys_6f17df")).clicked()
                         {
                             do_toggle_api = true;
                             ui.memory_mut(|mem| mem.close_popup());
@@ -198,13 +192,13 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                             ui.memory_mut(|mem| mem.close_popup());
                         }
                         if !show_cfg
-                            && ui.button(m.strings.tr("⚙ Open agents.json", "⚙ agents.json öffnen")).clicked()
+                            && ui.button(m.strings.t("tr.open_agents_json_49435b")).clicked()
                         {
                             do_open_agents = true;
                             ui.memory_mut(|mem| mem.close_popup());
                         }
                         if !show_reload
-                            && ui.button(m.strings.tr("↻ Reload agents.json", "↻ agents.json neu laden")).clicked()
+                            && ui.button(m.strings.t("tr.reload_agents_json_c46a9d")).clicked()
                         {
                             do_reload = true;
                             ui.memory_mut(|mem| mem.close_popup());
@@ -218,7 +212,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui,
                     "↻",
                     false,
-                    m.strings.tr("Reload agents.json", "agents.json neu laden"),
+                    m.strings.t("tr.reload_agents_json_1bcf02"),
                 )
                 .clicked()
             {
@@ -229,7 +223,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui,
                     "⚙",
                     false,
-                    m.strings.tr("Open agents.json in editor", "agents.json im Editor öffnen"),
+                    m.strings.t("tr.open_agents_json_in_editor_f46612"),
                 )
                 .clicked()
             {
@@ -251,7 +245,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui,
                     "API",
                     false,
-                    m.strings.tr("Manage API providers & keys", "API-Provider & Keys verwalten"),
+                    m.strings.t("tr.manage_api_providers_keys_644c31"),
                 )
                 .clicked()
             {
@@ -260,7 +254,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
             if show_new_chat
                 && crate::ui::theme::chrome_plus_button(
                     ui,
-                    m.strings.tr("Start new chat session", "Neue Chat-Sitzung starten"),
+                    m.strings.t("tr.start_new_chat_session_5235ab"),
                 )
                 .clicked()
             {
@@ -272,7 +266,7 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                     ui,
                     "🕒",
                     false,
-                    m.strings.tr("Saved chat sessions for this workspace", "Gespeicherte Chat-Sitzungen für diesen Workspace"),
+                    m.strings.t("tr.saved_chat_sessions_for_this_workspace_ce4149"),
                 );
                 if hist_resp.clicked() {
                     ui.memory_mut(|mem| mem.toggle_popup(hist_id));
@@ -286,14 +280,14 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
                         crate::ui::theme::chrome_popup_style(ui);
                         ui.set_min_width(225.0);
                         ui.label(
-                            RichText::new(m.strings.tr("Workspace Chat History", "Workspace-Chat-Verlauf"))
+                            RichText::new(m.strings.t("tr.workspace_chat_history_a3565a"))
                                 .strong()
                                 .size(11.5),
                         );
                         ui.separator();
                         if m.chat_sessions.is_empty() {
                             ui.label(
-                                RichText::new(m.strings.tr("No saved sessions yet.", "Noch keine gespeicherten Sitzungen."))
+                                RichText::new(m.strings.t("tr.no_saved_sessions_yet_bb3eb9"))
                                     .size(11.0)
                                     .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
@@ -348,14 +342,14 @@ pub(super) fn render_toolbar(ui: &mut egui::Ui, m: &mut CodeCraftModel) {
     }
     if do_new_session {
         crate::chat_sessions::start_new_session(m);
-        m.status_message = m.strings.tr("New chat session started.", "Neue Chat-Sitzung gestartet.").into();
+        m.status_message = m.strings.t("tr.new_chat_session_started_b4df0c").into();
     }
     if let Some(id) = switch_to {
         crate::chat_sessions::switch_session(m, &id);
-        m.status_message = m.strings.tr("Chat session loaded.", "Chat-Sitzung geladen.").into();
+        m.status_message = m.strings.t("tr.chat_session_loaded_26e749").into();
     }
     if let Some(id) = delete_id {
         crate::chat_sessions::delete_session(m, &id);
-        m.status_message = m.strings.tr("Chat session deleted.", "Chat-Sitzung gelöscht.").into();
+        m.status_message = m.strings.t("tr.chat_session_deleted_2941ed").into();
     }
 }

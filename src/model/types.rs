@@ -10,6 +10,7 @@ pub enum SidebarMode {
     Debug,
     Extensions,
     Testing,
+    Database,
     #[allow(dead_code)]
     Extension(usize),
 }
@@ -42,6 +43,8 @@ pub enum BottomTab {
     Ports,
     References,
     Simulator,
+    GuiDesigner,
+    Browser,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

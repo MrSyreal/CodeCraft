@@ -2,29 +2,27 @@
   "extends": [
     "css"
   ],
-  "keywords": [
-    "@use",
-    "@forward",
-    "@import",
-    "@mixin",
-    "@include",
-    "@extend",
-    "@function",
-    "@return",
-    "@if",
-    "@else",
-    "@each",
-    "@for",
-    "@while",
-    "!default"
-  ],
+  "keywords": [],
   "types": [],
-  "builtins": [],
+  "builtins": [
+    "map-get",
+    "map-merge",
+    "lighten",
+    "darken",
+    "rgba",
+    "math.div",
+    "nth",
+    "length"
+  ],
   "snippets": [
     {
       "label": "mixin",
       "insert": "@mixin name($arg) {\n  \n}",
       "detail": "Snippet: SCSS Mixin"
     }
+  ],
+  "sources": [
+    "vim:scss",
+    "pygments:scss"
   ]
 }

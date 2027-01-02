@@ -38,7 +38,19 @@
     "unsafe",
     "use",
     "where",
-    "while"
+    "while",
+    "abstract",
+    "become",
+    "box",
+    "do",
+    "final",
+    "macro",
+    "override",
+    "priv",
+    "typeof",
+    "unsized",
+    "virtual",
+    "yield"
   ],
   "types": [
     "String",
@@ -161,6 +173,106 @@
       "label": "filter_map",
       "insert": "filter_map(|x| )",
       "detail": "Filtern und Transformieren"
+    },
+    {
+      "label": "ratatui::Frame",
+      "insert": "ratatui::Frame",
+      "detail": "Ratatui: Zeichenfläche pro Frame"
+    },
+    {
+      "label": "ratatui::layout::Rect",
+      "insert": "ratatui::layout::Rect",
+      "detail": "Ratatui: rechteckiger Bereich"
+    },
+    {
+      "label": "ratatui::widgets::Paragraph::new",
+      "insert": "ratatui::widgets::Paragraph::new(text)",
+      "detail": "Ratatui: Textabsatz-Widget"
+    },
+    {
+      "label": "frame.render_widget",
+      "insert": "frame.render_widget(widget, area)",
+      "detail": "Ratatui: Widget zeichnen"
+    },
+    {
+      "label": "egui::Color32::from_rgb",
+      "insert": "egui::Color32::from_rgb",
+      "detail": "Rust/egui/Ratatui: egui::Color32::from_rgb"
+    },
+    {
+      "label": "egui::Grid::new",
+      "insert": "egui::Grid::new",
+      "detail": "Rust/egui/Ratatui: egui::Grid::new"
+    },
+    {
+      "label": "egui::RichText::new",
+      "insert": "egui::RichText::new",
+      "detail": "Rust/egui/Ratatui: egui::RichText::new"
+    },
+    {
+      "label": "egui::Slider::new",
+      "insert": "egui::Slider::new",
+      "detail": "Rust/egui/Ratatui: egui::Slider::new"
+    },
+    {
+      "label": "egui::TextEdit::singleline",
+      "insert": "egui::TextEdit::singleline",
+      "detail": "Rust/egui/Ratatui: egui::TextEdit::singleline"
+    },
+    {
+      "label": "egui::Ui",
+      "insert": "egui::Ui",
+      "detail": "Rust/egui/Ratatui: egui::Ui"
+    },
+    {
+      "label": "ui.add",
+      "insert": "ui.add",
+      "detail": "Rust/egui/Ratatui: ui.add"
+    },
+    {
+      "label": "ui.add_space",
+      "insert": "ui.add_space",
+      "detail": "Rust/egui/Ratatui: ui.add_space"
+    },
+    {
+      "label": "ui.button",
+      "insert": "ui.button",
+      "detail": "Rust/egui/Ratatui: ui.button"
+    },
+    {
+      "label": "ui.checkbox",
+      "insert": "ui.checkbox",
+      "detail": "Rust/egui/Ratatui: ui.checkbox"
+    },
+    {
+      "label": "ui.end_row",
+      "insert": "ui.end_row",
+      "detail": "Rust/egui/Ratatui: ui.end_row"
+    },
+    {
+      "label": "ui.horizontal",
+      "insert": "ui.horizontal",
+      "detail": "Rust/egui/Ratatui: ui.horizontal"
+    },
+    {
+      "label": "ui.label",
+      "insert": "ui.label",
+      "detail": "Rust/egui/Ratatui: ui.label"
+    },
+    {
+      "label": "ui.separator",
+      "insert": "ui.separator",
+      "detail": "Rust/egui/Ratatui: ui.separator"
+    },
+    {
+      "label": "ui.strong",
+      "insert": "ui.strong",
+      "detail": "Rust/egui/Ratatui: ui.strong"
+    },
+    {
+      "label": "ui.vertical",
+      "insert": "ui.vertical",
+      "detail": "Rust/egui/Ratatui: ui.vertical"
     }
   ],
   "snippets": [
@@ -194,5 +306,9 @@
       "insert": "#[derive(Debug, Clone, PartialEq, Eq)]",
       "detail": "Snippet: Standard-Derives"
     }
+  ],
+  "sources": [
+    "vim:rust",
+    "pygments:rust"
   ]
 }

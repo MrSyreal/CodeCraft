@@ -11,10 +11,10 @@ pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
-                ui.label(RichText::new(m.strings.tr("Open directly as a tab in the editor:", "Direkt als Tab im Editor öffnen:")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
+                ui.label(RichText::new(m.strings.t("tr.open_directly_as_a_tab_in_the_editor_f21d66")).size(11.0).color(crate::ui::theme::current(ui.ctx()).text_muted));
                 ui.add_space(4.0);
                 for (file, desc) in [
-                    ("README.md", m.strings.tr("Project overview & quickstart", "Projekt-Übersicht & Schnellstart")),
+                    ("README.md", m.strings.t("tr.project_overview_quickstart_57fef7")),
                     ("ARCHITECTURE.md", "Aufbau der src/-Module"),
                     ("EXTENSIONS.md", "Open VSX, .vsix & lokale Plugins"),
                     ("AGENTS.md", "Agenten-Loop & Tool-Schema"),

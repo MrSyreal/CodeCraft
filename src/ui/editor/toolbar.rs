@@ -12,7 +12,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                 if is_unstaged {
                     ui.horizontal(|ui| {
                         if ui
-                            .small_button(m.strings.tr("+ Stage Hunk at Cursor", "+ Hunk am Cursor stagen"))
+                            .small_button(m.strings.t("tr.stage_hunk_at_cursor_4f42c0"))
                             .clicked()
                         {
                             let ln = m.editor_cursor_line.max(1);
@@ -51,7 +51,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                         if ui.small_button(m.strings.t("git.merge.accept_both")).clicked() {
                             one_choice = Some(crate::git::merge::ConflictChoice::Both);
                         }
-                        if ui.small_button(m.strings.tr("3-Way View", "3-Wege-Ansicht")).clicked() {
+                        if ui.small_button(m.strings.t("tr.3_way_view_b84cca")).clicked() {
                             m.git.show_merge_view = true;
                         }
                         if conflicts.len() > 1 {
@@ -94,7 +94,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                         .stroke(Stroke::new(1.0_f32, crate::ui::theme::current(ui.ctx()).border))
                         .show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(m.strings.tr("Find:", "Suchen:")).size(11.5).color(TEXT_BRIGHT));
+                                ui.label(RichText::new(m.strings.t("tr.find_e53cb2")).size(11.5).color(TEXT_BRIGHT));
                                 ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.find_query));
                                 ui.label(RichText::new(m.strings.t("editor.toolbar.replace_label")).size(11.5).color(TEXT_BRIGHT));
                                 ui.add_sized([150.0, 20.0], egui::TextEdit::singleline(&mut m.replace_query));
@@ -110,7 +110,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                                     m.status_message = format!(
                                         "{} {}",
                                         count,
-                                        m.strings.tr("matches replaced.", "Treffer ersetzt.")
+                                        m.strings.t("tr.matches_replaced_112566")
                                     );
                                 }
                                 if !m.find_query.is_empty() {
@@ -119,7 +119,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                                         RichText::new(format!(
                                             "({} {})",
                                             hits,
-                                            m.strings.tr("matches", "Treffer")
+                                            m.strings.t("tr.matches_9c28d3")
                                         ))
                                         .size(11.0)
                                         .color(ACCENT_BLUE),
@@ -160,7 +160,7 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
                                 .stroke(Stroke::new(1.0_f32, ACCENT_BLUE))
                                 .show(ui, |ui| {
                                     ui.horizontal(|ui| {
-                                        ui.label(RichText::new(m.strings.tr("-> Right:", "-> Rechts:")).size(11.0).color(ACCENT_BLUE));
+                                        ui.label(RichText::new(m.strings.t("tr.right_f9bdae")).size(11.0).color(ACCENT_BLUE));
                                         for (i, item) in ac_items.iter().enumerate() {
                                             let selected = i == m.ac_selected;
                                             let bg = if selected { BG_BUTTON_BLUE } else { Color32::from_rgb(45, 48, 55) };

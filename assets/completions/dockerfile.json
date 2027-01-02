@@ -18,7 +18,8 @@
     "ONBUILD",
     "STOPSIGNAL",
     "HEALTHCHECK",
-    "SHELL"
+    "SHELL",
+    "MAINTAINER"
   ],
   "types": [],
   "builtins": [],
@@ -27,6 +28,24 @@
       "label": "docker_multi",
       "insert": "FROM rust:1.82 AS builder\nWORKDIR /app\nCOPY . .\nRUN cargo build --release\n\nFROM debian:bookworm-slim\nCOPY --from=builder /app/target/release/app /usr/local/bin/app\nENTRYPOINT [\"app\"]",
       "detail": "Snippet: Multi-Stage Build"
+    },
+    {
+      "label": "from",
+      "insert": "FROM python:3.12-slim",
+      "detail": "Snippet: Basis-Image"
+    },
+    {
+      "label": "multistage",
+      "insert": "FROM golang AS build\nWORKDIR /src\nCOPY . .\nRUN go build\n\nFROM alpine\nCOPY --from=build /src/app /app",
+      "detail": "Multi-Stage"
+    },
+    {
+      "label": "healthcheck",
+      "insert": "HEALTHCHECK CMD curl -f http://localhost/ || exit 1",
+      "detail": "Healthcheck"
     }
+  ],
+  "sources": [
+    "pygments:dockerfile"
   ]
 }

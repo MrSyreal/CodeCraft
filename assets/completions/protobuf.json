@@ -1,21 +1,13 @@
 {
   "extends": [],
   "keywords": [
-    "syntax",
     "package",
-    "import",
-    "option",
     "message",
     "enum",
     "service",
-    "rpc",
-    "returns",
-    "stream",
-    "repeated",
-    "optional",
-    "oneof",
-    "map",
-    "reserved"
+    "extend",
+    "true",
+    "false"
   ],
   "types": [
     "string",
@@ -36,6 +28,24 @@
       "label": "proto3",
       "insert": "syntax = \"proto3\";\n\npackage app;\n\nmessage Request {\n  string id = 1;\n}",
       "detail": "Snippet: Proto3 Message"
+    },
+    {
+      "label": "message",
+      "insert": "message Name {\n  string id = 1;\n}",
+      "detail": "Nachricht"
+    },
+    {
+      "label": "service",
+      "insert": "service Name {\n  rpc Method (Request) returns (Response);\n}",
+      "detail": "Service"
+    },
+    {
+      "label": "enum",
+      "insert": "enum Name {\n  UNKNOWN = 0;\n}",
+      "detail": "Enum"
     }
+  ],
+  "sources": [
+    "pygments:protobuf"
   ]
 }

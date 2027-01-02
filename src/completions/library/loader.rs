@@ -22,10 +22,25 @@ struct LangLibFile {
 }
 
 #[derive(Deserialize)]
-struct LibEntry {
-    label: String,
-    insert: String,
-    detail: String,
+#[serde(untagged)]
+enum LibEntry {
+    /// Kurzform: nackter Name, z. B. `"abs"`. Einfügen = Name, Detail = Builtin.
+    Name(String),
+    /// Vollform mit Label, Einfügetext und Detail.
+    Full {
+        label: String,
+        insert: String,
+        detail: String,
+    },
+}
+
+impl LibEntry {
+    fn into_parts(self) -> (String, String, String) {
+        match self {
+            LibEntry::Name(n) => (n.clone(), n, "Builtin".to_string()),
+            LibEntry::Full { label, insert, detail } => (label, insert, detail),
+        }
+    }
 }
 
 
@@ -62,21 +77,23 @@ fn push_lib_items(lib: LangLibFile, out: &mut Vec<CompletionItem>, seen: &mut Ha
         }
     }
     for b in lib.builtins {
-        if seen.insert(b.label.clone()) {
+        let (label, insert, detail) = b.into_parts();
+        if seen.insert(label.clone()) {
             out.push(CompletionItem {
-                label: b.label,
-                insert_text: b.insert,
-                detail: b.detail,
+                label,
+                insert_text: insert,
+                detail,
                 kind: CompletionKind::Function,
             });
         }
     }
     for s in lib.snippets {
-        if seen.insert(s.label.clone()) {
+        let (label, insert, detail) = s.into_parts();
+        if seen.insert(label.clone()) {
             out.push(CompletionItem {
-                label: s.label,
-                insert_text: s.insert,
-                detail: s.detail,
+                label,
+                insert_text: insert,
+                detail,
                 kind: CompletionKind::Snippet,
             });
         }
@@ -118,8 +135,9 @@ fn load_slug_recursive(
     }
 }
 
+static CACHE: OnceLock<Mutex<HashMap<String, Vec<CompletionItem>>>> = OnceLock::new();
+
 pub(super) fn cached_library(lang: &str) -> Vec<CompletionItem> {
-    static CACHE: OnceLock<Mutex<HashMap<String, Vec<CompletionItem>>>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     let slug = language_slug(lang);
 
@@ -140,3 +158,54 @@ pub(super) fn cached_library(lang: &str) -> Vec<CompletionItem> {
     out
 }
 
+
+/// Pfad der Nutzer-Vervollständigungsdatei für eine Sprache (Slug).
+pub fn user_completion_file(slug: &str) -> Option<PathBuf> {
+    user_override_path(slug)
+}
+
+/// Liest den Inhalt der Nutzerdatei; leer, wenn sie nicht existiert.
+pub fn read_user_completion(slug: &str) -> String {
+    user_override_path(slug)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default()
+}
+
+/// Schreibt die Nutzerdatei, validiert das JSON vorher und leert den Cache.
+pub fn write_user_completion(slug: &str, content: &str) -> Result<PathBuf, String> {
+    serde_json::from_str::<serde_json::Value>(content)
+        .map_err(|e| format!("Ungültiges JSON: {e}"))?;
+    let path = user_override_path(slug).ok_or("HOME nicht gesetzt")?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(&path, content).map_err(|e| e.to_string())?;
+    invalidate_cache(slug);
+    Ok(path)
+}
+
+/// Entfernt einen Sprach-Eintrag aus dem Cache, damit die Änderung sofort wirkt.
+pub fn invalidate_cache(slug: &str) {
+    if let Some(cache) = CACHE.get() {
+        if let Ok(mut guard) = cache.lock() {
+            guard.remove(slug);
+        }
+    }
+}
+
+#[cfg(test)]
+mod short_builtin_tests {
+    use super::*;
+
+    /// Regression: Builtins als nackte Strings (`"abs"`) dürfen die Sprache nicht leeren.
+    #[test]
+    fn short_form_builtins_load_items() {
+        for slug in ["python", "odin", "javascript", "scss", "prisma", "elm"] {
+            let mut out = Vec::new();
+            let mut seen = HashSet::new();
+            let mut visited = HashSet::new();
+            load_slug_recursive(slug, &mut out, &mut seen, &mut visited);
+            assert!(!out.is_empty(), "slug '{slug}' lieferte keine Completion-Items");
+        }
+    }
+}

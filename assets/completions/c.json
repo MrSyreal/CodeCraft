@@ -35,15 +35,17 @@
     "void",
     "volatile",
     "while",
-    "_Bool",
+    "_Alignas",
+    "_Alignof",
     "_Atomic",
-    "#include",
-    "#define",
-    "#ifdef",
-    "#ifndef",
-    "#endif",
-    "#elif",
-    "#pragma"
+    "_Bool",
+    "_Complex",
+    "_Generic",
+    "_Imaginary",
+    "_Noreturn",
+    "_Static_assert",
+    "_Thread_local",
+    "asm"
   ],
   "types": [
     "size_t",
@@ -143,6 +145,20 @@
       "label": "for_i",
       "insert": "for (size_t i = 0; i < n; ++i) {\n    \n}",
       "detail": "Snippet: for-Schleife"
+    },
+    {
+      "label": "#region",
+      "insert": "#pragma region",
+      "detail": "Snippet: Folding Region Start"
+    },
+    {
+      "label": "#endregion",
+      "insert": "#pragma endregion",
+      "detail": "Snippet: Folding Region End"
     }
+  ],
+  "sources": [
+    "vim:c",
+    "vscode-snippets:cpp/snippets/c.code-snippets"
   ]
 }

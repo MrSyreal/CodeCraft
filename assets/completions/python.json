@@ -35,9 +35,7 @@
     "try",
     "while",
     "with",
-    "yield",
-    "match",
-    "case"
+    "yield"
   ],
   "types": [
     "int",
@@ -160,7 +158,130 @@
       "label": "json.dumps",
       "insert": "json.dumps(obj, indent=2)",
       "detail": "Objekt als JSON"
-    }
+    },
+    {
+      "label": "tk.Tk",
+      "insert": "tk.Tk()",
+      "detail": "Tkinter: Hauptfenster"
+    },
+    {
+      "label": "tk.Frame",
+      "insert": "tk.Frame(parent)",
+      "detail": "Tkinter: Container"
+    },
+    {
+      "label": "tk.Label",
+      "insert": "tk.Label(parent, text=\"\")",
+      "detail": "Tkinter: Textanzeige"
+    },
+    {
+      "label": "tk.Button",
+      "insert": "tk.Button(parent, text=\"\", command=None)",
+      "detail": "Tkinter: Schaltfläche"
+    },
+    {
+      "label": "tk.Entry",
+      "insert": "tk.Entry(parent)",
+      "detail": "Tkinter: Eingabefeld"
+    },
+    {
+      "label": "tk.Checkbutton",
+      "insert": "tk.Checkbutton(parent, text=\"\", variable=None)",
+      "detail": "Tkinter: Kontrollkästchen"
+    },
+    {
+      "label": "tk.BooleanVar",
+      "insert": "tk.BooleanVar()",
+      "detail": "Tkinter: boolescher Wert"
+    },
+    {
+      "label": "tk.Scale",
+      "insert": "tk.Scale(parent, from_=0, to=100, orient='horizontal')",
+      "detail": "Tkinter: Schieberegler"
+    },
+    {
+      "label": "ttk.Treeview",
+      "insert": "ttk.Treeview(parent, columns=(), show='headings')",
+      "detail": "ttk: Tabelle"
+    },
+    {
+      "label": "ttk.Separator",
+      "insert": "ttk.Separator(parent, orient='horizontal')",
+      "detail": "ttk: Trennlinie"
+    },
+    {
+      "label": "textual.app",
+      "insert": "textual.app",
+      "detail": "Textual: textual.app"
+    },
+    {
+      "label": "textual.containers",
+      "insert": "textual.containers",
+      "detail": "Textual: textual.containers"
+    },
+    {
+      "label": "textual.widgets",
+      "insert": "textual.widgets",
+      "detail": "Textual: textual.widgets"
+    },
+    "abs",
+    "aiter",
+    "anext",
+    "ascii",
+    "bin",
+    "bool",
+    "breakpoint",
+    "bytearray",
+    "bytes",
+    "callable",
+    "chr",
+    "classmethod",
+    "compile",
+    "complex",
+    "copyright",
+    "credits",
+    "delattr",
+    "dict",
+    "dir",
+    "divmod",
+    "eval",
+    "exec",
+    "exit",
+    "float",
+    "format",
+    "frozenset",
+    "getattr",
+    "globals",
+    "hasattr",
+    "hash",
+    "help",
+    "hex",
+    "id",
+    "int",
+    "issubclass",
+    "iter",
+    "license",
+    "list",
+    "locals",
+    "memoryview",
+    "next",
+    "object",
+    "oct",
+    "ord",
+    "pow",
+    "property",
+    "quit",
+    "repr",
+    "reversed",
+    "round",
+    "set",
+    "setattr",
+    "slice",
+    "staticmethod",
+    "str",
+    "tuple",
+    "type",
+    "vars"
   ],
   "snippets": [
     {
@@ -188,5 +309,14 @@
       "insert": "try:\n    \nexcept Exception as e:\n    print(e)",
       "detail": "Snippet: try/except"
     }
+  ],
+  "softKeywords": [
+    "_",
+    "case",
+    "match",
+    "type"
+  ],
+  "sources": [
+    "python:3.14 keyword.kwlist / softkwlist (runtime)"
   ]
 }

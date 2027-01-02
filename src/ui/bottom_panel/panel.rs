@@ -4,6 +4,8 @@ use crate::model::{BottomTab, CodeCraftModel};
 use super::widgets::*;
 
 pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
+    m.live_stage.poll();
+    super::browser_tab::render_floating_browser(ctx, m);
     if m.show_bottom_panel {
         egui::TopBottomPanel::bottom("bottom_panel")
             .resizable(false)
@@ -20,6 +22,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     BottomTab::Ports => super::ports_tab::render_ports_tab(ui, m),
                     BottomTab::References => super::references_tab::render_references_tab(ui, ctx, m),
                     BottomTab::Simulator => super::simulator_tab::render_simulator_tab(ui, ctx, m),
+                    BottomTab::GuiDesigner => super::gui_designer::render_gui_designer_tab(ui, ctx, m),
+                    BottomTab::Browser => super::browser_tab::render_browser_tab(ui, ctx, m),
                 }
             });
 
@@ -34,7 +38,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui.painter().line_segment([rect.left_center(), rect.right_center()], Stroke::new(2.0_f32, ACCENT_BLUE));
                 }
                 if resp.dragged() {
-                    m.bottom_panel_height = (m.bottom_panel_height - resp.drag_delta().y).clamp(80.0, 600.0);
+                    let max_h = (ctx.screen_rect().height() - 68.0).max(240.0);
+                    m.bottom_panel_height = (m.bottom_panel_height - resp.drag_delta().y).clamp(80.0, max_h);
                 }
             });
     }

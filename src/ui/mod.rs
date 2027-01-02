@@ -1,3 +1,5 @@
+pub mod gui_designer;
+pub mod panel_dock;
 pub mod clipboard_menu;
 pub mod theme;
 pub mod settings;
@@ -10,3 +12,5 @@ pub mod status_bar;
 pub mod activity_bar;
 pub mod sidebar;
 pub mod editor;
+
+pub mod workspace_qa_window;

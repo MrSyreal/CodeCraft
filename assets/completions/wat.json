@@ -13,7 +13,6 @@
     "data",
     "import",
     "export",
-    "start",
     "type",
     "call",
     "call_indirect",
@@ -28,7 +27,20 @@
     "drop",
     "select",
     "nop",
-    "unreachable"
+    "unreachable",
+    "const",
+    "extern",
+    "externref",
+    "f32",
+    "f64",
+    "funcref",
+    "i32",
+    "i64",
+    "inf",
+    "mut",
+    "nan",
+    "v128",
+    "var"
   ],
   "types": [
     "i32",
@@ -67,5 +79,9 @@
       "insert": "(module\n  (func (export \"add\") (param $a i32) (param $b i32) (result i32)\n    local.get $a\n    local.get $b\n    i32.add)\n)",
       "detail": "Snippet: WAT-Modul"
     }
+  ],
+  "sources": [
+    "vim:wat",
+    "pygments:wat"
   ]
 }

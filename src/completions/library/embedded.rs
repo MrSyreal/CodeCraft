@@ -3,6 +3,10 @@
 
 pub(super) fn embedded_json(slug: &str) -> Option<&'static str> {
     Some(match slug {
+        "qml" => include_str!("../../../assets/completions/qml.json"),
+        "coffeescript" => include_str!("../../../assets/completions/coffeescript.json"),
+        "svg" => include_str!("../../../assets/completions/svg.json"),
+        "rtf" => include_str!("../../../assets/completions/rtf.json"),
         "rust" => include_str!("../../../assets/completions/rust.json"),
         "c" => include_str!("../../../assets/completions/c.json"),
         "cpp" => include_str!("../../../assets/completions/cpp.json"),
@@ -98,3 +102,100 @@ pub(super) fn embedded_json(slug: &str) -> Option<&'static str> {
     })
 }
 
+
+#[cfg(test)]
+mod gui_target_coverage_tests {
+    use super::embedded_json;
+    use crate::gui_designer::model::GuiTarget;
+
+    /// Slugs der GUI-Ziele ohne Vervollständigungsdatei. Bewusst hier gelistet,
+    /// damit die Lücke sichtbar bleibt: Beim Hinzufügen einer Datei diesen Eintrag entfernen.
+    const KNOWN_MISSING: &[&str] = &[];
+
+    #[test]
+    fn every_gui_target_slug_has_completion_asset_or_is_known_gap() {
+        for t in GuiTarget::ALL {
+            let slug = t.language_slug();
+            if KNOWN_MISSING.contains(&slug) {
+                continue;
+            }
+            assert!(embedded_json(slug).is_some(), "{:?} -> '{}' fehlt in embedded.rs", t, slug);
+        }
+    }
+
+    #[test]
+    fn known_gaps_are_really_missing() {
+        for slug in KNOWN_MISSING {
+            assert!(embedded_json(slug).is_none(), "'{}' existiert jetzt – aus KNOWN_MISSING entfernen", slug);
+        }
+    }
+}
+
+#[cfg(test)]
+mod generator_vocab_tests {
+    use super::embedded_json;
+
+    /// Prüft, dass jeder Namensbezug (tk.X / ttk.X) aus dem Python/Tk-Generator
+    /// in den Vervollständigungsdaten vorkommt.
+    #[test]
+    fn python_tk_generator_names_exist_in_completions() {
+        let raw = embedded_json("python").expect("python.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("python.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["tk.Tk","tk.Frame","tk.Label","tk.Button","tk.Entry",
+                       "tk.Checkbutton","tk.BooleanVar","tk.Scale","ttk.Treeview","ttk.Separator"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in python.json", needed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod fyne_vocab_tests {
+    use super::embedded_json;
+
+    /// Jeder Fyne-Bezug aus dem Go/Fyne-Generator muss in go.json stehen.
+    #[test]
+    fn go_fyne_generator_names_exist_in_completions() {
+        let raw = embedded_json("go").expect("go.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("go.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["container.NewVBox","container.NewHBox","widget.NewLabel","widget.NewButton",
+                       "widget.NewEntry","widget.NewCheck","widget.NewSlider","widget.NewSeparator",
+                       "canvas.NewImageFromFile","fyne.CanvasObject"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in go.json", needed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod ratatui_vocab_tests {
+    use super::embedded_json;
+
+    /// Jeder Ratatui-Bezug aus dem Generator muss in rust.json stehen.
+    #[test]
+    fn rust_ratatui_generator_names_exist_in_completions() {
+        let raw = embedded_json("rust").expect("rust.json fehlt");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("rust.json ungültig");
+        let labels: Vec<&str> = v["builtins"].as_array().unwrap()
+            .iter().filter_map(|b| b["label"].as_str()).collect();
+        for needed in ["ratatui::Frame","ratatui::layout::Rect",
+                       "ratatui::widgets::Paragraph::new","frame.render_widget"] {
+            assert!(labels.contains(&needed), "'{}' fehlt in rust.json", needed);
+        }
+    }
+}
+
+#[cfg(test)]
+mod all_targets_vocab_tests {
+    use super::embedded_json;
+
+    /// Jedes Sprachmodul hat eine eingebundene Vervollständigungsdatei.
+    #[test]
+    fn every_generator_slug_is_registered() {
+        for slug in ["qml","svg","rtf","rust","html","tsx","javascript","python","cpp","dart","kotlin","go","java","powershell","markdown","latex","swift","csharp"] {
+            assert!(embedded_json(slug).is_some(), "Slug '{}' nicht eingebunden", slug);
+        }
+    }
+}

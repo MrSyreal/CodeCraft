@@ -10,6 +10,9 @@ pub(crate) fn apply_model_fallback(
     available_models: &[String],
     tx: &Sender<AgentEvent>,
 ) {
+    if profile.kind != crate::llm::LlmProviderKind::Ollama {
+        return;
+    }
     let preferred = profile.model.trim();
     if preferred.is_empty() || preferred.eq_ignore_ascii_case("auto") || available_models.is_empty() {
         return;

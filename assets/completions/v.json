@@ -1,49 +1,7 @@
 {
   "extends": [],
   "keywords": [
-    "as",
-    "asm",
-    "assert",
-    "atomic",
-    "break",
-    "const",
-    "continue",
-    "defer",
-    "else",
-    "enum",
-    "false",
-    "fn",
-    "for",
-    "go",
-    "goto",
-    "if",
-    "implements",
-    "import",
-    "in",
-    "interface",
-    "is",
-    "isreftype",
-    "lock",
-    "match",
-    "module",
-    "mut",
-    "none",
-    "or",
-    "pub",
-    "return",
-    "rlock",
-    "select",
-    "shared",
-    "sizeof",
-    "spawn",
-    "static",
-    "struct",
-    "true",
-    "type",
-    "typeof",
-    "union",
-    "unsafe",
-    "volatile"
+    "import"
   ],
   "types": [
     "int",
@@ -81,5 +39,8 @@
       "insert": "fn main() {\n    println('Hello')\n}",
       "detail": "Snippet: V main"
     }
+  ],
+  "sources": [
+    "pygments:v"
   ]
 }

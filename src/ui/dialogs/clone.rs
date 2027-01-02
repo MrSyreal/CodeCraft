@@ -5,7 +5,7 @@ use crate::model::CodeCraftModel;
 pub(super) fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.git.show_clone_dialog {
         let mut close_clone = false;
-        egui::Window::new(m.strings.tr("Clone Repository", "Repository klonen"))
+        egui::Window::new(m.strings.t("tr.clone_repository_e1256b"))
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])

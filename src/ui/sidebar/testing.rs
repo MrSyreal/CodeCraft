@@ -4,10 +4,13 @@ use crate::model::CodeCraftModel;
 
 #[allow(unused_variables)]
 pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel) {
+    if ui.button(format!("🧪 {}", m.strings.t("qa_win.open_btn"))).clicked() {
+        m.show_workspace_qa = true;
+    }
     ui.set_max_width(ui.available_width());
     ui.horizontal(|ui| {
         ui.label(
-            RichText::new(m.strings.tr("Testing", "Testen"))
+            RichText::new(m.strings.t("tr.testing_fa6a5a"))
                 .size(12.5)
                 .color(crate::ui::theme::current(ui.ctx()).text_bright)
                 .strong(),
@@ -18,11 +21,8 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                 m.testing.discover(ws.as_deref());
             }
             if ui
-                .small_button(m.strings.tr("▶ All", "▶ Alle"))
-                .on_hover_text(m.strings.tr(
-                    "Run all detected tests in terminal",
-                    "Alle erkannten Tests im Terminal ausführen",
-                ))
+                .small_button(m.strings.t("tr.all_57d78f"))
+                .on_hover_text(m.strings.t("tr.run_all_detected_tests_in_terminal_b37823"))
                 .clicked()
             {
                 if m.testing.items.is_empty() {
@@ -41,16 +41,16 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
 
     ui.checkbox(
         &mut m.testing.run_on_save,
-        RichText::new(m.strings.tr("Run tests on save", "Tests bei Save ausführen")).size(11.0),
+        RichText::new(m.strings.t("tr.run_tests_on_save_9f3940")).size(11.0),
     );
     ui.add(
         egui::TextEdit::singleline(&mut m.testing.filter)
             .desired_width(ui.available_width())
-            .hint_text(m.strings.tr("Filter tests...", "Tests filtern...")),
+            .hint_text(m.strings.t("tr.filter_tests_e20b6e")),
     );
     ui.add_space(4.0);
 
-    if ui.selectable_label(false, m.strings.tr("▶ Run Local Tests", "▶ Lokale Tests ausführen")).clicked() {
+    if ui.selectable_label(false, m.strings.t("tr.run_local_tests_49d176")).clicked() {
         let ws = m.workspace_root.clone();
         m.testing.discover(ws.as_deref());
         if let Some(cmd) = m.testing.run_all_command() {
@@ -59,7 +59,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
             controller::run_terminal_command(m, &cmd);
         }
     }
-    if ui.selectable_label(false, m.strings.tr("📊 Analyze Terminal Output", "📊 Terminal-Ausgabe auswerten")).clicked() {
+    if ui.selectable_label(false, m.strings.t("tr.analyze_terminal_output_4f49e9")).clicked() {
         let joined = m.terminal_lines.join("\n");
         let (p, f) = m.testing.apply_cargo_output(&joined);
         m.status_message = format!("Test-Analyse: {} bestanden, {} fehlgeschlagen", p, f);
@@ -68,10 +68,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
     ui.add_space(4.0);
     if m.testing.items.is_empty() {
         ui.label(
-            RichText::new(m.strings.tr(
-                "No tests loaded. Click ↻ or open a project.",
-                "Keine Tests geladen. Klicke auf ↻ oder öffne ein Projekt.",
-            ))
+            RichText::new(m.strings.t("tr.no_tests_loaded_click_or_open_a_project_2630dd"))
             .size(11.0)
             .color(crate::ui::theme::current(ui.ctx()).text_muted),
         );
@@ -108,7 +105,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                     if let Some(gcmd) = &group_cmd {
                         if group != "Suite"
                             && ui
-                                .small_button(m.strings.tr("▶ Run module", "▶ Modul starten"))
+                                .small_button(m.strings.t("tr.run_module_24840a"))
                                 .on_hover_text(gcmd)
                                 .clicked()
                         {
@@ -125,7 +122,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                         let short_name = item.name.rsplit("::").next().unwrap_or(&item.name);
                         let resp = ui
                             .selectable_label(false, RichText::new(format!("{} {}", icon, short_name)).size(11.0).color(color))
-                            .on_hover_text(format!("{}: {}", m.strings.tr("Command", "Befehl"), item.command));
+                            .on_hover_text(format!("{}: {}", m.strings.t("tr.command_ee97be"), item.command));
                         if resp.clicked() {
                             run_cmd = Some(item.command.clone());
                         }
@@ -136,7 +133,7 @@ pub(super) fn render_testing(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Cod
                                 .unwrap_or(&f);
                             if ui
                                 .small_button(RichText::new(format!("↗ {}:{}", short_f, ln)).size(10.0).color(Color32::from_rgb(244, 135, 113)))
-                                .on_hover_text(m.strings.tr("Jump to failed assertion", "Zur fehlgeschlagenen Assertion springen"))
+                                .on_hover_text(m.strings.t("tr.jump_to_failed_assertion_860b76"))
                                 .clicked()
                             {
                                 jump_fail = Some((f, ln));

@@ -1,5 +1,6 @@
 mod action_bar;
 mod banners;
+mod changeset;
 
 use eframe::egui::{self, Color32, Margin, RichText};
 use crate::controller;
@@ -7,7 +8,7 @@ use crate::model::CodeCraftModel;
 
 #[allow(unused_variables)]
 pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut CodeCraftModel, compact: bool, screen_w: f32) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
                 // Unten fest verankerter Composer (überlappt niemals den Chat-Verlauf)
                 egui::TopBottomPanel::bottom("chat_composer_panel")
@@ -28,15 +29,12 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                             egui::TextEdit::multiline(&mut m.chat_input)
                                 .desired_width(f32::INFINITY)
                                 .desired_rows(3)
-                                .hint_text(m.strings.tr(
-                                "Task, question, or /command (e.g. /fix, /explain)...",
-                                "Aufgabe, Frage oder /befehl (z. B. /fix, /explain)...",
-                            )),
+                                .hint_text(m.strings.t("tr.task_question_or_command_e_g_fix_explain_af8265")),
                         );
                         crate::ui::clipboard_menu::attach_text_edit_context_menu(
                             &r,
                             &mut m.chat_input,
-                            m.strings.tr("en", "de") == "en",
+                            m.strings.t("tr.en_9cfefe") == "en",
                         );
                         if m.focus_chat_input {
                             r.request_focus();
@@ -51,10 +49,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             ui.label(
-                                RichText::new(m.strings.tr(
-                                    "Enter = Send · Shift+Enter = Newline",
-                                    "Enter = Senden · Shift+Enter = Umbruch",
-                                ))
+                                RichText::new(m.strings.t("tr.enter_send_shift_enter_newline_a56f3d"))
                                 .size(10.0)
                                 .color(crate::ui::theme::current(ui.ctx()).text_muted),
                             );
@@ -63,7 +58,7 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     .add_enabled(
                                         !m.agent_busy,
                                         egui::Button::new(
-                                            RichText::new(m.strings.tr("Send", "Senden"))
+                                            RichText::new(m.strings.t("tr.send_94966d"))
                                                 .color(Color32::WHITE),
                                         )
                                         .fill(crate::ui::theme::current(ui.ctx()).accent),
@@ -76,22 +71,19 @@ pub(super) fn render_composer(ui: &mut egui::Ui, ctx: &egui::Context, m: &mut Co
                                     && ui
                                     .add(
                                         egui::Button::new(
-                                            RichText::new(m.strings.tr("Stop", "Abbrechen"))
+                                            RichText::new(m.strings.t("tr.stop_11a755"))
                                                 .color(Color32::WHITE),
                                         )
                                         .fill(Color32::from_rgb(180, 60, 60)),
                                     )
-                                    .on_hover_text(m.strings.tr(
-                                        "Cancel running request",
-                                        "Laufende Anfrage abbrechen",
-                                    ))
+                                    .on_hover_text(m.strings.t("tr.cancel_running_request_fb61f3"))
                                     .clicked()
                                 {
                                     m.agent_rx = None;
                                     m.agent_busy = false;
                                     m.status_message = m
                                         .strings
-                                        .tr("Agent request cancelled.", "Agent-Anfrage abgebrochen.")
+                                        .t("tr.agent_request_cancelled_2cc5d3")
                                         .into();
                                 }
                             });

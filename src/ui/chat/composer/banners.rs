@@ -20,7 +20,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     let new_content = pa.call.args["content"].as_str().unwrap_or("");
                     let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
                     let old_content = std::fs::read_to_string(ws.join(rel)).unwrap_or_default();
-                    ui.label(RichText::new(format!("{}: {}", m.strings.tr("Diff for", "Diff für"), rel)).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
+                    ui.label(RichText::new(format!("{}: {}", m.strings.t("tr.diff_for_201cb4"), rel)).size(11.0).color(crate::ui::theme::current(ui.ctx()).accent));
                     egui::ScrollArea::vertical().id_salt("diff_card").max_height(130.0).show(ui, |ui| {
                         for d in crate::diff::compute_diff(&old_content, new_content) {
                             let col = match d.sign {
@@ -60,7 +60,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     ui.label(
                         RichText::new(format!(
                             "{}: {}{}",
-                            m.strings.tr("Patch for", "Patch für"),
+                            m.strings.t("tr.patch_for_da9928"),
                             rel,
                             status_suffix
                         ))
@@ -82,7 +82,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new(m.strings.tr("Run", "Ausführen")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(m.strings.t("tr.run_c53016")).color(Color32::WHITE)).fill(crate::ui::theme::current(ui.ctx()).accent)).clicked() {
                         do_approve = true;
                     }
                     if ui.button(m.strings.reject()).clicked() {
@@ -151,7 +151,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(
-                                RichText::new(m.strings.tr("Proposal confirmation:", "Vorschlag bestätigen:"))
+                                RichText::new(m.strings.t("tr.proposal_confirmation_7f2306"))
                                     .size(11.0)
                                     .strong()
                                     .color(Color32::WHITE),
@@ -159,7 +159,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                             if ui
                                 .add(
                                     egui::Button::new(
-                                        RichText::new(m.strings.tr("✓ Apply Step 1", "✓ Schritt 1 umsetzen"))
+                                        RichText::new(m.strings.t("tr.apply_step_1_1689d7"))
                                             .size(11.0)
                                             .color(Color32::WHITE),
                                     )
@@ -173,7 +173,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                             }
                             if has_step2
                                 && ui
-                                    .small_button(m.strings.tr("Step 2", "Schritt 2"))
+                                    .small_button(m.strings.t("tr.step_2_e31ad1"))
                                     .clicked()
                             {
                                 quick_confirm_reply = Some(
@@ -181,7 +181,7 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
                                 );
                             }
                             if ui
-                                .small_button(m.strings.tr("✗ Reject", "✗ Ablehnen"))
+                                .small_button(m.strings.t("tr.reject_a1c943"))
                                 .clicked()
                             {
                                 quick_confirm_reject = true;
@@ -197,19 +197,11 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
     } else if quick_confirm_reject {
         m.chat_history.push(crate::model::ChatMessage {
             role: "System".into(),
-            text: m.strings.tr("Proposal rejected by user.", "Vorschlag vom Nutzer abgelehnt.").into(),
+            text: m.strings.t("tr.proposal_rejected_by_user_fb717a").into(),
         });
-        m.status_message = m.strings.tr("Proposal rejected.", "Vorschlag abgelehnt.").into();
+        m.status_message = m.strings.t("tr.proposal_rejected_f58121").into();
     }
 
-    let mut do_verify_cs = false;
-    let mut do_rollback_cs = false;
-    let mut do_keep_cs = false;
-    let mut do_explain_cs = false;
-    let mut do_fix_diag_cs = false;
-    let mut do_revert_unselected = false;
-    let mut cs_toggles: Vec<(usize, bool)> = Vec::new();
-    let ws_for_cs = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
     let has_tab = m.tabs.get(m.active_tab).is_some();
     let has_sel = !m.editor_selected_text.trim().is_empty();
     let chip_summary = {
@@ -233,154 +225,6 @@ pub(super) fn render_banners(ui: &mut egui::Ui, m: &mut CodeCraftModel, is_en: b
             m.editor_selected_text.clear();
         }
     });
-    if let Some(cs) = &m.last_agent_changeset {
-        let (files, added, removed) = cs.stats();
-        egui::Frame::none()
-            .fill(Color32::from_rgb(32, 44, 38))
-            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(100, 175, 110)))
-            .rounding(Rounding::same(4.0))
-            .inner_margin(Margin::same(6.0))
-            .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new(if is_en { format!("{} ({} file(s), +{} / -{})",
-                            cs.title, files, added, removed
-                        ) } else { format!("{} ({} Datei(en), +{} / -{})",
-                            cs.title, files, added, removed
-                        ) })
-                        .size(11.0)
-                        .color(Color32::WHITE),
-                    );
-                    if ui.small_button("Verify (Check)").clicked() {
-                        do_verify_cs = true;
-                    }
-                    if ui.small_button("Rollback").clicked() {
-                        do_rollback_cs = true;
-                    }
-                    if cs.changes.iter().any(|c| !c.selected && c.status == crate::diff::ChangeStatus::Applied)
-                        && ui.small_button(t("Revert unchecked", "Abgewählte zurück")).clicked()
-                    {
-                        do_revert_unselected = true;
-                    }
-                    if !m.build_diagnostics.items.is_empty()
-                        && ui
-                            .small_button(t("Send errors to agent", "Fehler an Agent"))
-                            .on_hover_text(t("Send current build diagnostics to the agent for a targeted fix", "Aktuelle Build-Fehler für einen gezielten Fix an den Agenten senden"))
-                            .clicked()
-                    {
-                        do_fix_diag_cs = true;
-                    }
-                    if ui
-                        .small_button(t("Why?", "Warum?"))
-                        .on_hover_text(t("Get a short explanation of why this change was made", "Kurz erklären lassen, warum diese Änderung gemacht wurde"))
-                        .clicked()
-                    {
-                        do_explain_cs = true;
-                    }
-                    if ui.small_button(t("Keep", "Behalten")).clicked() {
-                        do_keep_cs = true;
-                    }
-                });
-                if cs.changes.len() > 1 {
-                    ui.separator();
-                    for (idx, c) in cs.changes.iter().enumerate() {
-                        let mut checked = c.selected;
-                        let rel = c.path.strip_prefix(&ws_for_cs).unwrap_or(&c.path).display().to_string();
-                        let lbl = if c.status == crate::diff::ChangeStatus::Reverted {
-                            format!("{} ({})", rel, t("reverted", "zurück"))
-                        } else {
-                            format!("{} (+{}/-{})", rel, c.added_lines, c.removed_lines)
-                        };
-                        if ui.checkbox(&mut checked, RichText::new(lbl).size(10.5)).changed() {
-                            cs_toggles.push((idx, checked));
-                        }
-                    }
-                }
-            });
-        ui.add_space(4.0);
-    }
-    if !cs_toggles.is_empty() {
-        if let Some(cs) = &mut m.last_agent_changeset {
-            for (idx, checked) in cs_toggles {
-                if let Some(c) = cs.changes.get_mut(idx) {
-                    c.selected = checked;
-                }
-            }
-        }
-    }
-    if do_verify_cs {
-        m.show_bottom_panel = true;
-        m.bottom_tab = BottomTab::Problems;
-        controller::terminal_run_task(m);
-    } else if do_rollback_cs {
-        controller::rollback_last_agent_changeset(m);
-    } else if do_explain_cs {
-        if let Some(cs) = &m.last_agent_changeset {
-            let ws = m.workspace_root.clone().unwrap_or_else(|| std::path::PathBuf::from("."));
-            let files_list = cs.display_paths(&ws).join(", ");
-            let prompt = if is_en { format!("Briefly explain what was changed in ChangeSet '{}' (files: {}) and why this step makes sense.",
-                cs.title, files_list
-            ) } else { format!("Erkläre mir kurz und verständlich, was im ChangeSet '{}' (Dateien: {}) geändert wurde und warum dieser Schritt sinnvoll ist.",
-                cs.title, files_list
-            ) };
-            controller::send_agent_message(m, Some(prompt));
-        }
-    } else if do_fix_diag_cs {
-        let top_diags: Vec<String> = m
-            .build_diagnostics
-            .items
-            .iter()
-            .take(8)
-            .map(|d| format!("{}:{}: {}", d.file.display(), d.line, d.message))
-            .collect();
-        let learn_hint = if m.learning_mode {
-            if is_en {
-                " Also briefly explain the root cause before fixing."
-            } else {
-                " Erkläre außerdem kurz die Ursache, bevor du den Fix anwendest."
-            }
-        } else {
-            ""
-        };
-        let prompt = if is_en {
-            format!(
-                "Verify found build diagnostics after the last ChangeSet. Please fix them minimally:{}\n{}",
-                learn_hint,
-                top_diags.join("\n")
-            )
-        } else {
-            format!(
-                "Verify hat nach dem letzten ChangeSet Build-Fehler gefunden. Bitte behebe sie minimal:{}\n{}",
-                learn_hint,
-                top_diags.join("\n")
-            )
-        };
-        controller::send_agent_message(m, Some(prompt));
-    } else if do_revert_unselected {
-        let reverted = m.last_agent_changeset.as_mut().and_then(|cs| cs.rollback_unselected().ok());
-        if let Some(reverted_paths) = reverted {
-            let count = reverted_paths.len();
-            for (path, orig) in reverted_paths {
-                for tab in &mut m.tabs {
-                    if tab.path.as_deref() == Some(path.as_path()) {
-                        if let Some(old) = &orig {
-                            tab.content = old.clone();
-                            tab.sync_rope();
-                            tab.dirty = false;
-                        }
-                    }
-                }
-            }
-            if m.last_agent_changeset
-                .as_ref()
-                .is_some_and(|cs| !cs.changes.iter().any(|c| c.status == crate::diff::ChangeStatus::Applied))
-            {
-                m.last_agent_changeset = None;
-            }
-            controller::refresh_explorer(m);
-            m.status_message = if is_en { format!("Reverted {} unselected file(s).", count) } else { format!("{} abgewählte Datei(en) zurückgerollt.", count) };
-        }
-    } else if do_keep_cs {
-        m.last_agent_changeset = None;
-    }
+    crate::ui::workspace_qa_window::render_chat_banner(ui, m);
+    super::changeset::render_changeset(ui, m, is_en);
 }

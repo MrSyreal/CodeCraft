@@ -1,3 +1,6 @@
+mod code_assist;
+mod db_tools;
+mod ide_tools;
 mod actions;
 mod parse;
 
@@ -156,7 +159,7 @@ pub fn poll_agent(m: &mut CodeCraftModel, ctx: &egui::Context) {
 
                         let readonly = matches!(
                             action.tool.as_str(),
-                            "list_dir" | "read_file" | "search_workspace"
+                            "list_dir" | "read_file" | "search_workspace" | "arch_audit" | "git_inspect" | "db_schema_read"
                         ) || (action.tool == "fetch_docs" && m.web_docs_enabled);
                         let auto_ok = if !readonly && m.web_tainted_session {
                             false

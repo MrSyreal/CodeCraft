@@ -1,15 +1,13 @@
 {
   "extends": [],
   "keywords": [
-    "version",
-    "encoding",
-    "standalone",
-    "xmlns",
-    "xsi",
-    "schemaLocation",
-    "id",
-    "name",
-    "type"
+    "CDATA",
+    "DOCTYPE",
+    "FIXME",
+    "PUBLIC",
+    "SYSTEM",
+    "TODO",
+    "XXX"
   ],
   "types": [],
   "builtins": [],
@@ -33,6 +31,25 @@
       "label": "xml_tag",
       "insert": "<element attr=\"value\"></element>",
       "detail": "Snippet: Element mit Attribut"
+    },
+    {
+      "label": "xmldecl",
+      "insert": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+      "detail": "Snippet: XML-Deklaration"
+    },
+    {
+      "label": "cdata",
+      "insert": "<![CDATA[  ]]>",
+      "detail": "Snippet: CDATA-Abschnitt"
+    },
+    {
+      "label": "comment",
+      "insert": "<!-- Kommentar -->",
+      "detail": "Kommentar"
     }
+  ],
+  "sources": [
+    "vim:xml",
+    "pygments:xml"
   ]
 }

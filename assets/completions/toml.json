@@ -3,14 +3,12 @@
   "keywords": [
     "true",
     "false",
-    "name",
-    "version",
-    "edition",
-    "authors",
-    "license",
-    "repository",
-    "features",
-    "default"
+    "inf",
+    "nan",
+    "BUG",
+    "FIXME",
+    "TODO",
+    "XXX"
   ],
   "types": [],
   "builtins": [],
@@ -34,6 +32,25 @@
       "label": "cargo_workspace",
       "insert": "[workspace]\nmembers = [\"crates/*\"]\nresolver = \"2\"",
       "detail": "Snippet: Cargo Workspace"
+    },
+    {
+      "label": "table",
+      "insert": "[section]\nkey = \"value\"",
+      "detail": "Snippet: Tabelle"
+    },
+    {
+      "label": "array-table",
+      "insert": "[[items]]\nname = \"\"",
+      "detail": "Snippet: Array von Tabellen"
+    },
+    {
+      "label": "inline",
+      "insert": "key = { a = 1 }",
+      "detail": "Inline-Tabelle"
     }
+  ],
+  "sources": [
+    "vim:toml",
+    "pygments:toml"
   ]
 }

@@ -22,7 +22,7 @@ pub(super) fn render_ai_tab(
     m: &mut CodeCraftModel,
     state: &mut AiTabState<'_>,
 ) {
-    let is_en = m.strings.tr("en", "de") == "en";
+    let is_en = m.strings.t("tr.en_9cfefe") == "en";
     let t = |en: &'static str, de: &'static str| if is_en { en } else { de };
 
     egui::ScrollArea::vertical()
@@ -362,4 +362,6 @@ pub(super) fn render_ai_tab(
                 }
             });
         });
+    #[cfg(feature = "maintainer-qa")]
+    super::snippet_audit_ui::render_snippet_audit_section(ui, m);
 }

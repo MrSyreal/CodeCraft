@@ -1,0 +1,131 @@
+{
+  "extends": [],
+  "keywords": [],
+  "types": [],
+  "builtins": [
+    {
+      "label": "\\rtf1",
+      "insert": "\\rtf1",
+      "detail": "RTF-Steuerwort: \\rtf1"
+    },
+    {
+      "label": "\\ansi",
+      "insert": "\\ansi",
+      "detail": "RTF-Steuerwort: \\ansi"
+    },
+    {
+      "label": "\\par",
+      "insert": "\\par",
+      "detail": "RTF-Steuerwort: \\par"
+    },
+    {
+      "label": "\\b",
+      "insert": "\\b",
+      "detail": "RTF-Steuerwort: \\b"
+    },
+    {
+      "label": "\\b0",
+      "insert": "\\b0",
+      "detail": "RTF-Steuerwort: \\b0"
+    },
+    {
+      "label": "\\fs",
+      "insert": "\\fs",
+      "detail": "RTF-Steuerwort: \\fs"
+    },
+    {
+      "label": "\\pard",
+      "insert": "\\pard",
+      "detail": "RTF-Steuerwort: \\pard"
+    },
+    {
+      "label": "\\tab",
+      "insert": "\\tab",
+      "detail": "RTF-Steuerwort: \\tab"
+    },
+    {
+      "label": "\\line",
+      "insert": "\\line",
+      "detail": "RTF-Steuerwort: \\line"
+    },
+    {
+      "label": "\\emdash",
+      "insert": "\\emdash",
+      "detail": "RTF-Steuerwort: \\emdash"
+    },
+    {
+      "label": "\\endash",
+      "insert": "\\endash",
+      "detail": "RTF-Steuerwort: \\endash"
+    },
+    {
+      "label": "\\lquote",
+      "insert": "\\lquote",
+      "detail": "RTF-Steuerwort: \\lquote"
+    },
+    {
+      "label": "\\rquote",
+      "insert": "\\rquote",
+      "detail": "RTF-Steuerwort: \\rquote"
+    },
+    {
+      "label": "\\u",
+      "insert": "\\u",
+      "detail": "RTF-Steuerwort: \\u"
+    },
+    {
+      "label": "\\i",
+      "insert": "\\i",
+      "detail": "RTF-Steuerwort: \\i (Kursiv ein)"
+    },
+    {
+      "label": "\\i0",
+      "insert": "\\i0",
+      "detail": "RTF-Steuerwort: \\i0 (Kursiv aus)"
+    },
+    {
+      "label": "\\ul",
+      "insert": "\\ul",
+      "detail": "RTF-Steuerwort: \\ul (Unterstrichen ein)"
+    },
+    {
+      "label": "\\ulnone",
+      "insert": "\\ulnone",
+      "detail": "RTF-Steuerwort: \\ulnone (Unterstreichung aus)"
+    },
+    {
+      "label": "\\f",
+      "insert": "\\f",
+      "detail": "RTF-Steuerwort: \\f (Schriftart-Index)"
+    },
+    {
+      "label": "\\cf",
+      "insert": "\\cf",
+      "detail": "RTF-Steuerwort: \\cf (Textfarbe (Index))"
+    },
+    {
+      "label": "\\ansicpg1252",
+      "insert": "\\ansicpg1252",
+      "detail": "RTF-Steuerwort: \\ansicpg1252 (Zeichensatz-Code Seite 1252)"
+    },
+    {
+      "label": "\\fonttbl",
+      "insert": "\\fonttbl",
+      "detail": "RTF-Steuerwort: \\fonttbl (Schriftartentabelle)"
+    },
+    {
+      "label": "\\colortbl",
+      "insert": "\\colortbl",
+      "detail": "RTF-Steuerwort: \\colortbl (Farbtabelle)"
+    },
+    {
+      "label": "\\deff",
+      "insert": "\\deff",
+      "detail": "RTF-Steuerwort: \\deff (Standardschrift)"
+    }
+  ],
+  "snippets": [],
+  "sources": [
+    "vim:rtf"
+  ]
+}

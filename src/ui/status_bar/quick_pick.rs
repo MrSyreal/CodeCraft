@@ -18,36 +18,36 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
 
     let (title, hint) = match mode {
         StatusQuickPickMode::RemoteWindow => (
-            m.strings.tr("Open a Remote Window", "Remotefenster öffnen"),
-            m.strings.tr("Select an option to open a Remote Window", "Wählen Sie eine Option zum Öffnen eines Remotefensters aus."),
+            m.strings.t("tr.open_a_remote_window_b2b20b"),
+            m.strings.t("tr.select_an_option_to_open_a_remote_window_1b647a"),
         ),
         StatusQuickPickMode::Launchpad => (
             "CodeCraft Launchpad",
-            m.strings.tr("Select module or action...", "Modul oder Aktion auswählen..."),
+            m.strings.t("tr.select_module_or_action_4bece8"),
         ),
         StatusQuickPickMode::GoToLine => (
-            m.strings.tr("Go to Line/Column", "Gehe zu Zeile/Spalte"),
-            m.strings.tr("Type :line or :line:col and press Enter", "Zeile (:13) oder Zeile:Spalte (:13:25) eingeben und Enter drücken"),
+            m.strings.t("tr.go_to_line_column_96a208"),
+            m.strings.t("tr.type_line_or_line_col_and_press_enter_d56850"),
         ),
         StatusQuickPickMode::Indentation => (
-            m.strings.tr("Select Action (Indentation)", "Aktion auswählen (Einzug)"),
-            m.strings.tr("Filter indentation options...", "Einzugsoptionen filtern..."),
+            m.strings.t("tr.select_action_indentation_be2bc0"),
+            m.strings.t("tr.filter_indentation_options_1a53f0"),
         ),
         StatusQuickPickMode::Encoding => (
-            m.strings.tr("Select File Encoding", "Dateikodierung auswählen"),
-            m.strings.tr("Filter encoding...", "Kodierung filtern..."),
+            m.strings.t("tr.select_file_encoding_71dbc4"),
+            m.strings.t("tr.filter_encoding_46f145"),
         ),
         StatusQuickPickMode::EndOfLine => (
-            m.strings.tr("Select End of Line Sequence", "Zeilenendesequenz auswählen"),
-            m.strings.tr("LF or CRLF...", "LF oder CRLF..."),
+            m.strings.t("tr.select_end_of_line_sequence_32f08c"),
+            m.strings.t("tr.lf_or_crlf_c521cf"),
         ),
         StatusQuickPickMode::LanguageMode => (
-            m.strings.tr("Select Language Mode", "Sprachmodus auswählen"),
-            m.strings.tr("Type language (Python, C++, Rust, ...)...", "Sprache eingeben (Python, C++, Rust, ...)..."),
+            m.strings.t("tr.select_language_mode_28cdc6"),
+            m.strings.t("tr.type_language_python_c_rust_ef84fc"),
         ),
         StatusQuickPickMode::AiQuickMenu => (
             "CodeCraft AI",
-            m.strings.tr("Select AI action...", "KI-Aktion auswählen..."),
+            m.strings.t("tr.select_ai_action_7402fe"),
         ),
     };
 
@@ -100,18 +100,18 @@ pub(super) fn render_quick_pick_overlay(ctx: &egui::Context, m: &mut CodeCraftMo
             .map(|(name, ext)| ((*name).to_string(), (*name).to_string(), format!(".{}", ext)))
             .collect(),
         StatusQuickPickMode::AiQuickMenu => vec![
-            ("settings".into(), m.strings.tr("Open settings", "Einstellungen öffnen").into(), "".into()),
-            ("chat".into(), m.strings.tr("Open chat", "KI-Chat umschalten").into(), "Ctrl + L".into()),
+            ("settings".into(), m.strings.t("tr.open_settings_bae082").into(), "".into()),
+            ("chat".into(), m.strings.t("tr.open_chat_b0f905").into(), "Ctrl + L".into()),
             (
                 "autocomplete".into(),
                 if m.status_autocomplete {
-                    m.strings.tr("Disable autocomplete", "Autocomplete deaktivieren").into()
+                    m.strings.t("tr.disable_autocomplete_5eaee2").into()
                 } else {
-                    m.strings.tr("Enable autocomplete", "Autocomplete aktivieren").into()
+                    m.strings.t("tr.enable_autocomplete_e8145c").into()
                 },
                 "Ctrl + K, A".into(),
             ),
-            ("terminal".into(), m.strings.tr("Toggle Terminal", "Terminal umschalten").into(), "Ctrl + `".into()),
+            ("terminal".into(), m.strings.t("tr.toggle_terminal_737539").into(), "Ctrl + `".into()),
         ],
     };
 

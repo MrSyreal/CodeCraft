@@ -94,6 +94,7 @@ pub fn language_slug(lang: &str) -> &'static str {
         "reStructuredText" => "rst",
         "AsciiDoc" => "asciidoc",
         "Diff / Patch" => "diff",
+        "Plain Text" => "plaintext",
         _ => "plaintext",
     }
 }

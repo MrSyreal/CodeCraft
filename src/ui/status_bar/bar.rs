@@ -47,7 +47,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 if paint_remote_badge(
                     ui,
                     remote_active,
-                    m.strings.tr("Open a Remote Window", "Remotefenster öffnen"),
+                    m.strings.t("tr.open_a_remote_window_b2b20b"),
                 )
                 .clicked()
                 {
@@ -58,7 +58,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 if paint_launchpad_widget(
                     ui,
                     "Launchpad",
-                    m.strings.tr("CodeCraft Launchpad (GitLens, Modules, Agents)", "CodeCraft Launchpad (GitLens, Module, Agenten)"),
+                    m.strings.t("tr.codecraft_launchpad_gitlens_modules_agents_b7ae64"),
                 )
                 .clicked()
                 {
@@ -72,7 +72,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         &branch_txt,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Git Branch · Open Git Overview", "Git-Branch · Git-Übersicht öffnen"),
+                        m.strings.t("tr.git_branch_open_git_overview_fc57c5"),
                     )
                     .clicked()
                     {
@@ -86,7 +86,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     ui,
                     lsp_errs,
                     lsp_warns,
-                    m.strings.tr("Problems · Click to open Problems Panel", "Probleme · Klick öffnet Tab Probleme"),
+                    m.strings.t("tr.problems_click_to_open_problems_panel_34ab6c"),
                 )
                 .clicked()
                 {
@@ -150,7 +150,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         !m.notifications.is_empty(),
                         m.notifications_dnd,
-                        m.strings.tr("Notifications", "Benachrichtigungen"),
+                        m.strings.t("tr.notifications_a274f4"),
                     )
                     .clicked()
                     {
@@ -167,7 +167,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         &agent_label,
                         if m.status_autocomplete { crate::ui::theme::current(ui.ctx()).accent } else { crate::ui::theme::current(ui.ctx()).text_muted },
-                        m.strings.tr("CodeCraft AI Actions", "CodeCraft KI-Aktionen"),
+                        m.strings.t("tr.codecraft_ai_actions_186834"),
                     )
                     .clicked()
                     {
@@ -183,7 +183,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         &format!(">_ {}", term_title),
                         if term_running { GREEN_OK } else { crate::ui::theme::current(ui.ctx()).text_muted },
-                        m.strings.tr("Toggle Integrated Terminal", "Integriertes Terminal umschalten"),
+                        m.strings.t("tr.toggle_integrated_terminal_43ed08"),
                     )
                     .clicked()
                     {
@@ -201,7 +201,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         &lang,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Select Language Mode", "Sprachmodus auswählen"),
+                        m.strings.t("tr.select_language_mode_28cdc6"),
                     )
                     .clicked()
                     {
@@ -213,7 +213,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         "{ }",
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Language Server Status", "Sprachserver-Status"),
+                        m.strings.t("tr.language_server_status_123607"),
                     );
                     if ls_resp.clicked() {
                         ui.memory_mut(|mem| mem.toggle_popup(ls_id));
@@ -270,7 +270,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         eol_txt,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Select End of Line Sequence", "Zeilenendesequenz auswählen"),
+                        m.strings.t("tr.select_end_of_line_sequence_32f08c"),
                     )
                     .clicked()
                     {
@@ -283,7 +283,7 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                         ui,
                         &enc,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Select Encoding", "Kodierung auswählen"),
+                        m.strings.t("tr.select_encoding_3854c3"),
                     )
                     .clicked()
                     {
@@ -292,15 +292,15 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
 
                     // 7. Einzug (Leerzeichen: 4 / Tabgröße: 4 -> Quick-Pick oben)
                     let indent_txt = if m.status_use_tabs {
-                        format!("{}: {}", m.strings.tr("Tab Size", "Tabgröße"), m.status_indent_spaces)
+                        format!("{}: {}", m.strings.t("tr.tab_size_db95b1"), m.status_indent_spaces)
                     } else {
-                        format!("{}: {}", m.strings.tr("Spaces", "Leerzeichen"), m.status_indent_spaces)
+                        format!("{}: {}", m.strings.t("tr.spaces_2e2aa7"), m.status_indent_spaces)
                     };
                     if status_item(
                         ui,
                         &indent_txt,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Select Indentation", "Einzug auswählen"),
+                        m.strings.t("tr.select_indentation_9d17cd"),
                     )
                     .clicked()
                     {
@@ -317,16 +317,16 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     };
                     let pos_txt = format!(
                         "{} {}, {} {}",
-                        m.strings.tr("Ln", "Zeile"),
+                        m.strings.t("tr.ln_9acdbc"),
                         ln,
-                        m.strings.tr("Col", "Spalte"),
+                        m.strings.t("tr.col_5849bf"),
                         col
                     );
                     if status_item(
                         ui,
                         &pos_txt,
                         crate::ui::theme::current(ui.ctx()).text_bright,
-                        m.strings.tr("Go to Line/Column", "Gehe zu Zeile/Spalte"),
+                        m.strings.t("tr.go_to_line_column_96a208"),
                     )
                     .clicked()
                     {
@@ -337,10 +337,28 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                     let zoom_id = ui.make_persistent_id("status_zoom_popup");
                     let zoom_tip = format!("Zoom: {}%", (100 + m.ui_zoom_level * 10).clamp(60, 200));
                     let sbx = crate::sandbox::active_backend();
+                    let has_ws = m.workspace_root.is_some();
                     let trusted = m.workspace_root.as_deref().map(crate::sandbox::trust::is_workspace_trusted).unwrap_or(false);
-                    let sbx_lbl = format!("{} {} {}", if sbx == crate::sandbox::SandboxBackend::Bubblewrap { "🛡" } else { "⚠" }, sbx.label(), if trusted { "✓" } else { "🔒" });
-                    let sbx_tip = m.strings.tf(if trusted { "sandbox.status.trusted_tip" } else { "sandbox.status.restricted_tip" }, &[("backend", sbx.label())]);
-                    let sbx_col = if trusted { egui::Color32::from_rgb(130, 210, 150) } else { egui::Color32::from_rgb(235, 190, 100) };
+                    let state_txt = if !has_ws {
+                        m.strings.t("tr.no_folder_f2a687")
+                    } else if trusted {
+                        m.strings.t("tr.trusted_c0405d")
+                    } else {
+                        m.strings.t("tr.restricted_ecdee5")
+                    };
+                    let sbx_lbl = format!("Sandbox: {} ({})", sbx.label(), state_txt);
+                    let sbx_tip = if !has_ws {
+                        m.strings.t("tr.open_a_workspace_folder_first_to_toggle_workspace__3ded7f").to_string()
+                    } else {
+                        m.strings.tf(if trusted { "sandbox.status.trusted_tip" } else { "sandbox.status.restricted_tip" }, &[("backend", sbx.label())])
+                    };
+                    let sbx_col = if trusted {
+                        egui::Color32::from_rgb(130, 210, 150)
+                    } else if has_ws {
+                        egui::Color32::from_rgb(235, 190, 100)
+                    } else {
+                        crate::ui::theme::current(ui.ctx()).text_muted
+                    };
                     if ui.add(egui::Button::new(RichText::new(sbx_lbl).size(11.0).color(sbx_col)).frame(false)).on_hover_text(sbx_tip).clicked() {
                         if let Some(ws) = m.workspace_root.clone() {
                             let ws_s = ws.display().to_string();
@@ -350,6 +368,8 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                 crate::sandbox::trust::trust_workspace(&ws).map(|_| m.strings.tf("sandbox.trust.granted", &[("path", &ws_s)]))
                             };
                             if let Ok(msg) = r { m.status_message = msg; }
+                        } else {
+                            m.status_message = m.strings.t("tr.no_workspace_open_open_a_folder_first_to_set_trust_270703").to_string();
                         }
                     }
                     let zoom_resp = paint_zoom_badge(ui, m.ui_zoom_level, &zoom_tip);
@@ -372,10 +392,10 @@ pub fn render(ctx: &egui::Context, m: &mut CodeCraftModel) {
                                     m.ui_zoom_level = (m.ui_zoom_level + 1).clamp(-4, 10);
                                 }
                                 ui.add_space(6.0);
-                                if ui.button(m.strings.tr("Reset", "Zurücksetzen")).clicked() {
+                                if ui.button(m.strings.t("tr.reset_526d68")).clicked() {
                                     m.ui_zoom_level = 0;
                                 }
-                                if ui.button("⚙").on_hover_text(m.strings.tr("Zoom Settings", "Zoom-Einstellungen")).clicked() {
+                                if ui.button("⚙").on_hover_text(m.strings.t("tr.zoom_settings_5a75cd")).clicked() {
                                     m.show_settings = true;
                                     m.settings_search = "zoom".to_string();
                                     ui.memory_mut(|mem| mem.close_popup());

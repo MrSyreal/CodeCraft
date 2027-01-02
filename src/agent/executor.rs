@@ -21,7 +21,18 @@ pub fn execute_tool(workspace: &Path, call: &ToolCall) -> Result<String, String>
 }
 
 pub fn execute_tool_with_options(workspace: &Path, call: &ToolCall, shell_safety_filter: bool) -> Result<String, String> {
+    let perm = if shell_safety_filter {
+        crate::events::agent_caps::AgentPermission::ExecWithConfirm
+    } else {
+        crate::events::agent_caps::AgentPermission::DestructiveConfirm
+    };
+    crate::events::agent_caps::check_tool_call_policy(&call.tool, perm, true)?;
     match call.tool.as_str() {
+        "workspace_qa" => {
+            let opts = crate::diagnostics::workspace_qa::WorkspaceQaOptions::from_live_settings();
+            let rep = crate::diagnostics::workspace_qa::run_workspace_qa(workspace, &opts);
+            Ok(crate::diagnostics::workspace_qa::format_markdown_report(&rep))
+        }
         "list_dir" => {
             let rel = call.args["path"].as_str().unwrap_or(".");
             let target = resolve_workspace_path(workspace, rel)?;

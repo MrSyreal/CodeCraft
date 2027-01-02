@@ -1,23 +1,19 @@
 {
   "extends": [],
   "keywords": [
-    "datasource",
-    "generator",
     "model",
     "enum",
+    "datasource",
+    "generator",
     "type",
+    "view",
     "provider",
     "url",
-    "env",
-    "@id",
-    "@unique",
-    "@default",
-    "@relation",
-    "@map",
-    "@updatedAt",
-    "@@index",
-    "@@unique",
-    "@@map"
+    "output",
+    "previewFeatures",
+    "true",
+    "false",
+    "null"
   ],
   "types": [
     "String",
@@ -28,7 +24,8 @@
     "Boolean",
     "DateTime",
     "Json",
-    "Bytes"
+    "Bytes",
+    "Unsupported"
   ],
   "builtins": [
     {
@@ -45,7 +42,26 @@
       "label": "@default(now())",
       "insert": "@default(now())",
       "detail": "Aktueller Zeitstempel"
-    }
+    },
+    "@id",
+    "@unique",
+    "@default",
+    "@relation",
+    "@map",
+    "@@map",
+    "@@id",
+    "@@unique",
+    "@@index",
+    "@updatedAt",
+    "@ignore",
+    "@@ignore",
+    "@db.VarChar",
+    "@db.Text",
+    "autoincrement()",
+    "uuid()",
+    "cuid()",
+    "now()",
+    "env(\"DATABASE_URL\")"
   ],
   "snippets": [
     {
@@ -53,5 +69,6 @@
       "insert": "model User {\n  id        Int      @id @default(autoincrement())\n  email     String   @unique\n  createdAt DateTime @default(now())\n}",
       "detail": "Snippet: Prisma Model"
     }
-  ]
+  ],
+  "sources": []
 }

@@ -1,3 +1,4 @@
+pub mod workspace_qa;
 mod parser;
 mod profiles;
 

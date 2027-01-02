@@ -1,0 +1,5 @@
+# CodeCraft Qualitätsgrenzen
+# Funktionen: max. 100 Zeilen, kognitive Komplexität 25 (Clippy-Standard).
+# Dateien: nur Richtwert 600 Zeilen (Warnung im Self-Test), kein Blocker.
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25

@@ -45,10 +45,7 @@ pub fn edit_cut(m: &mut CodeCraftModel, ctx: &egui::Context) {
 pub fn edit_paste(m: &mut CodeCraftModel, ctx: &egui::Context) {
     let Some((t_idx, id)) = active_editor_id(m) else { return };
     let Some(clip) = read_system_clipboard() else {
-        m.status_message = m.strings.tr(
-            "Clipboard tool not available (use Ctrl+V).",
-            "Zwischenablage nicht lesbar (bitte STRG+V nutzen).",
-        ).to_string();
+        m.status_message = m.strings.t("tr.clipboard_tool_not_available_use_ctrl_v_2f0dcd").to_string();
         return;
     };
     let old = m.tabs[t_idx].content.clone();

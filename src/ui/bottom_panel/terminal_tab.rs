@@ -132,7 +132,7 @@ pub(super) fn render_terminal_tab(ui: &mut egui::Ui, ctx: &egui::Context, m: &mu
                                     } else {
                                         m.status_message = format!(
                                             "{} {}",
-                                            m.strings.tr("File not found:", "Datei nicht gefunden:"),
+                                            m.strings.t("tr.file_not_found_919d95"),
                                             path
                                         );
                                     }

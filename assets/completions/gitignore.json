@@ -1,22 +1,20 @@
 {
   "extends": [],
   "keywords": [
-    "target/",
-    "node_modules/",
-    "dist/",
-    "build/",
-    ".env",
-    ".env.local",
-    "__pycache__/",
-    "*.pyc",
-    ".venv/",
-    ".DS_Store",
-    "*.log",
-    "*.tmp",
-    ".idea/",
-    ".vscode/"
+    "FIXME",
+    "TODO",
+    "XXX"
   ],
   "types": [],
   "builtins": [],
-  "snippets": []
+  "snippets": [
+    {
+      "label": "comment",
+      "insert": "# Kommentar",
+      "detail": "Kommentar"
+    }
+  ],
+  "sources": [
+    "vim:gitignore"
+  ]
 }

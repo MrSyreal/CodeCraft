@@ -9,7 +9,7 @@ pub(super) fn render(
 ) {
     let theme = crate::ui::theme::current(ui.ctx());
 ui.label(
-    RichText::new(m.strings.tr("Click a provider to add it to your list:", "Klicke auf einen Anbieter, um ihn zu deiner Liste hinzuzufügen:"))
+    RichText::new(m.strings.t("tr.click_a_provider_to_add_it_to_your_list_1e1988"))
         .size(11.5)
         .color(theme.text_bright),
 );
@@ -33,7 +33,7 @@ for preset in crate::llm::preset_profiles() {
                     if ui
                         .add(
                             egui::Button::new(
-                                RichText::new(m.strings.tr("+ Add", "+ Hinzufügen"))
+                                RichText::new(m.strings.t("tr.add_111e7b"))
                                     .color(crate::ui::theme::contrast_on(theme.accent)),
                             )
                             .fill(theme.accent),
@@ -43,7 +43,7 @@ for preset in crate::llm::preset_profiles() {
                         m.llm_profiles.push(preset);
                         m.selected_api_idx = m.llm_profiles.len() - 1;
                         m.api_dialog_tab = 0;
-                        m.api_test_status = m.strings.tr("Preset added — enter API key & Save.", "Preset hinzugefügt — API-Key eintragen & Speichern.").into();
+                        m.api_test_status = m.strings.t("tr.preset_added_enter_api_key_save_fb397e").into();
                     }
                 });
             });
@@ -53,7 +53,7 @@ for preset in crate::llm::preset_profiles() {
 ui.add_space(4.0);
 if ui.button(m.strings.add_openai_profile()).clicked() {
     m.llm_profiles.push(crate::llm::LlmProviderProfile {
-        name: m.strings.tr("New Provider", "Neuer Provider").into(),
+        name: m.strings.t("tr.new_provider_41259f").into(),
         kind: crate::llm::LlmProviderKind::OpenAiCompat,
         base_url: "http://127.0.0.1:1234/v1".into(),
         model: "local-model".into(),

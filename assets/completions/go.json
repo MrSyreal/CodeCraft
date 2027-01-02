@@ -29,7 +29,52 @@
     "true",
     "false",
     "nil",
-    "iota"
+    "iota",
+    "BUG",
+    "FIXME",
+    "NOTE",
+    "TODO",
+    "XXX",
+    "any",
+    "append",
+    "bool",
+    "byte",
+    "cap",
+    "clear",
+    "close",
+    "comparable",
+    "complex",
+    "complex128",
+    "complex64",
+    "copy",
+    "delete",
+    "error",
+    "float32",
+    "float64",
+    "imag",
+    "int",
+    "int16",
+    "int32",
+    "int64",
+    "int8",
+    "len",
+    "make",
+    "max",
+    "min",
+    "new",
+    "panic",
+    "print",
+    "println",
+    "real",
+    "recover",
+    "rune",
+    "string",
+    "uint",
+    "uint16",
+    "uint32",
+    "uint64",
+    "uint8",
+    "uintptr"
   ],
   "types": [
     "string",
@@ -94,6 +139,66 @@
       "label": "close",
       "insert": "close(ch)",
       "detail": "Channel schließen"
+    },
+    {
+      "label": "container.NewVBox",
+      "insert": "container.NewVBox(objects...)",
+      "detail": "Fyne: vertikaler Container"
+    },
+    {
+      "label": "container.NewHBox",
+      "insert": "container.NewHBox(objects...)",
+      "detail": "Fyne: horizontaler Container"
+    },
+    {
+      "label": "widget.NewLabel",
+      "insert": "widget.NewLabel(text)",
+      "detail": "Fyne: Textanzeige"
+    },
+    {
+      "label": "widget.NewButton",
+      "insert": "widget.NewButton(text, func() {})",
+      "detail": "Fyne: Schaltfläche"
+    },
+    {
+      "label": "widget.NewEntry",
+      "insert": "widget.NewEntry()",
+      "detail": "Fyne: Eingabefeld"
+    },
+    {
+      "label": "widget.NewCheck",
+      "insert": "widget.NewCheck(text, func(bool) {})",
+      "detail": "Fyne: Kontrollkästchen"
+    },
+    {
+      "label": "widget.NewSlider",
+      "insert": "widget.NewSlider(min, max)",
+      "detail": "Fyne: Schieberegler"
+    },
+    {
+      "label": "widget.NewSeparator",
+      "insert": "widget.NewSeparator()",
+      "detail": "Fyne: Trennlinie"
+    },
+    {
+      "label": "canvas.NewImageFromFile",
+      "insert": "canvas.NewImageFromFile(path)",
+      "detail": "Fyne: Bild aus Datei"
+    },
+    {
+      "label": "fyne.CanvasObject",
+      "insert": "fyne.CanvasObject",
+      "detail": "Fyne: Basistyp für Oberflächenelemente"
+    },
+    {
+      "label": "lipgloss.JoinVertical",
+      "insert": "lipgloss.JoinVertical",
+      "detail": "Bubbletea/lipgloss: lipgloss.JoinVertical"
+    },
+    {
+      "label": "lipgloss.Left",
+      "insert": "lipgloss.Left",
+      "detail": "Bubbletea/lipgloss: lipgloss.Left"
     }
   ],
   "snippets": [
@@ -107,5 +212,9 @@
       "insert": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello\")\n}",
       "detail": "Snippet: Go main"
     }
+  ],
+  "sources": [
+    "vim:go",
+    "pygments:go"
   ]
 }

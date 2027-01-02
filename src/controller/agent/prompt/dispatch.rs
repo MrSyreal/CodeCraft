@@ -99,6 +99,7 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
     let cfg = m.agents_config.for_role(&m.active_role).clone();
     let discovery_urls = m.agents_config.discovery_urls.clone();
     let active_profile = m.llm_profiles.get(m.active_llm_profile).cloned();
+    let all_profiles = m.llm_profiles.clone();
     let learning_addon = if m.learning_mode {
         "\n\n[LERN-MODUS AKTIV]\nErkläre Fehlerursachen und Zusammenhänge klar und verständlich. Gib bei Verständnisfragen zuerst einen kurzen Denkanstoß (Socratic Hint) statt nur fertigen Code auszugeben, und begründe jede Code-Änderung in 1-2 Sätzen ('Warum dieser Schritt?')."
     } else {
@@ -217,50 +218,31 @@ pub fn send_agent_message(m: &mut CodeCraftModel, extra_user_text: Option<String
             return;
         };
 
+        if !is_tool_result && matches!(crate::ui::settings::live::multi_ai_preset().as_str(), "discourse" | "workshop") {
+            use crate::controller::agent::multi_chat::{run_discourse, DiscourseRequest};
+            run_discourse(DiscourseRequest {
+                base_profile: &base_profile, cfg: &cfg, discovery_urls: &discovery_urls, available_models: &available_models,
+                roles: &roles_snapshot, user_prompt: &user_prompt_snapshot, llm_messages: &llm_messages, budget_tpl: &budget_tpl, tx: &tx,
+            });
+            return;
+        }
+
         if !pipeline_mode {
-            let (mut profile, reason) = resolve_profile_for_roles(
-                &base_profile,
-                &cfg,
-                &discovery_urls,
-                &available_models,
-                &roles_snapshot,
-                &user_prompt_snapshot,
-            );
-            if let Some(r) = &reason {
-                let _ = tx.send(crate::model::AgentEvent::Status(format!(
-                    "✦ Auto → {} ({})",
-                    profile.model, r
-                )));
-            }
-            super::chips::apply_model_fallback(&mut profile, &available_models, &tx);
-            let caps = crate::llm::capabilities::classify_profile(&profile);
-            if let Some(msg) = crate::llm::capabilities::apply_budget_with_notice(&mut llm_messages, &caps, &budget_tpl) {
-                let _ = tx.send(crate::model::AgentEvent::Status(msg));
-            }
-            let model_used = profile.model.clone();
-            let role_label = crate::agent::combined_label(&roles_snapshot);
-            let tx_stream = tx.clone();
-            let rl_stream = role_label.clone();
-            let mu_stream = model_used.clone();
-            match crate::llm::send_chat_request_streaming(&profile, &llm_messages, |chunk| {
-                let _ = tx_stream.send(crate::model::AgentEvent::TokenDelta {
-                    role_label: rl_stream.clone(),
-                    model_used: mu_stream.clone(),
-                    chunk: chunk.to_string(),
-                });
-            }) {
-                Ok(raw) => {
-                    let _ = tx.send(crate::model::AgentEvent::StageReply {
-                        role_label,
-                        model_used,
-                        text: raw,
-                        is_final: true,
-                    });
-                }
-                Err(e) => {
-                    let _ = tx.send(crate::model::AgentEvent::Error(e));
-                }
-            }
+            use crate::controller::agent::model_advisor::{
+                dispatch_single_with_failover, FailoverRequest,
+            };
+            dispatch_single_with_failover(FailoverRequest {
+                base_profile: &base_profile,
+                all_profiles: &all_profiles,
+                cfg: &cfg,
+                discovery_urls: &discovery_urls,
+                available_models: &available_models,
+                roles: &roles_snapshot,
+                user_prompt: &user_prompt_snapshot,
+                llm_messages: &llm_messages,
+                budget_tpl: &budget_tpl,
+                tx: &tx,
+            });
             return;
         }
 

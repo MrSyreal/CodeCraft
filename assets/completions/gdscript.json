@@ -25,9 +25,6 @@
     "enum",
     "var",
     "breakpoint",
-    "preload",
-    "await",
-    "yield",
     "assert",
     "void",
     "true",
@@ -36,9 +33,30 @@
     "and",
     "or",
     "not",
-    "@export",
-    "@onready",
-    "@tool"
+    "BUG",
+    "FIXME",
+    "HACK",
+    "NOTE",
+    "String",
+    "TODO",
+    "XXX",
+    "bool",
+    "export",
+    "float",
+    "gdscriptSetGetSeparator",
+    "int",
+    "master",
+    "mastersync",
+    "onready",
+    "owner",
+    "parent",
+    "puppet",
+    "puppetsync",
+    "remote",
+    "remotesync",
+    "setget",
+    "sync",
+    "tool"
   ],
   "types": [
     "int",
@@ -107,5 +125,9 @@
       "insert": "func _physics_process(delta: float) -> void:\n\tpass",
       "detail": "Snippet: _physics_process(delta)"
     }
+  ],
+  "sources": [
+    "vim:gdscript",
+    "pygments:gdscript"
   ]
 }

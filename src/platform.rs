@@ -65,9 +65,32 @@ pub fn open_external<S: AsRef<OsStr>>(target: S) -> std::io::Result<Child> {
     }
     #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     {
-        Command::new("xdg-open").arg(target).spawn()
+        let tgt = target.as_ref();
+        let mut last_err = None;
+        for (bin, prefix) in [
+            ("xdg-open", None),
+            ("gio", Some("open")),
+            ("sensible-browser", None),
+        ] {
+            let mut cmd = Command::new(bin);
+            if let Some(arg0) = prefix {
+                cmd.arg(arg0);
+            }
+            match cmd
+                .arg(tgt)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+            {
+                Ok(child) => return Ok(child),
+                Err(e) => last_err = Some(e),
+            }
+        }
+        Err(last_err.unwrap_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "No URL opener found")))
     }
 }
+
 
 /// Öffnet einen Ordner im System-Dateimanager.
 pub fn reveal_in_file_manager(path: &Path) -> std::io::Result<Child> {

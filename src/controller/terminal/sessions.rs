@@ -21,7 +21,7 @@ pub fn terminal_new(m: &mut CodeCraftModel) {
     let idx = m.add_terminal_session();
     m.status_message = format!(
         "{} {}",
-        m.strings.tr("New terminal:", "Neues Terminal:"),
+        m.strings.t("tr.new_terminal_a0cd64"),
         m.terminals[idx].title
     );
 }
@@ -31,9 +31,9 @@ pub fn terminal_split(m: &mut CodeCraftModel) {
     m.bottom_tab = crate::model::BottomTab::Terminal;
     m.split_active_terminal();
     m.status_message = if m.split_terminal.is_some() {
-        m.strings.tr("Terminal split enabled.", "Terminal geteilt.").to_string()
+        m.strings.t("tr.terminal_split_enabled_426860").to_string()
     } else {
-        m.strings.tr("Terminal split closed.", "Terminal-Teilung beendet.").to_string()
+        m.strings.t("tr.terminal_split_closed_76d714").to_string()
     };
 }
 

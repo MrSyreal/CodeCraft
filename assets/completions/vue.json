@@ -4,19 +4,7 @@
     "html",
     "css"
   ],
-  "keywords": [
-    "v-if",
-    "v-else-if",
-    "v-else",
-    "v-for",
-    "v-model",
-    "v-show",
-    "v-bind",
-    "v-on",
-    "v-slot",
-    "scoped",
-    "setup"
-  ],
+  "keywords": [],
   "types": [],
   "builtins": [
     {
@@ -61,5 +49,8 @@
       "insert": "<script setup lang=\"ts\">\n\n</script>\n\n<template>\n  <div></div>\n</template>\n\n<style scoped>\n\n</style>",
       "detail": "Snippet: Vue 3 SFC"
     }
+  ],
+  "sources": [
+    "pygments:vue"
   ]
 }

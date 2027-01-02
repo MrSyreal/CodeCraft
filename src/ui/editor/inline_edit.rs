@@ -187,7 +187,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
     let mut do_apply = false;
     let mut do_close = false;
 
-    egui::Window::new(m.strings.tr("Inline Edit (Ctrl+K)", "Inline-Edit (Strg+K)"))
+    egui::Window::new(m.strings.t("tr.inline_edit_ctrl_k_6f4fb8"))
         .collapsible(false)
         .default_width(520.0)
         .anchor(egui::Align2::CENTER_TOP, [0.0, 88.0])
@@ -219,10 +219,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
             let resp = ui.add_sized(
                 [ui.available_width(), 24.0],
                 egui::TextEdit::singleline(&mut m.inline_edit.instruction)
-                    .hint_text(m.strings.tr(
-                        "Describe the change (e.g. add error handling)…",
-                        m.strings.t("editor.inline_edit.prompt_hint"),
-                    )),
+                    .hint_text(m.strings.t("editor.inline_edit.prompt_hint")),
             );
             if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !m.inline_edit.busy {
                 do_submit = true;
@@ -236,7 +233,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                 if ui
                     .add_enabled(
                         !m.inline_edit.busy && !m.inline_edit.instruction.trim().is_empty(),
-                        egui::Button::new(m.strings.tr("✦ Generate", "✦ Generieren")),
+                        egui::Button::new(m.strings.t("tr.generate_f2e335")),
                     )
                     .clicked()
                 {
@@ -246,7 +243,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                     ui.spinner();
                     ui.label(RichText::new("Generiere…").size(11.5));
                 }
-                if ui.button(m.strings.tr("Cancel", "Abbrechen")).clicked() {
+                if ui.button(m.strings.t("tr.cancel_ea4788")).clicked() {
                     do_close = true;
                 }
             });
@@ -260,7 +257,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                 ui.add_space(6.0);
                 ui.separator();
                 ui.label(
-                    RichText::new(m.strings.tr("Proposed replacement:", "Vorgeschlagene Änderung:"))
+                    RichText::new(m.strings.t("tr.proposed_replacement_756bf1"))
                         .size(11.0)
                         .strong()
                         .color(Color32::from_rgb(130, 210, 145)),
@@ -278,7 +275,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                     if ui
                         .add(
                             egui::Button::new(
-                                RichText::new(m.strings.tr("✓ Apply (Undo via Ctrl+Z)", "✓ Übernehmen (Undo per Strg+Z)"))
+                                RichText::new(m.strings.t("tr.apply_undo_via_ctrl_z_d32897"))
                                     .color(Color32::WHITE),
                             )
                             .fill(Color32::from_rgb(46, 125, 92)),
@@ -287,7 +284,7 @@ pub(super) fn render_inline_edit_overlay(ctx: &egui::Context, m: &mut CodeCraftM
                     {
                         do_apply = true;
                     }
-                    if ui.button(m.strings.tr("Discard", "Verwerfen")).clicked() {
+                    if ui.button(m.strings.t("tr.discard_d94b42")).clicked() {
                         do_close = true;
                     }
                 });

@@ -126,7 +126,7 @@ Terminal=false
 Type=Application
 Categories=Development;IDE;
 EOF
-    dpkg-deb --build "$PKG_DIR" "${OUT_DIR}/codecraft_${CARGO_VER}_amd64.deb"
+    dpkg-deb --root-owner-group --build "$PKG_DIR" "${OUT_DIR}/codecraft_${CARGO_VER}_amd64.deb"
 else
     echo "  HINWEIS: dpkg-deb nicht gefunden, .deb wird übersprungen."
 fi
@@ -153,6 +153,6 @@ if [ "$SIGN" = "1" ] || [ -n "${CODECRAFT_SIGN_CMD:-}" ]; then
 fi
 
 echo "FERTIG: Artefakte liegen in ${OUT_DIR}"
-echo "Nächste Schritte (nach Merge in main):"
-echo "  git tag -f -a ${EXPECTED_TAG} -m "Release ${EXPECTED_TAG}""
-echo "  git push private main && git push -f private ${EXPECTED_TAG}"
+echo "Nächste Schritte (falls Tag noch nicht gepusht):"
+echo "  git tag -a ${EXPECTED_TAG} -m \"Release ${EXPECTED_TAG}\""
+echo "  git push origin main && git push origin ${EXPECTED_TAG}"

@@ -95,7 +95,7 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
             "{} ({} {}, {} Edits)",
             title,
             file_count,
-            m.strings.tr("files", "Dateien"),
+            m.strings.t("tr.files_45b963"),
             edit_count
         ))
         .collapsible(false)
@@ -139,10 +139,10 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
             });
             ui.separator();
             ui.horizontal(|ui| {
-                if ui.button(m.strings.tr("Apply All", "Alle anwenden")).clicked() {
+                if ui.button(m.strings.t("tr.apply_all_bd416a")).clicked() {
                     do_apply = true;
                 }
-                if ui.button(m.strings.tr("Cancel", "Abbrechen")).clicked() {
+                if ui.button(m.strings.t("tr.cancel_ea4788")).clicked() {
                     do_cancel = true;
                 }
             });
@@ -154,7 +154,7 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
             }
         } else if do_cancel || !open {
             m.pending_lsp_workspace_edit = None;
-            m.status_message = m.strings.tr("LSP edit cancelled.", "LSP-Änderung abgebrochen.").to_string();
+            m.status_message = m.strings.t("tr.lsp_edit_cancelled_005f03").to_string();
         }
     }
 
@@ -163,14 +163,14 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
         let mut open = true;
         let mut submit = false;
         let mut cancel = false;
-        egui::Window::new(m.strings.tr("Rename Symbol (F2)", "Symbol umbenennen (F2)"))
+        egui::Window::new(m.strings.t("tr.rename_symbol_f2_72bc89"))
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_TOP, [0.0, 90.0])
             .open(&mut open)
             .show(ctx, |ui| {
                 ui.label(
-                    RichText::new(m.strings.tr("New symbol name:", "Neuer Symbolname:"))
+                    RichText::new(m.strings.t("tr.new_symbol_name_43143a"))
                         .size(11.5),
                 );
                 let resp = ui.text_edit_singleline(&mut m.lsp_rename_input);
@@ -182,10 +182,10 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
                 }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    if ui.button(m.strings.tr("Rename", "Umbenennen")).clicked() {
+                    if ui.button(m.strings.t("tr.rename_904a83")).clicked() {
                         submit = true;
                     }
-                    if ui.button(m.strings.tr("Cancel", "Abbrechen")).clicked() {
+                    if ui.button(m.strings.t("tr.cancel_ea4788")).clicked() {
                         cancel = true;
                     }
                 });
@@ -226,7 +226,7 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
         let ws = m.workspace_root.clone();
         egui::Window::new(format!(
             "{} ({})",
-            m.strings.tr("References", "Referenzen"),
+            m.strings.t("tr.references_d95867"),
             m.lsp_references.len()
         ))
         .collapsible(false)
@@ -235,7 +235,7 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
         .open(&mut open)
         .show(ctx, |ui| {
             if m.lsp_references.is_empty() {
-                ui.label(m.strings.tr("No references found.", "Keine Referenzen gefunden."));
+                ui.label(m.strings.t("tr.no_references_found_06a81b"));
             } else {
                 egui::ScrollArea::vertical().max_height(210.0).show(ui, |ui| {
                     for (path, ln, col) in &m.lsp_references {
@@ -264,14 +264,14 @@ pub(super) fn render_lsp_overlays(ctx: &egui::Context, m: &mut CodeCraftModel) {
     if m.show_lsp_code_actions {
         let mut open = true;
         let mut chosen: Option<usize> = None;
-        egui::Window::new(m.strings.tr("Quick Fixes (Ctrl+.)", "Quick Fixes (Strg+.)"))
+        egui::Window::new(m.strings.t("tr.quick_fixes_ctrl_1c1471"))
             .collapsible(false)
             .default_size([420.0, 200.0])
             .anchor(egui::Align2::CENTER_TOP, [0.0, 100.0])
             .open(&mut open)
             .show(ctx, |ui| {
                 if m.lsp_code_actions.is_empty() {
-                    ui.label(m.strings.tr("No quick fixes available.", "Keine Quick Fixes verfügbar."));
+                    ui.label(m.strings.t("tr.no_quick_fixes_available_713274"));
                 } else {
                     egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
                         for (idx, act) in m.lsp_code_actions.iter().enumerate() {
