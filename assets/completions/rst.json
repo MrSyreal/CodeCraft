@@ -23,6 +23,16 @@
       "label": "toctree",
       "insert": ".. toctree::\n   :maxdepth: 2\n\n   ",
       "detail": "Inhaltsverzeichnis"
+    },
+    {
+      "label": "code_block",
+      "insert": ".. code-block:: rust\n\n   fn main() {}",
+      "detail": "Snippet: Code-Block"
+    },
+    {
+      "label": "note_admonition",
+      "insert": ".. note::\n\n   Hinweis-Text.",
+      "detail": "Snippet: Hinweis-Box"
     }
   ],
   "sources": [

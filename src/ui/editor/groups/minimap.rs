@@ -107,17 +107,26 @@ pub(super) fn take_scroll_req(ctx: &egui::Context, g_idx: usize) -> Option<f32> 
     })
 }
 
-#[allow(clippy::too_many_arguments)]
-pub(super) fn render_editor_minimap(
-    ui: &mut egui::Ui,
-    g_idx: usize,
-    content: &str,
-    filename: &str,
-    active_line: usize,
-    scroll_offset_y: f32,
-    content_h: f32,
-    viewport_h: f32,
-) {
+pub(super) struct MinimapParams<'a> {
+    pub g_idx: usize,
+    pub content: &'a str,
+    pub filename: &'a str,
+    pub active_line: usize,
+    pub scroll_offset_y: f32,
+    pub content_h: f32,
+    pub viewport_h: f32,
+}
+
+pub(super) fn render_editor_minimap(ui: &mut egui::Ui, params: MinimapParams<'_>) {
+    let MinimapParams {
+        g_idx,
+        content,
+        filename,
+        active_line,
+        scroll_offset_y,
+        content_h,
+        viewport_h,
+    } = params;
     if !crate::ui::settings::editor_minimap_enabled(ui.ctx()) {
         return;
     }

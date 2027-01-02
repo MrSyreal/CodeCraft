@@ -12,6 +12,31 @@
       "label": "comment",
       "insert": "# Kommentar",
       "detail": "Kommentar"
+    },
+    {
+      "label": "rust_target",
+      "insert": "/target/\n**/*.rs.bk",
+      "detail": "Rust Build-Artefakte"
+    },
+    {
+      "label": "node_modules",
+      "insert": "node_modules/\ndist/\n.npm",
+      "detail": "Node.js Artefakte"
+    },
+    {
+      "label": "python_venv",
+      "insert": "__pycache__/\n*.py[cod]\n.venv/\nvenv/",
+      "detail": "Python Cache & venv"
+    },
+    {
+      "label": "env_files",
+      "insert": ".env\n.env.local\n.env.*.local",
+      "detail": "Lokale Env-Dateien"
+    },
+    {
+      "label": "os_junk",
+      "insert": ".DS_Store\nThumbs.db\n*.swp",
+      "detail": "OS- & Editor-Dateien"
     }
   ],
   "sources": [

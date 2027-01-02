@@ -28,6 +28,26 @@
       "label": "comment",
       "insert": "; Kommentar",
       "detail": "Kommentar"
+    },
+    {
+      "label": "ini_bool",
+      "insert": "enabled = true",
+      "detail": "Snippet: Boolean-Eintrag"
+    },
+    {
+      "label": "ini_path",
+      "insert": "path = /var/lib/app",
+      "detail": "Snippet: Pfad-Eintrag"
+    },
+    {
+      "label": "ini_port",
+      "insert": "port = 8080",
+      "detail": "Snippet: Port-Eintrag"
+    },
+    {
+      "label": "ini_env",
+      "insert": "[env]\nDEBUG = false",
+      "detail": "Snippet: Env-Sektion"
     }
   ],
   "sources": [

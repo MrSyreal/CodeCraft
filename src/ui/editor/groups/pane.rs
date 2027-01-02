@@ -317,15 +317,17 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                         crate::ui::editor::lsp_features::handle_editor_lsp_features(
                             ui.ctx(),
                             &mut m.lsp,
-                            &ac_lang,
-                            m.workspace_root.as_deref(),
-                            tab.path.as_deref(),
-                            &tab.content,
-                            m.editor_cursor_line,
-                            m.editor_cursor_col,
-                            te_output.response.has_focus(),
-                            te_output.response.rect,
-                            g_idx,
+                            crate::ui::editor::lsp_features::LspFeatureInput {
+                                lang: &ac_lang,
+                                workspace_root: m.workspace_root.as_deref(),
+                                file_path: tab.path.as_deref(),
+                                content: &tab.content,
+                                line_1based: m.editor_cursor_line,
+                                col_1based: m.editor_cursor_col,
+                                has_focus: te_output.response.has_focus(),
+                                editor_rect: te_output.response.rect,
+                                g_idx,
+                            },
                         );
                         if let Some((ref jp, jln, jcol)) = m.pending_jump.clone() {
                             if tab.path.as_ref() == Some(jp) {
@@ -364,8 +366,16 @@ pub(super) fn render_editor_pane(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_id
                     .inner;
                 if map_w > 0.0 {
                     super::minimap::render_editor_minimap(
-                        ui, g_idx, &tab.content, &g_fname, m.editor_cursor_line.max(1),
-                        scroll_out.state.offset.y, scroll_out.content_size.y, scroll_out.inner_rect.height(),
+                        ui,
+                        super::minimap::MinimapParams {
+                            g_idx,
+                            content: &tab.content,
+                            filename: &g_fname,
+                            active_line: m.editor_cursor_line.max(1),
+                            scroll_offset_y: scroll_out.state.offset.y,
+                            content_h: scroll_out.content_size.y,
+                            viewport_h: scroll_out.inner_rect.height(),
+                        },
                     );
                 }
             });

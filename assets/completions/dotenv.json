@@ -23,6 +23,31 @@
       "label": "quoted",
       "insert": "KEY=\"value\"",
       "detail": "Variable mit Anführungszeichen"
+    },
+    {
+      "label": "DATABASE_URL",
+      "insert": "DATABASE_URL=postgres://user:pass@localhost:5432/db",
+      "detail": "Datenbank-Verbindung"
+    },
+    {
+      "label": "PORT",
+      "insert": "PORT=8080",
+      "detail": "Server-Port"
+    },
+    {
+      "label": "NODE_ENV",
+      "insert": "NODE_ENV=development",
+      "detail": "Laufzeitumgebung"
+    },
+    {
+      "label": "LOG_LEVEL",
+      "insert": "LOG_LEVEL=info",
+      "detail": "Log-Level"
+    },
+    {
+      "label": "API_KEY",
+      "insert": "API_KEY=changeme",
+      "detail": "API-Schlüssel-Platzhalter"
     }
   ],
   "sources": []

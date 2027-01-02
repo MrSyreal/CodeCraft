@@ -34,20 +34,34 @@ fn should_request_sig_help(content: &str, line_1based: usize, col_1based: usize)
     (opens > closes, opens <= closes)
 }
 
-#[allow(clippy::too_many_arguments)]
+pub(super) struct LspFeatureInput<'a> {
+    pub lang: &'a str,
+    pub workspace_root: Option<&'a Path>,
+    pub file_path: Option<&'a Path>,
+    pub content: &'a str,
+    pub line_1based: usize,
+    pub col_1based: usize,
+    pub has_focus: bool,
+    pub editor_rect: egui::Rect,
+    pub g_idx: usize,
+}
+
 pub(super) fn handle_editor_lsp_features(
     ctx: &egui::Context,
     lsp: &mut LspClient,
-    lang: &str,
-    workspace_root: Option<&Path>,
-    file_path: Option<&Path>,
-    content: &str,
-    line_1based: usize,
-    col_1based: usize,
-    has_focus: bool,
-    editor_rect: egui::Rect,
-    g_idx: usize,
+    input: LspFeatureInput<'_>,
 ) {
+    let LspFeatureInput {
+        lang,
+        workspace_root,
+        file_path,
+        content,
+        line_1based,
+        col_1based,
+        has_focus,
+        editor_rect,
+        g_idx,
+    } = input;
     let Some(path) = file_path else { return };
     if has_focus {
         let hash = content_hash(content);

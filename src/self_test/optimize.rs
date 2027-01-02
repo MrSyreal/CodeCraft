@@ -34,7 +34,10 @@ fn scan_file_smells(
     todo_hits: &mut Vec<String>,
     long_fns: &mut Vec<(usize, String)>,
 ) {
-    if rel_path.starts_with("src/self_test") {
+    if rel_path.starts_with("src/self_test")
+        || rel_path.ends_with("_tests.rs")
+        || rel_path.ends_with("_test.rs")
+    {
         return;
     }
     let mut in_test_mod = false;
@@ -132,7 +135,7 @@ pub fn collect_optimization_snapshot(report: &SelfTestReport) -> OptimizationSna
         .filter(|e| e.path().extension().and_then(|s| s.to_str()) == Some("rs"))
     {
         if let Ok(txt) = std::fs::read_to_string(entry.path()) {
-            let rel = entry.path().to_string_lossy().to_string();
+            let rel = entry.path().to_string_lossy().replace('\\', "/");
             let lines = txt.lines().count();
             if lines >= 220 {
                 large_files.push((rel.clone(), lines));

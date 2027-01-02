@@ -33,6 +33,21 @@
       "label": "equation",
       "insert": "\\begin{equation}\n  \n\\end{equation}",
       "detail": "Gleichung"
+    },
+    {
+      "label": "begin_figure",
+      "insert": "\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{image.png}\n  \\caption{Caption}\n  \\label{fig:example}\n\\end{figure}",
+      "detail": "Snippet: Abbildung"
+    },
+    {
+      "label": "begin_itemize",
+      "insert": "\\begin{itemize}\n  \\item First item\n  \\item Second item\n\\end{itemize}",
+      "detail": "Snippet: Aufzählung"
+    },
+    {
+      "label": "begin_equation",
+      "insert": "\\begin{equation}\n  E = mc^2\n\\end{equation}",
+      "detail": "Snippet: Gleichung"
     }
   ],
   "sources": [

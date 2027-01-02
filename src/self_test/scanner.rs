@@ -151,7 +151,13 @@ pub fn scan_qa_files(root: &Path) -> Vec<QaFileEntry> {
         let approx_tokens = content.len() / 4;
         let mut findings = Vec::new();
 
-        let unwraps = content.matches(".unwrap()").count();
+        let is_test_file = rel_str.ends_with("_tests.rs") || rel_str.ends_with("_test.rs");
+        let prod_content = if is_test_file {
+            ""
+        } else {
+            content.split("#[cfg(test)]").next().unwrap_or(&content)
+        };
+        let unwraps = prod_content.matches(".unwrap()").count();
         if unwraps > 0 {
             findings.push(format!("{unwraps}× .unwrap()"));
         }
