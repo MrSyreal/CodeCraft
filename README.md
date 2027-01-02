@@ -136,7 +136,7 @@ No Electron · Local-first · Bilingual (English / German)
 
 </details>
 
-## ⚙ Configuration Paths
+### ⚙ Configuration Paths
 
 | Path | Purpose |
 |---|---|
@@ -153,11 +153,11 @@ Download the Linux package (`.deb`, `.tar.gz`) or Windows package (`.zip`) from 
 
 ### Debian / Ubuntu
 
-```bash
+bash
 sha256sum -c SHA256SUMS.txt
 sudo dpkg -i codecraft_0.2.6_amd64.deb
 
-[!IMPORTANT]
+## !IMPORTANT
 Replace package filenames as needed to match the release artifacts on the GitHub Releases page.
 
 🔨 Building from Source
@@ -170,9 +170,10 @@ Optimized Release Build
 cargo build --release --no-default-features
 ./target/release/codecraft
 
-[!NOTE]
+## !NOTE
 Both builds include the diagnostic self-test (--self-test / Ctrl+Alt+T) and anonymized bug-report copy. Enabling --features maintainer-qa (the default feature in Cargo.toml) adds the extended QA/parity window, scanner, and read-only Markdown audit report.
 
+### Windows 10/11
 Windows (Cross-Build via mingw-w64)
 rustup target add x86_64-pc-windows-gnu
 sudo apt-get update && sudo apt-get install -y mingw-w64
@@ -188,10 +189,10 @@ export CODECRAFT_REMOTE_SSH="your-remote-configuration"
 
 CodeCraft follows a local-first approach. Provider configs, chat sessions, snippets, and workspace settings are stored locally. When using cloud providers, their respective privacy and terms policies apply.
 
-[!WARNING]
+## !WARNING
 Never publish configuration files containing API keys or commit them to your repository.
 
-📄 License
+### 📄 License
 
 This project is dual-licensed under:
 
