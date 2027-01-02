@@ -82,7 +82,9 @@ pub(super) fn render(
     {
         let mut reset = false;
         let modified = p.lsp_auto_recovery != def.lsp_auto_recovery
-            || p.auto_installer_hints != def.auto_installer_hints;
+            || p.auto_installer_hints != def.auto_installer_hints
+            || p.editor_inlay_hints != def.editor_inlay_hints
+            || p.editor_signature_help != def.editor_signature_help;
         shown += setting_card(
             ui,
             "features.lspRecoveryAndInstaller",
@@ -95,12 +97,16 @@ pub(super) fn render(
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut p.lsp_auto_recovery, m.strings.t("tr.lsp_auto_recovery_17776d"));
                     ui.checkbox(&mut p.auto_installer_hints, m.strings.t("tr.auto_installer_hints_317276"));
+                    ui.checkbox(&mut p.editor_inlay_hints, "Inlay-Hints");
+                    ui.checkbox(&mut p.editor_signature_help, "Signaturhilfe");
                 });
             },
         );
         if reset {
             p.lsp_auto_recovery = def.lsp_auto_recovery;
             p.auto_installer_hints = def.auto_installer_hints;
+            p.editor_inlay_hints = def.editor_inlay_hints;
+            p.editor_signature_help = def.editor_signature_help;
         }
     }
 

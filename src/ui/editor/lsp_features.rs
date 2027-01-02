@@ -73,12 +73,16 @@ pub(super) fn handle_editor_lsp_features(
         if need_doc_refresh {
             ctx.data_mut(|d| d.insert_temp(sym_key, (path.to_path_buf(), hash)));
             lsp.request_document_symbols(ctx, lang, workspace_root, Some(path));
-            lsp.request_inlay_hints(ctx, lang, workspace_root, Some(path), content.lines().count());
+            if crate::ui::settings::editor_inlay_hints_enabled(ctx) {
+                lsp.request_inlay_hints(ctx, lang, workspace_root, Some(path), content.lines().count());
+            }
         }
 
+        let sig_enabled = crate::ui::settings::editor_signature_help_enabled(ctx);
         let (want_sig, clear_sig) = should_request_sig_help(content, line_1based, col_1based);
+        let want_sig = want_sig && sig_enabled;
         let esc = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-        if esc || clear_sig {
+        if esc || clear_sig || !sig_enabled {
             lsp.clear_signature_help(lang);
         } else if want_sig {
             let sig_key = egui::Id::new(("lsp_sig_state", g_idx));

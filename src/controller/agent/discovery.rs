@@ -299,7 +299,7 @@ pub(super) fn resolve_profile_for_roles(
 
     if profile.kind == crate::llm::LlmProviderKind::Ollama {
         let is_auto = profile.model.trim().is_empty() || profile.model.eq_ignore_ascii_case("auto");
-        if is_auto {
+        if is_auto && crate::ui::settings::live::ai_auto_router_live() {
             if let Some((best, reason)) = select_best_model_for_task(roles, prompt, available_models) {
                 profile.model = best;
                 route_reason = Some(reason);
@@ -321,3 +321,39 @@ pub(super) fn resolve_profile_for_roles(
     (profile, route_reason)
 }
 
+
+#[cfg(test)]
+mod router_tests {
+    use super::select_best_model_for_task;
+    use crate::agent::AgentRole;
+
+    fn models() -> Vec<String> {
+        vec![
+            "qwen2.5-coder:7b".to_string(),
+            "deepseek-r1:8b".to_string(),
+            "llama3:8b".to_string(),
+        ]
+    }
+
+    #[test]
+    fn empty_model_list_yields_no_choice() {
+        assert!(select_best_model_for_task(&[AgentRole::Coder], "fix it", &[]).is_none());
+    }
+
+    #[test]
+    fn coding_role_prefers_coder_model() {
+        let (best, reason) =
+            select_best_model_for_task(&[AgentRole::Coder], "/fix the parser", &models())
+                .expect("a model should be chosen");
+        assert_eq!(best, "qwen2.5-coder:7b");
+        assert!(!reason.is_empty());
+    }
+
+    #[test]
+    fn reasoning_role_prefers_reasoning_model() {
+        let (best, _) =
+            select_best_model_for_task(&[AgentRole::Architect], "audit the architektur", &models())
+                .expect("a model should be chosen");
+        assert_eq!(best, "deepseek-r1:8b");
+    }
+}

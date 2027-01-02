@@ -14,10 +14,21 @@ pub(crate) fn apply_model_fallback(
         return;
     }
     let preferred = profile.model.trim();
-    if preferred.is_empty() || preferred.eq_ignore_ascii_case("auto") || available_models.is_empty() {
+    if preferred.is_empty() || available_models.is_empty() {
+        return;
+    }
+    let is_auto = preferred.eq_ignore_ascii_case("auto");
+    if is_auto && !crate::ui::settings::live::ai_auto_router_live() {
         return;
     }
     let caps = classify_profile(profile);
+    if is_auto {
+        if let Some(chosen) = select_model_with_fallback("auto", available_models, caps.tier) {
+            let _ = tx.send(AgentEvent::Status(format!("Auto-Router: {}", chosen)));
+            profile.model = chosen;
+        }
+        return;
+    }
     if let Some(chosen) = select_model_with_fallback(preferred, available_models, caps.tier) {
         if chosen != preferred {
             let _ = tx.send(AgentEvent::Status(format!(

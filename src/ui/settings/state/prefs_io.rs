@@ -283,6 +283,12 @@ impl IdePrefs {
         if let Some(b) = v["auto_installer_hints"].as_bool() {
             p.auto_installer_hints = b;
         }
+        if let Some(b) = v["editor_inlay_hints"].as_bool() {
+            p.editor_inlay_hints = b;
+        }
+        if let Some(b) = v["editor_signature_help"].as_bool() {
+            p.editor_signature_help = b;
+        }
         if let Some(b) = v["gui_designer_live_preview"].as_bool() { p.gui_designer_live_preview = b; }
         if let Some(b) = v["gui_designer_wrap_fn"].as_bool() { p.gui_designer_wrap_fn = b; }
         if let Some(s) = v["gui_designer_marker_tag"].as_str() { p.gui_designer_marker_tag = s.to_string(); }

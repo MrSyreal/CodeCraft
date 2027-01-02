@@ -105,7 +105,11 @@ fn parse_lsp_diag_lines(diagnostics: &[String]) -> HashMap<usize, String> {
 fn render_gutter(ui: &mut egui::Ui, m: &mut CodeCraftModel, g_idx: usize, t_idx: usize) {
     let tab = &m.tabs[t_idx];
     let line_count = tab.content.lines().count().max(1);
-    let git_diffs = tab.path.as_ref().map(|p| crate::git::diff_lines(p)).unwrap_or_default();
+    let git_diffs = if crate::ui::settings::git_inline_hunks_enabled(ui.ctx()) {
+        tab.path.as_ref().map(|p| crate::git::diff_lines(p)).unwrap_or_default()
+    } else {
+        Default::default()
+    };
     if let (Some(tp), Some(ws)) = (tab.path.as_ref(), m.workspace_root.as_ref()) {
         m.lsp.start_for_file(tp, ws);
     }

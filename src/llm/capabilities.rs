@@ -210,7 +210,6 @@ pub fn check_tool_gate(
     GateDecision::Allow
 }
 
-#[allow(dead_code)]
 pub fn select_model_with_fallback(
     preferred: &str,
     available: &[String],
@@ -248,7 +247,6 @@ pub fn select_model_with_fallback(
         .map(|(_, name)| name.clone())
 }
 
-#[allow(dead_code)]
 fn classify_model_name_tier(name: &str) -> ModelTier {
     let lower = name.to_ascii_lowercase();
     if lower.contains("70b")

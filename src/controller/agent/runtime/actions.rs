@@ -122,7 +122,12 @@ pub fn run_pending_action(m: &mut CodeCraftModel, call: crate::agent::ToolCall) 
     };
     let gate_err = m.llm_profiles.get(m.active_llm_profile).and_then(|prof| {
         let caps = crate::llm::capabilities::classify_profile(prof);
-        match crate::llm::capabilities::check_tool_gate(&caps, &call.tool, write_ops_in_current_turn(m)) {
+        let gate = if crate::ui::settings::live::ai_capability_gates_live() {
+            crate::llm::capabilities::check_tool_gate(&caps, &call.tool, write_ops_in_current_turn(m))
+        } else {
+            crate::llm::capabilities::GateDecision::Allow
+        };
+        match gate {
             crate::llm::capabilities::GateDecision::Allow => None,
             crate::llm::capabilities::GateDecision::BlockWriteLimit { max_writes } => Some(
                 m.strings.tf(

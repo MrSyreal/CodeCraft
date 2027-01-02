@@ -143,6 +143,8 @@ pub(crate) struct IdePrefs {
     pub qa_worktree_isolation: bool,
     pub lsp_auto_recovery: bool,
     pub auto_installer_hints: bool,
+    pub editor_inlay_hints: bool,
+    pub editor_signature_help: bool,
 
     // Sandbox, Multi-Role Routing, Remote-SSH-LSP, Sync-Hub, Preview/Repo-Map & Keybindings
     pub sandbox_bwrap_enabled: bool,
@@ -277,6 +279,8 @@ impl Default for IdePrefs {
             qa_worktree_isolation: false,
             lsp_auto_recovery: true,
             auto_installer_hints: true,
+            editor_inlay_hints: true,
+            editor_signature_help: true,
 
             sandbox_bwrap_enabled: true,
             sandbox_unshare_net: true,
@@ -337,6 +341,10 @@ impl IdePrefs {
             Ordering::Relaxed,
         );
         super::live::sync_from_prefs(self);
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("setting_editor_inlay_hints"), self.editor_inlay_hints);
+            d.insert_temp(egui::Id::new("setting_editor_signature_help"), self.editor_signature_help);
+        });
         m.learning_mode = self.learning_mode;
         ctx.data_mut(|d| {
             d.insert_temp(Self::id(), self.clone());

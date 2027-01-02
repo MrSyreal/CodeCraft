@@ -10,6 +10,9 @@ static LIVE_BUILD_TASKS_AUTO: AtomicBool = AtomicBool::new(true);
 static LIVE_EXT_PAGE_SIZE: AtomicUsize = AtomicUsize::new(50);
 static LIVE_REPO_MAP_BUDGET: AtomicUsize = AtomicUsize::new(4000);
 static LIVE_AI_MAX_WRITES: AtomicUsize = AtomicUsize::new(8);
+static LIVE_AI_CAPABILITY_GATES: AtomicBool = AtomicBool::new(true);
+static LIVE_LSP_AUTO_RECOVERY: AtomicBool = AtomicBool::new(true);
+static LIVE_AI_AUTO_ROUTER: AtomicBool = AtomicBool::new(true);
 static LIVE_LEARNING_MODE: AtomicBool = AtomicBool::new(false);
 static LIVE_GUI_DESIGNER_LIVE_PREVIEW: AtomicBool = AtomicBool::new(true);
 static LIVE_GUI_DESIGNER_WRAP_FN: AtomicBool = AtomicBool::new(true);
@@ -77,6 +80,9 @@ fn gui_marker_lock() -> &'static RwLock<String> {
 }
 
 pub(super) fn sync_from_prefs(p: &IdePrefs) {
+    LIVE_AI_CAPABILITY_GATES.store(p.ai_capability_gates, Ordering::Relaxed);
+    LIVE_LSP_AUTO_RECOVERY.store(p.lsp_auto_recovery, Ordering::Relaxed);
+    LIVE_AI_AUTO_ROUTER.store(p.ai_auto_router, Ordering::Relaxed);
     LIVE_AI_TEMP_BITS.store(
         p.ai_temperature.clamp(0.0, 1.2).to_bits(),
         Ordering::Relaxed,
@@ -291,3 +297,33 @@ pub fn qa_custom_test_cmd() -> String {
 }
 
 pub fn qa_worktree_isolation() -> bool { LIVE_QA_WORKTREE_ISOLATION.load(Ordering::Relaxed) }
+
+pub fn ai_capability_gates_live() -> bool {
+    LIVE_AI_CAPABILITY_GATES.load(Ordering::Relaxed)
+}
+
+pub fn lsp_auto_recovery_live() -> bool {
+    LIVE_LSP_AUTO_RECOVERY.load(Ordering::Relaxed)
+}
+
+pub fn ai_auto_router_live() -> bool {
+    LIVE_AI_AUTO_ROUTER.load(Ordering::Relaxed)
+}
+
+#[cfg(test)]
+mod router_flag_tests {
+    use super::{ai_auto_router_live, sync_from_prefs};
+    use crate::ui::settings::prefs::IdePrefs;
+
+    #[test]
+    fn auto_router_flag_is_pushed_to_live_state() {
+        let mut p = IdePrefs::default();
+        p.ai_auto_router = false;
+        sync_from_prefs(&p);
+        assert!(!ai_auto_router_live(), "aus muss live wirksam sein");
+
+        p.ai_auto_router = true;
+        sync_from_prefs(&p);
+        assert!(ai_auto_router_live(), "an muss live wirksam sein");
+    }
+}

@@ -64,7 +64,6 @@ pub fn live_terminal_scrollback() -> usize {
     prefs::live_term_scrollback()
 }
 
-#[allow(dead_code)]
 pub fn editor_inlay_hints_enabled(ctx: &egui::Context) -> bool {
     ctx.data(|d| {
         d.get_temp::<bool>(egui::Id::new("setting_editor_inlay_hints"))
@@ -72,7 +71,6 @@ pub fn editor_inlay_hints_enabled(ctx: &egui::Context) -> bool {
     })
 }
 
-#[allow(dead_code)]
 pub fn editor_signature_help_enabled(ctx: &egui::Context) -> bool {
     ctx.data(|d| {
         d.get_temp::<bool>(egui::Id::new("setting_editor_signature_help"))
@@ -88,11 +86,6 @@ pub fn ai_temperature(ctx: &egui::Context) -> f32 {
 #[allow(dead_code)]
 pub fn ai_system_hint(ctx: &egui::Context) -> String {
     prefs::IdePrefs::get(ctx).ai_system_hint
-}
-
-#[allow(dead_code)]
-pub fn ai_auto_router_enabled(ctx: &egui::Context) -> bool {
-    prefs::IdePrefs::get(ctx).ai_auto_router
 }
 
 #[allow(dead_code)]
@@ -130,12 +123,10 @@ pub fn test_multi_lang_discovery(ctx: &egui::Context) -> bool {
     prefs::IdePrefs::get(ctx).test_multi_lang_discovery
 }
 
-#[allow(dead_code)]
 pub fn git_inline_hunks_enabled(ctx: &egui::Context) -> bool {
     prefs::IdePrefs::get(ctx).git_inline_hunks
 }
 
-#[allow(dead_code)]
 pub fn git_three_way_merge_enabled(ctx: &egui::Context) -> bool {
     prefs::IdePrefs::get(ctx).git_three_way_merge
 }

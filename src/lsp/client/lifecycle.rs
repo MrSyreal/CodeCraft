@@ -36,6 +36,14 @@ impl LspClient {
                 needs_respawn = true;
             }
         }
+        if needs_respawn && !crate::ui::settings::live::lsp_auto_recovery_live() {
+            self.servers.remove(slug);
+            self.servers.insert(
+                slug.to_string(),
+                ServerSlot::Unavailable("LSP-Server abgestürzt (Auto-Recovery deaktiviert)".to_string()),
+            );
+            return None;
+        }
         if needs_respawn {
             self.servers.remove(slug);
             let now = Instant::now();

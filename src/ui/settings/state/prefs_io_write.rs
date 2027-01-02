@@ -182,6 +182,8 @@ impl IdePrefs {
             json!(self.git_three_way_merge),
         );
         map.insert("lsp_auto_recovery".into(), json!(self.lsp_auto_recovery));
+        map.insert("editor_inlay_hints".into(), json!(self.editor_inlay_hints));
+        map.insert("editor_signature_help".into(), json!(self.editor_signature_help));
         map.insert(
             "auto_installer_hints".into(),
             json!(self.auto_installer_hints),

@@ -27,6 +27,17 @@ pub(super) fn render_find_and_autocomplete(ui: &mut egui::Ui, m: &mut CodeCraftM
         }
     }
     let tab = &mut m.tabs[active_idx];
+    let auto_key = egui::Id::new(("cc_merge_auto_opened", active_idx));
+    if !crate::git::merge::has_conflicts(&tab.content) {
+        ui.ctx().data_mut(|d| d.remove::<bool>(auto_key));
+    } else {
+        let already = ui.ctx().data(|d| d.get_temp::<bool>(auto_key).unwrap_or(false));
+        if !already && crate::ui::settings::git_three_way_merge_enabled(ui.ctx()) {
+            m.git.show_merge_view = true;
+            ui.ctx().data_mut(|d| d.insert_temp(auto_key, true));
+        }
+    }
+    let tab = &mut m.tabs[active_idx];
     if crate::git::merge::has_conflicts(&tab.content) {
         let conflicts = crate::git::merge::find_conflicts(&tab.content);
         if let Some(first) = conflicts.first() {
