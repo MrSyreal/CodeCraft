@@ -37,6 +37,8 @@ mod app;
 mod chat_sessions;
 mod commands;
 mod editor;
+// Vorbereitete Logik für Multi-Cursor (UI folgt); noch ohne Aufrufer.
+#[allow(dead_code)]
 mod multi_cursor;
 mod i18n;
 

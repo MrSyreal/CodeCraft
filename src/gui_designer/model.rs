@@ -352,6 +352,8 @@ pub fn parse_hex_color(hex: &str) -> Option<[u8; 3]> {
 impl GuiTarget {
     /// Sprach-ID (Slug), die zu den Vervollständigungsdaten in
     /// `assets/completions/<slug>.json` passt.
+    // Nur in Tests genutzt; Slug-Zuordnung für Completion-Assets.
+    #[allow(dead_code)]
     pub fn language_slug(self) -> &'static str {
         match self {
             GuiTarget::RustEgui | GuiTarget::RustRatatui => "rust",
