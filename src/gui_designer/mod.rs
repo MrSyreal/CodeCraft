@@ -424,6 +424,7 @@ mod tests {
         assert!(html.contains("<table") && html.contains("<!-- BEGIN CODECRAFT-GUI -->"));
         let php = generate_marked_block(&state.root, GuiTarget::PhpCgi, true, "CODECRAFT-GUI");
         assert!(php.contains("<?php") && php.contains("<form method=\"post\""));
+        assert!(php.contains("$_POST") && php.contains("htmlspecialchars") && !php.contains("TODO"));
         let py = generate_marked_block(&state.root, GuiTarget::PythonTk, true, "CODECRAFT-GUI");
         assert!(py.contains("import tkinter as tk") && py.contains("# BEGIN CODECRAFT-GUI"));
         let cpp = generate_marked_block(&state.root, GuiTarget::CppImGui, true, "CODECRAFT-GUI");

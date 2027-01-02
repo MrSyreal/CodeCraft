@@ -132,7 +132,7 @@ pub fn generate_php_cgi(root: &GuiNode) -> String {
         escape_html(root.extra_attr.trim())
     };
     let mut out = String::new();
-    out.push_str("<?php\n// CodeCraft PHP/CGI Handler\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    // TODO: validate and process $_POST fields\n}\n?>\n");
+    out.push_str("<?php\n// CodeCraft PHP/CGI Handler\n$fields = [];\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    foreach ($_POST as $name => $value) {\n        $fields[htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8')] = is_array($value)\n            ? array_map(fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'), $value)\n            : htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');\n    }\n}\n?>\n");
     out.push_str(&format!("<form method=\"post\" action=\"{action}\" class=\"codecraft-gui\">\n"));
     emit_html(root, 2, true, &mut out);
     out.push_str("</form>\n");
