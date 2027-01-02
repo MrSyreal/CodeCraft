@@ -24,7 +24,7 @@ pub(super) fn run_parity_and_ux_audits(
             return (TestStatus::Warn, "src/-Ordner nicht im aktuellen Arbeitsverzeichnis (Parity-Scan übersprungen)".into());
         }
         let matrix: &[(&str, &[&str])] = &[
-            ("91 Sprach-Libraries + Autocomplete", &["ALL_LANGUAGES", "render_autocomplete"]),
+            ("95 Sprach-Libraries + Autocomplete", &["ALL_LANGUAGES", "render_autocomplete"]),
             ("LSP Completion, Hover & Go-to-Definition", &["textDocument/completion", "textDocument/hover", "textDocument/definition"]),
             ("LSP Symbol umbenennen (F2 / rename)", &["textDocument/rename"]),
             ("LSP Code Actions / Quick Fix", &["textDocument/codeAction"]),

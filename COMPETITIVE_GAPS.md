@@ -63,3 +63,10 @@ Stark vertreten: Native egui-UI mit `ropey`, LSP mit Diagnose/Rename/References/
 1. Performance-Benchmark mit den sechs Kriterien durchführen und Ergebnisse hier eintragen.
 2. Vergleichsprodukte installieren und Funktionen live prüfen (Zed, Lapce, Helix, Neovim, VS Code, Cursor).
 3. Prioritäten 1 und 2 als Issues in GitHub anlegen.
+
+## Messwerte (Release-Build, lokal)
+
+- **20.000-Zeilen-Datei (Cursor & Autocomplete):** 6 ms (5 ms verarbeitet, 10 Treffer)
+- **Git-Subsystem (`diff_lines`):** 28 ms
+- **Sprach-Libraries laden & validieren:** 20 ms (95 Completion-JSONs vorhanden)
+- **Gesamt-Self-Test (`--release`):** 46 PASS, 0 WARN, 0 FAIL in 705 ms

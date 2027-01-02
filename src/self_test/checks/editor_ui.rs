@@ -17,9 +17,9 @@ pub(super) fn run_library_and_editor_checks(cases: &mut Vec<TestCaseResult>) -> 
     let mut thin_languages = Vec::new();
 
     // =========================================================
-    // EBENE 1: Alle 91 Sprach-Libraries, Spracherkennung & Helfer
+    // EBENE 1: Alle 95 Sprach-Libraries, Spracherkennung & Helfer
     // =========================================================
-    record(cases, "Libraries", "Alle 91 Sprach-Libraries laden & validieren", || {
+    record(cases, "Libraries", "Alle 95 Sprach-Libraries laden & validieren", || {
         let mut total = 0usize;
         let mut empty_non_plain = Vec::new();
         for (name, ext) in ALL_LANGUAGES {

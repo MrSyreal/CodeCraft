@@ -8,21 +8,21 @@
 
 No Electron · Local-first · Bilingual (English / German)
 
-[![Version](https://img.shields.io/badge/version-0.2.6-blue.svg)](https://github.com/MrSyreal/CodeCraft/releases)
+[![Version](https://img.shields.io/badge/version-0.2.7-blue.svg)](https://github.com/MrSyreal/CodeCraft/releases)
 [![Rust](https://img.shields.io/badge/Rust-native-orange.svg)](https://www.rust-lang.org/)
 [![UI](https://img.shields.io/badge/UI-egui-478cbf.svg)](https://github.com/emilk/egui)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](#-license)
 
 [What's New](#-whats-new-in-v026) · [Features](#-features) · [Architecture](#-architecture) · [Configuration](#-configuration-paths) · [Installation](#-installation) · [Build](#-building-from-source)
 
-**Version 0.2.6** · Created by [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
+**Version 0.2.7** · Created by [René Wallburg (MrSyreal)](https://github.com/MrSyreal) · [Releases](https://github.com/MrSyreal/CodeCraft/releases)
 
 </div>
 
 > [!NOTE]
 > CodeCraft combines a native desktop UI, 91 language completion libraries, a 3-stage universal code simulator, LSP, DAP, Git with 3-way merge, a real PTY terminal (with pipe-shell fallback), compiler diagnostics, and local as well as cloud AI agents in a single open-source Rust application.
 
-## 🆕 What's New in v0.2.6
+## 🆕 What's New in v0.2.7
 
 - **Modular Codebase & Size Limits** — Large modules were split into focused units without changing behavior: `prefs_io` into load/write/workspace-overlay helpers, the settings window grouped into `state/`, `chrome/` and `tabs/`, and the `system` and `editor_files` renderers broken into named functions. Soft limits are now 600 lines per file and 100 lines per function (enforced via `clippy.toml`).
 - **GUI Designer Expansion** — Multi-selection, grid snap, theme tokens, copy/paste and arrow-key nudging. Code generators for Java Swing, JavaScript/TypeScript (DOM), PowerShell (WinForms), and Python/Tk; language is auto-detected with a universal fallback. Editor-to-designer sync keeps the marker block in step via a content hash.
@@ -30,7 +30,7 @@ No Electron · Local-first · Bilingual (English / German)
 - **Docking, Policy Gate & i18n** — Panel docking, a requirements policy gate, and additional self-tests. Inline UI strings continue to migrate to the JSON locale files.
 - **Multi-Cursor Groundwork** — A new `multi_cursor` module with cursor state and edit helpers is in place and unit-tested. It is not yet wired into the editor view, so multi-cursor editing is not available to users in this release.
 
-### Previous Release (v0.2.5)
+### Previous Release (v0.2.6)
 
 - **Windows 11 Terminal Fix & Integrity Tests** — Added DSR (`ESC[5n`/`ESC[6n`) and DA1 (`ESC[c`) replies for Windows ConPTY / PowerShell `PSReadLine`, proper pipe-shell input echo, CRLF line endings, backspace handling, checked writer errors, clean child-process teardown, and stable border/column sizing to reduce flicker. Backed by dedicated terminal integrity regression tests.
 - **Redesigned Settings Window (15 Categories)** — Added dedicated sections for *Build, Testing & Debug*, *Git & Version Control*, and *Keybindings*, live `@modified` / `@id:` filtering across all tabs, expanded `.codecraft/settings.json` workspace overlays, thread-safe live backend settings (`live.rs` wired to LLM temperature/system hint, `bwrap` sandbox, `tasks.json`, Open VSX registry/page size, and Repo-Map budget), and a bilingual (EN/DE) right-hand info panel with one-click key copying.
@@ -155,7 +155,7 @@ Download the Linux package (`.deb`, `.tar.gz`) or Windows package (`.zip`) from 
 
 bash
 sha256sum -c SHA256SUMS.txt
-sudo dpkg -i codecraft_0.2.6_amd64.deb
+sudo dpkg -i codecraft_0.2.7_amd64.deb
 
 ## !IMPORTANT
 Replace package filenames as needed to match the release artifacts on the GitHub Releases page.
